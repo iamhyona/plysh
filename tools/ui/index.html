@@ -68,7 +68,8 @@ html.emb .ph{display:none}
 html.emb header{padding:0 0 24px}
 html.emb .hd,html.emb #chips,html.emb main{max-width:none}
 html.emb main{padding:0 0 80px}
-@media(min-width:900px){html.emb #chips{display:none}}
+html.emb #chips{display:none} /* 2026-11-29 실장님: 모바일은 PLYSH · 공부방 위쪽 칩이 이미 있으니 겹치지 않게 */
+@media(max-width:600px){html.emb header{padding:0 16px 16px}html.emb main{padding:0 16px 80px}} /* 모바일은 앱 화면과 같은 16px 여백 */
 html.emb header .logo{display:none}
 section{margin-top:28px}
 section:first-of-type{margin-top:0}
