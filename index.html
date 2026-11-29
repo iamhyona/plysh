@@ -1573,6 +1573,10 @@ html[data-hdmv] #npg #pgW, html[data-hdmv] #npg .pga { display:none !important; 
 .wckb button svg { width:26px !important; height:26px !important; }
 @media (min-width:1024px) { .wckb button { height:128px !important; } .wckb button svg { width:30px !important; height:30px !important; } }
 .wck .wckb { margin-top:6px; }
+/* 2026-11-29 실장님: 아이콘은 커져도 선 두께는 예전 그대로 · 단추 글자는 더 작게 */
+.wckb button svg * { vector-effect:non-scaling-stroke; stroke-width:1.5px; }
+.wckb button b { font-size:13px !important; } .wckb button small { font-size:11px !important; }
+@media (min-width:1024px) { .wckb button svg * { stroke-width:1.8px; } .wckb button b { font-size:14px !important; } .wckb button small { font-size:12px !important; } }
 .wckx { display:flex; gap:8px; margin-top:10px; } .wckx[hidden] { display:none; }
 .wckx input { flex:1; min-width:0; height:44px; box-sizing:border-box; border:0; border-radius:10px; background:var(--bg); padding:0 12px; font-size:14px; color:var(--txt); }
 .wckx button { flex:none; height:44px; border:0; border-radius:10px; background:var(--pc); color:#fff; font-weight:700; font-size:14px; padding:0 16px; cursor:pointer; }
