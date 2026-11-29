@@ -2516,6 +2516,7 @@ html.study header .hr { display:none !important; }
 #nfm .col button.op .cv { transform:rotate(-135deg); margin-top:4px !important; }
 #nfm .col button small { margin-left:auto; font-size:12px; font-weight:600; color:var(--faint); }
 #nfm .col button small + .cv { margin-left:10px !important; }
+html:not([data-mrok]) [data-sp="report"], html:not([data-mrok]) [data-ng="mrep"] { display:none !important; }
 /* 2026-11-29 실장님: 선택한 메뉴는 모든 단계(대·중·소)에서 확실히 진하게 — 검은 글자 + 굵게, 안 고른 항목은 회색 보통 굵기 */
 #nsd#nsd .ss.on, #nsd#nsd .sx .si.on, #nsd#nsd .sx .si.tgh.on, #nsd#nsd .sx .s3 button.on, #nsd#nsd .sx .stg button.on, #nsd#nsd .sx .gx button.on, #nsd#nsd .sx .s4.on, #nsd#nsd .sx .s5.on,
 #nfm#nfm .col button.lk.on, #nfm#nfm .s3 button.on, #nfm#nfm .stg button.on, #nfm#nfm .gx button.on, #nfm#nfm .s4.on, #nfm#nfm .s5.on { color:var(--txt) !important; font-weight:800 !important; }
@@ -4743,6 +4744,7 @@ function pgSync() {
   e.innerHTML = i ? wb + '<h1>' + esc(i.t) + '</h1><p>' + esc(i.d || '') + '</p>' + (a ? '<a class="pga" href="' + esc(a.href) + '" target="_blank" rel="noopener" title="' + esc(a.title || '시트 · 폴더 열기') + '" aria-label="' + esc(a.title || '시트 · 폴더 열기') + '">' + (a.ic || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>') + '</a>' : '') : '';
 }
 function navSync() {
+  try { wlMeInit(); mrpOkSync(); } catch (e) {}
   document.documentElement.setAttribute('data-nav', NAV.s === 'c' ? 'w' : NAV.s);
   document.documentElement.toggleAttribute('data-navc', NAV.s === 'c');
   var hd = $('header .hd'), hdr = $('header'), sk = spOf();
@@ -6647,7 +6649,7 @@ function wlMeInit() {
   if (!e || e === S.wlMeE || !window.crypto || !crypto.subtle || !window.TextEncoder) return; S.wlMeE = e;
   crypto.subtle.digest('SHA-256', new TextEncoder().encode(e)).then(function (b) {
     var h = Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('').slice(0, 12);
-    S.wlMe = WL_ME[h] || ''; S.wlMeDone = 1; try { navSync(); } catch (x) {} if ((S.view === 'wl' || S.view === 'start') && S.wlMe) { try { render(); } catch (x) {} } if ($('#wlShG')) wlShSync();
+    S.wlMe = WL_ME[h] || ''; S.wlMeDone = 1; mrpOkSync(); try { navSync(); } catch (x) {} if ((S.view === 'wl' || S.view === 'start' || S.view === 'mrep') && (S.wlMe || S.view === 'mrep')) { try { render(); } catch (x) {} } if ($('#wlShG')) wlShSync();
   }).catch(function () {});
 }
 function wlShSync() { var u = wlShUrl(wlMe()), a = $('#wlShG'); if (!a) return; a.style.display = u ? '' : 'none'; if (u) a.href = u; }
@@ -6889,8 +6891,12 @@ function mrpStat(y, m, p) {
   return { first: first, last: last, days: days, T: T, td: td, rp: rp, ev: ev, act: act, WD: WD, tot: tot, rec: rec, lateO: lateO, longD: longD, fd: fd, tx: tx, fare: fare,
     ai: avg('i'), ao: avg('o'), ot: rec.filter(function (x) { return x.o <= 1110; }).length, np: Object.keys(pjs).length, tdc: td.filter(function (x) { return x.c; }).length };
 }
+// 2026-11-29 실장님: 월간리포트는 실장님(박현아 계정)만 보이게. 메뉴는 숨기고 주소로 들어와도 홈으로
+function mrpOk() { return S.wlMe === '박현아'; }
+function mrpOkSync() { document.documentElement.toggleAttribute('data-mrok', mrpOk()); }
 function renderMrep() {
-  wlMeInit();
+  wlMeInit(); mrpOkSync();
+  if (!mrpOk()) { if (S.wlMeDone || !String(ls.get('d4:who') || '').trim()) { S.view = 'start'; ls.set('d4:view', 'start'); return render(); } $('#main').innerHTML = '<div class="ld">불러오는 중…</div>'; return; }
   S.mry = S.mry || +TODAY.slice(0, 4); S.mrm = S.mrm || +TODAY.slice(5, 7);
   var y = S.mry, m = S.mrm, T = team(), p = ls.get('d4:mrp') || ''; if (p && T.indexOf(p) < 0) p = '';
   var pc = '#191f28', ymK = y + '-' + pad(m), isCur = TODAY.slice(0, 7) === ymK;
