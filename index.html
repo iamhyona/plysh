@@ -2781,6 +2781,7 @@ var S = { pin: ls.get('d4:pin') || '', view: ls.get('d4:view') || 'pj', tk: ls.g
   off: JSON.parse(ls.get('d4:off') || '{}'), D: null, sel: null };
 S.cv = 'cal'; // 2026-11-29 실장님: 달력 기본 = 세로형 (들어올 때마다 세로형으로 시작)
 if (S.view === 'designer' || S.view === 'team' || S.view === 'project') { S.view = 'month'; S.cv = 'proj'; }
+if (S.view === 'todo') S.view = 'month';   // 2026-11-29: 예전 투두리스트 화면 → 투두리스트(캘린더+할 일)
 if (S.view === 'home' || S.view === 'tl' || S.view === 'spec') S.view = 'pj';
 if (['pj', 'month', 'todo', 'wl', 'spec', 'qk', 'ct', 'exp', 'mrep'].indexOf(S.view) < 0) S.view = 'start';
 if (STUDY) { S.view = 'start'; } // 2026-11-29 실장님: 공부방은 홈(시계 · 달력)부터
@@ -2799,7 +2800,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm292';
+var APP_VER = '20261129hm294';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -3788,8 +3789,8 @@ var SPACES = [
   // 2026-11-27 실장님: 홈 메뉴 없앰(PLYSH 로고 = 홈), 자주 쓰는 6개를 하위 없는 대메뉴로 맨 위에 (이름 실장님 그대로)
   { k: 'wlm', t: '근태 작성', d: '출퇴근 · 휴가 · 업무 기록', home: 'wl', ic: 'clock', g: [] },
   { k: 'pjm', t: '프로젝트', d: '프로젝트를 열면 일정 · 할 일 · 사양서 · 검수 · 파일명이 한곳에', home: 'pj', ic: 'proj', g: [] },
-  { k: 'calm', t: '캘린더', d: '모든 프로젝트 일정을 가로형 · 세로형 · 리스트로', home: 'cal', ic: 'cal', g: [] },
-  { k: 'tdm', t: '투두리스트', d: '프로젝트별 할 일', home: 'todo', ic: 'todo', g: [] },
+  { k: 'calm', t: '투두리스트', d: '프로젝트 일정과 할 일을 한 화면에 · 세로형 · 가로형 · 리스트', home: 'cal', ic: 'todo', g: [] },   // 2026-11-29 실장님: 할 일이 캘린더로 합쳐져 메뉴 이름 = 투두리스트
+  { k: 'tdm', hid: 1, t: '할 일 (예전)', d: '프로젝트별 할 일', home: 'todo', ic: 'todo', g: [] },   // 2026-11-29 실장님: 대메뉴에서 없앰 (투두리스트 = 캘린더 화면)
   // 2026-11-27 실장님: 도구의 지류 · MD · 디자인을 대메뉴로 (지류도우미 · MD도우미 · 디자인도우미), 공통은 도구에 그대로
   { k: 'ppm', t: '지류도우미', d: '용지 크기 · 사양서 · 검수 · 책등 · 인쇄 디자인 실무', home: 'space:ppm', ic: 'doc', gx: [{ t: '인쇄 디자인 실무', gi: 2, c: '인쇄 데이터' }], g: [{ g: '지류도우미', i: [{ k: 'paper', t: '용지 크기', tool: 1 }, { k: 'doc', t: '사양서 작성', tool: 1 }, { k: 'review', t: '인쇄파일 검수기', s: '인쇄 파일 · 사양서', tool: 1 }, { k: 'spine', t: '책등 계산기', tool: 1 }] }] },
   { k: 'mdm', t: 'MD도우미', d: '작업지시서 양식 · 검수 · 상품 정보 라벨 · MD 디자인 실무', home: 'space:mdm', ic: 'aid', gx: [{ t: 'MD 디자인 실무', gi: 2, c: '상품별 디자인' }], g: [{ g: 'MD도우미', i: [{ k: 'wo', t: '작업지시서 양식', s: '품목별 AI · PDF 양식', tool: 1 }, { k: 'gcheck', t: '작업지시서 검수기', s: '굿즈 작업지시서 검수', tool: 1 }, { k: 'formly', t: '상품 정보 라벨 생성기', s: '후면 표시사항 · 부착 라벨', tool: 1 }, { k: 'mark', t: '분리배출 · 표시 마크', s: '재질 · 국가로 넣을 마크 계산', tool: 1 }, { k: 'pack', t: '포장재 찾기', s: 'OPP 봉투 · 블리스터 · 케이스 · 봉투 · 박스 · 지관통 · 틴케이스 · 지퍼백 규격 · 구매 링크', tool: 1 }] }] },
@@ -3854,6 +3855,7 @@ function spOf() {
 function navGo(k) {
   if (!studyOk(k)) k = 'space:' + SPACES[0].k;
   navClose(); S.ws = null;
+  if (k === 'todo') k = 'cal';   // 2026-11-29 실장님: 예전 투두리스트 → 투두리스트(캘린더+할 일) 화면
   if (TOOL_OLD[k]) k = TOOL_OLD[k]; // 예전 메뉴 키 (전개도 생성기 → 종이연수·칼선)
   if (k === 'ref') { NAV.refHome = 1; NAV.refPart = ''; S.refP = ''; } // 용어사전 메뉴를 누르면 늘 첫 화면(분류 카드)
   if (k.indexOf('refq:') === 0) { NAV.refHome = 0; NAV.refPart = ''; S.refP = ''; NAV.refQ = k.slice(5); k = 'ref'; } // 안내 문서 → 용어사전 검색
@@ -4656,7 +4658,7 @@ function navSync() {
     // 2026-11-27 실장님: 하위 메뉴가 있는 대메뉴는 글자를 눌러도 펴고 접힘 (꺾쇠만이 아니라 줄 전체)
     $$('.ss.tgh', sd).forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); e.preventDefault(); var k = (SPACES.filter(function (sp) { return sp.home === b.dataset.ng; })[0] || {}).k; if (!k) return; if (SOPEN[k]) SOPEN[k] = 0; else SOPEN[k] = 1; soSave(); var y = sd.scrollTop; navSync(); var s2 = $("#nsd"); if (s2) s2.scrollTop = y; }; });
     $$('[data-sst]', sd).forEach(function (c) { c.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); var b = c.parentNode, k = (SPACES.filter(function (sp) { return sp.home === b.dataset.ng; })[0] || {}).k; if (!k) return; if (SOPEN[k]) SOPEN[k] = 0; else SOPEN[k] = 1; soSave(); var y = sd.scrollTop; navSync(); var s2 = $("#nsd"); if (s2) s2.scrollTop = y; }, true); }); $('.sfs', sd).onclick = function () { navPal(); }; SUB.sig = ''; setTimeout(subTick, 0);
-    var T = [['wlm', 'clock', '근태 작성'], ['calm', 'cal', '캘린더'], ['home', 'home', '홈'], ['tdm', 'todo', '투두리스트'], ['all', 'menu', '전체']];   // 2026-11-29 실장님: 홈은 가운데 동그라미   // 2026-11-27 새 대메뉴에 맞춤
+    var T = [['wlm', 'clock', '근태 작성'], ['calm', 'todo', '투두리스트'], ['home', 'home', '홈'], ['pjm', 'proj', '프로젝트'], ['all', 'menu', '전체']];   // 2026-11-29: 투두리스트(캘린더 화면) · 프로젝트   // 2026-11-29 실장님: 홈은 가운데 동그라미   // 2026-11-27 새 대메뉴에 맞춤
     // 2026-11-29 실장님: 공부방 아래 탭은 공부방 대메뉴로 (근태 · 캘린더 · 투두 없음)
     if (STUDY) { var spT = function (k) { var sp = SPACES.filter(function (x) { return x.k === k; })[0]; return [k, sp.ic, sp.t]; }; T = [spT('ppm'), ['find', 'search', '찾기'], ['start', 'home', '홈'], spT('cdm'), ['all', 'menu', '전체']]; } // 2026-11-29 실장님: 공부방 아래 메뉴 = 떠 있는 둥근 막대, 가운데 찾기
     var tb = navEl('ntb', 'nav', function (e) { document.body.appendChild(e); });
@@ -5824,6 +5826,7 @@ function ctdWeek() {
 // 2026-11-27 실장님: PC 오른쪽 할 일 패널은 달력과 위·아래 높이를 맞추고, 넘치면 패널 안에서 스크롤
 // 2026-11-29 실장님: PC에선 '일정 추가'(+ 주말 접기)를 오른쪽 할 일 패널 위로
 function ctdBar() {
+  return;   // 2026-11-29 실장님 정정: 일정 추가 · 주말 접기는 다시 달력 머리 쪽 (할 일 위로 옮기지 않음)
   var m = $('#main.ctdOn'), L = $('#main .ctdL'); if (!m || !L) return;
   var hrt = $('.hm2 > .hrt', L), bar = $('#ctdBar'), pc = innerWidth >= 1280;
   if (pc && !bar && hrt) { bar = document.createElement('div'); bar.id = 'ctdBar'; bar.className = 'hm2 hdt ctdbar'; var sp = document.createElement('span'); sp.className = 'hrt'; bar.appendChild(sp); ['#mFold', '.hwr'].forEach(function (q) { var e = $(q, hrt); if (e) sp.appendChild(e); }); if (sp.children.length) m.appendChild(bar); else bar = null; }
