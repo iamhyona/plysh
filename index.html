@@ -2467,6 +2467,12 @@ html.study header .hr { display:none !important; }
 #nfm .col button.op .cv { transform:rotate(-135deg); margin-top:4px !important; }
 #nfm .col button small { margin-left:auto; font-size:12px; font-weight:600; color:var(--faint); }
 #nfm .col button small + .cv { margin-left:10px !important; }
+/* 2026-11-29 실장님: 선택한 메뉴는 모든 단계(대·중·소)에서 확실히 진하게 — 검은 글자 + 굵게, 안 고른 항목은 회색 보통 굵기 */
+#nsd#nsd .ss.on, #nsd#nsd .sx .si.on, #nsd#nsd .sx .si.tgh.on, #nsd#nsd .sx .s3 button.on, #nsd#nsd .sx .stg button.on, #nsd#nsd .sx .gx button.on, #nsd#nsd .sx .s4.on, #nsd#nsd .sx .s5.on,
+#nfm#nfm .col button.lk.on, #nfm#nfm .s3 button.on, #nfm#nfm .stg button.on, #nfm#nfm .gx button.on, #nfm#nfm .s4.on, #nfm#nfm .s5.on { color:var(--txt) !important; font-weight:800 !important; }
+#nsd#nsd .sx .s3 button.on:before, #nfm#nfm .s3 button.on:before { background:var(--txt) !important; }
+#nsd#nsd .sx .s3 button:not(.on):not(.pt):not(.pt2), #nfm#nfm .s3 button:not(.on):not(.pt):not(.pt2) { font-weight:500 !important; }
+#nsd#nsd .sx .si.tgh:not(.on) { font-weight:500 !important; }
 </style>
 </head>
 <body>
@@ -2784,7 +2790,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm287';
+var APP_VER = '20261129hm288';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -3406,8 +3412,8 @@ var TOOLS = [
   { g: '계산', i: [
     { k: 'paper', t: '용지 크기', s: '규격 용지와 생활 속 인쇄물 크기를 실제 비율로 비교', f: 'tools/paper/' },
     { k: 'spine', t: '책등 계산기', s: '쪽수·종이·제본으로 책등 두께와 표지 펼친 크기', v: 'spine' },
-    { k: 'cut', t: '종이연수·칼선', s: '완성 크기·칼선 형태로 원판 걸이와 필요 전지(연) 수, 전개도 일러스트 파일', f: 'tools/proof/', pv: 'calc' },
-    { k: 'impose', t: '터잡기', s: '대 구성별 앞뒷면 판면, 같은 판에 걸리는 쪽 확인', v: 'impose' },
+    { hid: 1, k: 'cut', t: '종이연수·칼선', s: '완성 크기·칼선 형태로 원판 걸이와 필요 전지(연) 수, 전개도 일러스트 파일', f: 'tools/proof/', pv: 'calc' },
+    { hid: 1, k: 'impose', t: '터잡기', s: '대 구성별 앞뒷면 판면, 같은 판에 걸리는 쪽 확인', v: 'impose' },
     { k: 'unit', t: '단위 환산', s: 'mm · cm · m · in · ft · yd · pt · pc · Q · px 한 번에 바꾸기', f: 'tools/unit/' },
     { k: 'mark', t: '분리배출 · 표시 마크', s: '제품 · 포장 재질과 판매 국가(한국 · 일본)로 넣을 마크 · 위치 · 조합', f: 'tools/mark/' }] },
   { g: '검수', i: [
@@ -3441,13 +3447,13 @@ function openTool(k) {
 function toolBar() {
   var bar = $('#tkBar'), k = toolKey(), on = isToolView(S.view) && S.view !== 'tools';
   bar.classList.toggle('hide', !on); if (!on) return;
-  bar.innerHTML = '<button type="button" data-tk="" class="tkall">전체</button>' + TOOL_LIST.map(function (x) { return '<button type="button" data-tk="' + x.k + '"' + (x.k === k ? ' class="on"' : '') + '>' + esc(TOOL_SHORT[x.k] || x.t) + '</button>'; }).join('');
+  bar.innerHTML = '<button type="button" data-tk="" class="tkall">전체</button>' + TOOL_LIST.filter(function (x) { return !x.hid; }).map(function (x) { return '<button type="button" data-tk="' + x.k + '"' + (x.k === k ? ' class="on"' : '') + '>' + esc(TOOL_SHORT[x.k] || x.t) + '</button>'; }).join('');
   $$('#tkBar button').forEach(function (b) { b.onclick = function () { if (!b.dataset.tk) { S.view = 'tools'; ls.set('d4:view', 'tools'); window.scrollTo(0, 0); render(); } else openTool(b.dataset.tk); }; });
   chipVis(bar);
 }
 function renderTools() {
   $('#main').innerHTML = TOOLS.map(function (gr) {
-    return '<div class="gdg"><h4>' + esc(gr.g) + '</h4><div class="tkl">' + gr.i.map(function (x) {
+    return '<div class="gdg"><h4>' + esc(gr.g) + '</h4><div class="tkl">' + gr.i.filter(function (x) { return !x.hid; }).map(function (x) {
       return '<button class="tkc" type="button" data-tool="' + x.k + '"><b>' + esc(x.t) + (x.nw ? '<em>NEW</em>' : '') + '</b>' + (x.e ? '<small>' + esc(x.e) + '</small>' : '') + '<span>' + esc(x.s) + '</span></button>';
     }).join('') + '</div></div>';
   }).join('');
@@ -3778,7 +3784,7 @@ var SPACES = [
   { k: 'qkm', t: '퀵 배차', d: '카카오 T 퀵 주문 · 거래처 주소와 연락처', home: 'qk', ic: 'truck', g: [] },
   { k: 'expm', t: '지출 결의서 작성', d: '지출결의서 작성 · 목록', home: 'exp', ic: 'won', g: [] },   // 2026-11-27 실장님: 돈 아이콘
   // 2026-11-27 실장님: 도구의 지류 · MD · 디자인을 대메뉴로 (지류도우미 · MD도우미 · 디자인도우미), 공통은 도구에 그대로
-  { k: 'ppm', t: '지류도우미', d: '용지 크기 · 사양서 · 검수 · 책등 · 종이연수 · 칼선 · 터잡기 · 인쇄 디자인 실무', home: 'space:ppm', ic: 'doc', gx: [{ t: '인쇄 디자인 실무', gi: 2, c: '인쇄 데이터' }], g: [{ g: '지류도우미', i: [{ k: 'paper', t: '용지 크기', tool: 1 }, { k: 'doc', t: '사양서 작성', tool: 1 }, { k: 'review', t: '인쇄파일 검수기', s: '인쇄 파일 · 사양서', tool: 1 }, { k: 'spine', t: '책등 계산기', tool: 1 }, { k: 'cut', t: '종이연수·칼선', tool: 1 }, { k: 'impose', t: '터잡기', tool: 1 }] }] },
+  { k: 'ppm', t: '지류도우미', d: '용지 크기 · 사양서 · 검수 · 책등 · 인쇄 디자인 실무', home: 'space:ppm', ic: 'doc', gx: [{ t: '인쇄 디자인 실무', gi: 2, c: '인쇄 데이터' }], g: [{ g: '지류도우미', i: [{ k: 'paper', t: '용지 크기', tool: 1 }, { k: 'doc', t: '사양서 작성', tool: 1 }, { k: 'review', t: '인쇄파일 검수기', s: '인쇄 파일 · 사양서', tool: 1 }, { k: 'spine', t: '책등 계산기', tool: 1 }] }] },
   { k: 'mdm', t: 'MD도우미', d: '작업지시서 양식 · 검수 · 상품 정보 라벨 · MD 디자인 실무', home: 'space:mdm', ic: 'aid', gx: [{ t: 'MD 디자인 실무', gi: 2, c: '상품별 디자인' }], g: [{ g: 'MD도우미', i: [{ k: 'wo', t: '작업지시서 양식', s: '품목별 AI · PDF 양식', tool: 1 }, { k: 'gcheck', t: '작업지시서 검수기', s: '굿즈 작업지시서 검수', tool: 1 }, { k: 'formly', t: '상품 정보 라벨 생성기', s: '후면 표시사항 · 부착 라벨', tool: 1 }, { k: 'mark', t: '분리배출 · 표시 마크', s: '재질 · 국가로 넣을 마크 계산', tool: 1 }, { k: 'pack', t: '포장재 찾기', s: 'OPP 봉투 · 블리스터 · 케이스 · 봉투 · 박스 · 지관통 · 틴케이스 · 지퍼백 규격 · 구매 링크', tool: 1 }] }] },
   { k: 'dsm', t: '디자인도우미', d: '로고 · 폰트 찾기 · 단위 환산 · 팬톤 · 프로그램 기본 셋팅 · 코드 · 마크 · 기타', home: 'space:dsm', ic: 'pen', gx: [{ t: '프로그램 기본 셋팅', gi: 1 }, { t: '코드 · 마크', gi: 2, c: '코드 · 마크' }, { t: '기타', gi: 2, c: '촬영 · 사진' }], g: [{ g: '디자인도우미', i: [{ k: 'logo', t: '로고', tool: 1 }, { k: 'fonts', t: '폰트 찾기', tool: 1 }, { k: 'unit', t: '단위 환산', tool: 1 }, { k: 'pt', t: '팬톤', tool: 1 }] }] },
   // 2026-11-27 실장님: 도구(공통) 없앰 → 폴더·파일명 생성기를 하위 없는 대메뉴로
@@ -3897,7 +3903,7 @@ function wsBar() {
     (nx ? '다음 · ' + esc(nx.t) + ' ' + dot(nx.d) + ' <em>' + (dd === 0 ? '오늘' : 'D-' + dd) + '</em>' : '남은 일정 없음') + ' · 일정 ' + E.length + '건</small></div>' +
     '<div class="wl">' + (w.url ? '<a href="' + esc(w.url) + '" target="_blank" rel="noopener">' + navIc('sheet') + '<span>일정 시트</span></a>' : '') + '<a href="https://drive.google.com/drive/folders/11nRHl1v00YxiSLaQyQy07cUN8hq8rbY8" target="_blank" rel="noopener">' + navIc('proj') + '<span>폴더</span></a></div></div>' +
     '<div class="wtab">' + T.map(function (t) { return '<button type="button" data-wt="' + t[0] + '" class="' + ((t[0] === 'spine' ? 'calc' : t[0]) === tab ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div>' +
-    (tab === 'calc' ? '<div class="wcalc">' + [['spine', '책등'], ['cut', '종이연수·칼선'], ['impose', '터잡기']].map(function (x) { return '<button type="button" data-wt="' + x[0] + '" class="' + (c === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' : '');
+    (false ? '<div class="wcalc">' + [].map(function (x) { return '<button type="button" data-wt="' + x[0] + '" class="' + (c === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' : '');
 }
 function renderWs() {
   var w = S.ws; if (!w) { S.view = 'pj'; return renderPj(); }
@@ -4494,7 +4500,7 @@ setInterval(subTick, 500);
 function fullMenu() {
   var f = navEl('nfm', 'div', function (e) { document.body.appendChild(e); }), cur = navCur();
   f.innerHTML = '<div class="top"><b>' + APPN + '</b><button type="button" class="fq">' + navIc('search') + (STUDY ? '도구 · 문서 · 용어 찾기' : '프로젝트 · 도구 · 연락처 찾기') + '</button><button type="button" class="nx" aria-label="닫기" style="width:40px;height:40px;border:0;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center">' + navIc('x') + '</button></div>' +
-    '<div class="cols">' + spVis().map(function (sp) { return '<div class="col' + (sp.g.length ? '' : ' c1') + '"><b data-ng="' + sp.home + '">' + esc(sp.t) + '</b>' + (sp.k === 'tool' && sp.g.length > 1 ? tgHtml(sp, 'lk') : sp.k === 'gloss' ? glHtml(sp, 'lk') : sp.g.map(function (g) { return (sp.g.length > 1 ? '<i class="fsg">' + esc(g.g) + '</i>' : '') + g.i.map(function (x) { var hs = (/^(ref:|gl:)/.test(x.k) && !/^ref:명칭 (MD 공통 용어|책 구조)$/.test(x.k)) || /^ui-/.test(x.k); return '<button type="button" class="lk' + (hs ? ' tgh' + (x.k === cur ? ' op' : '') : '') + (x.k === cur ? ' on' : '') + '" data-ng="' + x.k + '">' + (hs ? '<span class="cv" style="order:2"></span>' : '') + esc(x.t) + '</button>'; }).join(''); }).join('')) + gxHtml(sp) + '</div>'; }).join('') + '</div>';
+    '<div class="cols">' + spVis().map(function (sp) { return '<div class="col' + (sp.g.length ? '' : ' c1') + '"><b data-ng="' + sp.home + '">' + esc(sp.t) + '</b>' + (sp.k === 'tool' && sp.g.length > 1 ? tgHtml(sp, 'lk') : sp.k === 'gloss' ? glHtml(sp, 'lk') : sp.g.map(function (g) { return (sp.g.length > 1 ? '<i class="fsg">' + esc(g.g) + '</i>' : '') + g.i.map(function (x) { var hs = (/^(ref:|gl:)/.test(x.k) && !/^ref:명칭 (MD 공통 용어|책 구조)$/.test(x.k)) || /^ui-/.test(x.k) || x.k === 'pack' || x.k === 'wo';   /* 2026-11-29 실장님: 포장재 찾기 · 작업지시서 양식도 소메뉴 꺾쇠로 펴고 접기 */ return '<button type="button" class="lk' + (hs ? ' tgh' + (x.k === cur ? ' op' : '') : '') + (x.k === cur ? ' on' : '') + '" data-ng="' + x.k + '">' + (hs ? '<span class="cv" style="order:2"></span>' : '') + esc(x.t) + '</button>'; }).join(''); }).join('')) + gxHtml(sp) + '</div>'; }).join('') + '</div>';
   // 2026-11-29 실장님: 모바일 전체 메뉴도 PC처럼 대메뉴는 접힌 채 (지금 보는 메뉴만 펼침), 눌러서 펴고 접기
   var csk = S.view === 'start' ? '' : spOf();
   $$('.cols > .col', f).forEach(function (c) {
@@ -4558,7 +4564,7 @@ function sideHtml() {
       h += '<div class="sx">';
       if (sp.k === 'proj') {
         h += [['pj', '목록'], ['cal', '달력'], ['todo', '할 일']].map(function (x) { return '<button type="button" class="si' + (cur === x[0] && !inWs() ? ' on' : '') + '" data-ng="' + x[0] + '">' + x[1] + '</button>'; }).join('');
-      } else if (sp.k === 'tool' && sp.g.length > 1) h += tgHtml(sp, 'si'); else if (sp.k === 'gloss') h += glHtml(sp, 'si'); else sp.g.forEach(function (g) { if (sp.g.length > 1) h += '<div class="sg">' + esc(g.g) + '</div>'; h += g.i.map(function (x) { var on = x.k === cur && !inWs(), hs = (/^(ref:|gl:)/.test(x.k) && !/^ref:명칭 (MD 공통 용어|책 구조)$/.test(x.k)) || /^ui-/.test(x.k); return '<button type="button" class="si' + (hs ? ' tgh' + (on && !(window.SUB || {}).shut ? ' op' : '') : '') + (on ? ' on' : '') + '" data-ng="' + x.k + '">' + esc(x.t) + (hs ? '<span class="cv"></span>' : '') + '</button>'; }).join(''); });
+      } else if (sp.k === 'tool' && sp.g.length > 1) h += tgHtml(sp, 'si'); else if (sp.k === 'gloss') h += glHtml(sp, 'si'); else sp.g.forEach(function (g) { if (sp.g.length > 1) h += '<div class="sg">' + esc(g.g) + '</div>'; h += g.i.map(function (x) { var on = x.k === cur && !inWs(), hs = (/^(ref:|gl:)/.test(x.k) && !/^ref:명칭 (MD 공통 용어|책 구조)$/.test(x.k)) || /^ui-/.test(x.k) || x.k === 'pack' || x.k === 'wo';   /* 2026-11-29 실장님: 포장재 찾기 · 작업지시서 양식도 소메뉴 꺾쇠로 펴고 접기 */ return '<button type="button" class="si' + (hs ? ' tgh' + (on && !(window.SUB || {}).shut ? ' op' : '') : '') + (on ? ' on' : '') + '" data-ng="' + x.k + '">' + esc(x.t) + (hs ? '<span class="cv"></span>' : '') + '</button>'; }).join(''); });
       h += gxHtml(sp);
       return h + '</div>';
     }).join('');
