@@ -2958,7 +2958,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm382';
+var APP_VER = '20261129hm383';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -5233,6 +5233,8 @@ function crSrTick() {   // 2026-11-29 실장님: 휴대폰 맨 위 오른쪽 = [
   var sh = document.getElementById('crShB'), f = crShF(), ok = false; try { ok = !!(f && f.contentWindow && f.contentWindow.hnSheet); } catch (e) {}
   if (mob) { if (sh && sh.parentNode !== g) g.appendChild(sh); if (dv && dv.parentNode !== g) g.appendChild(dv); if (b.parentNode !== g) g.appendChild(b); }
   else if (sh && sh.parentNode === g && nfs) hd.insertBefore(sh, nfs.nextSibling);
+  var VS = { crwx: '1ZnjzezoO0GHF3r_YqFPodE2XR-e-FFnmFkc5jU-adt8', crloc: '1RpKaPIz1z-XlaF673eOfdSoSrOERZHhsxTBbzqn3078' }[S.view];   // 2026-11-29 실장님: 메뉴마다 그 메뉴의 시트로 (날씨 기록 · 동선 기록), 없으면 폴더
+  if (dv && d0) { var want = VS ? 'https://docs.google.com/spreadsheets/d/' + VS + '/edit' : d0.href; if (dv.href !== want) { dv.href = want; dv.innerHTML = VS ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 9v12"/></svg>' : d0.innerHTML; dv.setAttribute('aria-label', VS ? '이 메뉴의 구글 시트 열기' : '이 메뉴의 폴더 열기'); } }
   if (dv) dv.style.display = mob && !ok ? '' : 'none'; b.style.display = mob ? '' : 'none'; g.style.display = mob ? '' : 'none';
   if (!$('#npl.open')) document.documentElement.classList.remove('crsr');
 }
