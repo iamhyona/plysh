@@ -2490,6 +2490,12 @@ button:focus, button:focus-visible, a:focus-visible { outline:none !important; }
 html.shdk, html.shdk body { background:#0f1217 !important; } html.shdk header, html.shdk #brand { background:transparent !important; color:#f2f4f6 !important; }
 /* 2026-11-29 코발트룸: 홈 아래 오늘 카드 · 링크 모음 (공부방 홈 카드와 같은 모양) */
 .crw { grid-column:1 / -1; display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:16px; }
+/* 2026-11-29 실장님: 홈 인포그래픽 — 12칸 격자 (PC: 숫자 4칸 · 그래프 8+4 · 카드 4+4+4) */
+.crw { grid-template-columns:repeat(12, minmax(0,1fr)) !important; }
+.crw > .crk { grid-column:span 3 !important; } .crw > .crb { grid-column:span 12 !important; }
+@media (min-width:761px) { .crw > .crb.h { grid-column:span 4 !important; } .crw > .crb.h2 { grid-column:span 8 !important; } }
+@media (max-width:1180px) and (min-width:761px) { .crw > .crk { grid-column:span 6 !important; } .crw > .crb.h { grid-column:span 6 !important; } .crw > .crb.h2 { grid-column:span 12 !important; } }
+@media (max-width:760px) { .crw > .crk { grid-column:span 6 !important; } .crw .crk b { font-size:20px; } }
 .crw .crk { background:#fff; border-radius:20px; padding:20px 22px; display:flex; flex-direction:column; gap:4px; }
 .crw .crk span { font-size:13px; color:var(--sub); font-weight:600; } .crw .crk b { font-size:24px; font-weight:800; letter-spacing:-.02em; } .crw .crk em { font-style:normal; font-size:12px; color:var(--mute); }
 .crw .crk.ex b { color:var(--red); } .crw .crk.in b { color:var(--acc); }
@@ -2947,7 +2953,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm356';
+var APP_VER = '20261129hm357';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4356,30 +4362,99 @@ function crDayBox() {
   return '<div class="sdbw"><div class="sdbd" data-sdx></div><div class="sdb"><i class="sdg"></i><div class="sdh"><span>' + dot(ds) + '<small class="sdw2">' + '일월화수목금토'.charAt(p.getDay()) + '</small></span><button type="button" class="sdx" data-sdx aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
     '<h5>일정</h5>' + ev + '<h5>날씨</h5>' + wx + '<h5>동선</h5>' + lo + '</div></div>';
 }
+// 2026-11-29 실장님: 코발트룸 홈 달력을 플리쉬 홈처럼 자세하게 — 이번 달은 첫 줄 = 지난주, 둘째 줄 = 이번 주 (5주), 칸마다 일정 제목
+var CR_SC = { team: '#3182f6', pitch: '#f59e0b', me: '#22c55e' };
+function crBigCal(ym) {
+  var Y = +ym.slice(0, 4), M = +ym.slice(5, 7), cur = ym === TODAY.slice(0, 7), first = ym + '-01', last = F(new Date(Y, M, 0));
+  var st = cur ? addD(sunOf(TODAY), -7) : sunOf(first), en = cur ? addD(st, 34) : addD(sunOf(last), 6);
+  var h = '<div class="cbc"><div class="cbw">' + ['일', '월', '화', '수', '목', '금', '토'].map(function (w, i) { return '<em class="' + (i === 0 || i === 6 ? 're' : '') + '">' + w + '</em>'; }).join('') + '</div><div class="cbg">';
+  for (var d = st; d <= en; d = addD(d, 1)) {
+    var w = P(d).getDay(), hl = hol(d), L = crDayEv(d), mo = d.slice(0, 7) !== ym && !cur;
+    h += '<button type="button" data-shd="' + d + '" class="cbd' + (w === 0 || w === 6 || hl ? ' re' : '') + (d === TODAY ? ' td' : '') + (d < TODAY ? ' pa' : '') + (mo ? ' out' : '') + (S.shd === d ? ' sel' : '') + '"><span class="cbn"><b>' + (+d.slice(8) === 1 ? (+d.slice(5, 7)) + '.1' : +d.slice(8)) + '</b>' + (hl ? '<small>' + esc(hl) + '</small>' : '') + '</span>' +
+      L.slice(0, 4).map(function (e) { return '<i class="cbe" style="--c:' + (CR_SC[e.src] || '#8b95a1') + '">' + (e.t ? '<u>' + esc(e.t) + '</u>' : '') + esc(e.title) + '</i>'; }).join('') + (L.length > 4 ? '<i class="cbm">+' + (L.length - 4) + '</i>' : '') + '</button>';
+  }
+  return h + '</div></div>';
+}
+(function () { if (!CR) return; var st = document.createElement('style'); st.textContent =
+  '.cbc{margin-top:4px}.cbw,.cbg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.cbw em{font-style:normal;font-size:12px;font-weight:700;color:#8b95a1;padding:0 6px 6px}.cbw em.re{color:#ff6b75}' +
+  '.cbd{border:0;border-top:1px solid rgba(255,255,255,.07);background:none;min-height:92px;padding:6px 4px 6px;display:flex;flex-direction:column;align-items:stretch;gap:3px;text-align:left;font:inherit;cursor:pointer;min-width:0;color:#e5e8eb}' +
+  '.cbd.pa{opacity:.55}.cbd.out{opacity:.3}.cbd.sel{background:rgba(255,255,255,.04)}.cbn{display:flex;align-items:center;gap:4px;min-width:0;padding:0 2px 2px}.cbn b{font-size:13px;font-weight:700;min-width:24px;height:24px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;padding:0 4px}' +
+  '.cbd.re .cbn b{color:#ff6b75}.cbd.td .cbn b{background:#f04452;color:#fff}.cbn small{font-size:10px;color:#ff6b75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+  '.cbe{font-style:normal;display:block;font-size:11.5px;font-weight:600;line-height:20px;height:20px;padding:0 6px;border-radius:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f2f4f6;background:color-mix(in srgb,var(--c) 26%,transparent)}' +
+  '.cbe u{text-decoration:none;opacity:.75;margin-right:4px;font-variant-numeric:tabular-nums}.cbm{font-style:normal;font-size:11px;color:#8b95a1;padding-left:6px}' +
+  '@media (max-width:760px){.cbd{min-height:64px;padding:4px 1px}.cbe{font-size:10px;padding:0 3px;height:16px;line-height:16px}.cbe u{display:none}.cbn b{font-size:12px;min-width:20px;height:20px}}' +
+  /* 인포그래픽 카드 */
+  '.crw .crk .dl{font-size:12px;font-weight:700}.crw .crk .dl.up{color:#ff6b75}.crw .crk .dl.dn{color:#4dabf7}.crw .crk .kb{height:6px;border-radius:3px;background:rgba(255,255,255,.08);margin-top:8px;overflow:hidden}.crw .crk .kb i{display:block;height:100%;border-radius:3px;background:currentColor;opacity:.8}' +
+  '.crg{display:block;width:100%;height:auto;color:#e5e8eb}.crlg{display:flex;gap:14px;font-size:12px;color:#8b95a1;margin-top:6px}.crlg span{display:inline-flex;align-items:center;gap:6px}.crlg span::before{content:"";width:14px;height:3px;border-radius:2px;background:var(--c)}' +
+  '.crhb{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 10px;align-items:center;font-size:13px}.crhb .n{color:#b0b8c1;white-space:nowrap}.crhb .b{height:8px;border-radius:4px;background:rgba(255,255,255,.06);overflow:hidden}.crhb .b i{display:block;height:100%;border-radius:4px;background:#8b95a1}.crhb .v{font-weight:700;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}' +
+  '.crst{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:2px;margin:6px 0 10px}.crst i{display:block;height:100%}.crsl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.crsl div{display:flex;flex-direction:column;gap:2px}.crsl small{font-size:12px;color:#8b95a1}.crsl b{font-size:15px}' +
+  '.crring{display:flex;align-items:center;gap:16px}.crring svg{width:96px;height:96px;flex:none}.crring .t{display:flex;flex-direction:column;gap:2px}.crring .t b{font-size:22px}.crring .t small{color:#8b95a1;font-size:12px}' +
+  '.crup{display:flex;flex-direction:column}.crup .r{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid rgba(255,255,255,.06)}.crup .r:first-child{border-top:0}.crup .d{font-weight:700;font-variant-numeric:tabular-nums}.crup .d small{display:block;font-size:11px;color:#8b95a1;font-weight:600}.crup .x small{display:block;color:#8b95a1;font-size:12px}.crup .dd{font-size:12px;font-weight:700;color:#b0b8c1;background:rgba(255,255,255,.06);border-radius:999px;padding:3px 9px}';
+  st.__crt = st.textContent; document.head.appendChild(st); try { st.sheet.__crd = 1; } catch (e) {} })();
 function crToday() {
-  var D = crJ('memo:data') || {}, now = new Date(), m = now.getMonth() + 1, Y = now.getFullYear();
-  var sv = function (r) { return r.type === '취소' ? -r.amt : r.amt; };
-  var spent = [], todayE = 0, monE = 0, monI = 0, any = false;
+  // 2026-11-29 실장님: 홈 정보는 인포그래픽으로 — 숫자 + 지난달 대비 + 막대 · 선 그래프
+  var D = crJ('memo:data') || {}, now = new Date(), m = now.getMonth() + 1, Y = now.getFullYear(), pm = m === 1 ? 12 : m - 1, pY = m === 1 ? Y - 1 : Y, dN = now.getDate();
+  var sv = function (r) { return r.type === '취소' ? -r.amt : r.amt; }, isE = function (r) { return r.type !== '수입' && r.type !== '이동'; };
+  var yr = function (b, y) { var d = crJ('money:yr:' + b + y); return d && d.rows || []; };
+  var spent = [], todayE = 0, any = false, bookE = {}, cat = {}, dayE = {}, dayP = {}, monE = 0, monI = 0, pE = 0, pI = 0, pToDay = 0;
   Object.keys(CR_BOOK).forEach(function (b) {
-    var d = crJ('money:yr:' + b + Y), rows = d && d.rows || []; if (rows.length) any = true;
+    var rows = yr(b, Y); if (rows.length) any = true; bookE[b] = 0;
     rows.forEach(function (r) {
-      if (r.date === TODAY && r.type !== '수입') { todayE += sv(r); spent.push([b, r]); }
-      if (b === 'hyuna' && r.m === m) { if (r.type === '수입') monI += r.amt; else monE += sv(r); }
+      if (r.date === TODAY && isE(r)) { todayE += sv(r); spent.push([b, r]); }
+      if (r.m === m && isE(r)) bookE[b] += sv(r);
+      if (b !== 'hyuna') return;
+      if (r.m === m) { if (r.type === '수입') monI += r.amt; else if (isE(r)) { monE += sv(r); cat[r.cat || '기타'] = (cat[r.cat || '기타'] || 0) + sv(r); var dd = +r.date.slice(8, 10); dayE[dd] = (dayE[dd] || 0) + sv(r); } }
     });
   });
+  (pY === Y ? yr('hyuna', Y) : yr('hyuna', pY)).forEach(function (r) { if (r.m !== pm) return; if (r.type === '수입') pI += r.amt; else if (isE(r)) { pE += sv(r); var dd = +r.date.slice(8, 10); dayP[dd] = (dayP[dd] || 0) + sv(r); if (dd <= dN) pToDay += sv(r); } });
   spent.sort(function (a, b) { return String(b[1].time || '').localeCompare(String(a[1].time || '')); });
-  var food = (D.photos || []).filter(function (p) { return p.d === TODAY && CR_FOOD.indexOf(p.cat) >= 0; });
-  var kcal = food.reduce(function (s, p) { return s + crKcal(p.memo); }, 0);
-  var todos = (D.todos || []).filter(function (t) { return !t.done && t.kind !== '메모' && t.due && t.due <= TODAY; }).sort(function (a, b) { return a.due < b.due ? -1 : 1; });
-  var memos = (D.memos || []).slice(0, 4);
-  var box = function (cls, t, go, gt, body) { return '<div class="crb ' + cls + '"><div class="crbt">' + t + '<button type="button" data-ng="' + go + '">' + gt + '</button></div>' + body + '</div>'; };
+  var pct = function (a, b) { if (!b) return ''; var p = Math.round((a - b) / b * 100); return '<span class="dl ' + (p > 0 ? 'up' : 'dn') + '">지난달 같은 날보다 ' + (p > 0 ? '▲ ' : '▼ ') + Math.abs(p) + '%</span>'; };
+  var pct2 = function (a, b) { if (!b) return ''; var p = Math.round((a - b) / b * 100); return '<span class="dl ' + (p > 0 ? 'up' : 'dn') + '">지난달보다 ' + (p > 0 ? '▲ ' : '▼ ') + Math.abs(p) + '%</span>'; };
+  var box = function (cls, t, go, gt, body) { return '<div class="crb ' + cls + '"><div class="crbt">' + t + (go ? '<button type="button" data-ng="' + go + '">' + gt + '</button>' : '') + '</div>' + body + '</div>'; };
   var h = '<div class="crw">' +
-    '<div class="crk ex"><span>오늘 쓴 돈</span><b>' + crWon(todayE) + '</b><em>세 가계부 합계</em></div>' +
-    '<div class="crk ex"><span>' + m + '월 지출</span><b>' + crWon(monE) + '</b><em>개인</em></div>' +
-    '<div class="crk in"><span>' + m + '월 수입</span><b>' + crWon(monI) + '</b><em>개인</em></div>';
+    '<div class="crk ex"><span>오늘 쓴 돈</span><b>' + crWon(todayE) + '</b><em>개인 · 공용 · 핏치 합계 · ' + spent.length + '건</em></div>' +
+    '<div class="crk ex"><span>' + m + '월 지출 · 개인</span><b>' + crWon(monE) + '</b><em>' + (pct(monE, pToDay) || '지난달 기록 없음') + '</em><div class="kb" style="color:#f04452"><i style="width:' + (pE ? Math.min(100, monE / pE * 100) : 0) + '%"></i></div><em>지난달 전체 ' + crWon(pE) + '</em></div>' +
+    '<div class="crk in"><span>' + m + '월 수입 · 개인</span><b>' + crWon(monI) + '</b><em>' + (pct2(monI, pI) || '지난달 기록 없음') + '</em><div class="kb" style="color:#3182f6"><i style="width:' + (pI ? Math.min(100, monI / pI * 100) : 0) + '%"></i></div><em>지난달 전체 ' + crWon(pI) + '</em></div>' +
+    '<div class="crk"><span>' + m + '월 남은 돈</span><b style="color:' + (monI - monE >= 0 ? '#3182f6' : '#f04452') + '">' + (monI - monE < 0 ? '−' : '') + crWon(Math.abs(monI - monE)) + '</b><em>수입 − 지출 (개인)</em><div class="kb" style="color:#8b95a1"><i style="width:' + (monI ? Math.max(0, Math.min(100, (monI - monE) / monI * 100)) : 0) + '%"></i></div><em>수입의 ' + (monI ? Math.round((monI - monE) / monI * 100) : 0) + '% 남음</em></div>';
+  // 지출 흐름: 이번 달 누적(선) vs 지난달 누적(점선) + 날마다 막대
+  var dim = new Date(Y, m, 0).getDate(), W = 640, H = 190, L = 8, R = 8, T = 14, B = 22, cu = [], cp = [], a = 0, b2 = 0, mxD = 1;
+  for (var d = 1; d <= dim; d++) { a += dayE[d] || 0; b2 += dayP[d] || 0; cu.push(d <= dN ? a : null); cp.push(b2); mxD = Math.max(mxD, dayE[d] || 0); }
+  var mx = Math.max(a, b2, 1), px = function (i) { return L + (W - L - R) * i / (dim - 1); }, py = function (v) { return T + (H - T - B) * (1 - v / mx); };
+  var g = [0, .5, 1].map(function (f) { var y = T + (H - T - B) * f; return '<line x1="0" x2="' + W + '" y1="' + y + '" y2="' + y + '" stroke="currentColor" stroke-opacity=".07"/>'; }).join('');
+  for (var k = 1; k <= dim; k++) { var v = dayE[k] || 0; if (v > 0 && k <= dN) { var bh = (H - T - B) * .45 * v / mxD; g += '<rect x="' + (px(k - 1) - 4) + '" y="' + (H - B - bh) + '" width="8" height="' + bh + '" rx="2" fill="currentColor" fill-opacity=".14"/>'; } }
+  g += '<path d="' + cp.map(function (v, i) { return (i ? 'L' : 'M') + px(i).toFixed(1) + ' ' + py(v).toFixed(1); }).join('') + '" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="2" stroke-dasharray="4 4"/>';
+  g += '<path d="' + cu.filter(function (v) { return v != null; }).map(function (v, i) { return (i ? 'L' : 'M') + px(i).toFixed(1) + ' ' + py(v).toFixed(1); }).join('') + '" fill="none" stroke="#f04452" stroke-width="2.6" stroke-linejoin="round"/>';
+  g += '<circle cx="' + px(dN - 1) + '" cy="' + py(a) + '" r="4.5" fill="#f04452"/><text x="' + Math.min(px(dN - 1), W - 90) + '" y="' + (py(a) - 10) + '" font-size="12" font-weight="700" fill="currentColor">' + crWon(a) + '원</text>';
+  [1, 10, 20, dim].forEach(function (x) { g += '<text x="' + Math.min(Math.max(px(x - 1), 8), W - 20) + '" y="' + (H - 4) + '" font-size="11" fill="currentColor" fill-opacity=".5" text-anchor="middle">' + m + '/' + x + '</text>'; });
+  h += box('h2 cfl', m + '월 지출 흐름 · 개인', 'cr-hyuna', '가계부', '<svg class="crg" viewBox="0 0 ' + W + ' ' + H + '">' + g + '</svg><div class="crlg"><span style="--c:#f04452">이번 달 누적</span><span style="--c:rgba(255,255,255,.4)">지난달 누적</span><span style="--c:rgba(255,255,255,.18)">날마다 쓴 돈</span></div>');
+  var CK = Object.keys(cat).sort(function (x, y) { return cat[y] - cat[x]; }).slice(0, 6), cmx = CK.length ? cat[CK[0]] : 1;
+  h += box('h ccat', '많이 쓴 곳 · ' + m + '월', 'cr-hyuna', '분석', CK.length ? '<div class="crhb">' + CK.map(function (c) { return '<span class="n">' + esc(c) + '</span><span class="b"><i style="width:' + (cat[c] / cmx * 100) + '%"></i></span><span class="v">' + crWon(cat[c]) + '</span>'; }).join('') + '</div>' : '<div class="cre">' + (any ? '이번 달 지출이 없어요' : '가계부를 한 번 열면 여기에 보여요') + '</div>');
+  var BT = Object.keys(bookE).reduce(function (x, k) { return x + Math.max(0, bookE[k]); }, 0), BC = { hyuna: '#f04452', share: '#f59e0b', pitch: '#8b95a1' };
+  h += box('h cbk', m + '월 가계부별 지출', 'cr-hyuna', '가계부', '<div class="crst">' + Object.keys(bookE).map(function (k) { return BT && bookE[k] > 0 ? '<i style="width:' + (bookE[k] / BT * 100) + '%;background:' + BC[k] + '"></i>' : ''; }).join('') + '</div><div class="crsl">' + Object.keys(bookE).map(function (k) { return '<div><small>' + CR_BOOK[k] + ' · ' + (BT ? Math.round(Math.max(0, bookE[k]) / BT * 100) : 0) + '%</small><b>' + crWon(bookE[k]) + '</b></div>'; }).join('') + '</div><div class="cre" style="margin-top:10px">합계 ' + crWon(BT) + '원</div>');
+  // 병원 예약 (D-day)
+  var up = (D.visits || []).filter(function (v) { return v.d >= TODAY && /예약/.test(v.kind || '') || (v.d > TODAY); }).sort(function (x, y) { return x.d < y.d ? -1 : 1; }).slice(0, 5);
+  var dd = function (d) { var n = Math.round((P(d) - P(TODAY)) / 864e5); return n === 0 ? '오늘' : 'D-' + n; };
+  h += box('h cup', '다가오는 병원', 'cr-hos-cal', '병원 일정', up.length ? '<div class="crup">' + up.map(function (v) { return '<div class="r"><span class="d">' + (+v.d.slice(5, 7)) + '.' + (+v.d.slice(8, 10)) + '<small>' + '일월화수목금토'.charAt(P(v.d).getDay()) + '요일</small></span><span class="x">' + esc(v.dept || v.hosp || '병원') + '<small>' + esc([String(v.hosp || '').replace('병원', '') + (v.hosp ? '' : ''), String(v.note || '').split(' · ').slice(0, 2).join(' · ')].filter(String).join(' · ')) + '</small></span><span class="dd">' + dd(v.d) + '</span></div>'; }).join('') + '</div>' : '<div class="cre">다가오는 예약이 없어요</div>');
+  // 인바디: 최근 값 + 체중 추이
+  var BD = (D.body || []).filter(function (x) { return x.w; }).sort(function (x, y) { return x.d < y.d ? -1 : 1; }), bl = BD[BD.length - 1], bp = BD[BD.length - 2];
+  var spark = function (L2, key, col) { var vs = L2.map(function (x) { return +x[key]; }).filter(function (x) { return !isNaN(x); }); if (vs.length < 2) return ''; var mn = Math.min.apply(null, vs), mx2 = Math.max.apply(null, vs), r = mx2 - mn || 1, w = 300, hh = 56;
+    return '<svg class="crg" viewBox="0 0 ' + w + ' ' + hh + '"><path d="' + vs.map(function (v, i) { return (i ? 'L' : 'M') + (4 + (w - 8) * i / (vs.length - 1)).toFixed(1) + ' ' + (6 + (hh - 12) * (1 - (v - mn) / r)).toFixed(1); }).join('') + '" fill="none" stroke="' + col + '" stroke-width="2.2" stroke-linejoin="round"/><circle cx="' + (w - 4) + '" cy="' + (6 + (hh - 12) * (1 - (vs[vs.length - 1] - mn) / r)) + '" r="3.5" fill="' + col + '"/></svg>'; };
+  var dv = function (k, u) { if (!bp || bl[k] == null || bp[k] == null) return ''; var x = Math.round((bl[k] - bp[k]) * 10) / 10; return '<small style="color:#8b95a1"> ' + (x > 0 ? '+' : '') + x + u + '</small>'; };
+  h += box('h cbd2', '인바디', 'cr-body', '인바디', bl ? '<div class="crsl"><div><small>체중</small><b>' + bl.w + 'kg' + dv('w', '') + '</b></div><div><small>골격근</small><b>' + (bl.smm || '-') + 'kg' + dv('smm', '') + '</b></div><div><small>체지방률</small><b>' + (bl.pbf || '-') + '%' + dv('pbf', '') + '</b></div></div>' + spark(BD.slice(-12), 'w', '#3182f6') + '<div class="cre">최근 ' + Math.min(12, BD.length) + '회 체중 · 마지막 ' + dot(bl.d) + '</div>' : '<div class="cre">인바디 기록이 없어요</div>');
+  // 최근 검사에서 참고치 밖 수치
+  var LB = D.labs || [], ld = LB.reduce(function (x, l) { return l.d > x ? l.d : x; }, ''), bad = LB.filter(function (l) { return l.d === ld && l.flag; });
+  h += box('h clb', '최근 검사 · 참고치 밖', 'cr-hos-lab', '검사기록', bad.length ? '<div class="cre" style="margin-bottom:8px">' + dot(ld) + ' · ' + LB.filter(function (l) { return l.d === ld; }).length + '개 중 ' + bad.length + '개</div><div class="crhb">' + bad.slice(0, 6).map(function (l) { return '<span class="n">' + esc(String(l.item).slice(0, 18)) + '</span><span class="b" style="background:none"></span><span class="v" style="color:' + (l.flag === 'H' ? '#ff6b75' : '#4dabf7') + '">' + esc(l.val) + ' ' + (l.flag === 'H' ? '▲' : '▼') + '</span>'; }).join('') + '</div>' : '<div class="cre">' + (ld ? dot(ld) + ' 검사는 모두 참고치 안이에요' : '검사 기록이 없어요') + '</div>');
+  // 이번 주 운동 (분)
+  var wk7 = [6, 5, 4, 3, 2, 1, 0].map(function (n) { return addD(TODAY, -n); }), wm = {}; (D.workouts || []).forEach(function (x) { if (wk7.indexOf(x.d) >= 0) wm[x.d] = (wm[x.d] || 0) + (+x.dur || 0); });
+  var wmx = Math.max.apply(null, wk7.map(function (d) { return wm[d] || 0; }).concat([30])), wsum = wk7.reduce(function (x, d) { return x + (wm[d] || 0); }, 0);
+  h += box('h cwo', '최근 7일 운동', 'cr-workout', '운동', '<div class="cre" style="margin-bottom:6px">합계 ' + Math.round(wsum) + '분</div><svg class="crg" viewBox="0 0 300 110">' + wk7.map(function (d, i) { var v = wm[d] || 0, bh = 70 * v / wmx, x = 10 + i * 41; return '<rect x="' + x + '" y="' + (80 - bh) + '" width="26" height="' + Math.max(bh, 2) + '" rx="4" fill="' + (d === TODAY ? '#22c55e' : 'currentColor') + '" fill-opacity="' + (d === TODAY ? 1 : .25) + '"/><text x="' + (x + 13) + '" y="100" font-size="11" text-anchor="middle" fill="currentColor" fill-opacity=".55">' + '일월화수목금토'.charAt(P(d).getDay()) + '</text>' + (v ? '<text x="' + (x + 13) + '" y="' + (74 - bh) + '" font-size="10" text-anchor="middle" fill="currentColor" fill-opacity=".8">' + Math.round(v) + '</text>' : ''); }).join('') + '</svg>');
+  // 오늘 할 일 · 식단 · 메모
+  var food = (D.photos || []).filter(function (p) { return p.d === TODAY && CR_FOOD.indexOf(p.cat) >= 0; }), kcal = food.reduce(function (x, p) { return x + crKcal(p.memo); }, 0), kr = Math.min(1, kcal / 1600);
+  var todos = (D.todos || []).filter(function (t) { return !t.done && t.kind !== '메모' && t.due && t.due <= TODAY; }).sort(function (x, y) { return x.due < y.due ? -1 : 1; });
   h += box('h', '오늘 할 일', 'cr-memo', '메모', todos.length ? todos.slice(0, 6).map(function (t) { return '<div class="crr"><span class="t">' + esc(t.text) + (t.memo ? '<small>' + esc(t.memo) + '</small>' : '') + '</span><span class="m' + (t.due < TODAY ? ' od' : '') + '">' + (t.due < TODAY ? '지남' : '오늘') + '</span></div>'; }).join('') : '<div class="cre">오늘까지 할 일이 없어요</div>');
+  h += box('h', '오늘 식단', 'cr-food', '식단', '<div class="crring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-opacity=".08" stroke-width="10"/><circle cx="50" cy="50" r="40" fill="none" stroke="#22c55e" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + (251.3 * kr).toFixed(1) + ' 251.3" transform="rotate(-90 50 50)"/></svg><div class="t"><b>' + crWon(kcal) + '</b><small>/ 1,600kcal · ' + food.length + '끼</small>' + food.slice(0, 3).map(function (p) { return '<small>' + esc(p.cat) + (crKcal(p.memo) ? ' ' + crWon(crKcal(p.memo)) : '') + '</small>'; }).join('') + '</div></div>');
   h += box('h', '오늘 쓴 돈', 'cr-hyuna', '가계부', spent.length ? spent.slice(0, 6).map(function (x) { var r = x[1]; return '<div class="crr"><span class="t">' + esc(r.text || r.cat || '-') + '<small>' + CR_BOOK[x[0]] + (r.cat ? ' · ' + esc(r.cat) : '') + '</small></span><span class="a">−' + crWon(sv(r)) + '</span></div>'; }).join('') : '<div class="cre">' + (any ? '오늘 쓴 돈이 없어요' : '가계부를 한 번 열면 여기에 보여요') + '</div>');
-  h += box('h', '식단', 'cr-food', '식단', food.length ? '<b style="font-size:20px">' + crWon(kcal) + '</b> <small style="color:var(--mute)">/ 1,600kcal</small><div class="crm"><i style="width:' + Math.min(100, kcal / 16) + '%"></i></div>' + food.map(function (p) { var k = crKcal(p.memo); return '<div class="crr"><span class="t">' + esc(p.cat) + '</span><span class="m">' + (k ? crWon(k) + 'kcal' : '') + '</span></div>'; }).join('') : '<div class="cre">오늘 올린 식단 사진이 없어요</div>');
+  var memos = (D.memos || []).slice(0, 4);
   h += box('', '최근 메모', 'cr-memo', '메모', memos.length ? memos.map(function (x) { return '<div class="crr"><span class="t">' + esc(String(x.text || '').slice(0, 80)) + '</span><span class="m">' + (x.d ? dot(String(x.d).slice(0, 10)) : '') + '</span></div>'; }).join('') : '<div class="cre">메모가 없어요</div>');
   return h + '</div>';
 }
@@ -4483,7 +4558,7 @@ function studyHome() {
   }
   var cal = '<div class="shc"><div class="shch"><b>' + Y + '년 ' + M + '월</b><span><button id="shP" aria-label="이전 달">' + IC_L + '</button>' + (ym !== TODAY.slice(0, 7) ? '<button id="shT" class="tod">이번 달</button>' : '') + '<button id="shN" aria-label="다음 달">' + IC_R + '</button></span></div>' +
     (CR ? '<div class="shf">' + CR_SRC.map(function (x) { return '<button type="button" data-shs="' + x[0] + '" class="' + (crShs() === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' : '') +
-    '<div class="shg"><em class="re">일</em><em>월</em><em>화</em><em>수</em><em>목</em><em>금</em><em class="re">토</em>' + cells + '</div>' +
+    (CR ? crBigCal(ym) : '<div class="shg"><em class="re">일</em><em>월</em><em>화</em><em>수</em><em>목</em><em>금</em><em class="re">토</em>' + cells + '</div>') +
     (H.length ? '<div class="shh">' + H.map(function (x) { return '<span><b>' + M + '/' + x[0] + '</b>' + esc(x[1]) + '</span>'; }).join('') + '</div>' : '') + (CR ? crDayBox() : '') + '</div>';
   $('#main').innerHTML = '<div class="shw"><div class="shkc"><div class="shtop">' + clk + '<div class="shd"><b id="shTm"></b><span>' + (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + '일월화수목금토'.charAt(now.getDay()) + '요일</span><em id="shWx"></em></div></div><div class="shx" id="shX"></div></div>' + cal + '</div>';
   if (CR) { $('.shw').insertAdjacentHTML('beforeend', crToday()); bindGo($('#main')); crCalLoad(ym);
