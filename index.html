@@ -2559,6 +2559,13 @@ html:not([data-mrok]) [data-sp="report"], html:not([data-mrok]) [data-ng="mrep"]
 @media (min-width:1280px) { #main.ctdOn > .ctdL { grid-column:1; grid-row:1; } #main.ctdOn > #ctd { grid-column:2; grid-row:1; } #main.ctdOn > .ctdbar { grid-column:2; grid-row:1; align-self:start; justify-self:end; display:flex; margin-bottom:0 !important; padding:0 !important; position:relative; z-index:2; } #main.ctdOn > .ctdbar > .hrt { margin-left:0; } }
 /* 2026-11-29 실장님: 너비를 줄여 할 일이 캘린더 아래로 내려가면 사람별 카드는 2열 */
 @media (min-width:700px) and (max-width:1279px) { #main.ctdOn > #ctd { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; align-items:start; } #main.ctdOn > #ctd > .ctdtop { grid-column:1 / -1; margin:0; } #main.ctdOn > #ctd > .tdcard { margin:0; } }
+/* 2026-11-29 실장님: 투두리스트 달력 일정 = 홈 달력과 같은 칩 (프로젝트 색 옅은 바탕 · 프로젝트 이름 굵게), 글자는 홈(10.5px)보다 조금 작게 */
+#main .mcal .grid > button .ev:not(.evx) { display:block !important; font-size:10px !important; line-height:1.4 !important; font-weight:600 !important; color:#333d4b !important; background:color-mix(in srgb, var(--c, #c9cdd2) 20%, #fff) !important; border:0 !important; border-radius:4px !important; padding:1px 4px !important; margin:0 0 2px !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#main .mcal .grid > button .ev:not(.evx) i { display:none !important; }
+#main .mcal .grid > button .ev .ea { font-size:inherit !important; font-weight:800 !important; margin-right:.3em !important; }
+#main .mcal .grid > button .ev.evx { font-size:10px !important; line-height:1.4 !important; padding:1px 4px !important; margin:0 0 2px !important; }
+#main .mcal .grid > button .ev.dl { color:var(--txt) !important; font-weight:800 !important; }
+#main.ctdOn .pjs1 .pgw .pge { font-size:11px !important; }
 </style>
 </head>
 <body>
@@ -2879,7 +2886,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm306';
+var APP_VER = '20261129hm307';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -5146,7 +5153,7 @@ function calWeeksHtml(a, b) {   // a, b = 일요일 (b 주까지)
     lanes.forEach(function (f) { var x = l0.filter(function (e) { return e.f === f; }); l = l.concat(x); for (var i = x.length; i < lmax[f]; i++) l.push(null); });
     h += '<button data-d="' + d + '" class="' + (d === TODAY ? 'td ' : '') + (hl ? 'hol ' : '') + (w === 0 ? 'sun ' : w === 6 ? 'sat ' : '') + (l0.length ? 'has ' : '') + (S.sel === d ? 'sel' : '') + '">' +
       '<span class="dn"><b>' + (dd === 1 ? (+d.slice(5, 7)) + '.' + dd : dd) + '</b>' + (hl ? '<small>' + esc(hl) + '</small>' : '') + '</span>' +
-      l.map(function (e) { if (!e) return '<span class="ev evx" aria-hidden="true">&nbsp;</span>'; return '<span class="ev' + (e.k === '데드라인' || e.k === '공식' ? ' dl' : '') + (e.k === '소속사' ? ' ag' : '') + '" data-mv="' + esc(e.id) + '"><i style="background:' + e.file.color + '"></i>' + (e.file.type === 'proj' ? '<b class="ea">' + esc(e.file.short) + '</b>' : '') + esc(e.t) + '</span>'; }).join('') + '</button>';
+      l.map(function (e) { if (!e) return '<span class="ev evx" aria-hidden="true">&nbsp;</span>'; return '<span class="ev' + (e.k === '데드라인' || e.k === '공식' ? ' dl' : '') + (e.k === '소속사' ? ' ag' : '') + '" data-mv="' + esc(e.id) + '" style="--c:' + e.file.color + '"><i style="background:' + e.file.color + '"></i>' + (e.file.type === 'proj' ? '<b class="ea">' + esc(e.file.short) + '</b>' : '') + esc(e.t) + '</span>'; }).join('') + '</button>';
   }
   return h;
 }
