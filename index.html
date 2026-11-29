@@ -2958,7 +2958,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261130hm393';
+var APP_VER = '20261130hm394';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4543,6 +4543,10 @@ function crBigCal(ym) {
   '.crst{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:2px;margin:6px 0 10px}.crst i{display:block;height:100%}.crsl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.crsl div{display:flex;flex-direction:column;gap:2px}.crsl small{font-size:12px;color:#8b95a1}.crsl b{font-size:15px}' +
   '.crring{display:flex;align-items:center;gap:16px}.crring svg{width:96px;height:96px;flex:none}.crring .t{display:flex;flex-direction:column;gap:2px}.crring .t b{font-size:22px}.crring .t small{color:#8b95a1;font-size:12px}' +
   '.crup{display:flex;flex-direction:column}.crup .r{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid rgba(255,255,255,.06)}.crup .r:first-child{border-top:0}.crup .d{font-weight:700;font-variant-numeric:tabular-nums}.crup .d small{display:block;font-size:11px;color:#8b95a1;font-weight:600}.crup .x small{display:block;color:#8b95a1;font-size:12px}.crup .dd{font-size:12px;font-weight:700;color:#b0b8c1;background:rgba(255,255,255,.06);border-radius:999px;padding:3px 9px}';
+  /* 2026-11-30 실장님: 한 달 달력 — 다른 달 날짜는 흐리게 · 모바일 넓게 보기(cz)는 일정 이름이 보이는 띠 */
+  st.textContent += '.crmon .grid>button.om{opacity:.35}.crmon .grid{max-height:none !important;overflow:visible !important}.crmon{touch-action:pan-y}'+
+  '@media (max-width:640px){#main .mcal.cz .grid>button{min-height:110px}#main .mcal.cz .grid>button .ev:not(.evx){height:auto !important;font-size:10px !important;line-height:15px !important;padding:0 3px !important;margin:0 1px 2px !important;border-radius:3px !important;color:#fff !important;background:color-mix(in srgb,var(--c,#5c6673) 45%,#1b2028) !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:clip !important;letter-spacing:-.03em}'+
+  '#main .mcal.cz .grid>button .ev:not(.evx) *{display:inline !important}#main .mcal.cz .grid>button .ev:not(.evx) i{display:none !important}#main .mcal.cz .grid>button .ev:not(.evx) .ea{font-weight:700 !important;margin-right:2px !important}#main .mcal.cz .grid>button .ev.evx{height:15px !important;margin:0 1px 2px !important}}';
   /* 2026-11-30 실장님: 행간 넉넉하게 · 글자 크기 단계 정리(제목 16 · 본문 14 · 보조 12.5) · 줄바꿈·넘침 없이 */
   st.textContent += '.crw{line-height:1.5}.crw small,.crw .cre{line-height:1.55}.crhb{gap:12px 12px;font-size:14px}.crsl{gap:10px}.crsl div{gap:4px;min-width:0}.crsl small{font-size:12.5px}.crsl b{font-size:14px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
   '.crup .r{grid-template-columns:auto minmax(0,1fr) auto;gap:14px;padding:12px 0}.crup .d{font-size:14px;white-space:nowrap}.crup .d small{display:inline;margin-left:4px;font-size:12px}.crup .x{font-size:14px;font-weight:700;min-width:0}.crup .x small{font-weight:500;font-size:12.5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
@@ -5660,7 +5664,7 @@ function calWeeksHtml(a, b) {   // a, b = 일요일 (b 주까지)
     }
     var l0 = onDay(d, L), l = [], w = P(d).getDay(), hl = hol(d), dd = P(d).getDate();
     lanes.forEach(function (f) { var x = l0.filter(function (e) { return e.f === f; }); l = l.concat(x); for (var i = x.length; i < lmax[f]; i++) l.push(null); });
-    h += '<button data-d="' + d + '" class="' + (d === TODAY ? 'td ' : '') + (d < TODAY ? 'pa ' : '') + (hl ? 'hol ' : '') + (w === 0 ? 'sun ' : w === 6 ? 'sat ' : '') + (l0.length ? 'has ' : '') + (S.sel === d ? 'sel' : '') + '">' +
+    h += '<button data-d="' + d + '" class="' + (d === TODAY ? 'td ' : '') + (d < TODAY ? 'pa ' : '') + (CR && d.slice(0, 7) !== S.y + '-' + pad(S.m) ? 'om ' : '') + (hl ? 'hol ' : '') + (w === 0 ? 'sun ' : w === 6 ? 'sat ' : '') + (l0.length ? 'has ' : '') + (S.sel === d ? 'sel' : '') + '">' +
       '<span class="dn"><b>' + (dd === 1 ? (+d.slice(5, 7)) + '.' + dd : dd) + '</b>' + (hl ? '<small>' + esc(hl) + '</small>' : '') + '</span>' +
       l.map(function (e) { if (!e) return '<span class="ev evx" aria-hidden="true">&nbsp;</span>'; return '<span class="ev' + (e.k === '데드라인' || e.k === '공식' ? ' dl' : '') + (e.k === '소속사' ? ' ag' : '') + '" data-mv="' + esc(e.id) + '" style="--c:' + e.file.color + '"><i style="background:' + e.file.color + '"></i>' + (e.file.type === 'proj' ? '<b class="ea">' + esc(e.file.short) + '</b>' : '') + esc(e.t) + '</span>'; }).join('') + '</button>';
   }
@@ -5690,12 +5694,13 @@ function calInf() {
     else if (g.scrollTop + g.clientHeight > g.scrollHeight - 240) { busy = true; var b = addD(S.calR[1], 7 * 8), tmp2 = document.createElement('div'); tmp2.innerHTML = calWeeksHtml(addD(S.calR[1], 7), b); var n2 = [].slice.call(tmp2.children); n2.forEach(function (x) { g.appendChild(x); }); S.calR[1] = b; calRowBind(n2); if (window.ctdSel) ctdSel(); busy = false; }
   }, { passive: true });
 }
-function calGoInit() { var g = $('.mcal .grid'); if (!g) return; if (innerWidth >= 1280 || !$('#ctd')) calGoWeek(g, S.calTop || sunOf(TODAY)); calLab(g); calInf(); }
+function calGoInit() { var g = $('.mcal .grid'); if (!g) return; if (g.closest('.crmon')) return; if (innerWidth >= 1280 || !$('#ctd')) calGoWeek(g, S.calTop || sunOf(TODAY)); calLab(g); calInf(); }
 function renderMonth() {
   if (S.mm === 'team') return renderMonthTeam();
   var R = calRange(), y = S.y, m = S.m;
+  if (CR) { var f0 = y + '-' + pad(m) + '-01'; R = [sunOf(f0), sunOf(F(new Date(y, m, 0)))]; }   // 2026-11-30 실장님: 코발트룸 달력은 한 달씩 넘김
   var h = calHead(y, m) + '<div class="pjtb">' + cvKSeg() + filterBar() + '</div>';
-  h += '<div class="mcal calinf' + foldCls() + '"><div class="wd">' + WEN.map(function (w) { return '<div>' + w + '</div>'; }).join('') + '</div><div class="grid">';
+  h += '<div class="mcal' + (CR ? ' crmon' + (crCz() ? ' cz' : '') : ' calinf') + foldCls() + '"><div class="wd">' + WEN.map(function (w) { return '<div>' + w + '</div>'; }).join('') + '</div><div class="grid">';
   h += calWeeksHtml(R[0], R[1]);
   h += '</div></div>';
   var first = y + '-' + pad(m) + '-01', last = F(new Date(y, m, 0)), folded = false, end = last, tw = sunOf(TODAY), cur = TODAY.slice(0, 7) === first.slice(0, 7), L = pvis();
@@ -5718,9 +5723,11 @@ function renderMonth() {
     : (wks.length ? '' : '<div class="day"><div class="empty2">이 달 일정이 없어요</div></div>');
   $('#main').innerHTML = h; bindFilter(); bindItems(); bindSeg(); bindFoldDay();
   var calTo = function (y2, m2) { var k = y2 + '-' + pad(m2) + '-01', sun = sunOf(k); if (sun < k) sun = addD(sun, 7);   /* 연.월 = 맨 위 줄 일요일의 달 → 그 달 첫 일요일 줄로 */ S.calTop = sun; var g = $('.mcal .grid'); if (!calGoWeek(g, sun, 1)) { calRange(); render(); } };
+  if (CR) calTo = function (y2, m2) { S.y = y2; S.m = m2; render(); };
   $('#nP').onclick = function () { var m2 = S.m - 1, y2 = S.y; if (m2 < 1) { m2 = 12; y2--; } calTo(y2, m2); };
   $('#nN').onclick = function () { var m2 = S.m + 1, y2 = S.y; if (m2 > 12) { m2 = 1; y2++; } calTo(y2, m2); };
-  if ($('#nT')) $('#nT').onclick = function () { var sun = addD(sunOf(TODAY), -7); S.calTop = sun; var g = $('.mcal .grid'); if (!calGoWeek(g, sun, 1)) { calRange(); render(); } goTodayEl('.mcal .grid > button.td'); };
+  if ($('#nT') && CR) $('#nT').onclick = function () { calTo(+TODAY.slice(0, 4), +TODAY.slice(5, 7)); };
+  else if ($('#nT')) $('#nT').onclick = function () { var sun = addD(sunOf(TODAY), -7); S.calTop = sun; var g = $('.mcal .grid'); if (!calGoWeek(g, sun, 1)) { calRange(); render(); } goTodayEl('.mcal .grid > button.td'); };
   if ($('#cTD')) $('#cTD').onchange = function () { var v = String(this.value || ''); if (/^\d{4}-\d\d/.test(v)) calTo(+v.slice(0, 4), +v.slice(5, 7)); };
   bindFold();
   calRowBind($$('.mcal .grid > button'));
@@ -6635,9 +6642,21 @@ function crTodoDeco() {
   if (!g._crObs) { g._crObs = 1; new MutationObserver(function () { clearTimeout(g._crT); g._crT = setTimeout(crTodoDeco, 120); }).observe(g, { childList: true }); }
   crCalBox(g);
 }
+// 2026-11-30 실장님: 모바일 달력 — 두 손가락 벌리면 줄이 늘어나 일정 글자가 보이고, 오므리면 다시 색 띠로 간단히 · 옆으로 밀면 달 넘김
+function crCz() { try { return localStorage.getItem('cr:cz') === '1'; } catch (x) { return false; } }
+function crPinch(c) {
+  if (!c || c._pin) return; c._pin = 1; var d0 = 0, z0 = false, sx = 0, sy = 0, one = false;
+  var dist = function (t) { var a = t[0], b = t[1]; return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); };
+  c.addEventListener('touchstart', function (e) { if (e.touches.length === 2) { d0 = dist(e.touches); z0 = c.classList.contains('cz'); one = false; } else if (e.touches.length === 1) { one = true; sx = e.touches[0].clientX; sy = e.touches[0].clientY; } }, { passive: true });
+  c.addEventListener('touchmove', function (e) { if (e.touches.length !== 2 || !d0) return; e.preventDefault(); one = false; var r = dist(e.touches) / d0, z = r > 1.15 ? true : r < .87 ? false : z0;
+    if (z !== c.classList.contains('cz')) { c.classList.toggle('cz', z); try { localStorage.setItem('cr:cz', z ? '1' : '0'); } catch (x) {} } }, { passive: false });
+  c.addEventListener('touchend', function (e) { if (e.touches.length < 2) d0 = 0; if (!one || e.touches.length) return; one = false; var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.8) { var b = $(dx < 0 ? '#nN' : '#nP'); if (b) b.click(); } }, { passive: true });
+}
 // 2026-11-29 실장님: 달력은 창 높이에 맞춰 4~6주만 보이는 상자 안에서 스크롤 · 열면 첫 줄 = 지난주, 둘째 줄 = 이번 주
 function crCalBox(g) {
-  if (!g || !CR) return; var B = calVis(g); if (!B.length) return;
+  if (!g || !CR) return;
+  if (g.closest('.crmon')) { g.style.maxHeight = ''; g.style.overflowY = ''; crPinch(g.closest('.mcal')); return; } var B = calVis(g); if (!B.length) return;
   var rows = []; B.forEach(function (b) { var t = b.offsetTop; if (rows.indexOf(t) < 0) rows.push(t); }); rows.sort(function (x, y) { return x - y; });
   var top = g.getBoundingClientRect().top + window.scrollY - (window.innerWidth >= 1024 ? 0 : 0), avail = window.innerHeight - Math.min(top, 220) - 32;
   var rh = rows.length > 1 ? (rows[rows.length - 1] - rows[0]) / (rows.length - 1) : 120, wk = Math.max(4, Math.min(6, Math.floor(avail / rh)));
