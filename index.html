@@ -2945,7 +2945,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm350';
+var APP_VER = '20261129hm351';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -5112,7 +5112,7 @@ function navSync() {
     $$('[data-sst]', sd).forEach(function (c) { c.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); var b = c.parentNode, k = (SPACES.filter(function (sp) { return sp.home === b.dataset.ng; })[0] || {}).k; if (!k) return; if (SOPEN[k]) SOPEN[k] = 0; else SOPEN[k] = 1; soSave(); var y = sd.scrollTop; navSync(); var s2 = $("#nsd"); if (s2) s2.scrollTop = y; }, true); }); $('.sfs', sd).onclick = function () { navPal(); }; SUB.sig = ''; setTimeout(subTick, 0);
     var T = [['wlm', 'clock', '근태 작성'], ['calm', 'todo', '투두리스트'], ['home', 'home', '홈'], ['pjm', 'proj', '프로젝트'], ['all', 'menu', '전체']];   // 2026-11-29: 투두리스트(캘린더 화면) · 프로젝트   // 2026-11-29 실장님: 홈은 가운데 동그라미   // 2026-11-27 새 대메뉴에 맞춤
     // 2026-11-29 실장님: 공부방 아래 탭은 공부방 대메뉴로 (근태 · 캘린더 · 투두 없음)
-    if (STUDY) { var spT = function (k) { var sp = SPACES.filter(function (x) { return x.k === k; })[0]; return [k, sp.ic, sp.t]; }; T = CR ? [spT('rec'), spT('mon'), ['start', 'home', '홈'], ['find', 'search', '찾기'], ['all', 'menu', '전체']] : [spT('ppm'), ['find', 'search', '찾기'], ['start', 'home', '홈'], spT('cdm'), ['all', 'menu', '전체']]; } // 2026-11-29 실장님: 공부방 아래 메뉴 = 떠 있는 둥근 막대, 가운데 찾기
+    if (STUDY) { var spT = function (k) { var sp = SPACES.filter(function (x) { return x.k === k; })[0]; return [k, sp.ic, sp.t]; }; T = CR ? [spT('calm'), spT('hos'), ['start', 'home', '홈'], spT('mon'), ['all', 'menu', '전체']]   /* 2026-11-29 실장님 메뉴 재구성: 스케줄 · 병원 · 홈 · 가계부 · 전체 */ : [spT('ppm'), ['find', 'search', '찾기'], ['start', 'home', '홈'], spT('cdm'), ['all', 'menu', '전체']]; } // 2026-11-29 실장님: 공부방 아래 메뉴 = 떠 있는 둥근 막대, 가운데 찾기
     var tb = navEl('ntb', 'nav', function (e) { document.body.appendChild(e); });
     tb.innerHTML = T.map(function (t) { return '<button type="button" aria-label="' + t[2] + '" title="' + t[2] + '" data-nt="' + t[0] + '" class="' + (t[0] === 'start' || t[0] === 'home' ? 'ctr ' : '') + ((STUDY && S.view === 'start' ? t[0] === 'start' : t[0] === sk) ? 'on' : '') + '">' + navIc(t[1]) + t[2] + '</button>'; }).join('');
     $$('#ntb button').forEach(function (b) { b.onclick = function () { if (b.dataset.nt === 'all') return fullMenu(); if (b.dataset.nt === 'find') return navPal(); if (b.dataset.nt === 'start') return navGo('start'); navGo(SPACES.filter(function (s) { return s.k === b.dataset.nt; })[0].home); }; });
