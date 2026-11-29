@@ -2953,7 +2953,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm368';
+var APP_VER = '20261129hm370';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4329,11 +4329,19 @@ function crLogin(cred) {
 if (CR) window.hnAuth = function (app) { try { localStorage.removeItem(CR_PIN[app]); } catch (e) {} showLogin(false); };
 var CR_BOOK = { hyuna: '개인', share: '공용', pitch: '핏치' };
 function crJ(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+// 2026-11-29 실장님: 휴대폰에서 홈을 처음 열면 기록 · 가계부를 아직 안 열어서 비어 보이던 것 → 홈에서 직접 받아 옴 (10분마다 새로)
+function crHomeLoad() {
+  if (!CR || !crPin()) return; var at = +(localStorage.getItem('cr:memoAt') || 0);
+  if (Date.now() - at < 600000 && crJ('cr:memoD')) return;
+  if (crHomeLoad.b) return; crHomeLoad.b = 1;
+  crCall('memo', 'appAll', crPin()).then(function (d) { try { localStorage.setItem('cr:memoD', JSON.stringify({ visits: d.visits, labs: d.labs, rx: d.rx, body: d.body, workouts: d.workouts, photos: d.photos, todos: d.todos, memos: d.memos })); localStorage.setItem('cr:memoAt', String(Date.now())); } catch (e) {} if (S.view === 'start') render(); })
+    .catch(function () {}).then(function () { crHomeLoad.b = 0; });
+}
 function crMoney() {
   var pin = ''; try { pin = localStorage.getItem('money:pin') || ''; } catch (e) {} if (!pin) return;
   var y = new Date().getFullYear();
   Object.keys(CR_BOOK).forEach(function (b) {
-    crCall('money', 'appYear', pin, b, y).then(function (d) { try { localStorage.setItem('money:yr:' + b + y, JSON.stringify(d)); } catch (e) {} if (S.view === 'start') render(); }).catch(function () {});
+    var go = function (n) { crCall('money', 'appYear', pin, b, y).then(function (d) { try { localStorage.setItem('money:yr:' + b + y, JSON.stringify(d)); } catch (e) {} if (S.view === 'start') render(); }).catch(function () { if (n < 2) setTimeout(function () { go(n + 1); }, 4000); }); }; go(0);
   });
 }
 if (CR) window.addEventListener('storage', function (e) { if (S.view === 'start' && e.key && /^(memo:data|money:yr:)/.test(e.key)) render(); });
@@ -4487,7 +4495,7 @@ function crBigCal(ym) {
   st.__crt = st.textContent; document.head.appendChild(st); try { st.sheet.__crd = 1; } catch (e) {} })();
 function crToday() {
   // 2026-11-29 실장님: 홈 정보는 인포그래픽으로 — 숫자 + 지난달 대비 + 막대 · 선 그래프
-  var D = crJ('memo:data') || {}, now = new Date(), m = now.getMonth() + 1, Y = now.getFullYear(), pm = m === 1 ? 12 : m - 1, pY = m === 1 ? Y - 1 : Y, dN = now.getDate();
+  var D = crJ('cr:memoD') || crJ('memo:data') || {}, now = new Date(), m = now.getMonth() + 1, Y = now.getFullYear(), pm = m === 1 ? 12 : m - 1, pY = m === 1 ? Y - 1 : Y, dN = now.getDate();
   var sv = function (r) { return r.type === '취소' ? -r.amt : r.amt; }, isE = function (r) { return r.type !== '수입' && r.type !== '이동'; };
   var yr = function (b, y) { var d = crJ('money:yr:' + b + y); return d && d.rows || []; };
   var spent = [], todayE = 0, any = false, bookE = {}, cat = {}, dayE = {}, dayP = {}, monE = 0, monI = 0, pE = 0, pI = 0, pToDay = 0;
@@ -4505,7 +4513,8 @@ function crToday() {
   var pct = function (a, b) { if (!b) return ''; var p = Math.round((a - b) / b * 100); return '<span class="dl ' + (p > 0 ? 'up' : 'dn') + '">지난달 같은 날보다 ' + (p > 0 ? '▲ ' : '▼ ') + Math.abs(p) + '%</span>'; };
   var pct2 = function (a, b) { if (!b) return ''; var p = Math.round((a - b) / b * 100); return '<span class="dl ' + (p > 0 ? 'dn' : 'up') + '">지난달보다 ' + (p > 0 ? '▲ ' : '▼ ') + Math.abs(p) + '%</span>'; };
   var box = function (cls, t, go, gt, body) { return '<div class="crb ' + cls + '"><div class="crbt">' + t + (go ? '<button type="button" data-ng="' + go + '">' + gt + '</button>' : '') + '</div>' + body + '</div>'; };
-  var h = '<div class="crw">' +
+  var ldg = !crJ('cr:memoD') && !crJ('memo:data');
+  var h = '<div class="crw">' + (ldg || !any ? '<div class="crb crld"><div class="cre">' + (ldg ? '병원 · 인바디 · 운동 기록' : '') + (ldg && !any ? '과 ' : '') + (!any ? '가계부' : '') + '를 서버에서 받아 오고 있어요. 휴대폰에서 처음 열 때 10초쯤 걸리고, 다 받으면 아래 칸이 자동으로 채워져요</div></div>' : '') +
     '<div class="crk ex"><span>오늘 쓴 돈</span><b>' + crWon(todayE) + '</b><em>개인 · 공용 · 핏치 합계 · ' + spent.length + '건</em></div>' +
     '<div class="crk ex"><span>' + m + '월 지출 · 개인</span><b>' + crWon(monE) + '</b><em>' + (pct(monE, pToDay) || '지난달 기록 없음') + '</em><div class="kb" style="color:#f04452"><i style="width:' + (pE ? Math.min(100, monE / pE * 100) : 0) + '%"></i></div><em>지난달 전체 ' + crWon(pE) + '</em></div>' +
     '<div class="crk in"><span>' + m + '월 수입 · 개인</span><b>' + crWon(monI) + '</b><em>' + (pct2(monI, pI) || '지난달 기록 없음') + '</em><div class="kb" style="color:#3182f6"><i style="width:' + (pI ? Math.min(100, monI / pI * 100) : 0) + '%"></i></div><em>지난달 전체 ' + crWon(pI) + '</em></div>' +
@@ -4656,7 +4665,7 @@ function studyHome() {
     (CR ? crBigCal(ym) : '<div class="shg"><em class="re">일</em><em>월</em><em>화</em><em>수</em><em>목</em><em>금</em><em class="re">토</em>' + cells + '</div>') +
     (H.length ? '<div class="shh">' + H.map(function (x) { return '<span><b>' + M + '/' + x[0] + '</b>' + esc(x[1]) + '</span>'; }).join('') + '</div>' : '') + (CR ? crDayBox() : '') + '</div>';
   $('#main').innerHTML = '<div class="shw' + (CR ? ' crh' : '') + '"><div class="shkc"><div class="shtop">' + clk + '<div class="shd"><b id="shTm"></b><span>' + (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + '일월화수목금토'.charAt(now.getDay()) + '요일</span><em id="shWx"></em></div></div><div class="shx" id="shX"></div></div>' + cal + '</div>';
-  if (CR) { $('.shw').insertAdjacentHTML('beforeend', crToday()); bindGo($('#main')); crCalLoad(ym);
+  if (CR) { crHomeLoad(); if (!crJ('money:yr:hyuna' + new Date().getFullYear()) && !crMoney._t) { crMoney._t = 1; crMoney(); } $('.shw').insertAdjacentHTML('beforeend', crToday()); bindGo($('#main')); crCalLoad(ym);
     $$('[data-shs]').forEach(function (b) { b.onclick = function () { S.shs = b.dataset.shs; try { localStorage.setItem('cr:shs', S.shs); } catch (x) {} studyHome(); }; });
     $$('[data-shd]').forEach(function (b) { b.onclick = function () { S.shd = S.shd === b.dataset.shd ? '' : b.dataset.shd; studyHome(); if (S.shd) crDayLoad(S.shd); }; });
     $$('[data-sdx]').forEach(function (b) { b.onclick = function () { S.shd = ''; studyHome(); }; }); }
@@ -5164,6 +5173,12 @@ function crShTick() {
   var f = crShF(), ok = false; try { ok = !!(f && f.contentWindow && f.contentWindow.hnSheet); } catch (e) {}
   b.style.display = ok ? '' : 'none'; var dv = document.getElementById('drvBtn'); if (dv) dv.style.display = ok ? 'none' : '';
 }
+function crSrTick() {
+  if (!CR) return; var hr = $('header .hd .hr'); if (!hr) return; var b = document.getElementById('crSrB'), mob = getComputedStyle(hr).display !== 'none' && !(document.getElementById('nfs') && document.getElementById('nfs').offsetWidth);
+  if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'crSrB'; b.className = 'ib'; b.setAttribute('aria-label', '찾기'); b.innerHTML = navIc('search'); b.onclick = function () { navPal(); }; hr.insertBefore(b, hr.firstChild); }
+  b.style.display = mob ? '' : 'none';
+}
+if (CR) setInterval(crSrTick, 700);
 function crShF() { if (S.view !== 'tk') return null; return $$('#tkWrap iframe').filter(function (x) { return !x.classList.contains('hide'); })[0] || null; }
 if (CR) setInterval(crShTick, 500);
 function fullMenu() {
