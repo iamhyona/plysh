@@ -2958,7 +2958,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm376';
+var APP_VER = '20261129hm377';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4388,7 +4388,7 @@ function crWon(n) { return Math.round(n).toLocaleString('ko-KR'); }
 function crKcal(t) { var m = String(t || '').match(/([\d,]+)\s*kcal/i); return m ? +m[1].replace(/,/g, '') : 0; }
 var CR_FOOD = ['아침', '아점', '점심', '점저', '저녁', '야식', '간식', '음료', '카페', '음식'];
 // 2026-11-29 실장님 '너가 알아서': 코발트룸 홈 달력 = 전체 · 4팀(PLYSH 제작일정) · 핏치(개인일정 캘린더 [핏치] 제목) · 개인(개인일정 캘린더). 날짜 누르면 그날 일정 · 날씨 · 동선
-var CR_SRC = [['all', '전체'], ['team', '4팀'], ['pitch', '핏치'], ['me', '개인']], CR_SRCN = { team: '4팀', pitch: '핏치', me: '개인' };
+var CR_SRC = [['all', '전체'], ['team', '플리쉬'], ['pitch', '핏치'], ['me', '개인']], CR_SRCN = { team: '플리쉬', pitch: '핏치', me: '개인' };
 function crShs() { if (S.shs == null) { try { S.shs = localStorage.getItem('cr:shs') || 'all'; } catch (x) { S.shs = 'all'; } } return S.shs; }
 function crPin() { try { return localStorage.getItem('memo:pin') || ''; } catch (x) { return ''; } }
 function crCalLoad(ym) {
