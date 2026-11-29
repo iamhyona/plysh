@@ -4187,7 +4187,7 @@ function shWxPaint() {
 function shDark() {
   var w = null; try { w = JSON.parse(ls.get('st:wx') || 'null'); } catch (e) {}
   var t = new Date(), hm = String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0'), sr = (w && w.sr || '').slice(11, 16) || '06:30', ss = (w && w.ss || '').slice(11, 16) || '18:00';
-  var on = STUDY && S.view === 'start' && (hm >= ss || hm < sr);
+  var on = STUDY && !CR && S.view === 'start' && (hm >= ss || hm < sr); // 코발트룸은 늘 다크모드(cobaltroom/dark.js)라 밤 화면 따로 안 씀
   document.documentElement.classList.toggle('shdk', !!on);
 }
 /* 2026-11-29 실장님: 공부방 홈 = 원형 시계 + 달력 */
