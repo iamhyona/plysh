@@ -2945,7 +2945,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm337';
+var APP_VER = '20261129hm338';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4374,13 +4374,23 @@ function crToday() {
   return h + '</div>';
 }
 // 2026-11-29 실장님: 정보 아카이브 — 아이폰 공유 시트 단축어 '플리쉬로 보내기'가 기록 서버로 보냄 → 'Daily Archive_정보 아카이브' 시트. 여기선 모아보기 · 찾기 · 출처별
-(function () { if (!CR) return; var st = document.createElement('style'); st.textContent = '.sdx{background:#191f28 !important;color:#fff !important;border:1px solid rgba(255,255,255,.18) !important}' + '@media (max-width:1023px){html[data-nav="w"] #ntb{background:rgba(42,50,63,.9) !important;border:1px solid rgba(255,255,255,.1) !important;box-shadow:0 10px 32px rgba(0,0,0,.55),0 0 0 .5px rgba(0,0,0,.6) !important}html[data-nav="w"] #ntb button{color:#8b95a1 !important}html[data-nav="w"] #ntb button.on{background:rgba(255,255,255,.08) !important;color:#f2f4f6 !important}html[data-nav="w"] #ntb button.ctr,html[data-nav="w"] #ntb button.ctr.on{background:#f2f4f6 !important;color:#101318 !important}}' + '#main .mcal .grid > button .ev[style*="--c"]:not(.evx),.mcal .ev[style*="--c"],.hmc .ev[style*="--c"]{background:color-mix(in srgb,var(--c) 30%,#1a1f27) !important;color:#e5e8eb !important}.mcal .ev[style*="--c"] .ea,#main .mcal .grid > button .ev[style*="--c"]:not(.evx) .ea{color:#fff !important}' + '#main .hm2.hdt .hnv #nP,#main .hm2.hdt .hnv #nN{width:32px !important;height:32px !important}#main .hm2.hdt .hnv .tod{height:36px !important;padding:0 16px !important}#cvK button{height:36px !important;padding:0 16px !important}'; (document.head || document.documentElement).appendChild(st); try { st.__crt = st.textContent; st.sheet.__crd = 1; } catch (e) {} })();   // 2026-11-29 실장님 UI 규칙: 닫기는 40px 검정 원 + 흰 X (다크 변환 제외)
+(function () { if (!CR) return; var st = document.createElement('style'); st.textContent = '.sdx{background:#191f28 !important;color:#fff !important;border:1px solid rgba(255,255,255,.18) !important}' + '@media (max-width:1023px){html[data-nav="w"] #ntb{background:rgba(42,50,63,.9) !important;border:1px solid rgba(255,255,255,.1) !important;box-shadow:0 10px 32px rgba(0,0,0,.55),0 0 0 .5px rgba(0,0,0,.6) !important}html[data-nav="w"] #ntb button{color:#8b95a1 !important}html[data-nav="w"] #ntb button.on{background:rgba(255,255,255,.08) !important;color:#f2f4f6 !important}html[data-nav="w"] #ntb button.ctr,html[data-nav="w"] #ntb button.ctr.on{background:#f2f4f6 !important;color:#101318 !important}}' + '#main .mcal .grid > button .ev[style*="--c"]:not(.evx),.mcal .ev[style*="--c"],.hmc .ev[style*="--c"]{background:color-mix(in srgb,var(--c) 30%,#1a1f27) !important;color:#e5e8eb !important}.mcal .ev[style*="--c"] .ea,#main .mcal .grid > button .ev[style*="--c"]:not(.evx) .ea{color:#fff !important}' + '#main .hm2.hdt .hnv #nP,#main .hm2.hdt .hnv #nN{width:32px !important;height:32px !important}#main .hm2.hdt .hnv .tod{height:36px !important;padding:0 16px !important}#cvK button{height:36px !important;padding:0 16px !important}' + '.lcdk{filter:invert(1) hue-rotate(200deg) brightness(.78) contrast(.92) saturate(.6)}.lct{line-height:1.35}'; (document.head || document.documentElement).appendChild(st); try { st.__crt = st.textContent; st.sheet.__crd = 1; } catch (e) {} })();   // 2026-11-29 실장님 UI 규칙: 닫기는 40px 검정 원 + 흰 X (다크 변환 제외)
 // 2026-11-29 실장님: GPS 동선 — 아이폰 단축어(30분마다 · 집/회사 도착·출발)가 기록 서버로 보낸 위치. 날짜를 골라 지도 + 시간순 목록
+// 2026-11-29 실장님: 30분마다 '이동 · 집'이 줄줄이 → 같은 곳에 머문 기록은 한 줄로 묶음 (도착·출발은 따로)
+function crLocGroup(L) {
+  var a = L.slice().sort(function (x, y) { return String(x.t) < String(y.t) ? -1 : 1; }), out = [];
+  a.forEach(function (o) {
+    var ev = o.ev || '이동', key = o.place || o.addr || '', mv = !/도착|출발/.test(ev), last = out[out.length - 1];
+    if (mv && last && last.mv && last.key === key && key) { last.b = o; last.n++; last.sub = last.n + '번 기록 · 머무름'; return; }
+    out.push({ a: o, b: o, n: 1, mv: mv, key: key, title: mv ? (o.place || '이동') : ev, sub: mv ? (o.place ? '머무름' : (o.addr || '')) : (o.addr || o.place || '') });
+  });
+  return out;
+}
 function crLoc() {
   var ds = S.locd || TODAY, p = P(ds), L = (S.crLoc || {})[ds];
   if (!L) { S.crLoc = S.crLoc || {}; S.crLoc[ds] = 'ing'; L = 'ing'; if (crPin()) crCall('memo', 'appLoc', crPin(), ds, ds).then(function (r) { S.crLoc[ds] = r || []; if (S.view === 'crloc') crLoc(); }).catch(function () { S.crLoc[ds] = []; if (S.view === 'crloc') crLoc(); }); }
   var pts = L === 'ing' ? [] : L.filter(function (o) { return isFinite(parseFloat(o.lat)) && isFinite(parseFloat(o.lon)); }).sort(function (a, b) { return String(a.t) < String(b.t) ? -1 : 1; });
-  var rows = L === 'ing' ? '<div class="cre">불러오는 중</div>' : L.length ? L.slice().sort(function (a, b) { return String(a.t) < String(b.t) ? -1 : 1; }).map(function (o) { return '<div class="lcr"><span class="lct">' + esc(String(o.t).slice(0, 5)) + '</span><span class="lcx"><b>' + esc(o.ev || '이동') + '</b>' + (o.place ? '<small>' + esc(o.place) + '</small>' : o.addr ? '<small>' + esc(o.addr) + '</small>' : '') + '</span></div>'; }).join('') : '<div class="cre">이 날은 동선 기록이 없어요</div>';
+  var rows = L === 'ing' ? '<div class="cre">불러오는 중</div>' : L.length ? crLocGroup(L).map(function (g) { var t0 = String(g.a.t).slice(0, 5), t1 = String(g.b.t).slice(0, 5); return '<div class="lcr"><span class="lct">' + esc(t0) + (g.n > 1 ? '<br>~ ' + esc(t1) : '') + '</span><span class="lcx"><b>' + esc(g.title) + '</b><small>' + esc(g.sub) + '</small></span></div>'; }).join('') : '<div class="cre">이 날은 동선 기록이 없어요</div>';
   $('#main').innerHTML = '<div class="lcw"><div class="lch"><b>' + dot(ds) + '<small class="sdw2">' + '일월화수목금토'.charAt(p.getDay()) + '</small></b><span><button type="button" id="lcP" aria-label="이전 날">' + IC_L + '</button>' + (ds !== TODAY ? '<button type="button" id="lcT" class="tod">오늘</button>' : '') + '<button type="button" id="lcN" aria-label="다음 날"' + (ds >= TODAY ? ' disabled' : '') + '>' + IC_R + '</button></span></div>' +
     '<div class="lcm" id="lcMap">' + (pts.length ? '' : '<div class="cre">지도에 표시할 위치가 없어요</div>') + '</div><div class="lcl">' + rows + '</div></div>';
   $('#lcP').onclick = function () { S.locd = addD(ds, -1); crLoc(); }; $('#lcN').onclick = function () { if (ds < TODAY) { S.locd = addD(ds, 1); crLoc(); } }; if ($('#lcT')) $('#lcT').onclick = function () { S.locd = ''; crLoc(); };
@@ -4390,7 +4400,7 @@ function crLocMap(pts) {
   var draw = function () {
     var el = $('#lcMap'); if (!el || !window.L) return; if (crLocMap.m) { try { crLocMap.m.remove(); } catch (e) {} }
     var LL = pts.map(function (o) { return [parseFloat(o.lat), parseFloat(o.lon)]; }), m = window.L.map(el, { zoomControl: false, attributionControl: true }); crLocMap.m = m;
-    window.L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap &copy; CARTO' }).addTo(m);
+    window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, className: 'lcdk', attribution: '&copy; OpenStreetMap' }).addTo(m);   // 2026-11-29 CARTO가 API 키를 요구해서 OSM 타일 + 어둡게(.lcdk)
     window.L.polyline(LL, { color: '#3182f6', weight: 3, opacity: .9 }).addTo(m);
     LL.forEach(function (c, i) { window.L.circleMarker(c, { radius: i === LL.length - 1 ? 6 : 4, color: '#3182f6', fillColor: i === LL.length - 1 ? '#3182f6' : '#101318', fillOpacity: 1, weight: 2 }).addTo(m); });
     if (LL.length === 1) m.setView(LL[0], 15); else m.fitBounds(LL, { padding: [24, 24], maxZoom: 16 });
