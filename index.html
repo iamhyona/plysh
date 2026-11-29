@@ -2522,6 +2522,13 @@ html.shdk .shh { border-color:#2b323d; color:#b0b8c1; }
 .shg span.re { color:var(--red, #f04452); }
 .shg span b { width:36px; height:36px; display:flex; align-items:center; justify-content:center; border-radius:50%; font-weight:inherit; }
 .shg span.td b { background:var(--txt); color:#fff; font-weight:800; }
+.shf { display:flex; gap:6px; margin:0 0 12px; flex-wrap:wrap; } .shf button { height:30px; padding:0 12px; border:0; border-radius:15px; background:var(--bg); color:var(--sub); font-size:13px; font-weight:700; display:inline-flex; align-items:center; gap:6px; cursor:pointer; } .shf button.on { background:var(--txt); color:#fff; }
+.shf u, .shdo u, .sdr u { display:inline-block; width:6px; height:6px; border-radius:50%; text-decoration:none; flex:none; } u.team { background:#3182f6; } u.pitch { background:#ff8a3d; } u.me { background:#20c997; }
+.shg span[data-shd] { position:relative; cursor:pointer; } .shdo { position:absolute; left:0; right:0; bottom:2px; display:flex; gap:3px; justify-content:center; height:6px; } .shg span.sel b { box-shadow:inset 0 0 0 2px var(--txt); }
+.sdb { margin-top:14px; padding-top:14px; border-top:1px solid var(--line); } .sdh { font-size:15px; font-weight:800; margin-bottom:4px; } .sdb h5 { margin:12px 0 6px; font-size:12px; font-weight:700; color:var(--mute); }
+.sdr { display:flex; align-items:center; gap:8px; padding:6px 0; font-size:14px; } .sdr .sn { font-size:12px; font-weight:700; color:var(--sub); width:28px; flex:none; } .sdr .tm { font-size:13px; color:var(--mute); width:58px; flex:none; font-variant-numeric:tabular-nums; } .sdr .tt { flex:1; min-width:0; } .sdr small { display:block; font-size:12px; color:var(--mute); }
+.sdw { display:flex; gap:12px; align-items:baseline; font-size:14px; } .sdw span { color:var(--sub); font-size:13px; } .sde { font-size:13px; color:var(--mute); padding:4px 0; }
+html.shdk .shf button { background:#232934 !important; color:#b0b8c1 !important; } html.shdk .shf button.on { background:#f2f4f6 !important; color:#0f1217 !important; } html.shdk .sdb { border-color:#2b323d; } html.shdk .shg span.sel b { box-shadow:inset 0 0 0 2px #f2f4f6; }
 .shh { display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:14px; padding-top:14px; border-top:1px solid var(--line); font-size:13px; color:var(--sub); } .shh b { color:var(--red, #f04452); margin-right:6px; }
 
 /* 2026-11-29 실장님: 공부방은 맨 위 오른쪽 단추(접속 승인 · 사용 기록 · 동기화 · 드라이브) 없음 */
@@ -2923,7 +2930,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm318';
+var APP_VER = '20261129hm319';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4287,6 +4294,34 @@ if (CR) window.addEventListener('storage', function (e) { if (S.view === 'start'
 function crWon(n) { return Math.round(n).toLocaleString('ko-KR'); }
 function crKcal(t) { var m = String(t || '').match(/([\d,]+)\s*kcal/i); return m ? +m[1].replace(/,/g, '') : 0; }
 var CR_FOOD = ['아침', '아점', '점심', '점저', '저녁', '야식', '간식', '음료', '카페', '음식'];
+// 2026-11-29 실장님 '너가 알아서': 코발트룸 홈 달력 = 전체 · 4팀(PLYSH 제작일정) · 핏치(개인일정 캘린더 [핏치] 제목) · 개인(개인일정 캘린더). 날짜 누르면 그날 일정 · 날씨 · 동선
+var CR_SRC = [['all', '전체'], ['team', '4팀'], ['pitch', '핏치'], ['me', '개인']], CR_SRCN = { team: '4팀', pitch: '핏치', me: '개인' };
+function crShs() { if (S.shs == null) { try { S.shs = localStorage.getItem('cr:shs') || 'all'; } catch (x) { S.shs = 'all'; } } return S.shs; }
+function crPin() { try { return localStorage.getItem('memo:pin') || ''; } catch (x) { return ''; } }
+function crCalLoad(ym) {
+  S.crCal = S.crCal || {}; if (S.crCal[ym] || !crPin()) return; S.crCal[ym] = 'ing';
+  var y = +ym.slice(0, 4), m = +ym.slice(5, 7), a = ym + '-01', b = F(new Date(y, m, 0));
+  crCall('memo', 'appCal', crPin(), a, b).then(function (r) { S.crCal[ym] = r || []; if (S.view === 'start' && STUDY) studyHome(); }).catch(function () { S.crCal[ym] = []; });
+  crCall('memo', 'appWeather', crPin(), a, b).then(function (r) { S.crWx = S.crWx || {}; (r || []).forEach(function (o) { S.crWx[o.d] = o; }); if (S.shd && S.view === 'start' && STUDY) studyHome(); }).catch(function () {});
+}
+function crDayEv(ds) {
+  var f = crShs(), L = [];
+  if (f === 'all' || f === 'team') { try { (S.D && S.D.events || []).forEach(function (e) { if (e.d === ds && e.file && e.file.type === 'proj') L.push({ src: 'team', t: '', title: (e.file.short ? e.file.short + ' · ' : '') + e.t }); }); } catch (x) {} }
+  var C = S.crCal && S.crCal[ds.slice(0, 7)]; if (C && C.forEach) C.forEach(function (e) { if ((f === 'all' || f === e.src) && e.d <= ds && (e.e || e.d) >= ds) L.push({ src: e.src, t: e.t, title: e.title }); });
+  return L.sort(function (a, b) { return (a.t || '') < (b.t || '') ? -1 : 1; });
+}
+function crDayLoad(ds) {
+  S.crLoc = S.crLoc || {}; if (S.crLoc[ds] || !crPin()) return; S.crLoc[ds] = 'ing';
+  crCall('memo', 'appLoc', crPin(), ds, ds).then(function (r) { S.crLoc[ds] = r || []; if (S.shd === ds && S.view === 'start' && STUDY) studyHome(); }).catch(function () { S.crLoc[ds] = []; });
+}
+function crDayBox() {
+  var ds = S.shd; if (!ds) return ''; var p = P(ds), L = crDayEv(ds), w = (S.crWx || {})[ds], lc = (S.crLoc || {})[ds];
+  var ev = L.length ? L.map(function (x) { return '<div class="sdr"><u class="' + x.src + '"></u><span class="sn">' + CR_SRCN[x.src] + '</span><span class="tm">' + (x.t || '하루 종일') + '</span><span class="tt">' + esc(x.title) + '</span></div>'; }).join('') : '<div class="sde">일정이 없어요</div>';
+  var wx = w ? '<div class="sdw"><b>' + esc(w.wx || '') + '</b><span>' + (w.tmax !== '' && w.tmax != null ? Math.round(w.tmax) + '° / ' + Math.round(w.tmin) + '°' : '') + '</span>' + (w.pm10 !== '' && w.pm10 != null ? '<span>미세 ' + Math.round(w.pm10) + ' · 초미세 ' + Math.round(w.pm25) + '</span>' : '') + '</div>' : '<div class="sde">날씨 기록이 없어요</div>';
+  var lo = lc === 'ing' ? '<div class="sde">불러오는 중</div>' : lc && lc.length ? lc.map(function (o) { return '<div class="sdr"><span class="tm">' + esc(String(o.t).slice(0, 5)) + '</span><span class="tt">' + esc(o.ev || o.place || '') + (o.addr && !o.place ? '<small>' + esc(o.addr) + '</small>' : '') + '</span></div>'; }).join('') : '<div class="sde">동선 기록이 없어요</div>';
+  return '<div class="sdb"><div class="sdh">' + (p.getMonth() + 1) + '월 ' + p.getDate() + '일 ' + '일월화수목금토'.charAt(p.getDay()) + '요일</div>' +
+    '<h5>일정</h5>' + ev + '<h5>날씨</h5>' + wx + '<h5>동선</h5>' + lo + '</div>';
+}
 function crToday() {
   var D = crJ('memo:data') || {}, now = new Date(), m = now.getMonth() + 1, Y = now.getFullYear();
   var sv = function (r) { return r.type === '취소' ? -r.amt : r.amt; };
@@ -4339,13 +4374,17 @@ function studyHome() {
   for (var d = 1; d <= dim; d++) {
     var ds = Y + '-' + String(M).padStart(2, '0') + '-' + String(d).padStart(2, '0'), w = (sd + d - 1) % 7, h = hol(ds);
     if (h) H.push([d, h]);
-    cells += '<span class="' + (w === 0 || w === 6 || h ? 're' : '') + (ds === TODAY ? ' td' : '') + '"' + (h ? ' title="' + esc(h) + '"' : '') + '><b>' + d + '</b></span>';
+    var dl = CR ? crDayEv(ds) : [], dk = {}; dl.forEach(function (x) { dk[x.src] = 1; });
+    cells += '<span class="' + (w === 0 || w === 6 || h ? 're' : '') + (ds === TODAY ? ' td' : '') + (CR && S.shd === ds ? ' sel' : '') + '"' + (h ? ' title="' + esc(h) + '"' : '') + (CR ? ' data-shd="' + ds + '"' : '') + '><b>' + d + '</b>' + (CR ? '<i class="shdo">' + ['team', 'pitch', 'me'].filter(function (k) { return dk[k]; }).map(function (k) { return '<u class="' + k + '"></u>'; }).join('') + '</i>' : '') + '</span>';
   }
   var cal = '<div class="shc"><div class="shch"><b>' + Y + '년 ' + M + '월</b><span><button id="shP" aria-label="이전 달">' + IC_L + '</button>' + (ym !== TODAY.slice(0, 7) ? '<button id="shT" class="tod">이번 달</button>' : '') + '<button id="shN" aria-label="다음 달">' + IC_R + '</button></span></div>' +
+    (CR ? '<div class="shf">' + CR_SRC.map(function (x) { return '<button type="button" data-shs="' + x[0] + '" class="' + (crShs() === x[0] ? 'on' : '') + '">' + (x[0] !== 'all' ? '<u class="' + x[0] + '"></u>' : '') + x[1] + '</button>'; }).join('') + '</div>' : '') +
     '<div class="shg"><em class="re">일</em><em>월</em><em>화</em><em>수</em><em>목</em><em>금</em><em class="re">토</em>' + cells + '</div>' +
-    (H.length ? '<div class="shh">' + H.map(function (x) { return '<span><b>' + M + '/' + x[0] + '</b>' + esc(x[1]) + '</span>'; }).join('') + '</div>' : '') + '</div>';
+    (H.length ? '<div class="shh">' + H.map(function (x) { return '<span><b>' + M + '/' + x[0] + '</b>' + esc(x[1]) + '</span>'; }).join('') + '</div>' : '') + (CR ? crDayBox() : '') + '</div>';
   $('#main').innerHTML = '<div class="shw"><div class="shkc"><div class="shtop">' + clk + '<div class="shd"><b id="shTm"></b><span>' + (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + '일월화수목금토'.charAt(now.getDay()) + '요일</span><em id="shWx"></em></div></div><div class="shx" id="shX"></div></div>' + cal + '</div>';
-  if (CR) { $('.shw').insertAdjacentHTML('beforeend', crToday()); bindGo($('#main')); }
+  if (CR) { $('.shw').insertAdjacentHTML('beforeend', crToday()); bindGo($('#main')); crCalLoad(ym);
+    $$('[data-shs]').forEach(function (b) { b.onclick = function () { S.shs = b.dataset.shs; try { localStorage.setItem('cr:shs', S.shs); } catch (x) {} studyHome(); }; });
+    $$('[data-shd]').forEach(function (b) { b.onclick = function () { S.shd = S.shd === b.dataset.shd ? '' : b.dataset.shd; studyHome(); if (S.shd) crDayLoad(S.shd); }; }); }
   shWxPaint(); shWxGet();
   var mv = function (k) { var y = Y, m = M + k; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } S.shm = y + '-' + String(m).padStart(2, '0'); studyHome(); };
   $('#shP').onclick = function () { mv(-1); }; $('#shN').onclick = function () { mv(1); }; if ($('#shT')) $('#shT').onclick = function () { S.shm = ''; studyHome(); };
