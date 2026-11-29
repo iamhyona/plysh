@@ -2947,7 +2947,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm355';
+var APP_VER = '20261129hm356';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -6380,7 +6380,7 @@ function crCalBox(g) {
   var top = g.getBoundingClientRect().top + window.scrollY - (window.innerWidth >= 1024 ? 0 : 0), avail = window.innerHeight - Math.min(top, 220) - 32;
   var rh = rows.length > 1 ? (rows[rows.length - 1] - rows[0]) / (rows.length - 1) : 120, wk = Math.max(4, Math.min(6, Math.floor(avail / rh)));
   g.style.maxHeight = Math.round(Math.max(rh * 4, Math.min(rh * wk, avail))) + 'px'; g.style.overflowY = 'auto'; g.style.overscrollBehavior = 'contain';
-  if (!g._crGo) { g._crGo = 1; calGoWeek(g, S.calTop || addD(sunOf(TODAY), -7)); calLab(g); calInf(); }
+  if (!g._crGo) { g._crGo = 1; if (!window._crCb1) { window._crCb1 = 1; S.calTop = addD(sunOf(TODAY), -7); } calGoWeek(g, S.calTop || addD(sunOf(TODAY), -7)); calLab(g); calInf(); }
 }
 if (CR) window.addEventListener('resize', function () { clearTimeout(window._crCbT); window._crCbT = setTimeout(function () { var g = $('.mcal .grid'); if (g && /^(cal|month)$/.test(S.view)) crCalBox(g); }, 150); });
 // 2026-11-21 실장님: 달력 하나에 보기 3가지 (세로형 = 달력, 가로형 = 날짜가 가로로 놓인 일정표, 리스트 = 프로젝트별), '일정' 메뉴는 달력 안으로
