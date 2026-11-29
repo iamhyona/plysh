@@ -2953,7 +2953,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm372';
+var APP_VER = '20261129hm373';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4378,6 +4378,18 @@ function crDayBox() {
 }
 // 2026-11-29 실장님: 날씨 = 오늘(실시간) · 주간 · 월간 달력. 지난 날씨는 기록 서버 '날씨 기록' 시트(매일 자동 저장), 날짜마다 체감 메모
 function crWxLoad(a, b, cb) { S.wxd = S.wxd || {}; var k = a + '~' + b; if (S.wxd[k] === 'ing') return; if (S.wxd[k]) return cb(); S.wxd[k] = 'ing'; crCall('memo', 'appWeather', crPin(), a, b).then(function (r) { S.wxd[k] = 1; S.wxr = S.wxr || {}; (r || []).forEach(function (o) { S.wxr[o.d] = o; }); cb(); }).catch(function () { S.wxd[k] = 0; cb(); }); }
+function crWxIc(o) {   // 2026-11-29 날씨 아이콘 (선 그림)
+  if (!o) return ''; var t = String(o.wx || ''), c = parseInt(o.c != null ? o.c : o.code, 10), k = '';
+  if (/뇌우|천둥|번개/.test(t) || c >= 95) k = 'th'; else if (/눈/.test(t) || (c >= 71 && c <= 77) || c === 85 || c === 86) k = 'sn'; else if (/비|소나기|이슬비/.test(t) || (c >= 51 && c <= 67) || (c >= 80 && c <= 82)) k = 'rn'; else if (/안개/.test(t) || c === 45 || c === 48) k = 'fg'; else if (/흐림|흐리/.test(t) || c === 3) k = 'cl'; else if (/구름|대체로/.test(t) || c === 1 || c === 2) k = 'pc'; else if (/맑/.test(t) || c === 0) k = 'sun';
+  else { var pr = parseFloat(o.p); if (!isNaN(pr)) k = pr >= 1 ? (crWxNum(o.tmax) <= 1 ? 'sn' : 'rn') : ''; }
+  if (!k) return '';
+  var cl = '<path d="M7 18h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7.1 11 3.5 3.5 0 0 0 7 18z"/>', sun = '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>';
+  var g = { sun: sun, pc: '<circle cx="8.5" cy="8.5" r="3"/><path d="M8.5 2.5v1.2M2.5 8.5h1.2M4.3 4.3l.9.9M12.7 4.3l-.9.9"/><path d="M9 19h8.5a3.5 3.5 0 0 0 .4-6.98A4.8 4.8 0 0 0 9 13.2 3 3 0 0 0 9 19z"/>', cl: cl,
+    rn: '<path d="M7 15h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7.1 8 3.5 3.5 0 0 0 7 15z"/><path d="M9 18l-1 2.5M13 18l-1 2.5M17 18l-1 2.5"/>', sn: '<path d="M7 15h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7.1 8 3.5 3.5 0 0 0 7 15z"/><path d="M9 18.5h.01M12 20.5h.01M15 18.5h.01"/>',
+    th: '<path d="M7 15h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7.1 8 3.5 3.5 0 0 0 7 15z"/><path d="M12.5 15.5 10.5 19h3l-2 3"/>', fg: '<path d="M4 9h16M6 13h12M4 17h16"/>' }[k];
+  var col = { sun: '#f5b94a', pc: '#c3cad3', cl: '#9aa3ae', rn: '#4dabf7', sn: '#d6ecff', th: '#f5b94a', fg: '#9aa3ae' }[k];
+  return '<svg class="wxi" viewBox="0 0 24 24" fill="none" stroke="' + col + '" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-label="' + esc(t) + '">' + g + '</svg>';
+}
 function crWxNum(v) { var n = parseFloat(v); return isNaN(n) ? null : Math.round(n); }
 function crPm(v) { var n = parseFloat(v); if (isNaN(n)) return ''; return n <= 15 ? '좋음' : n <= 35 ? '보통' : n <= 75 ? '나쁨' : '매우나쁨'; }
 function crWx() {
@@ -4390,7 +4402,7 @@ function crWx() {
     crWxLoad(st, e, function () { if (S.view === 'crwx' && S.wxv === 'week' && !crWx._lk) { crWx._lk = 1; crWx(); crWx._lk = 0; } });
     var T = days.map(function (d) { return R[d]; }), hi = Math.max.apply(null, T.map(function (o) { return o ? crWxNum(o.tmax) : -99; }).concat([-50])), lo = Math.min.apply(null, T.map(function (o) { return o ? crWxNum(o.tmin) : 99; }).concat([50])), rg = Math.max(1, hi - lo);
     h += '<div class="wxn"><button type="button" id="wxP" aria-label="이전 주">' + IC_L + '</button><b>' + dot(st).slice(3) + ' – ' + dot(e).slice(3) + '</b><button type="button" id="wxN" aria-label="다음 주"' + (e >= TODAY ? ' disabled' : '') + '>' + IC_R + '</button></div>';
-    h += '<div class="wxwk">' + days.map(function (d, i) { var o = T[i]; return '<button type="button" class="wxr' + (S.wxd2 === d ? ' on' : '') + '" data-wxd="' + d + '"><span class="dd">' + (+d.slice(5, 7)) + '.' + (+d.slice(8)) + '<small>' + '일월화수목금토'.charAt(P(d).getDay()) + '</small></span><span class="wx">' + esc(o ? o.wx || '' : '기록 없음') + '</span>' +
+    h += '<div class="wxwk">' + days.map(function (d, i) { var o = T[i]; return '<button type="button" class="wxr' + (S.wxd2 === d ? ' on' : '') + '" data-wxd="' + d + '"><span class="dd">' + (+d.slice(5, 7)) + '.' + (+d.slice(8)) + '<small>' + '일월화수목금토'.charAt(P(d).getDay()) + '</small></span><span class="wx">' + crWxIc(o) + esc(o ? o.wx || '' : '기록 없음') + '</span>' +
       (o ? '<span class="tb"><i style="left:' + ((crWxNum(o.tmin) - lo) / rg * 100) + '%;right:' + ((hi - crWxNum(o.tmax)) / rg * 100) + '%"></i></span><span class="tt"><em>' + crWxNum(o.tmin) + '°</em> ' + crWxNum(o.tmax) + '°</span><span class="pm">' + (crPm(o.pm25) ? '초미세 ' + crPm(o.pm25) : '') + '</span>' : '<span></span><span></span><span></span>') + (o && o.m ? '<span class="mm">' + esc(o.m) + '</span>' : '') + '</button>'; }).join('') + '</div>';
   } else {
     var ym = S.wxm || TODAY.slice(0, 7), Y = +ym.slice(0, 4), M = +ym.slice(5, 7), a = ym + '-01', b = F(new Date(Y, M, 0));
@@ -4399,7 +4411,7 @@ function crWx() {
     h += '<div class="wxc"><div class="wxw">' + ['일', '월', '화', '수', '목', '금', '토'].map(function (w, i) { return '<em class="' + (i === 0 || i === 6 ? 're' : '') + '">' + w + '</em>'; }).join('') + '</div><div class="wxg">';
     for (var i = 0; i < new Date(Y, M - 1, 1).getDay(); i++) h += '<i></i>';
     for (var d = a; d <= b; d = addD(d, 1)) { var o = R[d], w = P(d).getDay();
-      h += '<button type="button" class="wxd' + (d === TODAY ? ' td' : '') + (d > TODAY ? ' fu' : '') + (S.wxd2 === d ? ' on' : '') + (w === 0 || w === 6 || hol(d) ? ' re' : '') + '" data-wxd="' + d + '"><b>' + (+d.slice(8)) + '</b>' + (o ? '<span class="wx">' + esc(o.wx || '') + '</span><span class="tt"><em>' + crWxNum(o.tmin) + '°</em>/' + crWxNum(o.tmax) + '°</span>' + (crPm(o.pm25) && crPm(o.pm25) !== '좋음' && crPm(o.pm25) !== '보통' ? '<span class="pmb">' + crPm(o.pm25) + '</span>' : '') + (o.m ? '<span class="mm">' + esc(o.m) + '</span>' : '') : '') + '</button>'; }
+      h += '<button type="button" class="wxd' + (d === TODAY ? ' td' : '') + (d > TODAY ? ' fu' : '') + (S.wxd2 === d ? ' on' : '') + (w === 0 || w === 6 || hol(d) ? ' re' : '') + '" data-wxd="' + d + '"><b>' + (+d.slice(8)) + '</b>' + (o ? crWxIc(o) + '<span class="tt"><em>' + crWxNum(o.tmin) + '°</em>/' + crWxNum(o.tmax) + '°</span>' + (crPm(o.pm25) && crPm(o.pm25) !== '좋음' && crPm(o.pm25) !== '보통' ? '<span class="pmb">' + crPm(o.pm25) + '</span>' : '') + (o.m ? '<span class="mm">' + esc(o.m) + '</span>' : '') : '') + '</button>'; }
     h += '</div></div>';
   }
   var sd = S.wxd2, so = sd && R[sd];
@@ -4422,8 +4434,8 @@ function crWxBind() {
   '.wxf{width:100%;height:calc(100vh - 170px);min-height:560px;border:0;border-radius:20px;background:#1a1f27}' +
   '.wxn{display:flex;align-items:center;gap:8px;margin:0 0 12px}.wxn b{font-size:17px;font-weight:800;color:#f2f4f6;min-width:120px;text-align:center}.wxn button{width:32px;height:32px;border:0;border-radius:16px;background:#232934;color:#b0b8c1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}.wxn button:disabled{opacity:.3}.wxn svg{width:16px;height:16px}' +
   '.wxc{background:#1a1f27;border-radius:20px;padding:14px}.wxw,.wxg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.wxw em{font-style:normal;font-size:12px;font-weight:700;color:#8b95a1;padding:0 6px 6px}.wxw em.re{color:#ff6b75}' +
-  '.wxd{min-height:84px;border:0;border-radius:12px;background:#20262f;color:#e5e8eb;font:inherit;text-align:left;padding:6px 7px;display:flex;flex-direction:column;gap:2px;cursor:pointer;min-width:0}.wxd b{font-size:13px}.wxd.re b{color:#ff6b75}.wxd.td{box-shadow:inset 0 0 0 1.5px #f2f4f6}.wxd.on{background:#2a313c}.wxd.fu{opacity:.35}' +
-  '.wxd .wx{font-size:11.5px;color:#b0b8c1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wxd .tt,.wxr .tt{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}.tt em{font-style:normal;color:#4dabf7}.wxd .pmb{font-size:10.5px;color:#f59e0b;font-weight:700}.wxd .mm{font-size:10.5px;color:#8b95a1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+  '.wxd{min-height:84px;border:0;border-radius:12px;background:none;align-items:center;text-align:center !important;color:#e5e8eb;font:inherit;text-align:left;padding:6px 7px;display:flex;flex-direction:column;gap:2px;cursor:pointer;min-width:0}.wxd b{font-size:13px;width:26px;height:26px;line-height:26px;border-radius:50%;text-align:center}.wxd.re b{color:#ff6b75}.wxd.td b{background:#f2f4f6;color:#111418}.wxd.on b{box-shadow:inset 0 0 0 1.5px #8b95a1}.wxd .wxi{width:24px;height:24px;margin:2px 0}@media(max-width:480px){.wxc{padding:10px 6px}.wxw,.wxg{gap:2px}.wxd{padding:4px 0;min-height:76px}.wxd .tt{font-size:11px;letter-spacing:-.03em}}.wxr .wx{display:flex;align-items:center;gap:6px}.wxr .wxi{width:20px;height:20px;flex:none}.wxd.fu{opacity:.35}' +
+  '.wxd .wx{font-size:11.5px;color:#b0b8c1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wxd .tt,.wxr .tt{white-space:nowrap;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}.tt em{font-style:normal;color:#4dabf7}.wxd .pmb{font-size:10.5px;color:#f59e0b;font-weight:700}.wxd .mm{font-size:10.5px;color:#8b95a1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
   '.wxwk{background:#1a1f27;border-radius:20px;padding:6px 14px}.wxr{width:100%;border:0;background:none;color:#e5e8eb;font:inherit;display:grid;grid-template-columns:64px 90px minmax(0,1fr) 84px 90px;align-items:center;gap:10px;padding:12px 4px;border-top:1px solid rgba(255,255,255,.06);text-align:left;cursor:pointer}.wxr:first-child{border-top:0}.wxr.on{background:rgba(255,255,255,.04)}.wxr .dd{font-weight:700}.wxr .dd small{margin-left:4px;color:#8b95a1;font-weight:600}.wxr .wx{font-size:13px;color:#b0b8c1}.wxr .tb{position:relative;height:6px;border-radius:3px;background:rgba(255,255,255,.06)}.wxr .tb i{position:absolute;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#4dabf7,#f59e0b)}.wxr .pm{font-size:12px;color:#8b95a1}.wxr .mm{grid-column:2/-1;font-size:12px;color:#8b95a1}' +
   '.wxdt{background:#1a1f27;border-radius:20px;padding:18px 20px;margin-top:12px}.wxdt .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.wxdt .hd b{font-size:16px;color:#f2f4f6}.wxkv{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-bottom:12px}.wxkv div{background:#20262f;border-radius:12px;padding:10px 12px}.wxkv small{display:block;font-size:12px;color:#8b95a1}.wxkv b{font-size:15px;color:#f2f4f6}' +
   '.wxml{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#8b95a1;font-weight:600}.wxml textarea{background:#20262f;border:1px solid rgba(255,255,255,.08);border-radius:12px;color:#f2f4f6;font:inherit;font-size:14px;padding:10px 12px;resize:vertical}.wxsv{margin-top:10px;height:40px;padding:0 18px;border:0;border-radius:20px;background:#f2f4f6;color:#101318;font:inherit;font-weight:700;cursor:pointer}' +
