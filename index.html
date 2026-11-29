@@ -2941,7 +2941,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm330';
+var APP_VER = '20261129hm331';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -3996,8 +3996,9 @@ if (STUDY) {
     SPACES.unshift({ k: 'rec', t: '기록', d: '메모 · 식단 · 건강 · 운동', home: 'space:rec', ic: 'note', g: [{ g: '기록', i: crI(['memo', 'food', 'health', 'workout']) }] },
       { k: 'mon', t: '가계부', d: '땡깡 · 공용 · 핏치', home: 'space:mon', ic: 'wallet', g: [{ g: '가계부', i: crI(['hyuna', 'share', 'pitch']) }] });
     SPACES.splice(SPACES.map(function (x) { return x.k; }).indexOf('calm') + 1, 0, { k: 'wxm', t: '날씨', d: '지금 날씨 · 시간별 · 미세먼지 · 자외선', home: 'cr-weather', ic: 'sun', g: [] });   // 2026-11-29 실장님
+    SPACES.splice(SPACES.map(function (x) { return x.k; }).indexOf('wxm') + 1, 0, { k: 'arcm', t: '디깅 아카이브', d: '웹서핑하다 공유 → 플리쉬로 보내기로 모은 링크 · 글', home: 'crarc', ic: 'bookmark', g: [] });   // 2026-11-29 실장님: 디깅 아카이브 (날씨 다음)
+    NAV_IC.bookmark = '<path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/>';
     NAV_IC.sun = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
-    SPACES.push({ k: 'arcm', t: '정보 아카이브', d: '아이폰 공유 시트로 보낸 링크 · 글 모아보기', home: 'crarc', ic: 'note', g: [] });   // 2026-11-29 실장님: 정보 아카이브
     SPACES.push({ k: 'lnk', t: '링크 모음', d: '업무 · 생활 · 게임 앱 바로가기', home: 'crln', ic: 'link', g: [] });
   }
 } else SPACES.forEach(function (s) { if (s.k === 'name' || s.k === 'gloss') s.hid = 1; }); // 2026-11-29 실장님: PLYSH 메뉴에서 명칭 · 용어·견본 없앰 (공부방에만). 화면 · 파일은 그대로
@@ -4374,7 +4375,7 @@ function crArc() {
   var cnt = {}; L.forEach(function (x) { cnt[x.src] = (cnt[x.src] || 0) + 1; });
   var srcs = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; }).slice(0, 8);
   var V = L.filter(function (x) { return (!f || x.src === f) && (!q || (x.text + ' ' + x.url + ' ' + x.src).toLowerCase().indexOf(q) >= 0); });
-  $('#main').innerHTML = '<div class="cra"><p class="crad">' + L.length + '개 · 아이폰에서 공유 → 플리쉬로 보내기로 모은 링크와 글이에요. 정리가 필요하면 Claude에게 \"아카이브 정리해\"라고 하세요.</p>' +
+  $('#main').innerHTML = '<div class="cra"><p class="crad">' + L.length + '개 · 웹서핑하다 공유 → 플리쉬로 보내기로 모은 링크와 글이에요. 정리가 필요하면 Claude에게 \"아카이브 정리해\"라고 하세요.</p>' +
     '<div class="crab"><div class="crat"><input id="arQ" type="search" placeholder="찾기" value="' + esc(S.arq || '') + '"></div>' +
     '<div class="shf"><button type="button" data-arf="" class="' + (!f ? 'on' : '') + '">전체</button>' + srcs.map(function (k) { return '<button type="button" data-arf="' + esc(k) + '" class="' + (f === k ? 'on' : '') + '">' + esc(k) + '</button>'; }).join('') + '</div></div>' +
     (V.length ? '<div class="crag">' + V.map(function (x) { return '<div class="crac"><div class="cram">' + dot(x.d) + (x.t ? ' ' + esc(x.t) : '') + ' · ' + esc(x.src) + '</div>' + (x.text ? '<div class="crax">' + esc(x.text) + '</div>' : '') + (x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.url.replace(/^https?:\/\//, '').slice(0, 80)) + '</a>' : '') + '</div>'; }).join('') + '</div>' : '<div class="cre">' + (L.length ? '찾는 내용이 없어요' : '아직 모은 게 없어요') + '</div>') + '</div>';
