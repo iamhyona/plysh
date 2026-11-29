@@ -2474,16 +2474,21 @@ button:focus, button:focus-visible, a:focus-visible { outline:none !important; }
 @media (max-width:1180px) { .shw { grid-template-columns:1fr; } }   /* 2026-11-29 실장님: 좁은 PC 화면에서 날씨 칸 글자가 세로로 쪼개지던 것 → 한 줄에 하나 */
 @media (max-width:760px) { .shw { grid-template-columns:1fr; } }
 .shkc, .shc { background:#fff; border-radius:20px; padding:24px; }
-.shkc { display:flex; flex-direction:column; gap:20px; } .shtop { display:flex; flex-wrap:wrap; align-items:center; gap:clamp(28px, 7vw, 44px); padding-left:4px; } /* 2026-11-29 실장님: 시계와 글 사이 더 띄우기 */ /* 2026-11-29 실장님: 시계는 왼쪽, 글은 오른쪽, 날씨 자세히는 아래 칸 */
+.shkc { display:flex; flex-direction:column; gap:20px; } .shtop { display:flex; flex-wrap:nowrap; align-items:center; gap:clamp(28px, 7vw, 44px); padding-left:4px; } /* 2026-11-29 실장님: 시계와 글 사이 더 띄우기 */ /* 2026-11-29 실장님: 시계는 왼쪽, 글은 오른쪽, 날씨 자세히는 아래 칸 */
 .shk { flex:none; width:clamp(128px, 37%, 210px); height:auto; filter:drop-shadow(0 4px 14px rgba(0,0,0,.06)); }
 .shk circle:first-child { stroke:#e5e8eb; stroke-width:1.5; }
-.shd { display:flex; flex-direction:column; align-items:flex-start; gap:4px; text-align:left; min-width:0; }
+.shd { flex:1 1 0; display:flex; flex-direction:column; align-items:flex-start; gap:4px; text-align:left; min-width:0; }
+@media (max-width:560px) { .shtop { gap:20px !important; padding-left:0; } .shk { width:min(40%, 150px); } .shd > b { font-size:24px; } .shd > span { font-size:14px; } #shWx { font-size:14px; } }
 .shd > b { font-size:28px; font-weight:800; letter-spacing:-0.02em; } .shd > span { font-size:15px; font-weight:600; color:var(--sub); } .shd .wwx { margin:6px 0 0 !important; font-size:13px; flex-wrap:wrap; row-gap:2px; } .shd .wwx b { font-size:14px; } .shd .wwx .wxs { flex-basis:100%; margin:0 !important; font-size:12px; line-height:1.5; }
 .shk .shf { fill:#fff; stroke:#e5e8eb; stroke-width:1.5; } .shk .tm { stroke:#d1d6db; } .shk .th, .shk .hn { stroke:#191f28; } .shk .hc { fill:#191f28; }
 #shWx { display:flex; align-items:center; flex-wrap:wrap; gap:6px; font-style:normal; margin-top:6px; font-size:15px; font-weight:600; color:var(--sub); } #shWx svg { width:22px; height:22px; } #shWx b { font-size:18px; font-weight:800; color:var(--txt); }
 .shy { flex-basis:100%; font-size:13px; font-weight:600; color:var(--mute); } html.shdk .shy { color:#8b95a1; }
 .shx { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; }
+.shx { --shk:#eef0f3; --shm:#8b95a1; --shtx:#191f28; --shc:#fff; } html.cr .shx, html.shdk .shx { --shk:rgba(255,255,255,.09); --shm:#8b95a1; --shtx:#f2f4f6; --shc:#232934; }
 .shx > div { background:var(--bg); border-radius:14px; padding:12px 14px; display:flex; flex-direction:column; gap:2px; min-width:0; }
+.shx .shv { margin-top:auto; padding-top:8px; } .shx .shv svg { display:block; width:100%; height:auto; } .shx i { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.shb2 { display:flex; align-items:center; gap:6px; } .shb2 + .shb2 { margin-top:5px; } .shb2 em { font-style:normal; font-size:10px; font-weight:700; color:var(--mute); width:30px; flex:none; } .shb2 span { flex:1; height:6px; display:flex; gap:3px; } .shb2 span i { flex:1; border-radius:3px; }
+@media (max-width:560px) { .shx { grid-template-columns:repeat(2, minmax(0,1fr)); } .shx > div { padding:12px 13px; } .shx b { font-size:16px; } }
 .shx small { font-size:12px; font-weight:600; color:var(--mute); } .shx b { font-size:17px; font-weight:800; color:var(--txt); } .shx i { font-style:normal; font-size:11.5px; color:var(--faint); }
 .shx > div.bad b { color:var(--red, #f04452); } .shx .shxl { grid-column:1/-1; margin:0; font-size:13px; color:var(--mute); }
 /* 해 지면 다크 모드 (공부방 홈) */
@@ -2953,7 +2958,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm373';
+var APP_VER = '20261129hm374';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4268,17 +4273,18 @@ function clkTick() { clearTimeout(CLK_T); var hH = document.getElementById('chH'
 /* 공부방 홈 날씨 (2026-11-29 실장님): 체감온도 · 자외선 · 미세먼지 · 습도 · 강수량 · 풍속, 해 지면 다크 모드 */
 function shWxGet() {
   var w = null; try { w = JSON.parse(ls.get('st:wx') || 'null'); } catch (e) {}
-  if (w && 'yt' in w && Date.now() - w.at < 20 * 60000) return;
+  if (w && 'pp' in w && Date.now() - w.at < 20 * 60000) return;
   if (shWxGet.busy) return; shWxGet.busy = 1;
   var go = function (la, lo) {
     Promise.all([
-      fetch('https://api.open-meteo.com/v1/forecast?latitude=' + la + '&longitude=' + lo + '&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,uv_index,precipitation&daily=precipitation_sum,sunrise,sunset&hourly=temperature_2m&past_days=1&wind_speed_unit=ms&forecast_days=1&timezone=auto').then(function (r) { return r.json(); }),
+      fetch('https://api.open-meteo.com/v1/forecast?latitude=' + la + '&longitude=' + lo + '&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_direction_10m,weather_code,uv_index,precipitation&daily=precipitation_sum,sunrise,sunset,temperature_2m_max,temperature_2m_min,uv_index_max,precipitation_probability_max&hourly=temperature_2m,precipitation_probability&past_days=1&wind_speed_unit=ms&forecast_days=1&timezone=auto').then(function (r) { return r.json(); }),
       fetch('https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + la + '&longitude=' + lo + '&current=pm10,pm2_5&timezone=auto').then(function (r) { return r.json(); }).catch(function () { return {}; })
     ]).then(function (R) {
       var c = R[0] && R[0].current, a = R[1] && R[1].current, d = R[0] && R[0].daily, hr = R[0] && R[0].hourly; if (!c) return;
       var yt = null; try { var ct = String(c.time || ''), y = new Date(ct.slice(0, 13).replace('T', ' ') + ':00'); y.setDate(y.getDate() - 1); var ys = y.getFullYear() + '-' + String(y.getMonth() + 1).padStart(2, '0') + '-' + String(y.getDate()).padStart(2, '0') + 'T' + String(y.getHours()).padStart(2, '0') + ':00', yi = hr.time.indexOf(ys); if (yi > -1) yt = hr.temperature_2m[yi]; } catch (x) {}
+      var dl = function (k) { return d && d[k] ? d[k][d[k].length - 1] : null; }, pp = []; try { var hk = String(c.time || '').slice(0, 13) + ':00', hi = hr.time.indexOf(hk); if (hi > -1) pp = hr.precipitation_probability.slice(hi, hi + 12); } catch (x) {} /* 2026-11-29 인포그래픽용 */
       if (d && d.precipitation_sum && d.precipitation_sum.length > 1) d.precipitation_sum = d.precipitation_sum.slice(-1); if (d && d.sunrise && d.sunrise.length > 1) { d.sunrise = d.sunrise.slice(-1); d.sunset = d.sunset.slice(-1); }
-      ls.set('st:wx', JSON.stringify({ t: c.temperature_2m, c: c.weather_code, f: c.apparent_temperature, h: c.relative_humidity_2m, ws: c.wind_speed_10m, uv: c.uv_index, p: d && d.precipitation_sum ? d.precipitation_sum[0] : c.precipitation, pm10: a && a.pm10, pm25: a && a.pm2_5, yt: yt, sr: d && d.sunrise ? d.sunrise[0] : '', ss: d && d.sunset ? d.sunset[0] : '', at: Date.now() }));
+      ls.set('st:wx', JSON.stringify({ tmx: dl('temperature_2m_max'), tmn: dl('temperature_2m_min'), uvm: dl('uv_index_max'), ppm: dl('precipitation_probability_max'), wd: c.wind_direction_10m, pp: pp, t: c.temperature_2m, c: c.weather_code, f: c.apparent_temperature, h: c.relative_humidity_2m, ws: c.wind_speed_10m, uv: c.uv_index, p: d && d.precipitation_sum ? d.precipitation_sum[0] : c.precipitation, pm10: a && a.pm10, pm25: a && a.pm2_5, yt: yt, sr: d && d.sunrise ? d.sunrise[0] : '', ss: d && d.sunset ? d.sunset[0] : '', at: Date.now() }));
       shWxPaint(); shDark();
     }).catch(function () {}).then(function () { shWxGet.busy = 0; });
   };
@@ -4295,11 +4301,44 @@ function shWxPaint() {
   var bad = function (l) { return /나쁨|높음|위험/.test(l) ? ' bad' : ''; };
   var dv = typeof w.yt === 'number' ? Math.round(w.t) - Math.round(w.yt) : null; // 2026-11-29 실장님: 어제 이 시각과 비교
   e1.innerHTML = WX_ICON[n[1]] + '<span>' + n[0] + '</span><b>' + Math.round(w.t) + '°</b>' + (dv == null ? '' : '<small class="shy">어제보다 ' + (dv === 0 ? '비슷해요' : Math.abs(dv) + '° ' + (dv > 0 ? '높아요' : '낮아요')) + '</small>');
+  // 2026-11-29 실장님: 6칸 = 날씨 메인화면 인포그래픽 (체감·자외선·미세먼지·습도·강수·풍속)
   var u = num(w.uv, 1), p10 = num(w.pm10, 1), p25 = num(w.pm25, 1), l10 = pmL(p10, [30, 80, 150]), l25 = pmL(p25, [15, 35, 75]), lu = uvL(u);
-  var X = [['체감온도', num(w.f, 1) != null ? Math.round(w.f) + '°' : '-', ''], ['자외선', u != null ? lu : '-', u != null ? '지수 ' + u : '', bad(lu)],
-    (function () { var rk = ['좋음', '보통', '나쁨', '매우 나쁨'], lw = rk.indexOf(l25) > rk.indexOf(l10) ? l25 : l10; return ['미세먼지', lw || '-', (p10 != null ? '미세 ' + p10 : '') + (p25 != null ? ' · 초미세 ' + p25 : '') + (p10 != null || p25 != null ? '㎍/㎥' : ''), bad(lw)]; })(),
-    ['습도', num(w.h, 1) != null ? Math.round(w.h) + '%' : '-', ''], ['강수량', num(w.p, 10) != null ? num(w.p, 10) + 'mm' : '-', ''], ['풍속', num(w.ws, 10) != null ? num(w.ws, 10) + 'm/s' : '-', '']];
-  e2.innerHTML = X.map(function (x) { return '<div class="' + (x[3] || '').trim() + '"><small>' + x[0] + '</small><b>' + x[1] + '</b>' + (x[2] ? '<i>' + x[2] + '</i>' : '') + '</div>'; }).join('');
+  var PM = ['#3182F6', '#20B26C', '#FF8A00', '#F04452'], RK = ['좋음', '보통', '나쁨', '매우 나쁨'], R = Math.round, T = 'font-size="9" font-weight="700" fill="var(--shm)"';
+  var tile = function (t, big, lv, viz, cls) { return '<div class="' + (cls || '') + '"><small>' + t + '</small><b>' + big + '</b>' + (lv ? '<i>' + lv + '</i>' : '') + '<div class="shv">' + viz + '</div></div>'; };
+  var dot = function (x, y) { return '<circle cx="' + x.toFixed(1) + '" cy="' + y + '" r="5" fill="var(--shc)" stroke="var(--shtx)" stroke-width="2"/>'; };
+  // 체감: 오늘 최저~최고 사이 위치
+  var tmx = num(w.tmx, 1), tmn = num(w.tmn, 1), tp = tmx != null && tmn != null && tmx > tmn ? Math.max(0, Math.min(1, (w.t - tmn) / (tmx - tmn))) : .5;
+  var tv = '<svg viewBox="0 0 120 28"><defs><linearGradient id="shTg"><stop offset="0" stop-color="#7FB2F9"/><stop offset="1" stop-color="#FF8A00"/></linearGradient></defs><rect x="4" y="6" width="112" height="6" rx="3" fill="url(#shTg)" opacity=".85"/>' + dot(8 + tp * 104, 9) +
+    (tmn != null ? '<text x="4" y="26" ' + T + '>' + R(tmn) + '°</text><text x="116" y="26" text-anchor="end" ' + T + '>' + R(tmx) + '°</text>' : '') + '</svg>';
+  // 자외선: 0~11+ 눈금 + 오늘 최고(점선)
+  var ux = function (v) { return 8 + Math.min(12, Math.max(0, v)) / 12 * 104; }, uvm = num(w.uvm, 10);
+  var uvv = '<svg viewBox="0 0 120 28"><defs><linearGradient id="shUg"><stop offset="0" stop-color="#20B26C"/><stop offset=".25" stop-color="#F5B400"/><stop offset=".5" stop-color="#FF8A00"/><stop offset=".75" stop-color="#F04452"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient></defs><rect x="4" y="6" width="112" height="6" rx="3" fill="url(#shUg)" opacity=".85"/>' +
+    (uvm != null ? '<line x1="' + ux(uvm) + '" x2="' + ux(uvm) + '" y1="3" y2="15" stroke="var(--shm)" stroke-width="1.5" stroke-dasharray="2 1.5"/>' : '') + dot(ux(u || 0), 9) + '<text x="4" y="26" ' + T + '>0</text><text x="116" y="26" text-anchor="end" ' + T + '>11+</text></svg>';
+  // 미세먼지: 등급 칸 두 줄
+  var b2 = function (t, l) { var o = '<div class="shb2"><em>' + t + '</em><span>'; for (var k = 0; k < 4; k++) o += '<i style="background:' + PM[k] + ';opacity:' + (k === RK.indexOf(l) ? 1 : .18) + '"></i>'; return o + '</span></div>'; };
+  var lw = RK.indexOf(l25) > RK.indexOf(l10) ? l25 : l10;
+  // 습도: 도넛
+  var hu = num(w.h, 1), hl = hu == null ? 1 : hu < 40 ? 0 : hu > 60 ? 2 : 1, C = 2 * Math.PI * 15;
+  var hv = '<svg viewBox="0 0 120 40"><circle cx="20" cy="20" r="15" fill="none" stroke="var(--shk)" stroke-width="6"/><circle cx="20" cy="20" r="15" fill="none" stroke="' + ['#FF8A00', '#20B26C', '#3182F6'][hl] + '" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + (C * (hu || 0) / 100).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 20 20)"/>' +
+    '<text x="46" y="18" font-size="12" font-weight="800" fill="var(--shtx)">' + ['건조해요', '쾌적해요', '습해요'][hl] + '</text><text x="46" y="32" ' + T + '>40~60% 쾌적</text></svg>';
+  // 강수: 앞으로 12시간 강수확률 막대
+  var pp = w.pp || [], RC = ['#C9DDFB', '#7FB2F9', '#3182F6', '#1B64DA', '#123E8C'], rv = '<svg viewBox="0 0 120 40">';
+  for (var k = 0; k < 12; k++) { var pv = pp[k] || 0, bh = Math.max(2, pv / 100 * 26); rv += '<rect x="' + (k * 10 + 1.5) + '" y="' + (28 - bh) + '" width="7" height="' + bh.toFixed(1) + '" rx="1.5" fill="' + (pv ? RC[Math.min(4, Math.floor(pv / 20))] : 'var(--shk)') + '"/>'; }
+  rv += '<text x="0" y="39" ' + T + '>지금</text><text x="120" y="39" text-anchor="end" ' + T + '>12시간</text></svg>';
+  var ppm = w.ppm != null ? w.ppm : Math.max.apply(null, pp.concat([0]));
+  // 풍속: 나침반 + 세기 막대
+  var ws = num(w.ws, 10), wd = w.wd || 0, wl = ws == null ? 0 : ws < 4 ? 0 : ws < 9 ? 1 : ws < 14 ? 2 : 3, wc = ['#9FD8E6', '#4FB3CC', '#1C88A8', '#0B5A73'][wl];
+  var wv = '<svg viewBox="0 0 120 40"><circle cx="20" cy="20" r="16" fill="none" stroke="var(--shk)" stroke-width="2"/><text x="20" y="9.5" text-anchor="middle" font-size="6" font-weight="700" fill="var(--shm)">N</text><g transform="rotate(' + (wd + 180) + ' 20 20)"><path d="M20 8l5 11h-10z" fill="' + wc + '"/><path d="M20 19v11" stroke="' + wc + '" stroke-width="2.5" stroke-linecap="round"/></g>' +
+    '<rect x="44" y="15" width="74" height="6" rx="3" fill="var(--shk)"/><rect x="44" y="15" width="' + Math.max(4, Math.min(1, (ws || 0) / 14) * 74).toFixed(1) + '" height="6" rx="3" fill="' + wc + '"/><text x="44" y="33" ' + T + '>0</text><text x="118" y="33" text-anchor="end" ' + T + '>14m/s</text></svg>';
+  var dirN = ['북', '북동', '동', '남동', '남', '남서', '서', '북서'][R(wd / 45) % 8] + '풍';
+  e2.innerHTML = [
+    tile('체감온도', num(w.f, 1) != null ? R(w.f) + '°' : '-', '실제 ' + R(w.t) + '°', tv),
+    tile('자외선', u != null ? lu : '-', u != null ? '지수 ' + u + (uvm != null ? ' · 최고 ' + uvm : '') : '', uvv, bad(lu).trim()),
+    tile('미세먼지', lw || '-', (p10 != null ? '미세 ' + p10 : '') + (p25 != null ? ' · 초미세 ' + p25 : ''), b2('미세', l10) + b2('초미세', l25), bad(lw).trim()),
+    tile('습도', hu != null ? R(hu) + '%' : '-', '', hv),
+    tile('강수량', num(w.p, 10) != null ? num(w.p, 10) + 'mm' : '-', '최대 확률 ' + (ppm || 0) + '%', rv),
+    tile('풍속', ws != null ? ws + 'm/s' : '-', ['약함', '조금 강함', '강함', '매우 강함'][wl] + ' · ' + dirN, wv)
+  ].join('');
 }
 function shDark() {
   var w = null; try { w = JSON.parse(ls.get('st:wx') || 'null'); } catch (e) {}
