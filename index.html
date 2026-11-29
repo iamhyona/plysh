@@ -2567,6 +2567,14 @@ html:not([data-mrok]) [data-sp="report"], html:not([data-mrok]) [data-ng="mrep"]
 #main .mcal .grid > button .ev.dl { color:var(--txt) !important; font-weight:800 !important; }
 #main .mcal .grid > button.pa .ev:not(.evx) { opacity:.55 !important; }   /* 홈처럼 지난 날 일정은 흐리게 */
 #main.ctdOn .pjs1 .pgw .pge { font-size:11px !important; }
+
+/* 2026-11-29 실장님: 오늘 표시 일괄 통일 — 홈 달력과 같은 검정 동그라미(지름 22px · 12px 굵게 · 흰 글자). 세로형 · 가로형 · 리스트 모두 */
+#main .mcal .grid > button .dn b { font-size:12px !important; font-weight:600 !important; min-width:22px; height:22px; display:inline-flex !important; align-items:center; justify-content:center; padding:0 4px !important; border-radius:11px !important; line-height:1 !important; box-sizing:border-box; }
+#main .mcal .grid > button:not(.sun):not(.sat):not(.hol):not(.td) .dn b { color:#333d4b !important; }
+#main .mcal .grid > button.td .dn b, #main .pgt .pgd.td b, #main .it .d2.tdy { background:#191f28 !important; color:#fff !important; font-weight:700 !important; }
+#main .pgt .pgd.td b { display:inline-flex !important; align-items:center; height:22px; padding:0 8px; border-radius:11px; font-size:12px !important; }
+#main .it .d2.tdy { display:inline-flex; align-items:center; justify-content:flex-start; height:22px; padding:0 6px !important; border-radius:11px; box-sizing:border-box; white-space:nowrap; margin-left:-6px; margin-right:6px; }
+#main .it .d2.tdy small { color:rgba(255,255,255,.8) !important; }
 </style>
 </head>
 <body>
@@ -2887,7 +2895,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm309';
+var APP_VER = '20261129hm310';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -3879,8 +3887,8 @@ var SPACES = [
   // 2026-11-27 실장님: 홈 메뉴 없앰(PLYSH 로고 = 홈), 자주 쓰는 6개를 하위 없는 대메뉴로 맨 위에 (이름 실장님 그대로)
   // 2026-11-29 실장님: 프로젝트를 맨 위로
   { k: 'pjm', t: '프로젝트', d: '프로젝트를 열면 대시보드 · 사양서 · 검수가 한곳에', home: 'pj', ic: 'proj', g: [] },
-  { k: 'wlm', t: '근태 작성', d: '출퇴근 · 휴가 · 업무 기록', home: 'wl', ic: 'clock', g: [] },
   { k: 'calm', t: '투두리스트', d: '프로젝트 일정과 할 일을 한 화면에 · 세로형 · 가로형 · 리스트', home: 'cal', ic: 'todo', g: [] },   // 2026-11-29 실장님: 할 일이 캘린더로 합쳐져 메뉴 이름 = 투두리스트
+  { k: 'wlm', t: '근태 작성', d: '출퇴근 · 휴가 · 업무 기록', home: 'wl', ic: 'clock', g: [] },
   { k: 'tdm', hid: 1, t: '할 일 (예전)', d: '프로젝트별 할 일', home: 'todo', ic: 'todo', g: [] },   // 2026-11-29 실장님: 대메뉴에서 없앰 (투두리스트 = 캘린더 화면)
   // 2026-11-27 실장님: 도구의 지류 · MD · 디자인을 대메뉴로 (지류도우미 · MD도우미 · 디자인도우미), 공통은 도구에 그대로
   { k: 'ppm', t: '지류도우미', d: '용지 크기 · 사양서 · 검수 · 책등 · 인쇄 디자인 실무', home: 'space:ppm', ic: 'doc', gx: [{ t: '인쇄 디자인 실무', gi: 2, c: '인쇄 데이터' }], g: [{ g: '지류도우미', i: [{ k: 'paper', t: '용지 크기', tool: 1 }, { k: 'doc', t: '사양서 작성', tool: 1 }, { k: 'review', t: '인쇄파일 검수기', s: '인쇄 파일 · 사양서', tool: 1 }, { k: 'spine', t: '책등 계산기', tool: 1 }] }] },
@@ -5007,7 +5015,7 @@ function navBar(sub, title, prevId, nextId, todayBtn, extra) {
 function rng(a, b) { return dot(a) + ' – ' + b.slice(5).replace('-', '.'); }
 function itemHtml(e, showDate, noFile, dday) {
   var f = e.file;
-  return '<button class="it' + (e.k === '소속사' ? ' ag' : '') + '" data-e="' + esc(e.id) + '">' + (showDate ? '<span class="d2">' + dw(e.d) + (dday ? '<small>' + dday + '</small>' : '') + '</span>' : '') +
+  return '<button class="it' + (e.k === '소속사' ? ' ag' : '') + '" data-e="' + esc(e.id) + '">' + (showDate ? '<span class="d2' + (e.d === TODAY ? ' tdy' : '') + '">' + dw(e.d) + (dday ? '<small>' + dday + '</small>' : '') + '</span>' : '') +
     '<span class="m">' + (noFile ? '' : '<small>' + (f.type === 'proj' ? '<span style="color:' + f.color + '">' + esc(f.name) + '</span>' : '업무일지') + '</small>') + '<div>' + esc(e.t) + '</div></span></button>';
 }
 // 제작일정 체크: 일정표 이름|날짜|내용 으로 '일정완료' 탭에 저장
