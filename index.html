@@ -2790,7 +2790,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm288';
+var APP_VER = '20261129hm289';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -3781,14 +3781,15 @@ var SPACES = [
   { k: 'pjm', t: '프로젝트', d: '프로젝트를 열면 일정 · 할 일 · 사양서 · 검수 · 파일명이 한곳에', home: 'pj', ic: 'proj', g: [] },
   { k: 'calm', t: '캘린더', d: '모든 프로젝트 일정을 가로형 · 세로형 · 리스트로', home: 'cal', ic: 'cal', g: [] },
   { k: 'tdm', t: '투두리스트', d: '프로젝트별 할 일', home: 'todo', ic: 'todo', g: [] },
-  { k: 'qkm', t: '퀵 배차', d: '카카오 T 퀵 주문 · 거래처 주소와 연락처', home: 'qk', ic: 'truck', g: [] },
-  { k: 'expm', t: '지출 결의서 작성', d: '지출결의서 작성 · 목록', home: 'exp', ic: 'won', g: [] },   // 2026-11-27 실장님: 돈 아이콘
   // 2026-11-27 실장님: 도구의 지류 · MD · 디자인을 대메뉴로 (지류도우미 · MD도우미 · 디자인도우미), 공통은 도구에 그대로
   { k: 'ppm', t: '지류도우미', d: '용지 크기 · 사양서 · 검수 · 책등 · 인쇄 디자인 실무', home: 'space:ppm', ic: 'doc', gx: [{ t: '인쇄 디자인 실무', gi: 2, c: '인쇄 데이터' }], g: [{ g: '지류도우미', i: [{ k: 'paper', t: '용지 크기', tool: 1 }, { k: 'doc', t: '사양서 작성', tool: 1 }, { k: 'review', t: '인쇄파일 검수기', s: '인쇄 파일 · 사양서', tool: 1 }, { k: 'spine', t: '책등 계산기', tool: 1 }] }] },
   { k: 'mdm', t: 'MD도우미', d: '작업지시서 양식 · 검수 · 상품 정보 라벨 · MD 디자인 실무', home: 'space:mdm', ic: 'aid', gx: [{ t: 'MD 디자인 실무', gi: 2, c: '상품별 디자인' }], g: [{ g: 'MD도우미', i: [{ k: 'wo', t: '작업지시서 양식', s: '품목별 AI · PDF 양식', tool: 1 }, { k: 'gcheck', t: '작업지시서 검수기', s: '굿즈 작업지시서 검수', tool: 1 }, { k: 'formly', t: '상품 정보 라벨 생성기', s: '후면 표시사항 · 부착 라벨', tool: 1 }, { k: 'mark', t: '분리배출 · 표시 마크', s: '재질 · 국가로 넣을 마크 계산', tool: 1 }, { k: 'pack', t: '포장재 찾기', s: 'OPP 봉투 · 블리스터 · 케이스 · 봉투 · 박스 · 지관통 · 틴케이스 · 지퍼백 규격 · 구매 링크', tool: 1 }] }] },
   { k: 'dsm', t: '디자인도우미', d: '로고 · 폰트 찾기 · 단위 환산 · 팬톤 · 프로그램 기본 셋팅 · 코드 · 마크 · 기타', home: 'space:dsm', ic: 'pen', gx: [{ t: '프로그램 기본 셋팅', gi: 1 }, { t: '코드 · 마크', gi: 2, c: '코드 · 마크' }, { t: '기타', gi: 2, c: '촬영 · 사진' }], g: [{ g: '디자인도우미', i: [{ k: 'logo', t: '로고', tool: 1 }, { k: 'fonts', t: '폰트 찾기', tool: 1 }, { k: 'unit', t: '단위 환산', tool: 1 }, { k: 'pt', t: '팬톤', tool: 1 }] }] },
   // 2026-11-27 실장님: 도구(공통) 없앰 → 폴더·파일명 생성기를 하위 없는 대메뉴로
   { k: 'fnm', t: '폴더·파일명 생성기', d: '규칙에 맞는 폴더 · 파일 이름 만들기', home: 'filename', ic: 'tool', g: [] },
+  // 2026-11-29 실장님: 퀵 배차 · 지출 결의서 작성은 폴더·파일명 생성기 밑으로
+  { k: 'qkm', t: '퀵 배차', d: '카카오 T 퀵 주문 · 거래처 주소와 연락처', home: 'qk', ic: 'truck', g: [] },
+  { k: 'expm', t: '지출 결의서 작성', d: '지출결의서 작성 · 목록', home: 'exp', ic: 'won', g: [] },   // 2026-11-27 실장님: 돈 아이콘
   // 2026-11-22 실장님: 명칭(상품별 부위 명칭)을 용어·견본에서 빼서 따로 대메뉴로, 하위 카테고리로 나눔
   { k: 'name', t: '명칭', d: '상품별 부위 명칭 · MD 공통 용어 · 책 구조 · 의류 · 모자 · 양말 · 가방 · 부자재 · 굿즈', home: 'space:name', ic: 'tag', g: [
     { g: '명칭', i: [{ k: 'ref:명칭 MD 공통 용어', t: 'MD 공통 용어', ct: '명칭 · MD 공통 용어', s: '생산 · 발주 · 계약 · 정산 (라이선스 · 로열티 · MG · OEM · 위탁 · 사입 · 감수) · 치수 · 단위 · 표시 · 인증 마크 (KOMCA · FSC · 바코드 · QR · SOY INK)' }, { k: 'ref:명칭 책 구조', t: '책 구조', ct: '명칭 · 책 구조', s: '하드커버 (양장) · 소프트커버 (무선 · PUR) 부위 그림 · 차이' }, { k: 'ref:명칭 의류', t: '의류', ct: '명칭 · 의류', s: '의류 공통 용어 (봉제 현장 말 · 원단 · 치수) · 티셔츠 · 링거티 · 카라티 · 맨투맨 · 후디 · 파자마 (긴팔 · 반팔) · 앞뒤 그림' }, { k: 'ref:명칭 모자·양말', t: '모자 · 양말', ct: '명칭 · 모자 · 양말', s: '볼캡 · 양말' }, { k: 'ref:명칭 가방', t: '가방', ct: '명칭 · 가방', s: '에코백 · 토트백 · 스트링백 · 파우치 · 백팩' }, { k: 'ref:명칭 부자재', t: '부자재', ct: '명칭 · 부자재', s: '부자재 공통 용어 · 지퍼 · 랜야드' }, { k: 'ref:명칭 굿즈·소품', t: '굿즈 · 소품', ct: '명칭 · 굿즈 · 소품', s: '아크릴 키링 · 아크릴 스탠드 · 인형 · 캔 뱃지 · 메탈 뱃지 · 우산 · 머그컵 · 쿠션 · 담요 · 반다나 · 와펜' }] }] },
