@@ -2486,7 +2486,7 @@ button:focus, button:focus-visible, a:focus-visible { outline:none !important; }
 .shx { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; }
 .shx { --shk:#eef0f3; --shm:#8b95a1; --shtx:#191f28; --shc:#fff; } html.cr .shx, html.shdk .shx { --shk:rgba(255,255,255,.09); --shm:#8b95a1; --shtx:#f2f4f6; --shc:#232934; }
 .shx > div { background:var(--bg); border-radius:14px; padding:12px 14px; display:flex; flex-direction:column; gap:2px; min-width:0; }
-.shx .shv { margin-top:auto; padding-top:8px; } .shx .shv svg { display:block; width:100%; height:auto; } .shx i { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.shx .shv { margin-top:auto; padding-top:8px; color:var(--txt); } .shx .shv svg { display:block; width:100%; height:auto; } .shx i { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .shb2 { display:flex; align-items:center; gap:6px; } .shb2 + .shb2 { margin-top:5px; } .shb2 em { font-style:normal; font-size:10px; font-weight:700; color:var(--mute); width:30px; flex:none; } .shb2 span { flex:1; height:6px; display:flex; gap:3px; } .shb2 span i { flex:1; border-radius:3px; }
 @media (max-width:560px) { .shx { grid-template-columns:repeat(2, minmax(0,1fr)); } .shx > div { padding:12px 13px; } .shx b { font-size:16px; } }
 .shx small { font-size:12px; font-weight:600; color:var(--mute); } .shx b { font-size:17px; font-weight:800; color:var(--txt); } .shx i { font-style:normal; font-size:11.5px; color:var(--faint); }
@@ -2958,7 +2958,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm375';
+var APP_VER = '20261129hm376';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4305,7 +4305,7 @@ function shWxPaint() {
   var u = num(w.uv, 1), p10 = num(w.pm10, 1), p25 = num(w.pm25, 1), l10 = pmL(p10, [30, 80, 150]), l25 = pmL(p25, [15, 35, 75]), lu = uvL(u);
   var PM = ['#3182F6', '#20B26C', '#FF8A00', '#F04452'], RK = ['좋음', '보통', '나쁨', '매우 나쁨'], R = Math.round, T = 'font-size="9" font-weight="700" fill="var(--shm)"';
   var tile = function (t, big, lv, viz, cls) { return '<div class="' + (cls || '') + '"><small>' + t + '</small><b>' + big + '</b>' + (lv ? '<i>' + lv + '</i>' : '') + '<div class="shv">' + viz + '</div></div>'; };
-  var dot = function (x, y) { return '<circle cx="' + x.toFixed(1) + '" cy="' + y + '" r="5" fill="var(--shc)" stroke="var(--shtx)" stroke-width="2"/>'; };
+  var dot = function (x, y) { return '<circle cx="' + x.toFixed(1) + '" cy="' + y + '" r="5" fill="var(--shc)" stroke="currentColor" stroke-width="2"/>'; };
   // 체감: 오늘 최저~최고 사이 위치
   var tmx = num(w.tmx, 1), tmn = num(w.tmn, 1), tp = tmx != null && tmn != null && tmx > tmn ? Math.max(0, Math.min(1, (w.t - tmn) / (tmx - tmn))) : .5;
   var tv = '<svg viewBox="0 0 120 28"><defs><linearGradient id="shTg"><stop offset="0" stop-color="#7FB2F9"/><stop offset="1" stop-color="#FF8A00"/></linearGradient></defs><rect x="4" y="6" width="112" height="6" rx="3" fill="url(#shTg)" opacity=".85"/>' + dot(8 + tp * 104, 9) +
@@ -4320,7 +4320,7 @@ function shWxPaint() {
   // 습도: 도넛
   var hu = num(w.h, 1), hl = hu == null ? 1 : hu < 40 ? 0 : hu > 60 ? 2 : 1, C = 2 * Math.PI * 15;
   var hv = '<svg viewBox="0 0 120 40"><circle cx="20" cy="20" r="15" fill="none" stroke="var(--shk)" stroke-width="6"/><circle cx="20" cy="20" r="15" fill="none" stroke="' + ['#FF8A00', '#20B26C', '#3182F6'][hl] + '" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + (C * (hu || 0) / 100).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 20 20)"/>' +
-    '<text x="46" y="18" font-size="12" font-weight="800" fill="var(--shtx)">' + ['건조해요', '쾌적해요', '습해요'][hl] + '</text><text x="46" y="32" ' + T + '>40~60% 쾌적</text></svg>';
+    '<text x="46" y="18" font-size="12" font-weight="800" fill="currentColor">' + ['건조해요', '쾌적해요', '습해요'][hl] + '</text><text x="46" y="32" ' + T + '>40~60% 쾌적</text></svg>';
   // 강수: 앞으로 12시간 강수확률 막대
   var pp = w.pp || [], RC = ['#C9DDFB', '#7FB2F9', '#3182F6', '#1B64DA', '#123E8C'], rv = '<svg viewBox="0 0 120 40">';
   for (var k = 0; k < 12; k++) { var pv = pp[k] || 0, bh = Math.max(2, pv / 100 * 26); rv += '<rect x="' + (k * 10 + 1.5) + '" y="' + (28 - bh) + '" width="7" height="' + bh.toFixed(1) + '" rx="1.5" fill="' + (pv ? RC[Math.min(4, Math.floor(pv / 20))] : 'var(--shk)') + '"/>'; }
