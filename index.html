@@ -2412,7 +2412,8 @@ button:focus, button:focus-visible, a:focus-visible { outline:none !important; }
 .shd { display:flex; flex-direction:column; align-items:flex-start; gap:4px; text-align:left; min-width:0; }
 .shd > b { font-size:28px; font-weight:800; letter-spacing:-0.02em; } .shd > span { font-size:15px; font-weight:600; color:var(--sub); } .shd .wwx { margin:6px 0 0 !important; font-size:13px; flex-wrap:wrap; row-gap:2px; } .shd .wwx b { font-size:14px; } .shd .wwx .wxs { flex-basis:100%; margin:0 !important; font-size:12px; line-height:1.5; }
 .shk .shf { fill:#fff; stroke:#e5e8eb; stroke-width:1.5; } .shk .tm { stroke:#d1d6db; } .shk .th, .shk .hn { stroke:#191f28; } .shk .hc { fill:#191f28; }
-#shWx { display:flex; align-items:center; gap:6px; font-style:normal; margin-top:6px; font-size:15px; font-weight:600; color:var(--sub); } #shWx svg { width:22px; height:22px; } #shWx b { font-size:18px; font-weight:800; color:var(--txt); }
+#shWx { display:flex; align-items:center; flex-wrap:wrap; gap:6px; font-style:normal; margin-top:6px; font-size:15px; font-weight:600; color:var(--sub); } #shWx svg { width:22px; height:22px; } #shWx b { font-size:18px; font-weight:800; color:var(--txt); }
+.shy { flex-basis:100%; font-size:13px; font-weight:600; color:var(--mute); } html.shdk .shy { color:#8b95a1; }
 .shx { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; }
 .shx > div { background:var(--bg); border-radius:14px; padding:12px 14px; display:flex; flex-direction:column; gap:2px; min-width:0; }
 .shx small { font-size:12px; font-weight:600; color:var(--mute); } .shx b { font-size:17px; font-weight:800; color:var(--txt); } .shx i { font-style:normal; font-size:11.5px; color:var(--faint); }
@@ -3966,15 +3967,17 @@ function clkTick() { clearTimeout(CLK_T); var hH = document.getElementById('chH'
 /* 공부방 홈 날씨 (2026-11-29 실장님): 체감온도 · 자외선 · 미세먼지 · 습도 · 강수량 · 풍속, 해 지면 다크 모드 */
 function shWxGet() {
   var w = null; try { w = JSON.parse(ls.get('st:wx') || 'null'); } catch (e) {}
-  if (w && Date.now() - w.at < 20 * 60000) return;
+  if (w && 'yt' in w && Date.now() - w.at < 20 * 60000) return;
   if (shWxGet.busy) return; shWxGet.busy = 1;
   var go = function (la, lo) {
     Promise.all([
-      fetch('https://api.open-meteo.com/v1/forecast?latitude=' + la + '&longitude=' + lo + '&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,uv_index,precipitation&daily=precipitation_sum,sunrise,sunset&wind_speed_unit=ms&forecast_days=1&timezone=auto').then(function (r) { return r.json(); }),
+      fetch('https://api.open-meteo.com/v1/forecast?latitude=' + la + '&longitude=' + lo + '&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,uv_index,precipitation&daily=precipitation_sum,sunrise,sunset&hourly=temperature_2m&past_days=1&wind_speed_unit=ms&forecast_days=1&timezone=auto').then(function (r) { return r.json(); }),
       fetch('https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + la + '&longitude=' + lo + '&current=pm10,pm2_5&timezone=auto').then(function (r) { return r.json(); }).catch(function () { return {}; })
     ]).then(function (R) {
-      var c = R[0] && R[0].current, a = R[1] && R[1].current, d = R[0] && R[0].daily; if (!c) return;
-      ls.set('st:wx', JSON.stringify({ t: c.temperature_2m, c: c.weather_code, f: c.apparent_temperature, h: c.relative_humidity_2m, ws: c.wind_speed_10m, uv: c.uv_index, p: d && d.precipitation_sum ? d.precipitation_sum[0] : c.precipitation, pm10: a && a.pm10, pm25: a && a.pm2_5, sr: d && d.sunrise ? d.sunrise[0] : '', ss: d && d.sunset ? d.sunset[0] : '', at: Date.now() }));
+      var c = R[0] && R[0].current, a = R[1] && R[1].current, d = R[0] && R[0].daily, hr = R[0] && R[0].hourly; if (!c) return;
+      var yt = null; try { var ct = String(c.time || ''), y = new Date(ct.slice(0, 13).replace('T', ' ') + ':00'); y.setDate(y.getDate() - 1); var ys = y.getFullYear() + '-' + String(y.getMonth() + 1).padStart(2, '0') + '-' + String(y.getDate()).padStart(2, '0') + 'T' + String(y.getHours()).padStart(2, '0') + ':00', yi = hr.time.indexOf(ys); if (yi > -1) yt = hr.temperature_2m[yi]; } catch (x) {}
+      if (d && d.precipitation_sum && d.precipitation_sum.length > 1) d.precipitation_sum = d.precipitation_sum.slice(-1); if (d && d.sunrise && d.sunrise.length > 1) { d.sunrise = d.sunrise.slice(-1); d.sunset = d.sunset.slice(-1); }
+      ls.set('st:wx', JSON.stringify({ t: c.temperature_2m, c: c.weather_code, f: c.apparent_temperature, h: c.relative_humidity_2m, ws: c.wind_speed_10m, uv: c.uv_index, p: d && d.precipitation_sum ? d.precipitation_sum[0] : c.precipitation, pm10: a && a.pm10, pm25: a && a.pm2_5, yt: yt, sr: d && d.sunrise ? d.sunrise[0] : '', ss: d && d.sunset ? d.sunset[0] : '', at: Date.now() }));
       shWxPaint(); shDark();
     }).catch(function () {}).then(function () { shWxGet.busy = 0; });
   };
@@ -3989,7 +3992,8 @@ function shWxPaint() {
   var uvL = function (u) { return u == null ? '' : u < 3 ? '낮음' : u < 6 ? '보통' : u < 8 ? '높음' : u < 11 ? '매우 높음' : '위험'; };
   var pmL = function (v, t) { return v == null ? '' : v <= t[0] ? '좋음' : v <= t[1] ? '보통' : v <= t[2] ? '나쁨' : '매우 나쁨'; };
   var bad = function (l) { return /나쁨|높음|위험/.test(l) ? ' bad' : ''; };
-  e1.innerHTML = WX_ICON[n[1]] + '<span>' + n[0] + '</span><b>' + Math.round(w.t) + '°</b>';
+  var dv = typeof w.yt === 'number' ? Math.round(w.t) - Math.round(w.yt) : null; // 2026-11-29 실장님: 어제 이 시각과 비교
+  e1.innerHTML = WX_ICON[n[1]] + '<span>' + n[0] + '</span><b>' + Math.round(w.t) + '°</b>' + (dv == null ? '' : '<small class="shy">어제보다 ' + (dv === 0 ? '비슷해요' : Math.abs(dv) + '° ' + (dv > 0 ? '높아요' : '낮아요')) + '</small>');
   var u = num(w.uv, 1), p10 = num(w.pm10, 1), p25 = num(w.pm25, 1), l10 = pmL(p10, [30, 80, 150]), l25 = pmL(p25, [15, 35, 75]), lu = uvL(u);
   var X = [['체감온도', num(w.f, 1) != null ? Math.round(w.f) + '°' : '-', ''], ['자외선', u != null ? lu : '-', u != null ? '지수 ' + u : '', bad(lu)],
     (function () { var rk = ['좋음', '보통', '나쁨', '매우 나쁨'], lw = rk.indexOf(l25) > rk.indexOf(l10) ? l25 : l10; return ['미세먼지', lw || '-', (p10 != null ? '미세 ' + p10 : '') + (p25 != null ? ' · 초미세 ' + p25 : '') + (p10 != null || p25 != null ? '㎍/㎥' : ''), bad(lw)]; })(),
