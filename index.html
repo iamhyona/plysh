@@ -2958,7 +2958,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm392';
+var APP_VER = '20261130hm393';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4543,6 +4543,10 @@ function crBigCal(ym) {
   '.crst{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:2px;margin:6px 0 10px}.crst i{display:block;height:100%}.crsl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.crsl div{display:flex;flex-direction:column;gap:2px}.crsl small{font-size:12px;color:#8b95a1}.crsl b{font-size:15px}' +
   '.crring{display:flex;align-items:center;gap:16px}.crring svg{width:96px;height:96px;flex:none}.crring .t{display:flex;flex-direction:column;gap:2px}.crring .t b{font-size:22px}.crring .t small{color:#8b95a1;font-size:12px}' +
   '.crup{display:flex;flex-direction:column}.crup .r{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid rgba(255,255,255,.06)}.crup .r:first-child{border-top:0}.crup .d{font-weight:700;font-variant-numeric:tabular-nums}.crup .d small{display:block;font-size:11px;color:#8b95a1;font-weight:600}.crup .x small{display:block;color:#8b95a1;font-size:12px}.crup .dd{font-size:12px;font-weight:700;color:#b0b8c1;background:rgba(255,255,255,.06);border-radius:999px;padding:3px 9px}';
+  /* 2026-11-30 실장님: 행간 넉넉하게 · 글자 크기 단계 정리(제목 16 · 본문 14 · 보조 12.5) · 줄바꿈·넘침 없이 */
+  st.textContent += '.crw{line-height:1.5}.crw small,.crw .cre{line-height:1.55}.crhb{gap:12px 12px;font-size:14px}.crsl{gap:10px}.crsl div{gap:4px;min-width:0}.crsl small{font-size:12.5px}.crsl b{font-size:14px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+  '.crup .r{grid-template-columns:auto minmax(0,1fr) auto;gap:14px;padding:12px 0}.crup .d{font-size:14px;white-space:nowrap}.crup .d small{display:inline;margin-left:4px;font-size:12px}.crup .x{font-size:14px;font-weight:700;min-width:0}.crup .x small{font-weight:500;font-size:12.5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+  '.crpt .r small,.crpt small{line-height:1.55}';
   st.__crt = st.textContent; document.head.appendChild(st); try { st.sheet.__crd = 1; } catch (e) {} })();
 function crToday() {
   // 2026-11-29 실장님: 홈 정보는 인포그래픽으로 — 숫자 + 지난달 대비 + 막대 · 선 그래프
@@ -4589,7 +4593,7 @@ function crToday() {
   // 병원 예약 (D-day)
   var up = (D.visits || []).filter(function (v) { return v.d >= TODAY && /예약/.test(v.kind || '') || (v.d > TODAY); }).sort(function (x, y) { return x.d < y.d ? -1 : 1; }).slice(0, 5);
   var dd = function (d) { var n = Math.round((P(d) - P(TODAY)) / 864e5); return n === 0 ? '오늘' : 'D-' + n; };
-  h += box('h cup', '다가오는 병원', 'cr-hos-cal', '병원 일정', up.length ? '<div class="crup">' + up.map(function (v) { return '<div class="r"><span class="d">' + (+v.d.slice(5, 7)) + '.' + (+v.d.slice(8, 10)) + '<small>' + '일월화수목금토'.charAt(P(v.d).getDay()) + '요일</small></span><span class="x">' + esc(v.dept || v.hosp || '병원') + '<small>' + esc([String(v.hosp || '').replace('병원', '') + (v.hosp ? '' : ''), String(v.note || '').split(' · ').slice(0, 2).join(' · ')].filter(String).join(' · ')) + '</small></span><span class="dd">' + dd(v.d) + '</span></div>'; }).join('') + '</div>' : '<div class="cre">다가오는 예약이 없어요</div>');
+  h += box('h cup', '다가오는 병원', 'cr-hos-cal', '병원 일정', up.length ? '<div class="crup">' + up.map(function (v) { return '<div class="r"><span class="d">' + v.d.slice(2, 10).replace(/-/g, '.') + '<small>' + '일월화수목금토'.charAt(P(v.d).getDay()) + '</small></span><span class="x">' + esc(v.dept || v.hosp || '병원') + '<small>' + esc([String(v.hosp || '').replace('병원', '') + (v.hosp ? '' : ''), String(v.note || '').split(' · ').filter(function (x) { return /(교수|전문의|선생|원장)$|^\d{1,2}:\d{2}$/.test(x); }).reverse().join(' · ')].filter(String).join(' · ')) + '</small></span><span class="dd">' + dd(v.d) + '</span></div>'; }).join('') + '</div>' : '<div class="cre">다가오는 예약이 없어요</div>');
   // 인바디: 최근 값 + 체중 추이
   var BD = (D.body || []).filter(function (x) { return x.w; }).sort(function (x, y) { return x.d < y.d ? -1 : 1; }), bl = BD[BD.length - 1], bp = BD[BD.length - 2];
   var spark = function (L2, key, col) { var vs = L2.map(function (x) { return +x[key]; }).filter(function (x) { return !isNaN(x); }); if (vs.length < 2) return ''; var mn = Math.min.apply(null, vs), mx2 = Math.max.apply(null, vs), r = mx2 - mn || 1, w = 300, hh = 56;
