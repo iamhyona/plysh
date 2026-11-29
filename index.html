@@ -3830,6 +3830,7 @@ if (STUDY) {
     var pick = function (M, K) { return K.map(function (k) { return M[k]; }).filter(Boolean); };
     if (SP.ppm) SP.ppm.rg = [{ g: '용어·견본', gk: 'ppm|용어', i: pick(gl, ['ref:지류 소재', 'ref:지류 인쇄', 'ref:지류 후가공', 'ref:지류 제본', 'ref:지류 포장', 'ref:지류 납품', 'ref:음반']) }, { g: '명칭 · 책 구조', gk: 'ppm|명칭', i: pick(nm, ['ref:명칭 책 구조']) }];
     if (SP.mdm) SP.mdm.rg = [{ g: '용어·견본', gk: 'mdm|용어', i: pick(gl, ['ref:MD', 'ref:부자재', 'ref:포장']) }, { g: '명칭', gk: 'mdm|명칭', i: pick(nm, ['ref:명칭 MD 공통 용어', 'ref:명칭 의류', 'ref:명칭 모자·양말', 'ref:명칭 가방', 'ref:명칭 부자재', 'ref:명칭 굿즈·소품']) }];
+    ['ppm', 'mdm', 'dsm'].forEach(function (k) { if (SP[k] && SP[k].d) SP[k].d += ' · 용어·견본' + (k === 'dsm' ? '' : ' · 명칭'); });
     if (SP.dsm) SP.dsm.rg = [{ g: '용어·견본', gk: 'dsm|용어', i: pick(gl, ['ref:디자인']) }];
   })();
   var STK = ['ppm', 'mdm', 'dsm', 'cdm', 'fnm'];
@@ -4649,7 +4650,7 @@ function navSync() {
     b.onmouseleave = function () { clearTimeout(NAV.ht); };
   });
   var cr = navEl('ncr', 'div', function (e) { $('#brand').insertAdjacentElement('afterend', e); }); cr.innerHTML = crumbHtml();
-  navEl('nfs', 'button', function (e) { e.type = 'button'; hd.insertBefore(e, $('.hr', hd)); e.onclick = function () { navPal(); }; }, navIc('search') + '<span>프로젝트 · 도구 · 연락처 찾기</span><kbd>⌘K</kbd>');
+  navEl('nfs', 'button', function (e) { e.type = 'button'; hd.insertBefore(e, $('.hr', hd)); e.onclick = function () { navPal(); }; }, navIc('search') + '<span>' + (STUDY ? '도구 · 문서 · 용어' : '프로젝트 · 도구 · 연락처') + ' 찾기</span><kbd>⌘K</kbd>');
   navEl('nhm', 'button', function (e) { e.type = 'button'; e.className = 'ib'; e.setAttribute('aria-label', '전체 메뉴'); $('.hr', hd).appendChild(e); e.onclick = fullMenu; }, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">' + NAV_IC.menu + '</svg>');
   $('#nhm').style.display = NAV.s !== 't' && window.innerWidth >= 1024 ? 'none' : '';
   var ws = navEl('nws', 'div', function (e) { hdr.appendChild(e); });
