@@ -2366,6 +2366,28 @@ button:focus, button:focus-visible, a:focus-visible { outline:none !important; }
 #nsd .sx button small + .cv { margin-left:10px !important; }
 #nfm .s3 button:before, #nfm .stg button:before { display:none !important; }
 
+/* 2026-11-29 실장님: 공부방 홈 (원형 시계 + 달력) */
+.shw { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.3fr); gap:16px; align-items:stretch; }
+@media (max-width:760px) { .shw { grid-template-columns:1fr; } }
+.shkc, .shc { background:#fff; border-radius:20px; padding:24px; }
+.shkc { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; }
+.shk { width:min(100%, 280px); height:auto; filter:drop-shadow(0 4px 14px rgba(0,0,0,.06)); }
+.shk circle:first-child { stroke:#e5e8eb; stroke-width:1.5; }
+.shd { display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center; }
+.shd b { font-size:28px; font-weight:800; letter-spacing:-0.02em; } .shd span { font-size:15px; font-weight:600; color:var(--sub); } .shd .wwx { margin:4px 0 0 !important; font-size:13px; }
+.shch { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; } .shch b { font-size:18px; font-weight:800; }
+.shch span { display:flex; gap:6px; align-items:center; } .shch button { height:32px; min-width:32px; border:0; border-radius:16px; background:var(--bg); display:flex; align-items:center; justify-content:center; padding:0 10px; font-size:13px; font-weight:700; color:var(--sub); cursor:pointer; } .shch button svg { width:16px; height:16px; }
+.shg { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; text-align:center; }
+.shg em { font-style:normal; font-size:12px; font-weight:700; color:var(--mute); padding-bottom:6px; } .shg em.re { color:var(--red, #f04452); }
+.shg span { aspect-ratio:1; display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:600; color:var(--txt); }
+.shg span.re { color:var(--red, #f04452); }
+.shg span b { width:36px; height:36px; display:flex; align-items:center; justify-content:center; border-radius:50%; font-weight:inherit; }
+.shg span.td b { background:var(--txt); color:#fff; font-weight:800; }
+.shh { display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:14px; padding-top:14px; border-top:1px solid var(--line); font-size:13px; color:var(--sub); } .shh b { color:var(--red, #f04452); margin-right:6px; }
+
+/* 2026-11-29 실장님: 공부방은 맨 위 오른쪽 단추(접속 승인 · 사용 기록 · 동기화 · 드라이브) 없음 */
+html.study header .hr { display:none !important; }
+
 /* 2026-11-29 실장님: 모바일 가로형 날짜 줄 고정 (두 줄만 보이는 상자 안에서 스크롤할 때) */
 @media (max-width:1023px) { .pgt thead th { position:sticky; top:0; z-index:3; background:var(--card); } .pgt thead th.pgn { z-index:4; } }
 /* 2026-11-29 실장님: 모바일 날짜 · 날씨는 한 줄로 작게 (제목보다 눈에 덜 띄게), 체감 · 습도 등 세부는 감춤 */
@@ -2645,7 +2667,7 @@ button:focus, button:focus-visible, a:focus-visible { outline:none !important; }
 <script src="plog.js?v=2"></script>
 <script>
 // 2026-11-28 실장님: 공부방(study) = PLYSH와 같은 틀. study/ 가 이 파일을 불러와 window.STUDY=1 로 염 → 공부 메뉴만 보이고, 보던 화면 저장 키는 따로
-var STUDY = !!window.STUDY, APPN = STUDY ? '공부방' : 'PLYSH';
+var STUDY = !!window.STUDY, APPN = STUDY ? '공부방' : 'PLYSH'; if (STUDY) document.documentElement.classList.add('study');
 var $ = function (s, r) { return (r || document).querySelector(s); };
 var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 var LSK = function (k) { return STUDY && /^d4:(view|tk|lgtab)$/.test(k) ? 'st:' + k.slice(3) : k; };
@@ -2683,7 +2705,7 @@ S.cv = ls.get('d4:cv') || 'proj'; // 2026-11-23 실장님: 달력 기본 = 가�
 if (S.view === 'designer' || S.view === 'team' || S.view === 'project') { S.view = 'month'; S.cv = 'proj'; }
 if (S.view === 'home' || S.view === 'tl' || S.view === 'spec') S.view = 'pj';
 if (['pj', 'month', 'todo', 'wl', 'spec', 'qk', 'ct', 'exp', 'mrep'].indexOf(S.view) < 0) S.view = 'start';
-if (STUDY) { if (ls.get('d4:view') === 'tk' && S.tk) S.view = 'tk'; else { S.view = 'space'; S.spk = 'ppm'; } }
+if (STUDY) { S.view = 'start'; } // 2026-11-29 실장님: 공부방은 홈(시계 · 달력)부터
 
 S.pj = ls.get('d4:pj'); S.mm = ls.get('d4:mm') || 'sched'; S.pm = ls.get('d4:pm') || 'sched'; S.dp = ls.get('d4:dp') || 'd'; S.dn = ls.get('d4:dn') || ''; S.dd = TODAY; S.pf = ls.get('d4:pf') || ''; S.fold = !!ls.get('d4:fold'); S.lp = ls.get('d4:lp') || 'a'; S.ld = TODAY; S.tl = ls.get('d4:tl') || 'date';
 var API = 'https://script.google.com/macros/s/AKfycbzpvNlxuCa95ZxGvg8N4SiPqmsPzyYx_n9ikhmdRlIng7VzWzks_WS6DDyviPXsfoaO/exec';
@@ -3727,7 +3749,7 @@ if (STUDY) {
 } else SPACES.forEach(function (s) { if (s.k === 'name' || s.k === 'gloss') s.hid = 1; }); // 2026-11-29 실장님: PLYSH 메뉴에서 명칭 · 용어·견본 없앰 (공부방에만). 화면 · 파일은 그대로
 function studyOk(k) { // 공부방에서 회사 업무 화면(근태 · 프로젝트 · 캘린더 · 할 일 · 퀵 · 지출 · 연락망 · 리포트 · 전산실 · 행정실)은 열지 않음
   if (!STUDY) return true; k = String(k || '');
-  if (/^(start|home|pj|cal|sched|month|todo|wl|spec|qk|ct|exp|mrep|sheets|ws)$/.test(k)) return false;
+  if (/^(home|pj|cal|sched|month|todo|wl|spec|qk|ct|exp|mrep|sheets|ws)$/.test(k)) return false;
   if (/^space:(itm|admin|home|wlm|pjm|calm|tdm|qkm|expm|ctm|report)$/.test(k)) return false;
   if (/^gd:g\.html\?id=(office|system|adm_)/.test(k)) return false;
   return true;
@@ -3889,7 +3911,34 @@ function calCard(E) {
 }
 var CLK_T = 0;
 function clkTick() { clearTimeout(CLK_T); var hH = document.getElementById('chH'); if (!hH) return; var n = new Date(), hh = n.getHours(), ac = document.getElementById('aClk'); if (ac) ac.classList.toggle('night', hh >= 18 || hh < 6); var sec = n.getSeconds(), mi = n.getMinutes() + sec / 60, hr = n.getHours() % 12 + mi / 60; hH.setAttribute('transform', 'rotate(' + hr * 30 + ' 50 50)'); document.getElementById('chM').setAttribute('transform', 'rotate(' + mi * 6 + ' 50 50)'); document.getElementById('chS').setAttribute('transform', 'rotate(' + sec * 6 + ' 50 50)'); CLK_T = setTimeout(clkTick, 1000 - n.getMilliseconds()); }
+
+/* 2026-11-29 실장님: 공부방 홈 = 원형 시계 + 달력 */
+function studyHome() {
+  var now = new Date(), ym = S.shm || TODAY.slice(0, 7), Y = +ym.slice(0, 4), M = +ym.slice(5, 7);
+  var tk = ''; for (var i = 0; i < 60; i++) { var a = i * 6 * Math.PI / 180, r1 = i % 5 ? 88 : 82, r2 = 92; tk += '<line x1="' + (100 + r1 * Math.sin(a)).toFixed(1) + '" y1="' + (100 - r1 * Math.cos(a)).toFixed(1) + '" x2="' + (100 + r2 * Math.sin(a)).toFixed(1) + '" y2="' + (100 - r2 * Math.cos(a)).toFixed(1) + '" stroke="' + (i % 5 ? '#d1d6db' : '#191f28') + '" stroke-width="' + (i % 5 ? 1.2 : 2.4) + '" stroke-linecap="round"/>'; }
+  var nums = ''; for (var n = 1; n <= 12; n++) { var b = n * 30 * Math.PI / 180; nums += '<text x="' + (100 + 68 * Math.sin(b)).toFixed(1) + '" y="' + (100 - 68 * Math.cos(b) + 5).toFixed(1) + '" text-anchor="middle" font-size="14" font-weight="700" fill="#191f28">' + n + '</text>'; }
+  var clk = '<svg viewBox="0 0 200 200" class="shk"><circle cx="100" cy="100" r="97" fill="#fff"/>' + tk + nums +
+    '<line id="shH" x1="100" y1="108" x2="100" y2="54" stroke="#191f28" stroke-width="6" stroke-linecap="round"/><line id="shM" x1="100" y1="112" x2="100" y2="30" stroke="#191f28" stroke-width="4" stroke-linecap="round"/><line id="shS" x1="100" y1="118" x2="100" y2="24" stroke="#f04452" stroke-width="1.6" stroke-linecap="round"/><circle cx="100" cy="100" r="5" fill="#191f28"/><circle cx="100" cy="100" r="2" fill="#f04452"/></svg>';
+  var first = new Date(Y, M - 1, 1), sd = first.getDay(), dim = new Date(Y, M, 0).getDate(), cells = '', H = [];
+  for (var e = 0; e < sd; e++) cells += '<i></i>';
+  for (var d = 1; d <= dim; d++) {
+    var ds = Y + '-' + String(M).padStart(2, '0') + '-' + String(d).padStart(2, '0'), w = (sd + d - 1) % 7, h = hol(ds);
+    if (h) H.push([d, h]);
+    cells += '<span class="' + (w === 0 || w === 6 || h ? 're' : '') + (ds === TODAY ? ' td' : '') + '"' + (h ? ' title="' + esc(h) + '"' : '') + '><b>' + d + '</b></span>';
+  }
+  var cal = '<div class="shc"><div class="shch"><b>' + Y + '년 ' + M + '월</b><span><button id="shP" aria-label="이전 달">' + IC_L + '</button>' + (ym !== TODAY.slice(0, 7) ? '<button id="shT" class="tod">이번 달</button>' : '') + '<button id="shN" aria-label="다음 달">' + IC_R + '</button></span></div>' +
+    '<div class="shg"><em class="re">일</em><em>월</em><em>화</em><em>수</em><em>목</em><em>금</em><em class="re">토</em>' + cells + '</div>' +
+    (H.length ? '<div class="shh">' + H.map(function (x) { return '<span><b>' + M + '/' + x[0] + '</b>' + esc(x[1]) + '</span>'; }).join('') + '</div>' : '') + '</div>';
+  $('#main').innerHTML = '<div class="shw"><div class="shkc">' + clk + '<div class="shd"><b id="shTm"></b><span>' + (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + '일월화수목금토'.charAt(now.getDay()) + '요일</span><small class="wwx">' + wxHtml() + '</small></div></div>' + cal + '</div>';
+  var mv = function (k) { var y = Y, m = M + k; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } S.shm = y + '-' + String(m).padStart(2, '0'); studyHome(); };
+  $('#shP').onclick = function () { mv(-1); }; $('#shN').onclick = function () { mv(1); }; if ($('#shT')) $('#shT').onclick = function () { S.shm = ''; studyHome(); };
+  clearInterval(studyHome.t); var tick = function () { var h = $('#shH'); if (!h) return clearInterval(studyHome.t); var t = new Date(), sec = t.getSeconds() + t.getMilliseconds() / 1000, mi = t.getMinutes() + sec / 60, hr = (t.getHours() % 12) + mi / 60;
+    h.setAttribute('transform', 'rotate(' + (hr * 30) + ' 100 100)'); $('#shM').setAttribute('transform', 'rotate(' + (mi * 6) + ' 100 100)'); $('#shS').setAttribute('transform', 'rotate(' + (Math.floor(sec) * 6) + ' 100 100)');
+    var hh = t.getHours(); $('#shTm').textContent = (hh < 12 ? '오전 ' : '오후 ') + ((hh % 12) || 12) + ':' + String(t.getMinutes()).padStart(2, '0'); };
+  tick(); studyHome.t = setInterval(tick, 1000);
+}
 function renderStart() {
+  if (STUDY) return studyHome();
   var d = P(TODAY), wk = '일월화수목금토'.charAt(d.getDay()), end = addD(TODAY, 7);
   var E = S.D.events.filter(function (e) { return e.file.type === 'proj' && !S.off[e.f] && !agEv(e) && e.d >= TODAY && e.d <= end; }).slice(0, 10);
   var Td = tdRows(function (x) { return x.k === '데일리' && x.d === TODAY; }).sort(tdSort);
@@ -4474,9 +4523,11 @@ function navSync() {
     $$('.ss.tgh', sd).forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); e.preventDefault(); var k = (SPACES.filter(function (sp) { return sp.home === b.dataset.ng; })[0] || {}).k; if (!k) return; if (SOPEN[k]) SOPEN[k] = 0; else SOPEN[k] = 1; soSave(); var y = sd.scrollTop; navSync(); var s2 = $("#nsd"); if (s2) s2.scrollTop = y; }; });
     $$('[data-sst]', sd).forEach(function (c) { c.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); var b = c.parentNode, k = (SPACES.filter(function (sp) { return sp.home === b.dataset.ng; })[0] || {}).k; if (!k) return; if (SOPEN[k]) SOPEN[k] = 0; else SOPEN[k] = 1; soSave(); var y = sd.scrollTop; navSync(); var s2 = $("#nsd"); if (s2) s2.scrollTop = y; }, true); }); $('.sfs', sd).onclick = function () { navPal(); }; SUB.sig = ''; setTimeout(subTick, 0);
     var T = [['home', 'home', '홈'], ['wlm', 'clock', '근태 작성'], ['calm', 'cal', '캘린더'], ['tdm', 'todo', '투두리스트'], ['all', 'menu', '전체']];   // 2026-11-27 새 대메뉴에 맞춤
+    // 2026-11-29 실장님: 공부방 아래 탭은 공부방 대메뉴로 (근태 · 캘린더 · 투두 없음)
+    if (STUDY) T = [['start', 'home', '홈']].concat(SPACES.filter(function (sp) { return ['ppm', 'mdm', 'cdm'].indexOf(sp.k) > -1; }).map(function (sp) { return [sp.k, sp.ic, sp.t]; })).concat([['all', 'menu', '전체']]);
     var tb = navEl('ntb', 'nav', function (e) { document.body.appendChild(e); });
-    tb.innerHTML = T.map(function (t) { return '<button type="button" data-nt="' + t[0] + '" class="' + (t[0] === sk ? 'on' : '') + '">' + navIc(t[1]) + t[2] + '</button>'; }).join('');
-    $$('#ntb button').forEach(function (b) { b.onclick = function () { if (b.dataset.nt === 'all') return fullMenu(); if (b.dataset.nt === 'find') return navPal(); navGo(SPACES.filter(function (s) { return s.k === b.dataset.nt; })[0].home); }; });
+    tb.innerHTML = T.map(function (t) { return '<button type="button" data-nt="' + t[0] + '" class="' + ((STUDY && S.view === 'start' ? t[0] === 'start' : t[0] === sk) ? 'on' : '') + '">' + navIc(t[1]) + t[2] + '</button>'; }).join('');
+    $$('#ntb button').forEach(function (b) { b.onclick = function () { if (b.dataset.nt === 'all') return fullMenu(); if (b.dataset.nt === 'find') return navPal(); if (b.dataset.nt === 'start') return navGo('start'); navGo(SPACES.filter(function (s) { return s.k === b.dataset.nt; })[0].home); }; });
   }
   $('#brand').onclick = function () { navGo('start'); };
 }
@@ -6861,9 +6912,11 @@ function shellBoot() { try { navSync(); } catch (e) {} }
 // 2026-11-27 실장님: 첫 접속 땐 '불러오는 중'만 말고 무엇을 가져오는지 자세히
 function ldBoot() {
   var L = [['로그인 확인', '승인된 계정인지 확인해요'], ['프로젝트 제작일정', '드라이브의 제작일정 시트를 모두 읽어요'], ['공휴일', '달력에 쉬는 날을 표시해요'], ['할 일', '팀 할 일 목록을 가져와요'], ['근태', '근무표와 근태 기록을 가져와요'], ['업무보고', '이번 달 업무보고를 가져와요']];
+  // 2026-11-29 실장님: 공부방 첫 접속 안내는 공부방에 맞게
+  if (STUDY) L = [['로그인 확인', '승인된 계정인지 확인해요'], ['공휴일', '홈 달력에 쉬는 날을 표시해요'], ['도우미', '지류 · MD · 디자인 도우미를 준비해요'], ['코딩도우미', 'UI 용어사전을 준비해요'], ['명칭 · 용어·견본', '용어 자료를 준비해요']];
   var t0 = Date.now(); clearInterval(ldBoot.t);
   ldBoot.t = setInterval(function () { var e = $('#ldbS'); if (!e) return clearInterval(ldBoot.t); var n = Math.floor((Date.now() - t0) / 1000); e.textContent = n + '초 지남' + (n >= 40 ? ' · 시트가 많아 조금 더 걸리고 있어요' : ''); }, 1000);
-  return '<div class="ldb"><div class="ldbh"><i class="ldsp"></i>처음 접속이라 팀 자료를 한 번에 가져오고 있어요</div><p>보통 10~30초쯤 걸려요. 다음부터는 저장해 둔 자료로 바로 열려요.</p><ul>' +
+  return '<div class="ldb"><div class="ldbh"><i class="ldsp"></i>' + (STUDY ? '처음 여는 거라 공부방을 준비하고 있어요' : '처음 접속이라 팀 자료를 한 번에 가져오고 있어요') + '</div><p>보통 10~30초쯤 걸려요. 다음부터는 저장해 둔 자료로 바로 열려요.</p><ul>' +
     L.map(function (x) { return '<li><b>' + x[0] + '</b><span>' + x[1] + '</span></li>'; }).join('') + '</ul><small id="ldbS">0초 지남</small></div>';
 }
 function lgEnter() { clearInterval(showLogin.t); ls.set('d4:ok', '1'); $('#lgScr').classList.add('hide'); $('#main').innerHTML = cached() ? '<div class="ld">불러오는 중…</div>' : ldBoot(); shellBoot(); load(); dvBadge(); }
