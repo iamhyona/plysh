@@ -2504,9 +2504,10 @@ html.shdk, html.shdk body { background:#0f1217 !important; } html.shdk header, h
 @media (max-width:760px) { .crw { grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; } .crw .crk { padding:14px; border-radius:16px; } .crw .crk b { font-size:15px; } .crw .crk span { font-size:12px; } .crw .crb { border-radius:16px; padding:16px; } }
 html.shdk .crw .crk, html.shdk .crw .crb { background:#1a1f27 !important; } html.shdk .crw .crbt button { background:#232934 !important; }
 html.shdk .crw { color:#f2f4f6; } html.shdk .crw .crk span, html.shdk .crw .crbt button { color:#b0b8c1 !important; } html.shdk .crw .crr { border-color:#2b323d; } html.shdk .crw .crm { background:#232934; }
-.crah { font-size:22px; font-weight:800; margin:4px 0 6px; } .crah small { font-size:14px; color:var(--mute); margin-left:8px; font-weight:700; } .crad { font-size:13px; color:var(--mute); margin:0 0 14px; }
-.crat input { width:100%; height:46px; border:0; border-radius:12px; background:var(--card, #fff); padding:0 14px; font-size:15px; color:var(--txt); margin-bottom:12px; }
-.crag { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:12px; } .crac { background:var(--card, #fff); border-radius:16px; padding:16px; min-width:0; }
+.crah { font-size:22px; font-weight:800; margin:4px 0 6px; } .crah small { font-size:14px; color:var(--mute); margin-left:8px; font-weight:700; } .crad { font-size:14px; color:var(--mute); margin:0 0 20px; }
+.crat input { width:100%; height:46px; border:0; border-radius:12px; background:var(--card, #fff); padding:0 16px; font-size:15px; color:var(--txt); }
+.crag { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:12px; } .crac { background:var(--card, #fff); border-radius:20px; padding:20px; min-width:0; } @media (max-width:1023px) { .crac { padding:16px; } }
+.crab { display:flex; flex-direction:column; gap:12px; margin-bottom:12px; } .crab .crat input, .crab .shf { margin:0; } @media (min-width:1024px) { .crab { flex-direction:row; align-items:center; } .crab .crat { flex:0 0 320px; } }
 .cram { font-size:12px; color:var(--mute); margin-bottom:6px; } .crax { font-size:14px; line-height:1.55; white-space:pre-wrap; word-break:break-word; } .cra .shf button:not(.on) { background:var(--card, #fff); } .crac a { display:block; margin-top:8px; font-size:13px; color:var(--sub); text-decoration:underline; text-underline-offset:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .crl h4 { margin:22px 0 10px; font-size:15px; } .crl h4:first-child { margin-top:4px; }
 .crl .crg { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:12px; }
@@ -2527,12 +2528,15 @@ html.shdk .shh { border-color:#2b323d; color:#b0b8c1; }
 .shg span.re { color:var(--red, #f04452); }
 .shg span b { width:36px; height:36px; display:flex; align-items:center; justify-content:center; border-radius:50%; font-weight:inherit; }
 .shg span.td b { background:var(--txt); color:#fff; font-weight:800; }
-.shf { display:flex; gap:6px; margin:0 0 12px; flex-wrap:wrap; } .shf button { height:32px; padding:0 12px; border:0; border-radius:16px; background:var(--bg); color:var(--sub); font-size:13px; font-weight:700; display:inline-flex; align-items:center; gap:6px; cursor:pointer; } .shf button.on { background:var(--txt); color:#fff; }
+.shf { display:flex; gap:6px; margin:0 0 12px; flex-wrap:wrap; } .shf button { height:36px; padding:0 16px; border:0; border-radius:18px; background:var(--bg); color:var(--sub); font-size:13px; font-weight:700; display:inline-flex; align-items:center; gap:6px; cursor:pointer; } .shf button.on { background:var(--txt); color:#fff; }
 .shf u, .shdo u, .sdr u { display:inline-block; width:6px; height:6px; border-radius:50%; text-decoration:none; flex:none; } u.team { background:#3182f6; } u.pitch { background:#ff8a3d; } u.me { background:#20c997; }
 .shg span[data-shd] { position:relative; cursor:pointer; } .shdo { position:absolute; left:0; right:0; bottom:2px; display:flex; gap:3px; justify-content:center; height:6px; } .shg span.sel b { box-shadow:inset 0 0 0 2px var(--txt); }
-.sdb { margin-top:14px; padding-top:14px; border-top:1px solid var(--line); } .sdh { font-size:15px; font-weight:800; margin-bottom:4px; display:flex; align-items:center; justify-content:space-between; min-height:40px; } .sdbd, .sdg, .sdx { display:none; }
+.sdb { margin-top:14px; padding-top:14px; border-top:1px solid var(--line); } .sdw2 { font-size:12px; font-weight:500; color:var(--mute); margin-left:4px; } .sdh { font-size:16px; font-weight:800; margin-bottom:4px; display:flex; align-items:center; justify-content:space-between; min-height:40px; } .sdbd, .sdg, .sdx { display:none; }
 /* 2026-11-29 실장님 UI 검토: 휴대폰은 날짜 상세를 아래에서 올라오는 시트로 (딤 전체 · 닫기 40px 검정 원 · 뒤 화면 그대로) */
-@media (max-width:1023px) { .sdbw { position:fixed; inset:0; z-index:60; } .sdbd { display:block; position:absolute; inset:0; background:rgba(0,0,0,.45); } .sdbw .sdb { position:absolute; left:0; right:0; bottom:0; margin:0; border-top:0; background:var(--card, #fff); border-radius:24px 24px 0 0; padding:8px 20px calc(24px + env(safe-area-inset-bottom)); max-height:75vh; overflow:auto; } .sdg { display:block; width:40px; height:5px; border-radius:3px; background:#d1d6db; margin:4px auto 10px; } .sdx { display:flex; width:40px; height:40px; border:0; border-radius:50%; background:var(--txt); color:#fff; align-items:center; justify-content:center; padding:0; cursor:pointer; } .sdx svg { width:18px; height:18px; } html.shdk .sdbw .sdb { background:#1a1f27 !important; } } .sdb h5 { margin:12px 0 6px; font-size:12px; font-weight:700; color:var(--mute); }
+.sdbw { position:fixed; inset:0; z-index:60; } .sdbd { display:block; position:absolute; inset:0; background:rgba(0,0,0,.45); } .sdbw .sdb { position:absolute; margin:0; border-top:0; background:var(--card, #fff); overflow:auto; } html.shdk .sdbw .sdb { background:#1a1f27 !important; }
+/* PC: 내용 공간 정가운데 팝업 (실장님 UI 규칙) */
+@media (min-width:1024px) { .sdbw .sdb { left:calc(50% + var(--sw, 0px) / 2); top:50%; transform:translate(-50%, -50%); width:min(520px, calc(100vw - var(--sw, 0px) - 80px)); max-height:80vh; border-radius:20px; padding:20px 24px 24px; } .sdx { display:flex; width:40px; height:40px; border:0; border-radius:50%; background:var(--txt); color:#fff; align-items:center; justify-content:center; padding:0; cursor:pointer; } .sdx svg { width:18px; height:18px; } }
+@media (max-width:1023px) { .sdbw .sdb { left:0; right:0; bottom:0; border-radius:24px 24px 0 0; padding:8px 20px calc(24px + env(safe-area-inset-bottom)); max-height:75vh; } .sdg { display:block; width:40px; height:5px; border-radius:3px; background:#d1d6db; margin:4px auto 10px; } .sdx { display:flex; width:40px; height:40px; border:0; border-radius:50%; background:var(--txt); color:#fff; align-items:center; justify-content:center; padding:0; cursor:pointer; } .sdx svg { width:18px; height:18px; } } .sdb h5 { margin:12px 0 6px; font-size:12px; font-weight:700; color:var(--mute); }
 .sdr { display:flex; align-items:center; gap:8px; padding:6px 0; font-size:14px; } .sdr .sn { font-size:12px; font-weight:700; color:var(--sub); width:32px; flex:none; } .sdb .sdr .sdt { font-size:13px; color:var(--mute); width:auto; min-width:58px; flex:none; white-space:nowrap; writing-mode:horizontal-tb; font-variant-numeric:tabular-nums; } .sdb .sdr .sn { white-space:nowrap; } .sdr .tt { flex:1; min-width:0; } .sdr small { display:block; font-size:12px; color:var(--mute); }
 .sdw { display:flex; gap:12px; align-items:baseline; font-size:14px; } .sdw span { color:var(--sub); font-size:13px; } .sde { font-size:13px; color:var(--mute); padding:4px 0; }
 html.shdk .shf button { background:#232934 !important; color:#b0b8c1 !important; } html.shdk .shf button.on { background:#f2f4f6 !important; color:#0f1217 !important; } html.shdk .sdb { border-color:#2b323d; } html.shdk .shg span.sel b { box-shadow:inset 0 0 0 2px #f2f4f6; }
@@ -2937,7 +2941,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm328';
+var APP_VER = '20261129hm329';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4329,7 +4333,7 @@ function crDayBox() {
   var ev = L.length ? L.map(function (x) { return '<div class="sdr"><span class="sn">' + CR_SRCN[x.src] + '</span><span class="sdt">' + (x.t || '하루 종일') + '</span><span class="tt">' + esc(x.title) + '</span></div>'; }).join('') : '<div class="sde">일정이 없어요</div>';
   var wx = w ? '<div class="sdw"><b>' + esc(w.wx || '') + '</b><span>' + (isFinite(parseFloat(w.tmax)) ? Math.round(parseFloat(w.tmax)) + '° / ' + Math.round(parseFloat(w.tmin)) + '°' : '') + '</span>' + (isFinite(parseFloat(w.pm10)) ? '<span>미세 ' + Math.round(parseFloat(w.pm10)) + (isFinite(parseFloat(w.pm25)) ? ' · 초미세 ' + Math.round(parseFloat(w.pm25)) : '') + '</span>' : '') + '</div>' : '<div class="sde">날씨 기록이 없어요</div>';
   var lo = lc === 'ing' ? '<div class="sde">불러오는 중</div>' : lc && lc.length ? lc.map(function (o) { return '<div class="sdr"><span class="sdt">' + esc(String(o.t).slice(0, 5)) + '</span><span class="tt">' + esc(o.ev || o.place || '') + (o.addr && !o.place ? '<small>' + esc(o.addr) + '</small>' : '') + '</span></div>'; }).join('') : '<div class="sde">동선 기록이 없어요</div>';
-  return '<div class="sdbw"><div class="sdbd" data-sdx></div><div class="sdb"><i class="sdg"></i><div class="sdh">' + (p.getMonth() + 1) + '월 ' + p.getDate() + '일 ' + '일월화수목금토'.charAt(p.getDay()) + '요일<button type="button" class="sdx" data-sdx aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
+  return '<div class="sdbw"><div class="sdbd" data-sdx></div><div class="sdb"><i class="sdg"></i><div class="sdh"><span>' + dot(ds) + '<small class="sdw2">' + '일월화수목금토'.charAt(p.getDay()) + '</small></span><button type="button" class="sdx" data-sdx aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
     '<h5>일정</h5>' + ev + '<h5>날씨</h5>' + wx + '<h5>동선</h5>' + lo + '</div></div>';
 }
 function crToday() {
@@ -4360,6 +4364,7 @@ function crToday() {
   return h + '</div>';
 }
 // 2026-11-29 실장님: 정보 아카이브 — 아이폰 공유 시트 단축어 '플리쉬로 보내기'가 기록 서버로 보냄 → 'Daily Archive_정보 아카이브' 시트. 여기선 모아보기 · 찾기 · 출처별
+(function () { if (!CR) return; var st = document.createElement('style'); st.textContent = '.sdx{background:#191f28 !important;color:#fff !important;border:1px solid rgba(255,255,255,.18) !important}'; (document.head || document.documentElement).appendChild(st); try { st.__crt = st.textContent; st.sheet.__crd = 1; } catch (e) {} })();   // 2026-11-29 실장님 UI 규칙: 닫기는 40px 검정 원 + 흰 X (다크 변환 제외)
 function crArc() {
   var L = S.crArc, q = (S.arq || '').trim().toLowerCase(), f = S.arf || '';
   if (!L) { $('#main').innerHTML = '<div class="cra"><div class="cre">불러오는 중</div></div>'; if (!crPin()) return; crCall('memo', 'appArc', crPin()).then(function (r) { S.crArc = r || []; if (S.view === 'crarc') crArc(); }).catch(function (e) { S.crArc = []; toast(e.message); if (S.view === 'crarc') crArc(); }); return; }
@@ -4367,8 +4372,8 @@ function crArc() {
   var srcs = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; }).slice(0, 8);
   var V = L.filter(function (x) { return (!f || x.src === f) && (!q || (x.text + ' ' + x.url + ' ' + x.src).toLowerCase().indexOf(q) >= 0); });
   $('#main').innerHTML = '<div class="cra"><p class="crad">' + L.length + '개 · 아이폰에서 공유 → 플리쉬로 보내기로 모은 링크와 글이에요. 정리가 필요하면 Claude에게 \"아카이브 정리해\"라고 하세요.</p>' +
-    '<div class="crat"><input id="arQ" type="search" placeholder="찾기" value="' + esc(S.arq || '') + '"></div>' +
-    '<div class="shf"><button type="button" data-arf="" class="' + (!f ? 'on' : '') + '">전체</button>' + srcs.map(function (k) { return '<button type="button" data-arf="' + esc(k) + '" class="' + (f === k ? 'on' : '') + '">' + esc(k) + '</button>'; }).join('') + '</div>' +
+    '<div class="crab"><div class="crat"><input id="arQ" type="search" placeholder="찾기" value="' + esc(S.arq || '') + '"></div>' +
+    '<div class="shf"><button type="button" data-arf="" class="' + (!f ? 'on' : '') + '">전체</button>' + srcs.map(function (k) { return '<button type="button" data-arf="' + esc(k) + '" class="' + (f === k ? 'on' : '') + '">' + esc(k) + '</button>'; }).join('') + '</div></div>' +
     (V.length ? '<div class="crag">' + V.map(function (x) { return '<div class="crac"><div class="cram">' + dot(x.d) + (x.t ? ' ' + esc(x.t) : '') + ' · ' + esc(x.src) + '</div>' + (x.text ? '<div class="crax">' + esc(x.text) + '</div>' : '') + (x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.url.replace(/^https?:\/\//, '').slice(0, 80)) + '</a>' : '') + '</div>'; }).join('') + '</div>' : '<div class="cre">' + (L.length ? '찾는 내용이 없어요' : '아직 모은 게 없어요') + '</div>') + '</div>';
   var i = $('#arQ'); i.oninput = function () { S.arq = i.value; var c = i.selectionStart; crArc(); var j = $('#arQ'); j.focus(); try { j.setSelectionRange(c, c); } catch (x) {} };
   $$('[data-arf]').forEach(function (b) { b.onclick = function () { S.arf = b.dataset.arf; crArc(); }; });
@@ -4402,7 +4407,7 @@ function studyHome() {
     cells += '<span class="' + (w === 0 || w === 6 || h ? 're' : '') + (ds === TODAY ? ' td' : '') + (CR && S.shd === ds ? ' sel' : '') + '"' + (h ? ' title="' + esc(h) + '"' : '') + (CR ? ' data-shd="' + ds + '"' : '') + '><b>' + d + '</b>' + (CR ? '<i class="shdo">' + ['team', 'pitch', 'me'].filter(function (k) { return dk[k]; }).map(function (k) { return '<u class="' + k + '"></u>'; }).join('') + '</i>' : '') + '</span>';
   }
   var cal = '<div class="shc"><div class="shch"><b>' + Y + '년 ' + M + '월</b><span><button id="shP" aria-label="이전 달">' + IC_L + '</button>' + (ym !== TODAY.slice(0, 7) ? '<button id="shT" class="tod">이번 달</button>' : '') + '<button id="shN" aria-label="다음 달">' + IC_R + '</button></span></div>' +
-    (CR ? '<div class="shf">' + CR_SRC.map(function (x) { return '<button type="button" data-shs="' + x[0] + '" class="' + (crShs() === x[0] ? 'on' : '') + '">' + (x[0] !== 'all' ? '<u class="' + x[0] + '"></u>' : '') + x[1] + '</button>'; }).join('') + '</div>' : '') +
+    (CR ? '<div class="shf">' + CR_SRC.map(function (x) { return '<button type="button" data-shs="' + x[0] + '" class="' + (crShs() === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' : '') +
     '<div class="shg"><em class="re">일</em><em>월</em><em>화</em><em>수</em><em>목</em><em>금</em><em class="re">토</em>' + cells + '</div>' +
     (H.length ? '<div class="shh">' + H.map(function (x) { return '<span><b>' + M + '/' + x[0] + '</b>' + esc(x[1]) + '</span>'; }).join('') + '</div>' : '') + (CR ? crDayBox() : '') + '</div>';
   $('#main').innerHTML = '<div class="shw"><div class="shkc"><div class="shtop">' + clk + '<div class="shd"><b id="shTm"></b><span>' + (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + '일월화수목금토'.charAt(now.getDay()) + '요일</span><em id="shWx"></em></div></div><div class="shx" id="shX"></div></div>' + cal + '</div>';
