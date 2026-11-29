@@ -2480,6 +2480,8 @@ html.study header .hr { display:none !important; }
 #ctd .tdcard { margin-bottom:12px; } #ctd .tdcard:last-child { margin-bottom:0; }
 #ctd .tdcard .ctdme { font-size:12px; font-weight:600; color:var(--mute); }
 @media (min-width:1280px) { #main.ctdOn > .ctdL { grid-column:1; grid-row:1; } #main.ctdOn > #ctd { grid-column:2; grid-row:1; } #main.ctdOn > .ctdbar { grid-column:2; grid-row:1; align-self:start; justify-self:end; display:flex; margin-bottom:0 !important; padding:0 !important; position:relative; z-index:2; } #main.ctdOn > .ctdbar > .hrt { margin-left:0; } }
+/* 2026-11-29 실장님: 너비를 줄여 할 일이 캘린더 아래로 내려가면 사람별 카드는 2열 */
+@media (min-width:700px) and (max-width:1279px) { #main.ctdOn > #ctd { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; align-items:start; } #main.ctdOn > #ctd > .ctdtop { grid-column:1 / -1; margin:0; } #main.ctdOn > #ctd > .tdcard { margin:0; } }
 </style>
 </head>
 <body>
@@ -2797,7 +2799,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm290';
+var APP_VER = '20261129hm291';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
