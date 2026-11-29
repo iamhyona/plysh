@@ -2945,7 +2945,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm345';
+var APP_VER = '20261129hm346';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4325,7 +4325,7 @@ function crPin() { try { return localStorage.getItem('memo:pin') || ''; } catch 
 function crCalLoad(ym) {
   S.crCal = S.crCal || {}; if (S.crCal[ym] || !crPin()) return; S.crCal[ym] = 'ing';
   var y = +ym.slice(0, 4), m = +ym.slice(5, 7), a = ym + '-01', b = F(new Date(y, m, 0));
-  crCall('memo', 'appCal', crPin(), a, b).then(function (r) { S.crCal[ym] = r || []; if (S.view === 'start' && STUDY) studyHome(); }).catch(function () { S.crCal[ym] = []; });
+  crCall('memo', 'appCal', crPin(), a, b).then(function (r) { S.crCal[ym] = r || []; if (S.view === 'start' && STUDY) studyHome(); if (S.view === 'cal') crTodoDeco(); }).catch(function () { S.crCal[ym] = []; });
   crCall('memo', 'appWeather', crPin(), a, b).then(function (r) { S.crWx = S.crWx || {}; (r || []).forEach(function (o) { S.crWx[o.d] = o; }); if (S.shd && S.view === 'start' && STUDY) studyHome(); }).catch(function () {});
 }
 function crDayEv(ds) {
@@ -4374,7 +4374,7 @@ function crToday() {
   return h + '</div>';
 }
 // 2026-11-29 실장님: 정보 아카이브 — 아이폰 공유 시트 단축어 '플리쉬로 보내기'가 기록 서버로 보냄 → 'Daily Archive_정보 아카이브' 시트. 여기선 모아보기 · 찾기 · 출처별
-(function () { if (!CR) return; var st = document.createElement('style'); st.textContent = '.sdx{background:#191f28 !important;color:#fff !important;border:1px solid rgba(255,255,255,.18) !important}' + '@media (max-width:1023px){html[data-nav="w"] #ntb{background:rgba(42,50,63,.9) !important;border:1px solid rgba(255,255,255,.1) !important;box-shadow:0 10px 32px rgba(0,0,0,.55),0 0 0 .5px rgba(0,0,0,.6) !important}html[data-nav="w"] #ntb button{color:#8b95a1 !important}html[data-nav="w"] #ntb button.on{background:rgba(255,255,255,.08) !important;color:#f2f4f6 !important}html[data-nav="w"] #ntb button.ctr,html[data-nav="w"] #ntb button.ctr.on{background:#f2f4f6 !important;color:#101318 !important}}' + '#main .mcal .grid > button .ev[style*="--c"]:not(.evx),.mcal .ev[style*="--c"],.hmc .ev[style*="--c"]{background:color-mix(in srgb,var(--c) 30%,#1a1f27) !important;color:#e5e8eb !important}.mcal .ev[style*="--c"] .ea,#main .mcal .grid > button .ev[style*="--c"]:not(.evx) .ea{color:#fff !important}' + '#main .hm2.hdt .hnv #nP,#main .hm2.hdt .hnv #nN{width:32px !important;height:32px !important}#main .hm2.hdt .hnv .tod{height:36px !important;padding:0 16px !important}#cvK button{height:36px !important;padding:0 16px !important}' + '#lcMap > div{filter:invert(.9) hue-rotate(180deg) brightness(.95) contrast(.9)}.lcdk{filter:invert(1) hue-rotate(200deg) brightness(.78) contrast(.92) saturate(.6)}.lct{line-height:1.35}'; (document.head || document.documentElement).appendChild(st); try { st.__crt = st.textContent; st.sheet.__crd = 1; } catch (e) {} })();   // 2026-11-29 실장님 UI 규칙: 닫기는 40px 검정 원 + 흰 X (다크 변환 제외)
+(function () { if (!CR) return; var st = document.createElement('style'); st.textContent = '.sdx{background:#191f28 !important;color:#fff !important;border:1px solid rgba(255,255,255,.18) !important}' + '@media (max-width:1023px){html[data-nav="w"] #ntb{background:rgba(42,50,63,.9) !important;border:1px solid rgba(255,255,255,.1) !important;box-shadow:0 10px 32px rgba(0,0,0,.55),0 0 0 .5px rgba(0,0,0,.6) !important}html[data-nav="w"] #ntb button{color:#8b95a1 !important}html[data-nav="w"] #ntb button.on{background:rgba(255,255,255,.08) !important;color:#f2f4f6 !important}html[data-nav="w"] #ntb button.ctr,html[data-nav="w"] #ntb button.ctr.on{background:#f2f4f6 !important;color:#101318 !important}}' + '#main .mcal .grid > button .ev[style*="--c"]:not(.evx),.mcal .ev[style*="--c"],.hmc .ev[style*="--c"]{background:color-mix(in srgb,var(--c) 30%,#1a1f27) !important;color:#e5e8eb !important}.mcal .ev[style*="--c"] .ea,#main .mcal .grid > button .ev[style*="--c"]:not(.evx) .ea{color:#fff !important}' + '#main .hm2.hdt .hnv #nP,#main .hm2.hdt .hnv #nN{width:32px !important;height:32px !important}#main .hm2.hdt .hnv .tod{height:36px !important;padding:0 16px !important}#cvK button{height:36px !important;padding:0 16px !important}' + '.mcal.noteam .grid > button .ev:not(.evx):not(.crev){display:none !important}#crTdF{margin:0 0 12px}' + '#lcMap > div{filter:invert(.9) hue-rotate(180deg) brightness(.95) contrast(.9)}.lcdk{filter:invert(1) hue-rotate(200deg) brightness(.78) contrast(.92) saturate(.6)}.lct{line-height:1.35}'; (document.head || document.documentElement).appendChild(st); try { st.__crt = st.textContent; st.sheet.__crd = 1; } catch (e) {} })();   // 2026-11-29 실장님 UI 규칙: 닫기는 40px 검정 원 + 흰 X (다크 변환 제외)
 // 2026-11-29 실장님: GPS 동선 — 아이폰 단축어(30분마다 · 집/회사 도착·출발)가 기록 서버로 보낸 위치. 날짜를 골라 지도 + 시간순 목록
 // 2026-11-29 실장님: 30분마다 '이동 · 집'이 줄줄이 → 같은 곳에 머문 기록은 한 줄로 묶음 (도착·출발은 따로)
 function crLocGroup(L) {
@@ -6281,12 +6281,34 @@ function ctdFit() {
 window.addEventListener('resize', function () { if ($('#main.ctdOn')) { ctdWeek(); ctdFit(); } });
 function renderCal() {
   S.mm = 'sched'; S.pm = 'sched';   // 제작일정/팀 업무 전환 없앰 (2026-10-19)
+  if (CR) S.cv = 'cal';   // 2026-11-29 실장님: 코발트룸 투두리스트는 세로형만
   $('#main').classList.remove('ctdOn');
   if (S.cv === 'proj') renderProject(); else renderMonth();
   if ($('#pSeg')) $('#pSeg').remove(); if ($('#mSeg')) $('#mSeg').remove();
   pjSeg();
   $$('#cvK button').forEach(function (b) { b.onclick = function () { var k = b.dataset.k; if (k === 'v') S.cv = 'cal'; else { S.cv = 'proj'; S.pjm = k === 'l' ? 'p' : 'd'; ls.set('d4:pjm', S.pjm); } ls.set('d4:cv', S.cv); window.scrollTo(0, 0); render(); }; });
-  ctdMount();
+  if (CR) crTodoDeco(); else ctdMount();
+}
+// 2026-11-29 실장님: 코발트룸 투두리스트 — 세로형 하나, 팀원 할 일 칸 없음, 플리쉬 · 핏치 · 개인 세 가지를 켜고 끄며 봄
+var CRTD = [['team', '플리쉬', ''], ['pitch', '핏치', '#f59e0b'], ['me', '개인', '#22c55e']];
+function crTds() { if (!S.tds) { var v = ''; try { v = localStorage.getItem('cr:tds') || ''; } catch (x) {} S.tds = v ? v.split(',') : ['team', 'pitch', 'me']; } return S.tds; }
+function crTodoDeco() {
+  if (!CR || S.view !== 'cal') return;
+  var k = $('#cvK'); if (k) k.remove(); var c0 = $('#ctd'); if (c0) c0.remove(); $('#main').classList.remove('ctdOn');
+  var on = crTds(), g = $('.mcal .grid'); if (!g) return;
+  var bar = $('#crTdF'); if (!bar) { bar = document.createElement('div'); bar.id = 'crTdF'; bar.className = 'shf'; var hm = $('#main .hm2') || $('#main .mcal'); hm.parentNode.insertBefore(bar, hm.nextSibling); }
+  bar.innerHTML = CRTD.map(function (x) { return '<button type="button" data-tds="' + x[0] + '" class="' + (on.indexOf(x[0]) >= 0 ? 'on' : '') + '">' + x[1] + '</button>'; }).join('');
+  $$('[data-tds]', bar).forEach(function (b) { b.onclick = function () { var L = crTds().slice(), i = L.indexOf(b.dataset.tds); if (i >= 0) { if (L.length > 1) L.splice(i, 1); } else L.push(b.dataset.tds); S.tds = L; try { localStorage.setItem('cr:tds', L.join(',')); } catch (x) {} crTodoDeco(); }; });
+  $('.mcal').classList.toggle('noteam', on.indexOf('team') < 0);
+  var B = [].slice.call(g.querySelectorAll(':scope > button[data-d]')); if (!B.length) return;
+  var mons = {}; B.forEach(function (b) { mons[b.dataset.d.slice(0, 7)] = 1; }); Object.keys(mons).forEach(function (ym) { crCalLoad(ym); });
+  B.forEach(function (b) {
+    $$('.crev', b).forEach(function (x) { x.remove(); });
+    var d = b.dataset.d, C = S.crCal && S.crCal[d.slice(0, 7)]; if (!C || !C.forEach) return;
+    C.forEach(function (e) { if (on.indexOf(e.src) < 0 || !(e.d <= d && (e.e || e.d) >= d)) return; var col = e.src === 'pitch' ? '#f59e0b' : '#22c55e';
+      var sp = document.createElement('span'); sp.className = 'ev crev'; sp.style.setProperty('--c', col); sp.innerHTML = '<i style="background:' + col + '"></i>' + (e.t ? '<b class="ea">' + esc(e.t) + '</b> ' : '') + esc(e.title); b.appendChild(sp); b.classList.add('has'); });
+  });
+  if (!g._crObs) { g._crObs = 1; new MutationObserver(function () { clearTimeout(g._crT); g._crT = setTimeout(crTodoDeco, 120); }).observe(g, { childList: true }); }
 }
 // 2026-11-21 실장님: 달력 하나에 보기 3가지 (세로형 = 달력, 가로형 = 날짜가 가로로 놓인 일정표, 리스트 = 프로젝트별), '일정' 메뉴는 달력 안으로
 function cvKSeg() {
