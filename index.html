@@ -3778,7 +3778,7 @@ var SPACES = [
   // 2026-11-27 실장님: 도구의 지류 · MD · 디자인을 대메뉴로 (지류도우미 · MD도우미 · 디자인도우미), 공통은 도구에 그대로
   { k: 'ppm', t: '지류도우미', d: '용지 크기 · 사양서 · 검수 · 책등 · 종이연수 · 칼선 · 터잡기 · 인쇄 디자인 실무', home: 'space:ppm', ic: 'doc', gx: [{ t: '인쇄 디자인 실무', gi: 2, c: '인쇄 데이터' }], g: [{ g: '지류도우미', i: [{ k: 'paper', t: '용지 크기', tool: 1 }, { k: 'doc', t: '사양서 작성', tool: 1 }, { k: 'review', t: '인쇄파일 검수기', s: '인쇄 파일 · 사양서', tool: 1 }, { k: 'spine', t: '책등 계산기', tool: 1 }, { k: 'cut', t: '종이연수·칼선', tool: 1 }, { k: 'impose', t: '터잡기', tool: 1 }] }] },
   { k: 'mdm', t: 'MD도우미', d: '작업지시서 양식 · 검수 · 상품 정보 라벨 · MD 디자인 실무', home: 'space:mdm', ic: 'aid', gx: [{ t: 'MD 디자인 실무', gi: 2, c: '상품별 디자인' }], g: [{ g: 'MD도우미', i: [{ k: 'wo', t: '작업지시서 양식', s: '품목별 AI · PDF 양식', tool: 1 }, { k: 'gcheck', t: '작업지시서 검수기', s: '굿즈 작업지시서 검수', tool: 1 }, { k: 'formly', t: '상품 정보 라벨 생성기', s: '후면 표시사항 · 부착 라벨', tool: 1 }, { k: 'mark', t: '분리배출 · 표시 마크', s: '재질 · 국가로 넣을 마크 계산', tool: 1 }, { k: 'pack', t: '포장재 찾기', s: 'OPP 봉투 · 블리스터 · 케이스 · 봉투 · 박스 · 지관통 · 틴케이스 · 지퍼백 규격 · 구매 링크', tool: 1 }] }] },
-  { k: 'dsm', t: '디자인도우미', d: '로고 · 폰트 찾기 · 단위 환산 · 팬톤 · 프로그램 기본 셋팅 · 코드 · 마크 · 촬영 · 사진', home: 'space:dsm', ic: 'pen', gx: [{ t: '프로그램 기본 셋팅', gi: 1 }, { t: '코드 · 마크', gi: 2, c: '코드 · 마크' }, { t: '촬영 · 사진', gi: 2, c: '촬영 · 사진' }], g: [{ g: '디자인도우미', i: [{ k: 'logo', t: '로고', tool: 1 }, { k: 'fonts', t: '폰트 찾기', tool: 1 }, { k: 'unit', t: '단위 환산', tool: 1 }, { k: 'pt', t: '팬톤', tool: 1 }] }] },
+  { k: 'dsm', t: '디자인도우미', d: '로고 · 폰트 찾기 · 단위 환산 · 팬톤 · 프로그램 기본 셋팅 · 코드 · 마크 · 기타', home: 'space:dsm', ic: 'pen', gx: [{ t: '프로그램 기본 셋팅', gi: 1 }, { t: '코드 · 마크', gi: 2, c: '코드 · 마크' }, { t: '기타', gi: 2, c: '촬영 · 사진' }], g: [{ g: '디자인도우미', i: [{ k: 'logo', t: '로고', tool: 1 }, { k: 'fonts', t: '폰트 찾기', tool: 1 }, { k: 'unit', t: '단위 환산', tool: 1 }, { k: 'pt', t: '팬톤', tool: 1 }] }] },
   // 2026-11-27 실장님: 도구(공통) 없앰 → 폴더·파일명 생성기를 하위 없는 대메뉴로
   { k: 'fnm', t: '폴더·파일명 생성기', d: '규칙에 맞는 폴더 · 파일 이름 만들기', home: 'filename', ic: 'tool', g: [] },
   // 2026-11-22 실장님: 명칭(상품별 부위 명칭)을 용어·견본에서 빼서 따로 대메뉴로, 하위 카테고리로 나눔
@@ -4517,8 +4517,9 @@ function glHtml(sp, cls) { var cur = navCur(); NAV.tgo = NAV.tgo || {}; return s
   return '<button type="button" class="' + cls + ' tgh' + (op ? ' op' : '') + '" data-tg="' + esc(key) + '">' + esc(g.g) + '<span class="cv"></span></button><div class="stg"' + (op ? '' : ' hidden') + '>' + g.i.map(function (x) { var on = x.k === cur && !inWs(); return '<button type="button" class="si3 tgh' + (on && !(window.SUB || {}).shut ? ' op' : '') + (on ? ' on' : '') + '" data-ng="' + x.k + '">' + esc(x.t) + '<span class="cv"></span></button>'; }).join('') + '</div>'; }).join(''); }
 function tgBind(root) { $$('[data-tg]', root).forEach(function (b) { b.onclick = function () { var w = b.nextElementSibling, op = w.hasAttribute('hidden'); NAV.tgo = NAV.tgo || {}; NAV.tgo[b.dataset.tg] = op; if (op) w.removeAttribute('hidden'); else w.setAttribute('hidden', ''); b.classList.toggle('op', op); }; }); }
 // 2026-11-27 실장님: 대메뉴 펼침은 직접 닫을 때만 닫힘 — 펼친 목록을 기억(d4:sopen), 새로 들어간 대메뉴는 자동으로 펼침
-var SOPEN = (function () { try { return JSON.parse(ls.get('d4:sopen') || '{}') || {}; } catch (x) { return {}; } })();
-function soSave() { try { ls.set('d4:sopen', JSON.stringify(SOPEN)); } catch (x) {} }
+// 2026-11-29 실장님: 처음 접속하면 대메뉴는 모두 닫힘 (지금 들어간 대메뉴만 펼침) — 펼침 기억은 접속한 동안만
+var SOPEN = {};
+function soSave() {}
 // 2026-11-28 실장님: 디자인 실무 문서를 도우미 대메뉴 안에 늘 그림 (지금 화면과 상관없이) — 사이드바 · 모바일 전체 메뉴 같은 모양
 function gxDocs(sec) { var G = GUIDE_GROUPS[sec.gi]; return G ? G.i.filter(function (d) { return d.f !== 'folder-file.html' && (!sec.c || d.c === sec.c); }) : []; }
 function gxOwner(f) { if (!f) return ''; var o = ''; SPACES.forEach(function (sp) { if (!o && sp.gx && sp.gx.some(function (sec) { return gxDocs(sec).some(function (d) { return d.f === f; }); })) o = sp.k; }); return o; }
