@@ -2506,7 +2506,7 @@ html.shdk .crw { color:#f2f4f6; } html.shdk .crw .crk span, html.shdk .crw .crbt
 .crah { font-size:22px; font-weight:800; margin:4px 0 6px; } .crah small { font-size:14px; color:var(--mute); margin-left:8px; font-weight:700; } .crad { font-size:13px; color:var(--mute); margin:0 0 14px; }
 .crat input { width:100%; height:44px; border:0; border-radius:12px; background:var(--card, #fff); padding:0 14px; font-size:15px; color:var(--txt); margin-bottom:12px; }
 .crag { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:12px; } .crac { background:var(--card, #fff); border-radius:16px; padding:16px; min-width:0; }
-.cram { font-size:12px; color:var(--mute); margin-bottom:6px; } .crax { font-size:14px; line-height:1.55; white-space:pre-wrap; word-break:break-word; } .crac a { display:block; margin-top:8px; font-size:13px; color:#3182f6; text-decoration:none; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.cram { font-size:12px; color:var(--mute); margin-bottom:6px; } .crax { font-size:14px; line-height:1.55; white-space:pre-wrap; word-break:break-word; } .cra .shf button:not(.on) { background:var(--card, #fff); } .crac a { display:block; margin-top:8px; font-size:13px; color:#3182f6; text-decoration:none; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .crl h4 { margin:22px 0 10px; font-size:15px; } .crl h4:first-child { margin-top:4px; }
 .crl .crg { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:12px; }
 .crl a { display:flex; align-items:center; gap:12px; background:#fff; border-radius:16px; padding:14px 16px; color:var(--txt); text-decoration:none; }
@@ -2934,7 +2934,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm322';
+var APP_VER = '20261129hm323';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4358,11 +4358,11 @@ function crToday() {
 // 2026-11-29 실장님: 정보 아카이브 — 아이폰 공유 시트 단축어 '플리쉬로 보내기'가 기록 서버로 보냄 → 'Daily Archive_정보 아카이브' 시트. 여기선 모아보기 · 찾기 · 출처별
 function crArc() {
   var L = S.crArc, q = (S.arq || '').trim().toLowerCase(), f = S.arf || '';
-  if (!L) { $('#main').innerHTML = '<div class="cra"><h2 class="crah">정보 아카이브</h2><div class="cre">불러오는 중</div></div>'; if (!crPin()) return; crCall('memo', 'appArc', crPin()).then(function (r) { S.crArc = r || []; if (S.view === 'crarc') crArc(); }).catch(function (e) { S.crArc = []; toast(e.message); if (S.view === 'crarc') crArc(); }); return; }
+  if (!L) { $('#main').innerHTML = '<div class="cra"><div class="cre">불러오는 중</div></div>'; if (!crPin()) return; crCall('memo', 'appArc', crPin()).then(function (r) { S.crArc = r || []; if (S.view === 'crarc') crArc(); }).catch(function (e) { S.crArc = []; toast(e.message); if (S.view === 'crarc') crArc(); }); return; }
   var cnt = {}; L.forEach(function (x) { cnt[x.src] = (cnt[x.src] || 0) + 1; });
   var srcs = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; }).slice(0, 8);
   var V = L.filter(function (x) { return (!f || x.src === f) && (!q || (x.text + ' ' + x.url + ' ' + x.src).toLowerCase().indexOf(q) >= 0); });
-  $('#main').innerHTML = '<div class="cra"><h2 class="crah">정보 아카이브<small>' + L.length + '</small></h2><p class="crad">아이폰에서 공유 → 플리쉬로 보내기로 모은 링크와 글이에요. 정리가 필요하면 Claude에게 \"아카이브 정리해\"라고 하세요.</p>' +
+  $('#main').innerHTML = '<div class="cra"><p class="crad">' + L.length + '개 · 아이폰에서 공유 → 플리쉬로 보내기로 모은 링크와 글이에요. 정리가 필요하면 Claude에게 \"아카이브 정리해\"라고 하세요.</p>' +
     '<div class="crat"><input id="arQ" type="search" placeholder="찾기" value="' + esc(S.arq || '') + '"></div>' +
     '<div class="shf"><button type="button" data-arf="" class="' + (!f ? 'on' : '') + '">전체</button>' + srcs.map(function (k) { return '<button type="button" data-arf="' + esc(k) + '" class="' + (f === k ? 'on' : '') + '">' + esc(k) + '</button>'; }).join('') + '</div>' +
     (V.length ? '<div class="crag">' + V.map(function (x) { return '<div class="crac"><div class="cram">' + dot(x.d) + (x.t ? ' ' + esc(x.t) : '') + ' · ' + esc(x.src) + '</div>' + (x.text ? '<div class="crax">' + esc(x.text) + '</div>' : '') + (x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.url.replace(/^https?:\/\//, '').slice(0, 80)) + '</a>' : '') + '</div>'; }).join('') + '</div>' : '<div class="cre">' + (L.length ? '찾는 내용이 없어요' : '아직 모은 게 없어요') + '</div>') + '</div>';
