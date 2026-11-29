@@ -2850,7 +2850,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm298';
+var APP_VER = '20261129hm299';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -5034,13 +5034,15 @@ function calRowBind(nodes) {
   nodes.forEach(function (b) { b.onclick = function () { if ($('#ctd')) { S.ctd = b.dataset.d; ctdSel(); ctdPaint(); } else openDay(b.dataset.d, 1); }; });
 }
 function calLab(g) {
-  var t = $('#cT'); if (!t || !g) return; var B = g.querySelectorAll(':scope > button[data-d]'), top = g.scrollTop + 2, c = null;
-  for (var i = 0; i < B.length; i += 7) { if (B[i].offsetTop - B[0].offsetTop + B[i].offsetHeight > top) { c = B[i]; break; } }
-  if (!c) return; S.calTop = c.dataset.d; var k = c.dataset.d.slice(0, 7), y = k.slice(0, 4), m = k.slice(5, 7);
+  var t = $('#cT'); if (!t || !g) return; var B = calVis(g), top = g.scrollTop + 2, c = null;
+  for (var i = 0; i < B.length; i++) { if (B[i].offsetTop - B[0].offsetTop + B[i].offsetHeight > top) { c = B[i]; break; } }
+  if (!c) return; var cs = sunOf(c.dataset.d); S.calTop = cs; var k = cs.slice(0, 7), y = k.slice(0, 4), m = k.slice(5, 7);
   if (t.firstChild && t.firstChild.nodeType === 3) t.firstChild.nodeValue = y + '.' + m; S.y = +y; S.m = +m;
   var dk = $('#cTD'); if (dk) dk.value = y + '-' + m;
 }
-function calGoWeek(g, sun, smooth) { var b = g && g.querySelector(':scope > button[data-d="' + sun + '"]'), b0 = g && g.querySelector(':scope > button[data-d]'); if (!b || !b0) return false; g.scrollTo({ top: b.offsetTop - b0.offsetTop, behavior: smooth ? 'smooth' : 'auto' }); return true; }
+// 2026-11-29: 주말 접기면 일 · 토 칸이 숨어 있어(offsetTop 0) 보이는 칸만 셈
+function calVis(g) { return [].slice.call(g.querySelectorAll(':scope > button[data-d]')).filter(function (x) { return x.offsetParent !== null; }); }
+function calGoWeek(g, sun, smooth) { if (!g) return false; var V = calVis(g), b = V.filter(function (x) { return x.dataset.d >= sun; })[0], b0 = V[0]; if (!b || !b0 || b.dataset.d > addD(sun, 6)) return false; g.scrollTo({ top: b.offsetTop - b0.offsetTop, behavior: smooth ? 'smooth' : 'auto' }); return true; }
 function calInf() {
   var g = $('.mcal .grid'); if (!g || g._inf) return; g._inf = 1;
   var busy = false;
@@ -5219,7 +5221,7 @@ function renderProject() {
   // 2026-11-27 실장님: 가로형은 오늘 칸부터 보이게 (예전엔 다른 .pgw 단추를 잡아서 안 움직였음)
   var gw = $('#main .pjs1 .pgw'); if (gw) { var th = [].filter.call(gw.querySelectorAll('[data-gd]'), function (x) { return x.dataset.gd >= TODAY; })[0], nm = gw.querySelector('.pgn'); if (th && nm) gw.scrollLeft = Math.max(0, gw.scrollLeft + th.getBoundingClientRect().left - gw.getBoundingClientRect().left - nm.offsetWidth); }
   // 2026-11-29 실장님: 모바일 가로형은 프로젝트 두 줄만 보이고 그 안에서 스크롤 (날짜 줄은 위에 고정)
-  if (gw && window.innerWidth < 1024) { var gr = gw.querySelectorAll('tbody tr'), gh = gw.querySelector('thead'); if (gr.length > 2 && gh) { var pj = gw.parentNode; pj.style.maxHeight = 'none'; pj.style.overflow = 'visible'; gw.style.height = 'auto'; gw.style.maxHeight = (gh.offsetHeight + gr[0].offsetHeight + gr[1].offsetHeight + 16) + 'px'; gw.style.overflowY = 'auto'; gw.style.overscrollBehavior = 'contain'; } }
+  if (gw && window.innerWidth < 1280) { var gr = gw.querySelectorAll('tbody tr'), gh = gw.querySelector('thead'); if (gr.length > 2 && gh) { var pj = gw.parentNode; pj.style.maxHeight = 'none'; pj.style.overflow = 'visible'; gw.style.height = 'auto'; gw.style.maxHeight = (gh.offsetHeight + gr[0].offsetHeight + gr[1].offsetHeight + 16) + 'px'; gw.style.overflowY = 'auto'; gw.style.overscrollBehavior = 'contain'; } }
   if (gw && $('#pgM')) { // 가로형: 화면 왼쪽 첫 날짜의 연.월 표시, 화살표 = 한 달씩 좌우로
     var pgCells = function () { return [].slice.call(gw.querySelectorAll('thead [data-gd]')); }, pgNm = gw.querySelector('.pgn'), pgL = function () { return gw.getBoundingClientRect().left + (pgNm ? pgNm.offsetWidth : 0); };
     var pgFirst = function () { var L0 = pgL(); return pgCells().filter(function (c) { return c.getBoundingClientRect().right > L0 + 4; })[0]; };
@@ -5934,8 +5936,8 @@ function ctdMount() {
 function ctdWeek() {
   var g = $('#main.ctdOn .mcal .grid'); if (!g) return;
   if (innerWidth >= 1280) { g.style.maxHeight = ''; g.classList.remove('ctdwk'); return; }
-  var B = [].slice.call(g.querySelectorAll(':scope > button[data-d]')); if (!B.length) return;
-  var c = g.querySelector('button[data-d="' + (S.ctd || TODAY) + '"]') || g.querySelector('button.td') || B[0];
+  var B = calVis(g); if (!B.length) return;
+  var sd = S.ctd || TODAY, c = B.filter(function (x) { return x.dataset.d >= sunOf(sd); })[0] || B[0];
   var rows = []; B.forEach(function (b) { var t = b.offsetTop; if (rows.indexOf(t) < 0) rows.push(t); }); rows.sort(function (a, b) { return a - b; });
   var ci = rows.indexOf(c.offsetTop), a = Math.max(0, Math.min(ci, rows.length - 2)), z = Math.min(rows.length, a + 2);   // 2026-11-29 실장님: 좁을 땐 이번 주 · 다음 주 두 줄만 (아래 할 일 쓰기 쉽게)
   var bot = 0; B.forEach(function (b) { if (b.offsetTop === rows[z - 1]) bot = Math.max(bot, b.offsetTop + b.offsetHeight); });
