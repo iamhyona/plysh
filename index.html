@@ -2945,7 +2945,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm346';
+var APP_VER = '20261129hm347';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4325,7 +4325,7 @@ function crPin() { try { return localStorage.getItem('memo:pin') || ''; } catch 
 function crCalLoad(ym) {
   S.crCal = S.crCal || {}; if (S.crCal[ym] || !crPin()) return; S.crCal[ym] = 'ing';
   var y = +ym.slice(0, 4), m = +ym.slice(5, 7), a = ym + '-01', b = F(new Date(y, m, 0));
-  crCall('memo', 'appCal', crPin(), a, b).then(function (r) { S.crCal[ym] = r || []; if (S.view === 'start' && STUDY) studyHome(); if (S.view === 'cal') crTodoDeco(); }).catch(function () { S.crCal[ym] = []; });
+  crCall('memo', 'appCal', crPin(), a, b).then(function (r) { S.crCal[ym] = r || []; if (S.view === 'start' && STUDY) studyHome(); if (/^(cal|month)$/.test(S.view)) crTodoDeco(); }).catch(function () { S.crCal[ym] = []; });
   crCall('memo', 'appWeather', crPin(), a, b).then(function (r) { S.crWx = S.crWx || {}; (r || []).forEach(function (o) { S.crWx[o.d] = o; }); if (S.shd && S.view === 'start' && STUDY) studyHome(); }).catch(function () {});
 }
 function crDayEv(ds) {
@@ -6293,7 +6293,7 @@ function renderCal() {
 var CRTD = [['team', '플리쉬', ''], ['pitch', '핏치', '#f59e0b'], ['me', '개인', '#22c55e']];
 function crTds() { if (!S.tds) { var v = ''; try { v = localStorage.getItem('cr:tds') || ''; } catch (x) {} S.tds = v ? v.split(',') : ['team', 'pitch', 'me']; } return S.tds; }
 function crTodoDeco() {
-  if (!CR || S.view !== 'cal') return;
+  if (!CR || !/^(cal|month)$/.test(S.view) || !$('.mcal .grid')) return;
   var k = $('#cvK'); if (k) k.remove(); var c0 = $('#ctd'); if (c0) c0.remove(); $('#main').classList.remove('ctdOn');
   var on = crTds(), g = $('.mcal .grid'); if (!g) return;
   var bar = $('#crTdF'); if (!bar) { bar = document.createElement('div'); bar.id = 'crTdF'; bar.className = 'shf'; var hm = $('#main .hm2') || $('#main .mcal'); hm.parentNode.insertBefore(bar, hm.nextSibling); }
