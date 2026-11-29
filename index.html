@@ -2953,7 +2953,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm367';
+var APP_VER = '20261129hm368';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -3903,7 +3903,7 @@ function renderView() {
   try { var nb = document.querySelector('#nav button.on'), nv = document.getElementById('nav'); if (nb && nv) { var br = nb.getBoundingClientRect(), vr = nv.getBoundingClientRect(); if (br.left < vr.left || br.right > vr.right) nv.scrollBy({ left: br.left - vr.left - 16, behavior: 'smooth' }); } } catch (e) {}
   $('#fab').style.display = fabOn() ? '' : 'none';
   $('#fab').setAttribute('aria-label', S.view === 'qk' ? '연락처 추가' : '추가');
-  ({ home: renderHome, month: renderCal, todo: renderTodo, wl: renderWl, qk: renderQk, kq: renderQk, ct: renderCt, exp: renderExp, pj: renderPj, week: renderWeek, project: renderProject, tl: renderSheetList, designer: renderDesigner, team: renderTeam, spec: renderSpec, calc: renderCalc, guide: renderGuide, logo: renderLogo, review: renderReview, impose: renderImpose, tools: renderToolsHome, tk: renderTk, spine: renderSpine, start: renderStart, mrep: renderMrep, ws: renderWs, refs: renderRefs, space: function () { renderSpace(S.spk || 'tool'); }, crln: crLinks, crarc: crArc, crloc: crLoc, gdoc: renderGdoc, glist: renderGlist })[S.view]();
+  ({ home: renderHome, month: renderCal, todo: renderTodo, wl: renderWl, qk: renderQk, kq: renderQk, ct: renderCt, exp: renderExp, pj: renderPj, week: renderWeek, project: renderProject, tl: renderSheetList, designer: renderDesigner, team: renderTeam, spec: renderSpec, calc: renderCalc, guide: renderGuide, logo: renderLogo, review: renderReview, impose: renderImpose, tools: renderToolsHome, tk: renderTk, spine: renderSpine, start: renderStart, mrep: renderMrep, ws: renderWs, refs: renderRefs, space: function () { renderSpace(S.spk || 'tool'); }, crln: crLinks, crarc: crArc, crwx: crWx, crloc: crLoc, gdoc: renderGdoc, glist: renderGlist })[S.view]();
 }
 $$('#nav button').forEach(function (b) { b.onclick = function () { S.view = b.dataset.v; ls.set('d4:view', S.view); window.scrollTo(0, 0); render(); }; });
 $('#brand').onclick = function () { S.view = 'pj'; ls.set('d4:view', 'pj'); window.scrollTo(0, 0); render(); };
@@ -4019,7 +4019,7 @@ if (STUDY) {
       { k: 'mon', t: '가계부', d: '개인 · 공용 · 핏치를 골라서 함께 보기', home: 'cr-hyuna', ic: 'wallet', g: [] },
       { k: 'ptm', t: '핏치', d: '프로젝트 입금 · 지급 · 기록 · 자금 · 인보이스', home: 'cr-pt-dash', ic: 'brief', g: [{ g: '핏치', i: crI(['pt-taxbill', 'pt-pf', 'pt-invoice', 'pt-tx', 'pt-sch', 'pt-reg', 'pt-rates-bill']) }] });
     var ci = SPACES.map(function (x) { return x.k; }).indexOf('calm'); if (ci > 0) { var cs = SPACES.splice(ci, 1)[0]; cs.t = '스케줄'; cs.d = '플리쉬 · 핏치 · 개인 일정을 한 달력에'; SPACES.unshift(cs); }
-    SPACES.splice(SPACES.map(function (x) { return x.k; }).indexOf('mon') + 1, 0, { k: 'wxm', t: '날씨', d: '지금 날씨 · 시간별 · 미세먼지 · 자외선', home: 'cr-weather', ic: 'sun', g: [] });   // 2026-11-29 실장님
+    SPACES.splice(SPACES.map(function (x) { return x.k; }).indexOf('mon') + 1, 0, { k: 'wxm', t: '날씨', d: '오늘 날씨 · 지난 날씨 달력 · 체감 메모', home: 'crwx', ic: 'sun', g: [] });   // 2026-11-29 실장님
     SPACES.splice(SPACES.map(function (x) { return x.k; }).indexOf('wxm') + 2, 0, { k: 'arcm', t: '디깅 아카이브', d: '웹서핑하다 공유 → 플리쉬로 보내기로 모은 링크 · 글', home: 'crarc', ic: 'bookmark', g: [] });   // 2026-11-29 실장님: 디깅 아카이브 (날씨 다음)
     (function () { var K = function () { return SPACES.map(function (x) { return x.k; }); }, pi = K().indexOf('ptm'); if (pi < 0) return; var pt = SPACES.splice(pi, 1)[0]; SPACES.splice(K().indexOf('mon') + 1, 0, pt); })();   // 핏치 = 가계부 바로 다음
     NAV_IC.bookmark = '<path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/>';
@@ -4368,6 +4368,59 @@ function crDayBox() {
   return '<div class="sdbw"><div class="sdbd" data-sdx></div><div class="sdb"><i class="sdg"></i><div class="sdh"><span>' + dot(ds) + '<small class="sdw2">' + '일월화수목금토'.charAt(p.getDay()) + '</small></span><button type="button" class="sdx" data-sdx aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
     '<h5>일정</h5>' + ev + '<h5>날씨</h5>' + wx + '<h5>동선</h5>' + lo + '</div></div>';
 }
+// 2026-11-29 실장님: 날씨 = 오늘(실시간) · 주간 · 월간 달력. 지난 날씨는 기록 서버 '날씨 기록' 시트(매일 자동 저장), 날짜마다 체감 메모
+function crWxLoad(a, b, cb) { S.wxd = S.wxd || {}; var k = a + '~' + b; if (S.wxd[k] === 'ing') return; if (S.wxd[k]) return cb(); S.wxd[k] = 'ing'; crCall('memo', 'appWeather', crPin(), a, b).then(function (r) { S.wxd[k] = 1; S.wxr = S.wxr || {}; (r || []).forEach(function (o) { S.wxr[o.d] = o; }); cb(); }).catch(function () { S.wxd[k] = 0; cb(); }); }
+function crWxNum(v) { var n = parseFloat(v); return isNaN(n) ? null : Math.round(n); }
+function crPm(v) { var n = parseFloat(v); if (isNaN(n)) return ''; return n <= 15 ? '좋음' : n <= 35 ? '보통' : n <= 75 ? '나쁨' : '매우나쁨'; }
+function crWx() {
+  var v = S.wxv || 'mon', R = S.wxr || {};
+  var seg = '<div class="wxs">' + [['now', '오늘'], ['week', '주간'], ['mon', '월간']].map(function (x) { return '<button type="button" data-wxv="' + x[0] + '" class="' + (v === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>';
+  var h = '<div class="wxp">' + seg;
+  if (v === 'now') { h += '<iframe class="wxf" src="https://iamhyona.github.io/study/weather/" title="오늘 날씨"></iframe></div>'; $('#main').innerHTML = h; crWxBind(); return; }
+  if (v === 'week') {
+    var e = S.wxw || TODAY, st = addD(e, -6), days = [0, 1, 2, 3, 4, 5, 6].map(function (i) { return addD(st, i); });
+    crWxLoad(st, e, function () { if (S.view === 'crwx' && S.wxv === 'week' && !crWx._lk) { crWx._lk = 1; crWx(); crWx._lk = 0; } });
+    var T = days.map(function (d) { return R[d]; }), hi = Math.max.apply(null, T.map(function (o) { return o ? crWxNum(o.tmax) : -99; }).concat([-50])), lo = Math.min.apply(null, T.map(function (o) { return o ? crWxNum(o.tmin) : 99; }).concat([50])), rg = Math.max(1, hi - lo);
+    h += '<div class="wxn"><button type="button" id="wxP" aria-label="이전 주">' + IC_L + '</button><b>' + dot(st).slice(3) + ' – ' + dot(e).slice(3) + '</b><button type="button" id="wxN" aria-label="다음 주"' + (e >= TODAY ? ' disabled' : '') + '>' + IC_R + '</button></div>';
+    h += '<div class="wxwk">' + days.map(function (d, i) { var o = T[i]; return '<button type="button" class="wxr' + (S.wxd2 === d ? ' on' : '') + '" data-wxd="' + d + '"><span class="dd">' + (+d.slice(5, 7)) + '.' + (+d.slice(8)) + '<small>' + '일월화수목금토'.charAt(P(d).getDay()) + '</small></span><span class="wx">' + esc(o ? o.wx || '' : '기록 없음') + '</span>' +
+      (o ? '<span class="tb"><i style="left:' + ((crWxNum(o.tmin) - lo) / rg * 100) + '%;right:' + ((hi - crWxNum(o.tmax)) / rg * 100) + '%"></i></span><span class="tt"><em>' + crWxNum(o.tmin) + '°</em> ' + crWxNum(o.tmax) + '°</span><span class="pm">' + (crPm(o.pm25) ? '초미세 ' + crPm(o.pm25) : '') + '</span>' : '<span></span><span></span><span></span>') + (o && o.m ? '<span class="mm">' + esc(o.m) + '</span>' : '') + '</button>'; }).join('') + '</div>';
+  } else {
+    var ym = S.wxm || TODAY.slice(0, 7), Y = +ym.slice(0, 4), M = +ym.slice(5, 7), a = ym + '-01', b = F(new Date(Y, M, 0));
+    crWxLoad(a, b, function () { if (S.view === 'crwx' && (S.wxv || 'mon') === 'mon' && !crWx._lk) { crWx._lk = 1; crWx(); crWx._lk = 0; } });
+    h += '<div class="wxn"><button type="button" id="wxP" aria-label="이전 달">' + IC_L + '</button><b>' + Y + '년 ' + M + '월</b><button type="button" id="wxN" aria-label="다음 달"' + (ym >= TODAY.slice(0, 7) ? ' disabled' : '') + '>' + IC_R + '</button></div>';
+    h += '<div class="wxc"><div class="wxw">' + ['일', '월', '화', '수', '목', '금', '토'].map(function (w, i) { return '<em class="' + (i === 0 || i === 6 ? 're' : '') + '">' + w + '</em>'; }).join('') + '</div><div class="wxg">';
+    for (var i = 0; i < new Date(Y, M - 1, 1).getDay(); i++) h += '<i></i>';
+    for (var d = a; d <= b; d = addD(d, 1)) { var o = R[d], w = P(d).getDay();
+      h += '<button type="button" class="wxd' + (d === TODAY ? ' td' : '') + (d > TODAY ? ' fu' : '') + (S.wxd2 === d ? ' on' : '') + (w === 0 || w === 6 || hol(d) ? ' re' : '') + '" data-wxd="' + d + '"><b>' + (+d.slice(8)) + '</b>' + (o ? '<span class="wx">' + esc(o.wx || '') + '</span><span class="tt"><em>' + crWxNum(o.tmin) + '°</em>/' + crWxNum(o.tmax) + '°</span>' + (crPm(o.pm25) && crPm(o.pm25) !== '좋음' && crPm(o.pm25) !== '보통' ? '<span class="pmb">' + crPm(o.pm25) + '</span>' : '') + (o.m ? '<span class="mm">' + esc(o.m) + '</span>' : '') : '') + '</button>'; }
+    h += '</div></div>';
+  }
+  var sd = S.wxd2, so = sd && R[sd];
+  if (sd) h += '<div class="wxdt"><div class="hd"><b>' + dot(sd) + '</b><button type="button" class="ib" id="wxX" aria-label="닫기">' + IC_X + '</button></div>' + (so ? '<div class="wxkv">' + [['날씨', so.wx], ['기온', crWxNum(so.tmin) + '° / ' + crWxNum(so.tmax) + '°'], ['체감', so.fmin !== '' ? crWxNum(so.fmin) + '° / ' + crWxNum(so.fmax) + '°' : ''], ['습도', so.h !== '' ? so.h + '%' : ''], ['강수', so.p !== '' ? so.p + 'mm' : ''], ['바람', so.ws !== '' ? so.ws + 'm/s' : ''], ['자외선', so.uv], ['미세먼지', so.pm10 !== '' ? so.pm10 + ' · ' + (function (n) { n = parseFloat(n); return isNaN(n) ? '' : n <= 30 ? '좋음' : n <= 80 ? '보통' : n <= 150 ? '나쁨' : '매우나쁨'; })(so.pm10) : ''], ['초미세먼지', so.pm25 !== '' ? so.pm25 + ' · ' + crPm(so.pm25) : ''], ['장소', so.place]].filter(function (x) { return x[1] !== '' && x[1] != null; }).map(function (x) { return '<div><small>' + x[0] + '</small><b>' + esc(x[1]) + '</b></div>'; }).join('') + '</div>' : '<div class="cre">이날 날씨 기록이 없어요 · 기록은 매일 아침 자동으로 저장돼요</div>') +
+    '<label class="wxml">체감 메모<textarea id="wxM" rows="2" placeholder="예) 바람이 차서 패딩 입길 잘했다">' + esc(so && so.m || '') + '</textarea></label><button type="button" class="wxsv" id="wxS">메모 저장</button></div>';
+  h += '</div>';
+  $('#main').innerHTML = h; crWxBind();
+}
+function crWxBind() {
+  $$('[data-wxv]').forEach(function (b) { b.onclick = function () { S.wxv = b.dataset.wxv; crWx(); }; });
+  $$('[data-wxd]').forEach(function (b) { b.onclick = function () { S.wxd2 = S.wxd2 === b.dataset.wxd ? '' : b.dataset.wxd; crWx(); var x = $('.wxdt'); if (x && innerWidth < 1024) x.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }; });
+  var mv = function (n) { if (S.wxv === 'week') { S.wxw = addD(S.wxw || TODAY, 7 * n); if (S.wxw > TODAY) S.wxw = TODAY; } else { var ym = S.wxm || TODAY.slice(0, 7), y = +ym.slice(0, 4), m = +ym.slice(5, 7) + n; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } S.wxm = y + '-' + String(m).padStart(2, '0'); } crWx(); };
+  if ($('#wxP')) $('#wxP').onclick = function () { mv(-1); }; if ($('#wxN')) $('#wxN').onclick = function () { mv(1); };
+  if ($('#wxX')) $('#wxX').onclick = function () { S.wxd2 = ''; crWx(); };
+  if ($('#wxS')) $('#wxS').onclick = function () { var d = S.wxd2, t = $('#wxM').value.trim(), b = $('#wxS'); b.disabled = true; b.textContent = '저장하는 중';
+    crCall('memo', 'appWxMemo', crPin(), d, t).then(function () { S.wxr = S.wxr || {}; if (S.wxr[d]) S.wxr[d].m = t; else S.wxr[d] = { d: d, m: t }; toast('체감 메모를 저장했어요'); crWx(); }).catch(function (e) { toast('저장하지 못했어요: ' + e.message); b.disabled = false; b.textContent = '메모 저장'; }); };
+}
+(function () { if (!CR) return; var st = document.createElement('style'); st.textContent =
+  '.wxp{max-width:1100px}.wxs{display:flex;gap:6px;margin-bottom:14px}.wxs button{height:36px;padding:0 16px;border:0;border-radius:18px;background:#232934;color:#b0b8c1;font:inherit;font-size:14px;font-weight:600;cursor:pointer}.wxs button.on{background:#f2f4f6;color:#101318}' +
+  '.wxf{width:100%;height:calc(100vh - 170px);min-height:560px;border:0;border-radius:20px;background:#1a1f27}' +
+  '.wxn{display:flex;align-items:center;gap:8px;margin:0 0 12px}.wxn b{font-size:17px;font-weight:800;color:#f2f4f6;min-width:120px;text-align:center}.wxn button{width:32px;height:32px;border:0;border-radius:16px;background:#232934;color:#b0b8c1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}.wxn button:disabled{opacity:.3}.wxn svg{width:16px;height:16px}' +
+  '.wxc{background:#1a1f27;border-radius:20px;padding:14px}.wxw,.wxg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.wxw em{font-style:normal;font-size:12px;font-weight:700;color:#8b95a1;padding:0 6px 6px}.wxw em.re{color:#ff6b75}' +
+  '.wxd{min-height:84px;border:0;border-radius:12px;background:#20262f;color:#e5e8eb;font:inherit;text-align:left;padding:6px 7px;display:flex;flex-direction:column;gap:2px;cursor:pointer;min-width:0}.wxd b{font-size:13px}.wxd.re b{color:#ff6b75}.wxd.td{box-shadow:inset 0 0 0 1.5px #f2f4f6}.wxd.on{background:#2a313c}.wxd.fu{opacity:.35}' +
+  '.wxd .wx{font-size:11.5px;color:#b0b8c1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wxd .tt,.wxr .tt{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}.tt em{font-style:normal;color:#4dabf7}.wxd .pmb{font-size:10.5px;color:#f59e0b;font-weight:700}.wxd .mm{font-size:10.5px;color:#8b95a1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+  '.wxwk{background:#1a1f27;border-radius:20px;padding:6px 14px}.wxr{width:100%;border:0;background:none;color:#e5e8eb;font:inherit;display:grid;grid-template-columns:64px 90px minmax(0,1fr) 84px 90px;align-items:center;gap:10px;padding:12px 4px;border-top:1px solid rgba(255,255,255,.06);text-align:left;cursor:pointer}.wxr:first-child{border-top:0}.wxr.on{background:rgba(255,255,255,.04)}.wxr .dd{font-weight:700}.wxr .dd small{margin-left:4px;color:#8b95a1;font-weight:600}.wxr .wx{font-size:13px;color:#b0b8c1}.wxr .tb{position:relative;height:6px;border-radius:3px;background:rgba(255,255,255,.06)}.wxr .tb i{position:absolute;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#4dabf7,#f59e0b)}.wxr .pm{font-size:12px;color:#8b95a1}.wxr .mm{grid-column:2/-1;font-size:12px;color:#8b95a1}' +
+  '.wxdt{background:#1a1f27;border-radius:20px;padding:18px 20px;margin-top:12px}.wxdt .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.wxdt .hd b{font-size:16px;color:#f2f4f6}.wxkv{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-bottom:12px}.wxkv div{background:#20262f;border-radius:12px;padding:10px 12px}.wxkv small{display:block;font-size:12px;color:#8b95a1}.wxkv b{font-size:15px;color:#f2f4f6}' +
+  '.wxml{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#8b95a1;font-weight:600}.wxml textarea{background:#20262f;border:1px solid rgba(255,255,255,.08);border-radius:12px;color:#f2f4f6;font:inherit;font-size:14px;padding:10px 12px;resize:vertical}.wxsv{margin-top:10px;height:40px;padding:0 18px;border:0;border-radius:20px;background:#f2f4f6;color:#101318;font:inherit;font-weight:700;cursor:pointer}' +
+  '@media (max-width:760px){.wxd{min-height:64px;padding:4px}.wxd .wx,.wxd .mm{display:none}.wxr{grid-template-columns:54px minmax(0,1fr) 80px;}.wxr .tb,.wxr .pm{display:none}}';
+  (document.head || document.documentElement).appendChild(st); try { st.__crt = st.textContent; st.sheet.__crd = 1; } catch (e) {} })();
 // 2026-11-29 실장님: 핏치 화면을 코발트룸 안에 — 핏치 자체 머리줄 · 탭줄은 숨기고 왼쪽 메뉴로 이동, 시트 단추는 맨 위로
 function crPtTidy(f) {
   try { var d = f.contentDocument, w = f.contentWindow; if (!d || d.__crpt) return; d.__crpt = 1; d.documentElement.classList.add('emb', 'crpt');
@@ -5882,7 +5935,7 @@ sure($('#edDel'), function () {
     .catch(function (er) { toast(errMsg(er)); }).then(function () { btn.classList.remove('busy'); });
 });
 document.addEventListener('click', function (ev) { var b = ev.target.closest && ev.target.closest('#pgW'); if (b) $('#fab').onclick(); });
-function fabOn() { return !(S.view === 'mrep' || S.view === 'gdoc' || S.view === 'glist' || S.view === 'space' || S.view === 'start' || S.view === 'crln' || S.view === 'crarc' || S.view === 'crloc' || S.view === 'ws' || S.view === 'refs' || S.view === 'guide' || S.view === 'logo' || S.view === 'ct' || isToolView(S.view) || S.view === 'spec' || S.view === 'calc' || S.view === 'tl' || S.view === 'exp' || S.view === 'pj'); }
+function fabOn() { return !(S.view === 'crwx' || S.view === 'mrep' || S.view === 'gdoc' || S.view === 'glist' || S.view === 'space' || S.view === 'start' || S.view === 'crln' || S.view === 'crarc' || S.view === 'crloc' || S.view === 'ws' || S.view === 'refs' || S.view === 'guide' || S.view === 'logo' || S.view === 'ct' || isToolView(S.view) || S.view === 'spec' || S.view === 'calc' || S.view === 'tl' || S.view === 'exp' || S.view === 'pj'); }
 $('#fab').onclick = function () {
   if (S.view === 'todo') { var who = ls.get('d4:tp') || hmMe() || team()[0]; return openTdq(who, S.tdp === 'd' && S.tdd ? S.tdd : TODAY); }   // 2026-11-27 실장님: 할 일 추가는 어디서나 새 창 하나로
   if (S.view === 'wl') return openWl(TODAY);
