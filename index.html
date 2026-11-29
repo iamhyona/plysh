@@ -2418,7 +2418,7 @@ button:focus, button:focus-visible, a:focus-visible { outline:none !important; }
 .shw { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.3fr); gap:16px; align-items:stretch; }
 @media (max-width:760px) { .shw { grid-template-columns:1fr; } }
 .shkc, .shc { background:#fff; border-radius:20px; padding:24px; }
-.shkc { display:flex; flex-direction:column; gap:20px; } .shtop { display:flex; align-items:center; gap:20px; } /* 2026-11-29 실장님: 시계는 왼쪽, 글은 오른쪽, 날씨 자세히는 아래 칸 */
+.shkc { display:flex; flex-direction:column; gap:20px; } .shtop { display:flex; align-items:center; gap:clamp(28px, 7vw, 44px); padding-left:4px; } /* 2026-11-29 실장님: 시계와 글 사이 더 띄우기 */ /* 2026-11-29 실장님: 시계는 왼쪽, 글은 오른쪽, 날씨 자세히는 아래 칸 */
 .shk { flex:none; width:clamp(128px, 37%, 210px); height:auto; filter:drop-shadow(0 4px 14px rgba(0,0,0,.06)); }
 .shk circle:first-child { stroke:#e5e8eb; stroke-width:1.5; }
 .shd { display:flex; flex-direction:column; align-items:flex-start; gap:4px; text-align:left; min-width:0; }
