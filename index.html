@@ -1568,6 +1568,13 @@ html[data-hdmv] #npg #pgW, html[data-hdmv] #npg .pga { display:none !important; 
 .wckb button.sure { box-shadow:inset 0 0 0 1.5px var(--pc); } .wckb button.sure small { color:color-mix(in srgb, var(--pc) 80%, #191f28); }
 .wckb button:disabled { opacity:.38; cursor:default; }
 .wckb button.busy { opacity:.6; }
+/* 2026-11-29 실장님: 출퇴근 단추 크게 (아래 작은 글자 · 시간 막대 없앰, 찍힌 시각만 단추 안에) */
+.wckb button { height:104px !important; gap:6px !important; border-radius:16px; }
+.wckb button svg { width:26px !important; height:26px !important; }
+.wckb button b { font-size:18px !important; font-weight:800; }
+.wckb button small { font-size:13.5px !important; font-weight:700; }
+@media (min-width:1024px) { .wckb button { height:128px !important; } .wckb button svg { width:30px !important; height:30px !important; } .wckb button b { font-size:20px !important; } .wckb button small { font-size:14.5px !important; } }
+.wck .wckb { margin-top:6px; }
 .wckx { display:flex; gap:8px; margin-top:10px; } .wckx[hidden] { display:none; }
 .wckx input { flex:1; min-width:0; height:44px; box-sizing:border-box; border:0; border-radius:10px; background:var(--bg); padding:0 12px; font-size:14px; color:var(--txt); }
 .wckx button { flex:none; height:44px; border:0; border-radius:10px; background:var(--pc); color:#fff; font-weight:700; font-size:14px; padding:0 16px; cursor:pointer; }
@@ -2770,7 +2777,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261128hm286';
+var APP_VER = '20261129hm287';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4184,10 +4191,10 @@ function puCard() {
   return '<div class="wsc wck" style="--pc:' + dcol(me) + '"><h3>출퇴근<span class="wckh">' + (auto ? '<span class="wckme">' + esc(me) + '</span>' : '<button type="button" id="puWho">' + esc(me) + ' 바꾸기</button>') + '<button type="button" id="puEd">기록 고치기</button></span></h3>' +
     '<div class="wckn"><b id="puClk">' + wlHm(nm) + '</b><span class="' + k + '">' + line + '</span></div>' +
     '<div class="wckb">' + [['i', '출근'], ['x', '외근'], ['b', '복귀'], ['o', '퇴근']].map(function (b) {
-      return '<button type="button" data-pu="' + b[0] + '" class="' + (nx === b[0] ? 'nx ' : '') + (tm[b[0]] ? 'done' : '') + '"' + (dis[b[0]] && !tm[b[0]] ? ' disabled' : '') + '>' + puIc(b[0]) + '<b>' + b[1] + '</b><small>' + (tm[b[0]] ? tm[b[0]].replace(/^0(?=\d:)/, '') : '–') + '</small></button>';
+      return '<button type="button" data-pu="' + b[0] + '" class="' + (nx === b[0] ? 'nx ' : '') + (tm[b[0]] ? 'done' : '') + '"' + (dis[b[0]] && !tm[b[0]] ? ' disabled' : '') + '>' + puIc(b[0]) + '<b>' + b[1] + '</b>' + (tm[b[0]] ? '<small>' + tm[b[0]].replace(/^0(?=\d:)/, '') + '</small>' : '') + '</button>';
     }).join('') + '</div>' +
     '<div class="wckx" id="puEx" hidden><input id="puExT" maxlength="60" placeholder="외근 장소·내용 (안 적어도 돼요)" enterkeyhint="done"><button type="button" id="puExGo">외근 시작</button></div>' +
-    bar + '</div>';
+    '</div>';   // 2026-11-29 실장님: 시간 막대 · 안내 글자 없앰, 단추를 크게
 }
 function puSave(kind, place) {
   var me = hmMe(); if (!me) return;
