@@ -2947,7 +2947,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm354';
+var APP_VER = '20261129hm355';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -6371,7 +6371,18 @@ function crTodoDeco() {
       var sp = document.createElement('span'); sp.className = 'ev crev'; sp.style.setProperty('--c', col); sp.innerHTML = '<i style="background:' + col + '"></i>' + (e.t ? '<b class="ea">' + esc(e.t) + '</b> ' : '') + esc(e.title); b.appendChild(sp); b.classList.add('has'); });
   });
   if (!g._crObs) { g._crObs = 1; new MutationObserver(function () { clearTimeout(g._crT); g._crT = setTimeout(crTodoDeco, 120); }).observe(g, { childList: true }); }
+  crCalBox(g);
 }
+// 2026-11-29 실장님: 달력은 창 높이에 맞춰 4~6주만 보이는 상자 안에서 스크롤 · 열면 첫 줄 = 지난주, 둘째 줄 = 이번 주
+function crCalBox(g) {
+  if (!g || !CR) return; var B = calVis(g); if (!B.length) return;
+  var rows = []; B.forEach(function (b) { var t = b.offsetTop; if (rows.indexOf(t) < 0) rows.push(t); }); rows.sort(function (x, y) { return x - y; });
+  var top = g.getBoundingClientRect().top + window.scrollY - (window.innerWidth >= 1024 ? 0 : 0), avail = window.innerHeight - Math.min(top, 220) - 32;
+  var rh = rows.length > 1 ? (rows[rows.length - 1] - rows[0]) / (rows.length - 1) : 120, wk = Math.max(4, Math.min(6, Math.floor(avail / rh)));
+  g.style.maxHeight = Math.round(Math.max(rh * 4, Math.min(rh * wk, avail))) + 'px'; g.style.overflowY = 'auto'; g.style.overscrollBehavior = 'contain';
+  if (!g._crGo) { g._crGo = 1; calGoWeek(g, S.calTop || addD(sunOf(TODAY), -7)); calLab(g); calInf(); }
+}
+if (CR) window.addEventListener('resize', function () { clearTimeout(window._crCbT); window._crCbT = setTimeout(function () { var g = $('.mcal .grid'); if (g && /^(cal|month)$/.test(S.view)) crCalBox(g); }, 150); });
 // 2026-11-21 실장님: 달력 하나에 보기 3가지 (세로형 = 달력, 가로형 = 날짜가 가로로 놓인 일정표, 리스트 = 프로젝트별), '일정' 메뉴는 달력 안으로
 function cvKSeg() {
   var cur = S.cv !== 'proj' ? 'v' : (S.pjm === 'p' ? 'l' : 'h');
