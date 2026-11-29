@@ -2945,7 +2945,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm344';
+var APP_VER = '20261129hm345';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4404,7 +4404,7 @@ function crLocMap(pts) {
     var K = kakao.maps, LL = pts.map(function (o) { return new K.LatLng(parseFloat(o.lat), parseFloat(o.lon)); });
     var m = new K.Map(el, { center: LL[LL.length - 1], level: 4 }); crLocMap.m = m;
     new K.Polyline({ map: m, path: LL, strokeWeight: 4, strokeColor: '#3182f6', strokeOpacity: .9, strokeStyle: 'solid' });
-    LL.forEach(function (c, i) { var last = i === LL.length - 1; new K.Circle({ map: m, center: c, radius: last ? 22 : 12, strokeWeight: 2, strokeColor: '#3182f6', strokeOpacity: 1, fillColor: last ? '#3182f6' : '#ffffff', fillOpacity: 1 }); });
+    LL.forEach(function (c, i) { var last = i === LL.length - 1; new K.CustomOverlay({ map: m, position: c, xAnchor: .5, yAnchor: .5, content: '<i style="display:block;width:' + (last ? 12 : 8) + 'px;height:' + (last ? 12 : 8) + 'px;border-radius:50%;background:' + (last ? '#3182f6' : '#fff') + ';border:2px solid #3182f6;box-sizing:border-box"></i>' }); });   // 2026-11-29 실장님: 점이 확대 따라 커지던 원(미터) → 화면 고정 크기 점
     if (LL.length > 1) { var b = new K.LatLngBounds(); LL.forEach(function (c) { b.extend(c); }); m.setBounds(b, 40, 40, 40, 40); }
   };
   if (window.kakao && kakao.maps && kakao.maps.LatLng) return draw();
