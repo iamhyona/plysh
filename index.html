@@ -2148,6 +2148,9 @@ html[data-nav] #cvSeg { display:none !important; }
 #main .hm2.hdt .hnv .tod { height:28px !important; min-height:28px !important; padding:0 10px !important; font-size:12px !important; border-radius:8px !important; }
 .whc .hch .hnv button[aria-label], #main .hm2.hdt .hnv button[aria-label] { width:28px !important; height:28px !important; min-height:28px !important; padding:0 !important; }
 @container whc (max-width:400px) { .whc .hch > .hcr > button.hcadd { width:var(--ui-h) !important; padding:0 !important; font-size:0 !important; gap:0 !important; } }
+/* 2026-11-29 실장님: 아이콘만 있는 + 단추는 그림을 정확히 가운데로 (글자 옆 간격 margin 없앰) */
+@container whc (max-width:400px) { .whc .hch > .hcr > button.hcadd { display:inline-flex !important; align-items:center !important; justify-content:center !important; } .whc .hch > .hcr > button.hcadd .ip { margin:0 !important; width:16px; height:16px; vertical-align:0; display:block; } }
+.ctdq, #ntAdd { display:inline-flex !important; align-items:center !important; justify-content:center !important; } .ctdq .ip, #ntAdd .ip { margin:0 !important; vertical-align:0; display:block; }
 .pmdf button[disabled] { opacity:.4; cursor:default; }
 
 .pmdn { display:flex; align-items:center; justify-content:space-between; width:100%; height:40px; margin:6px 0 2px; padding:0 10px; border:0; border-radius:10px; background:#f2f4f6; color:var(--sub); font-family:inherit; font-size:13px; font-weight:700; cursor:pointer; } .pmdn span { font-size:12px; font-weight:600; color:var(--mute); }
