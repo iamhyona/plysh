@@ -2945,7 +2945,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm339';
+var APP_VER = '20261129hm340';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4817,7 +4817,7 @@ function crFrameNav() {
 }
 function subItems() {
   var L = [];
-  var cfn = crFrameNav(); if (cfn) { cfn.bs.forEach(function (b) { L.push({ t: b.textContent.trim(), on: b.classList.contains('on'), go: function () { b.click(); } }); }); return L; }
+  var cfn = crFrameNav(); if (cfn) { cfn.bs.slice(1).forEach(function (b) { L.push({ t: b.textContent.trim(), on: b.classList.contains('on'), go: function () { b.click(); } }); }); return L; }   // 첫 탭(홈·요약)은 하위메뉴로 안 만들고 상위 메뉴(건강·개인 등)를 누르면 그 화면
   if (typeof SUB === 'object' && !(S.view === 'tk' && S.tk === 'ref')) SUB.refIn = 0;
   try {
     var nc = navCur();
@@ -4907,6 +4907,7 @@ function subHide(on) { // PC에서 화면 안 색인 숨기기
   document.documentElement.classList.toggle('s3pc', !!on);
   // 코발트룸 가계부·기록: PC에서 왼쪽 하위메뉴가 보이면 화면 안 위 탭은 숨김
   if (CR) { var cf = crFrameNav(), sd0 = document.getElementById('nsd'), pc0 = !!(sd0 && sd0.offsetWidth);
+    var si0 = sd0 && sd0.querySelector('.si.on'); if (si0 && !si0.__crh) { si0.__crh = 1; si0.addEventListener('click', function () { var c = crFrameNav(); if (c && c.bs[0] && !c.bs[0].classList.contains('on')) c.bs[0].click(); }); }
     $$('#tkWrap iframe').forEach(function (f) { var d; try { d = f.contentDocument; } catch (e) { d = null; } if (!d || !d.head) return; var st = d.getElementById('crNavHide'), want = pc0 && cf && cf.d === d;
       if (want && !st) { st = d.createElement('style'); st.id = 'crNavHide'; st.textContent = '@media (min-width:700px) { #nav { display:none !important; } }'; d.head.appendChild(st); } else if (!want && st) st.remove(); }); }
 }
