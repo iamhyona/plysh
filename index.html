@@ -2953,7 +2953,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm359';
+var APP_VER = '20261129hm360';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4346,7 +4346,7 @@ function crCalLoad(ym) {
 }
 function crDayEv(ds) {
   var f = crShs(), L = [];
-  if (f === 'all' || f === 'team') { try { (S.D && S.D.events || []).forEach(function (e) { if (e.d === ds && e.file && e.file.type === 'proj') L.push({ src: 'team', t: '', title: (e.file.short ? e.file.short + ' · ' : '') + e.t }); }); } catch (x) {} }
+  if (f === 'all' || f === 'team') { try { (S.D && S.D.events || []).forEach(function (e) { if (e.d === ds && e.file && e.file.type === 'proj') L.push({ src: 'team', t: '', c: e.file.color, title: (e.file.short ? e.file.short + ' · ' : '') + e.t }); }); } catch (x) {} }
   var C = S.crCal && S.crCal[ds.slice(0, 7)]; if (C && C.forEach) C.forEach(function (e) { if ((f === 'all' || f === e.src) && e.d <= ds && (e.e || e.d) >= ds) L.push({ src: e.src, t: e.t, title: e.title }); });
   return L.sort(function (a, b) { return (a.t || '') < (b.t || '') ? -1 : 1; });
 }
@@ -4371,7 +4371,7 @@ function crBigCal(ym) {
   for (var d = st; d <= en; d = addD(d, 1)) {
     var w = P(d).getDay(), hl = hol(d), L = crDayEv(d), mo = d.slice(0, 7) !== ym && !cur;
     h += '<button type="button" data-shd="' + d + '" class="cbd' + (w === 0 || w === 6 || hl ? ' re' : '') + (d === TODAY ? ' td' : '') + (d < TODAY ? ' pa' : '') + (mo ? ' out' : '') + (S.shd === d ? ' sel' : '') + '"><span class="cbn"><b>' + (+d.slice(8) === 1 ? (+d.slice(5, 7)) + '.1' : +d.slice(8)) + '</b>' + (hl ? '<small>' + esc(hl) + '</small>' : '') + '</span>' +
-      L.slice(0, 4).map(function (e) { return '<i class="cbe" style="--c:' + (CR_SC[e.src] || '#8b95a1') + '">' + (e.t ? '<u>' + esc(e.t) + '</u>' : '') + esc(e.title) + '</i>'; }).join('') + (L.length > 4 ? '<i class="cbm">+' + (L.length - 4) + '</i>' : '') + '</button>';
+      L.slice(0, 4).map(function (e) { return '<i class="cbe" style="--c:' + ((crShs() !== 'all' && e.c) || CR_SC[e.src] || '#8b95a1') + '">' + (e.t ? '<u>' + esc(e.t) + '</u>' : '') + esc(e.title) + '</i>'; }).join('') + (L.length > 4 ? '<i class="cbm">+' + (L.length - 4) + '</i>' : '') + '</button>';
   }
   return h + '</div></div>';
 }
@@ -4382,7 +4382,7 @@ function crBigCal(ym) {
   '.cbd.re .cbn b{color:#ff6b75}.cbd.td .cbn b{background:#f04452;color:#fff}.cbn small{font-size:10px;color:#ff6b75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
   '.cbe{font-style:normal;display:block;font-size:11.5px;font-weight:600;line-height:20px;height:20px;padding:0 6px;border-radius:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f2f4f6;background:color-mix(in srgb,var(--c) 26%,transparent)}' +
   '.cbe u{text-decoration:none;opacity:.75;margin-right:4px;font-variant-numeric:tabular-nums}.cbm{font-style:normal;font-size:11px;color:#8b95a1;padding-left:6px}' +
-  '@media (min-width:1181px){html.cr .shw,.shw.crh{grid-template-columns:minmax(300px,1fr) minmax(0,2.2fr) !important}}' + '@media (max-width:760px){.cbd{min-height:64px;padding:4px 1px}.cbe{font-size:10px;padding:0 3px;height:16px;line-height:16px}.cbe u{display:none}.cbn b{font-size:12px;min-width:20px;height:20px}}' +
+  '.mcal.crall .ev[style*="--c"]:not(.crev){--c:#3182f6 !important}html.crtk #npg{display:none !important}#crShB{flex:none;margin-right:10px}' + '@media (min-width:1181px){html.cr .shw,.shw.crh{grid-template-columns:minmax(300px,1fr) minmax(0,2.2fr) !important}}' + '@media (max-width:760px){.cbd{min-height:64px;padding:4px 1px}.cbe{font-size:10px;padding:0 3px;height:16px;line-height:16px}.cbe u{display:none}.cbn b{font-size:12px;min-width:20px;height:20px}}' +
   /* 인포그래픽 카드 */
   '.crw .crk .dl{font-size:12px;font-weight:700}.crw .crk .dl.up{color:#ff6b75}.crw .crk .dl.dn{color:#4dabf7}.crw .crk .kb{height:6px;border-radius:3px;background:rgba(255,255,255,.08);margin-top:8px;overflow:hidden}.crw .crk .kb i{display:block;height:100%;border-radius:3px;background:currentColor;opacity:.8}' +
   '.crg{display:block;width:100%;height:auto;color:#e5e8eb}.crlg{display:flex;gap:14px;font-size:12px;color:#8b95a1;margin-top:6px}.crlg span{display:inline-flex;align-items:center;gap:6px}.crlg span::before{content:"";width:14px;height:3px;border-radius:2px;background:var(--c)}' +
@@ -5064,7 +5064,8 @@ function crShTick() {
   if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'crShB'; b.className = 'ib'; b.setAttribute('aria-label', '이 화면의 구글 시트 열기'); b.title = '이 화면의 구글 시트 열기';
     b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 9v12"/></svg>';
     b.onclick = function () { var f = crShF(); try { f.contentWindow.hnSheet(); } catch (e) { toast('시트 주소를 불러오는 중이에요 · 잠시 후 다시 눌러 주세요'); } };
-    hr.insertBefore(b, hr.firstChild); }
+    var fs = document.getElementById('nfs'), hd0 = $('header .hd'); if (fs && hd0 && getComputedStyle(hr).display === 'none') hd0.insertBefore(b, fs.nextSibling); else hr.insertBefore(b, hr.firstChild); }
+  document.documentElement.classList.toggle('crtk', S.view === 'tk');
   var f = crShF(), ok = false; try { ok = !!(f && f.contentWindow && f.contentWindow.hnSheet); } catch (e) {}
   b.style.display = ok ? '' : 'none'; var dv = document.getElementById('drvBtn'); if (dv) dv.style.display = ok ? 'none' : '';
 }
@@ -6436,7 +6437,7 @@ function crTodoDeco() {
   var pf = $('#main .pmdb'); if (pf && pf.parentNode && bar.nextSibling !== pf) { var row = pf.parentNode; row.insertBefore(bar, pf); row.style.display = 'flex'; row.style.flexWrap = 'wrap'; row.style.alignItems = 'center'; row.style.gap = '8px'; bar.style.margin = '0'; }   // 칩과 프로젝트 필터 한 줄
   bar.innerHTML = CRTD.map(function (x) { return '<button type="button" data-tds="' + x[0] + '" class="' + (on.indexOf(x[0]) >= 0 ? 'on' : '') + '">' + x[1] + '</button>'; }).join('');
   $$('[data-tds]', bar).forEach(function (b) { b.onclick = function () { var L = crTds().slice(), i = L.indexOf(b.dataset.tds); if (i >= 0) { if (L.length > 1) L.splice(i, 1); } else L.push(b.dataset.tds); S.tds = L; try { localStorage.setItem('cr:tds', L.join(',')); } catch (x) {} crTodoDeco(); }; });
-  $('.mcal').classList.toggle('noteam', on.indexOf('team') < 0);
+  $('.mcal').classList.toggle('noteam', on.indexOf('team') < 0); $('.mcal').classList.toggle('crall', on.length === 3);   // 2026-11-29 실장님: 셋 다 켜면 플리쉬 · 핏치 · 개인 색으로, 하나씩 볼 땐 프로젝트 색
   var B = [].slice.call(g.querySelectorAll(':scope > button[data-d]')); if (!B.length) return;
   var mons = {}; B.forEach(function (b) { mons[b.dataset.d.slice(0, 7)] = 1; }); Object.keys(mons).forEach(function (ym) { crCalLoad(ym); });
   B.forEach(function (b) {
