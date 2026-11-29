@@ -2953,7 +2953,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm358';
+var APP_VER = '20261129hm359';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4409,7 +4409,7 @@ function crToday() {
   (pY === Y ? yr('hyuna', Y) : yr('hyuna', pY)).forEach(function (r) { if (r.m !== pm) return; if (r.type === '수입') pI += r.amt; else if (isE(r)) { pE += sv(r); var dd = +r.date.slice(8, 10); dayP[dd] = (dayP[dd] || 0) + sv(r); if (dd <= dN) pToDay += sv(r); } });
   spent.sort(function (a, b) { return String(b[1].time || '').localeCompare(String(a[1].time || '')); });
   var pct = function (a, b) { if (!b) return ''; var p = Math.round((a - b) / b * 100); return '<span class="dl ' + (p > 0 ? 'up' : 'dn') + '">지난달 같은 날보다 ' + (p > 0 ? '▲ ' : '▼ ') + Math.abs(p) + '%</span>'; };
-  var pct2 = function (a, b) { if (!b) return ''; var p = Math.round((a - b) / b * 100); return '<span class="dl ' + (p > 0 ? 'up' : 'dn') + '">지난달보다 ' + (p > 0 ? '▲ ' : '▼ ') + Math.abs(p) + '%</span>'; };
+  var pct2 = function (a, b) { if (!b) return ''; var p = Math.round((a - b) / b * 100); return '<span class="dl ' + (p > 0 ? 'dn' : 'up') + '">지난달보다 ' + (p > 0 ? '▲ ' : '▼ ') + Math.abs(p) + '%</span>'; };
   var box = function (cls, t, go, gt, body) { return '<div class="crb ' + cls + '"><div class="crbt">' + t + (go ? '<button type="button" data-ng="' + go + '">' + gt + '</button>' : '') + '</div>' + body + '</div>'; };
   var h = '<div class="crw">' +
     '<div class="crk ex"><span>오늘 쓴 돈</span><b>' + crWon(todayE) + '</b><em>개인 · 공용 · 핏치 합계 · ' + spent.length + '건</em></div>' +
