@@ -2930,7 +2930,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm319';
+var APP_VER = '20261129hm320';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -3973,7 +3973,7 @@ if (STUDY) {
     ['ppm', 'mdm', 'dsm'].forEach(function (k) { if (SP[k] && SP[k].d) SP[k].d += ' · 용어·견본' + (k === 'dsm' ? '' : ' · 명칭'); });
     if (SP.dsm) SP.dsm.rg = [{ g: '용어·견본', gk: 'dsm|용어', i: pick(gl, ['ref:디자인']) }];
   })();
-  var STK = ['ppm', 'mdm', 'dsm', 'cdm', 'fnm'];
+  var STK = CR ? ['calm', 'ppm', 'mdm', 'dsm', 'cdm', 'fnm'] : ['ppm', 'mdm', 'dsm', 'cdm', 'fnm'];   // 2026-11-29 실장님: 코발트룸 메뉴에 PLYSH 투두리스트 (기록 · 가계부 다음)
   SPACES = SPACES.filter(function (s) { return STK.indexOf(s.k) >= 0; });
   if (CR) {
     NAV_IC.note = '<path d="M6 3h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M8 13h8M8 17h5"/>';
