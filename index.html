@@ -2889,7 +2889,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm301';
+var APP_VER = '20261129hm302';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4273,7 +4273,7 @@ function crToday() {
 var CR_GH = 'https://iamhyona.github.io/';
 var CR_LINKS = [['업무', [['plysh', 'PLYSH', '디자인4팀 업무 웹앱', 'plysh/apple-touch-icon.png'], ['pitch-master', '핏치', '핏치 정산 · 견적', 'pitch-master/apple-touch-icon.png?v=3'], ['worktime', '근무표', '근무 시간 기록', '']]],
   ['생활', [['buza', '뚠냥 · 땡깡 가계부', '뚠냥과 같이 쓰는 가계부', 'buza/apple-touch-icon.png']]],
-  ['게임', [['games', '게임 허브', '모든 게임', 'games/icon.png'], ['fruitpang', '구슬팡', 'MARBLE PANG', 'fruitpang/icon-180.png'], ['petris', '페트리스', 'PETRIS', 'petris/icon-180.png?v=4'], ['switchpang', '스위치팡', 'SWITCH PANG', 'switchpang/apple-touch-icon.png?v=2'], ['pang', '팡야팡야', 'PANGYA PANGYA', 'pang/apple-touch-icon.png'], ['mines', '지뢰찾기', 'MINESWEEPER', 'mines/icon-180.png'], ['twinstar', '트윈스타', 'TWIN STAR', 'twinstar/icon-180.png']]]];
+  ['게임', [['games', '게임 허브', '모든 게임', 'games/icon.png'], ['fruitpang', '구슬팡', 'MARBLE PANG', 'fruitpang/icon-180.png'], ['petris', '페트리스', 'PETRIS', 'petris/icon-180.png?v=4'], ['switchpang', '스위치팡', 'SWITCH PANG', 'switchpang/apple-touch-icon.png?v=2'], ['pang', '팡야팡야', 'PANGYA PANGYA', 'pang/apple-touch-icon.png'], ['mines', '지뢰찾기', 'MINESWEEPER', 'mines/icon-180.png'], ['twinstar', '트윈스타', 'TWIN STAR', 'twinstar/icon-180.png'], ['bricks', '벽돌깨기', 'BRICKS', 'bricks/icon-180.png'], ['hangulbi', '한글비', 'HANGULBI', 'hangulbi/apple-touch-icon.png'], ['farm', '팡팡농장', 'PANG FARM', 'farm/icon-180.png?v=2']]]];
 function crLinks() {
   var out = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
   $('#main').innerHTML = '<div class="crl">' + CR_LINKS.map(function (g) {
