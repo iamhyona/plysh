@@ -2366,6 +2366,22 @@ button:focus, button:focus-visible, a:focus-visible { outline:none !important; }
 #nsd .sx button small + .cv { margin-left:10px !important; }
 #nfm .s3 button:before, #nfm .stg button:before { display:none !important; }
 
+/* 2026-11-29 실장님: 모바일 전체 메뉴 = PC 왼쪽 메뉴와 같은 단계 · 접기 */
+@media (max-width:1023px) {
+  #nfm .cols { gap:0 !important; padding-top:8px !important; }
+  #nfm .col { border-top:0 !important; padding:0 !important; }
+  #nfm .col > b { display:flex !important; align-items:center; gap:10px; font-size:17px !important; font-weight:700 !important; color:var(--txt) !important; padding:11px 0 !important; margin:0 !important; line-height:1.4; cursor:pointer; letter-spacing:-0.01em; }
+  #nfm .col.c1 > b { font-size:17px !important; font-weight:700 !important; color:var(--txt) !important; padding:11px 0 !important; }
+  #nfm .col > b .nvi { width:20px; height:20px; flex:none; color:var(--sub); }
+  #nfm .col > b .cv { display:inline-block; margin:0 6px 0 auto; width:8px; height:8px; border-right:1.8px solid currentColor; border-bottom:1.8px solid currentColor; transform:rotate(45deg); opacity:.45; }
+  #nfm .col.op > b .cv { transform:rotate(-135deg); margin-top:4px; }
+  #nfm .col > .cbd { display:none; padding:0 0 8px 30px; } #nfm .col.op > .cbd { display:block; }
+  #nfm .col .cbd button.lk, #nfm .col .cbd .gx > .pt { font-size:16px !important; font-weight:500 !important; padding:8px 0 !important; }
+  #nfm .col .cbd .s3:not(.gx) > button, #nfm .col .cbd .stg > button, #nfm .col .cbd .gx > .flg > button { font-size:15px !important; padding:7px 0 7px 16px !important; }
+  #nfm .col .cbd .stg > .s3 > button, #nfm .col .cbd .gx .flg .flg > button { font-size:14px !important; padding:6px 0 6px 32px !important; }
+  #nfm .col .cbd .fsg { margin:8px 0 2px; }
+}
+
 /* 2026-11-29 실장님: 모바일 찾기 = 아래에서 올라오는 시트, 쓸어내려 닫기 */
 #npl .pgr { display:none; }
 @media (max-width:1023px) {
@@ -4460,8 +4476,18 @@ function subTick() {
 setInterval(subTick, 500);
 function fullMenu() {
   var f = navEl('nfm', 'div', function (e) { document.body.appendChild(e); }), cur = navCur();
-  f.innerHTML = '<div class="top"><b>' + APPN + '</b><button type="button" class="fq">' + navIc('search') + '프로젝트 · 도구 · 연락처 찾기</button><button type="button" class="nx" aria-label="닫기" style="width:40px;height:40px;border:0;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center">' + navIc('x') + '</button></div>' +
+  f.innerHTML = '<div class="top"><b>' + APPN + '</b><button type="button" class="fq">' + navIc('search') + (STUDY ? '도구 · 문서 · 용어 찾기' : '프로젝트 · 도구 · 연락처 찾기') + '</button><button type="button" class="nx" aria-label="닫기" style="width:40px;height:40px;border:0;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center">' + navIc('x') + '</button></div>' +
     '<div class="cols">' + spVis().map(function (sp) { return '<div class="col' + (sp.g.length ? '' : ' c1') + '"><b data-ng="' + sp.home + '">' + esc(sp.t) + '</b>' + (sp.k === 'tool' && sp.g.length > 1 ? tgHtml(sp, 'lk') : sp.k === 'gloss' ? glHtml(sp, 'lk') : sp.g.map(function (g) { return (sp.g.length > 1 ? '<i class="fsg">' + esc(g.g) + '</i>' : '') + g.i.map(function (x) { var hs = (/^(ref:|gl:)/.test(x.k) && !/^ref:명칭 (MD 공통 용어|책 구조)$/.test(x.k)) || /^ui-/.test(x.k); return '<button type="button" class="lk' + (hs ? ' tgh' + (x.k === cur ? ' op' : '') : '') + (x.k === cur ? ' on' : '') + '" data-ng="' + x.k + '">' + (hs ? '<span class="cv" style="order:2"></span>' : '') + esc(x.t) + '</button>'; }).join(''); }).join('')) + gxHtml(sp) + '</div>'; }).join('') + '</div>';
+  // 2026-11-29 실장님: 모바일 전체 메뉴도 PC처럼 대메뉴는 접힌 채 (지금 보는 메뉴만 펼침), 눌러서 펴고 접기
+  var csk = spOf();
+  $$('.cols > .col', f).forEach(function (c) {
+    var b = c.firstElementChild, sp = SPACES.filter(function (x) { return x.home === b.dataset.ng; })[0]; if (!sp) return;
+    b.innerHTML = navIc(sp.ic) + '<span>' + esc(sp.t) + '</span>' + (c.classList.contains('c1') ? '' : '<i class="cv"></i>');
+    if (c.classList.contains('c1')) return;
+    var bd = document.createElement('div'); bd.className = 'cbd'; while (b.nextSibling) bd.appendChild(b.nextSibling); c.appendChild(bd);
+    if (SOPEN[sp.k] || sp.k === csk) c.classList.add('op');
+    b.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); var o = !c.classList.contains('op'); c.classList.toggle('op', o); SOPEN[sp.k] = o ? 1 : 0; soSave(); }, true);
+  });
   bindGo(f); tgBind(f); flBind(f); $('.nx', f).onclick = navClose; $('.fq', f).onclick = function () { navClose(); navPal(); };
   var bd = navEl('nfb', 'div', function (e) { document.body.appendChild(e); e.onclick = navClose; });
   if (!f._sw) { f._sw = 1; var x0 = null; f.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true }); f.addEventListener('touchend', function (e) { if (x0 != null && e.changedTouches[0].clientX - x0 > 70) navClose(); x0 = null; }, { passive: true }); }
