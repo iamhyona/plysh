@@ -2470,10 +2470,11 @@ button:focus, button:focus-visible, a:focus-visible { outline:none !important; }
 }
 
 /* 2026-11-29 실장님: 공부방 홈 (원형 시계 + 달력) */
-.shw { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.3fr); gap:16px; align-items:stretch; }
+.shw { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.3fr); gap:12px; align-items:stretch; }
+@media (max-width:1180px) { .shw { grid-template-columns:1fr; } }   /* 2026-11-29 실장님: 좁은 PC 화면에서 날씨 칸 글자가 세로로 쪼개지던 것 → 한 줄에 하나 */
 @media (max-width:760px) { .shw { grid-template-columns:1fr; } }
 .shkc, .shc { background:#fff; border-radius:20px; padding:24px; }
-.shkc { display:flex; flex-direction:column; gap:20px; } .shtop { display:flex; align-items:center; gap:clamp(28px, 7vw, 44px); padding-left:4px; } /* 2026-11-29 실장님: 시계와 글 사이 더 띄우기 */ /* 2026-11-29 실장님: 시계는 왼쪽, 글은 오른쪽, 날씨 자세히는 아래 칸 */
+.shkc { display:flex; flex-direction:column; gap:20px; } .shtop { display:flex; flex-wrap:wrap; align-items:center; gap:clamp(28px, 7vw, 44px); padding-left:4px; } /* 2026-11-29 실장님: 시계와 글 사이 더 띄우기 */ /* 2026-11-29 실장님: 시계는 왼쪽, 글은 오른쪽, 날씨 자세히는 아래 칸 */
 .shk { flex:none; width:clamp(128px, 37%, 210px); height:auto; filter:drop-shadow(0 4px 14px rgba(0,0,0,.06)); }
 .shk circle:first-child { stroke:#e5e8eb; stroke-width:1.5; }
 .shd { display:flex; flex-direction:column; align-items:flex-start; gap:4px; text-align:left; min-width:0; }
@@ -2944,7 +2945,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm333';
+var APP_VER = '20261129hm334';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4373,7 +4374,7 @@ function crToday() {
   return h + '</div>';
 }
 // 2026-11-29 실장님: 정보 아카이브 — 아이폰 공유 시트 단축어 '플리쉬로 보내기'가 기록 서버로 보냄 → 'Daily Archive_정보 아카이브' 시트. 여기선 모아보기 · 찾기 · 출처별
-(function () { if (!CR) return; var st = document.createElement('style'); st.textContent = '.sdx{background:#191f28 !important;color:#fff !important;border:1px solid rgba(255,255,255,.18) !important}' + '@media (max-width:1023px){html[data-nav="w"] #ntb{background:rgba(42,50,63,.9) !important;border:1px solid rgba(255,255,255,.1) !important;box-shadow:0 10px 32px rgba(0,0,0,.55),0 0 0 .5px rgba(0,0,0,.6) !important}html[data-nav="w"] #ntb button{color:#8b95a1 !important}html[data-nav="w"] #ntb button.on{background:rgba(255,255,255,.08) !important;color:#f2f4f6 !important}html[data-nav="w"] #ntb button.ctr,html[data-nav="w"] #ntb button.ctr.on{background:#f2f4f6 !important;color:#101318 !important}}'; (document.head || document.documentElement).appendChild(st); try { st.__crt = st.textContent; st.sheet.__crd = 1; } catch (e) {} })();   // 2026-11-29 실장님 UI 규칙: 닫기는 40px 검정 원 + 흰 X (다크 변환 제외)
+(function () { if (!CR) return; var st = document.createElement('style'); st.textContent = '.sdx{background:#191f28 !important;color:#fff !important;border:1px solid rgba(255,255,255,.18) !important}' + '@media (max-width:1023px){html[data-nav="w"] #ntb{background:rgba(42,50,63,.9) !important;border:1px solid rgba(255,255,255,.1) !important;box-shadow:0 10px 32px rgba(0,0,0,.55),0 0 0 .5px rgba(0,0,0,.6) !important}html[data-nav="w"] #ntb button{color:#8b95a1 !important}html[data-nav="w"] #ntb button.on{background:rgba(255,255,255,.08) !important;color:#f2f4f6 !important}html[data-nav="w"] #ntb button.ctr,html[data-nav="w"] #ntb button.ctr.on{background:#f2f4f6 !important;color:#101318 !important}}' + '.mcal .ev[style*="--c"],.hmc .ev[style*="--c"]{background:color-mix(in srgb,var(--c) 30%,#1a1f27) !important;color:#e5e8eb !important}.mcal .ev[style*="--c"] .ea{color:#fff !important}'; (document.head || document.documentElement).appendChild(st); try { st.__crt = st.textContent; st.sheet.__crd = 1; } catch (e) {} })();   // 2026-11-29 실장님 UI 규칙: 닫기는 40px 검정 원 + 흰 X (다크 변환 제외)
 // 2026-11-29 실장님: GPS 동선 — 아이폰 단축어(30분마다 · 집/회사 도착·출발)가 기록 서버로 보낸 위치. 날짜를 골라 지도 + 시간순 목록
 function crLoc() {
   var ds = S.locd || TODAY, p = P(ds), L = (S.crLoc || {})[ds];
