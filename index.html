@@ -2953,7 +2953,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm363';
+var APP_VER = '20261129hm364';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -3870,6 +3870,7 @@ function fmPlace(f, el) {
 function fmCheck(f) {
   var d; try { d = f.contentDocument; } catch (x) { return; } if (!d || !f.offsetParent && !f.classList.contains('fmon')) return;
   var el = fmFind(d), was = f.classList.contains('fmon');
+  try { var pl = d.getElementById('login-screen'); if (pl && /pitch-master/.test(f.dataset.f || '') && !pl.classList.contains('hidden')) el = null; } catch (x) {}   // 2026-11-29 실장님: 핏치 로그인은 코발트룸 화면을 덮지 않고 핏치 칸 안에서만
   if (el) {
     if (!was) {
       f.classList.add('fmon'); f._fmEl = el;
@@ -4370,7 +4371,8 @@ function crDayBox() {
 // 2026-11-29 실장님: 핏치 화면을 코발트룸 안에 — 핏치 자체 머리줄 · 탭줄은 숨기고 왼쪽 메뉴로 이동, 시트 단추는 맨 위로
 function crPtTidy(f) {
   try { var d = f.contentDocument, w = f.contentWindow; if (!d || d.__crpt) return; d.__crpt = 1; d.documentElement.classList.add('emb', 'crpt');
-    var st = d.createElement('style'); st.textContent = 'html.crpt #app > header, html.crpt .tabs-wrapper { display:none !important; } html.crpt body { padding-top:0 !important; }';
+    var st = d.createElement('style'); st.textContent = 'html.crpt #app > header, html.crpt .tabs-wrapper { display:none !important; } html.crpt body { padding-top:0 !important; } html.crpt #login-screen { position:static !important; min-height:70vh; background:transparent !important; } html.crpt .login-logo { font-size:16px !important; } html.crpt .login-logo::after { content:" 기록 불러오기"; }';
+    var ls0 = d.querySelector('#login-screen .login-sub'); if (ls0) ls0.textContent = '코발트룸에서 핏치 기록을 보려면 핏치 서버에 한 번만 로그인해 주세요 (30일 유지)';
     (d.head || d.documentElement).appendChild(st);
     w.hnSheet = function () { window.open('https://docs.google.com/spreadsheets/d/16NnrXF6ZuqlzfQTaxP29vmONL5h9cLr4sLXhWyDmYVg/edit', '_blank'); };
   } catch (e) {}
