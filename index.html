@@ -2533,7 +2533,7 @@ html.shdk .shh { border-color:#2b323d; color:#b0b8c1; }
 .sdb { margin-top:14px; padding-top:14px; border-top:1px solid var(--line); } .sdh { font-size:15px; font-weight:800; margin-bottom:4px; display:flex; align-items:center; justify-content:space-between; min-height:40px; } .sdbd, .sdg, .sdx { display:none; }
 /* 2026-11-29 실장님 UI 검토: 휴대폰은 날짜 상세를 아래에서 올라오는 시트로 (딤 전체 · 닫기 40px 검정 원 · 뒤 화면 그대로) */
 @media (max-width:1023px) { .sdbw { position:fixed; inset:0; z-index:60; } .sdbd { display:block; position:absolute; inset:0; background:rgba(0,0,0,.45); } .sdbw .sdb { position:absolute; left:0; right:0; bottom:0; margin:0; border-top:0; background:var(--card, #fff); border-radius:24px 24px 0 0; padding:8px 20px calc(24px + env(safe-area-inset-bottom)); max-height:75vh; overflow:auto; } .sdg { display:block; width:40px; height:5px; border-radius:3px; background:#d1d6db; margin:4px auto 10px; } .sdx { display:flex; width:40px; height:40px; border:0; border-radius:50%; background:var(--txt); color:#fff; align-items:center; justify-content:center; padding:0; cursor:pointer; } .sdx svg { width:18px; height:18px; } html.shdk .sdbw .sdb { background:#1a1f27 !important; } } .sdb h5 { margin:12px 0 6px; font-size:12px; font-weight:700; color:var(--mute); }
-.sdr { display:flex; align-items:center; gap:8px; padding:6px 0; font-size:14px; } .sdr .sn { font-size:12px; font-weight:700; color:var(--sub); width:28px; flex:none; } .sdr .tm { font-size:13px; color:var(--mute); width:58px; flex:none; font-variant-numeric:tabular-nums; } .sdr .tt { flex:1; min-width:0; } .sdr small { display:block; font-size:12px; color:var(--mute); }
+.sdr { display:flex; align-items:center; gap:8px; padding:6px 0; font-size:14px; } .sdr .sn { font-size:12px; font-weight:700; color:var(--sub); width:28px; flex:none; } .sdb .sdr .tm { font-size:13px; color:var(--mute); width:auto; min-width:58px; flex:none; white-space:nowrap; writing-mode:horizontal-tb; font-variant-numeric:tabular-nums; } .sdb .sdr .sn { white-space:nowrap; } .sdr .tt { flex:1; min-width:0; } .sdr small { display:block; font-size:12px; color:var(--mute); }
 .sdw { display:flex; gap:12px; align-items:baseline; font-size:14px; } .sdw span { color:var(--sub); font-size:13px; } .sde { font-size:13px; color:var(--mute); padding:4px 0; }
 html.shdk .shf button { background:#232934 !important; color:#b0b8c1 !important; } html.shdk .shf button.on { background:#f2f4f6 !important; color:#0f1217 !important; } html.shdk .sdb { border-color:#2b323d; } html.shdk .shg span.sel b { box-shadow:inset 0 0 0 2px #f2f4f6; }
 .shh { display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:14px; padding-top:14px; border-top:1px solid var(--line); font-size:13px; color:var(--sub); } .shh b { color:var(--red, #f04452); margin-right:6px; }
@@ -2937,7 +2937,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm324';
+var APP_VER = '20261129hm325';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
