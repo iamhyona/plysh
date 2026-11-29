@@ -2958,7 +2958,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm388';
+var APP_VER = '20261129hm389';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -5237,6 +5237,9 @@ function crSrTick() {   // 2026-11-29 실장님: 휴대폰 맨 위 오른쪽 = [
   if (dv && d0) { var want = VS ? 'https://docs.google.com/spreadsheets/d/' + VS + '/edit' : d0.href; if (dv.href !== want) { dv.href = want; dv.innerHTML = VS ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 9v12"/></svg>' : d0.innerHTML; dv.setAttribute('aria-label', VS ? '이 메뉴의 구글 시트 열기' : '이 메뉴의 폴더 열기'); } }
   if (dv) dv.style.display = mob && !ok ? '' : 'none'; b.style.display = mob ? '' : 'none'; g.style.display = mob ? '' : 'none';
   if (!$('#npl.open')) document.documentElement.classList.remove('crsr');
+  // 2026-11-29 실장님: 휴대폰 맨 위 '코발트룸' 자리에 지금 메뉴 이름 (홈은 아래 막대에 있으니 홈일 때만 코발트룸)
+  var br = document.getElementById('brand'); if (br) { var sp = S.view === 'start' ? null : SPACES.filter(function (x) { return x.k === spOf(); })[0], want = mob && sp ? sp.t : '코발트룸';
+    var tn = [].filter.call(br.childNodes, function (n) { return n.nodeType === 3 && n.textContent.trim(); })[0]; if (tn && tn.textContent.trim() !== want) tn.textContent = want; }
 }
 if (CR) setInterval(crSrTick, 700);
 function crShF() { if (S.view !== 'tk') return null; return $$('#tkWrap iframe').filter(function (x) { return !x.classList.contains('hide'); })[0] || null; }
@@ -5316,7 +5319,7 @@ function sideHtml() {
 function subHtml() {
   var sk = spOf(), sp = SPACES.filter(function (s) { return s.k === sk; })[0], cur = navCur();
   if (!sp || sk === 'proj') return '';
-  var lead = CR ? '<button type="button" class="nsc" data-ng="' + sp.home + '">' + esc(sp.t) + '</button>' : '';   // 2026-11-29 실장님: 탭메뉴 왼쪽에 지금 대메뉴 이름 (누르면 그 메뉴 대시보드)
+  var lead = false ? '<button type="button" class="nsc" data-ng="' + sp.home + '">' + esc(sp.t) + '</button>' : '';   // 2026-11-29 실장님: 탭메뉴 왼쪽에 지금 대메뉴 이름 (누르면 그 메뉴 대시보드)
   if (!sp.g.length) return lead;
   return lead + sp.g.map(function (g) { return (sp.g.length > 1 ? '<i>' + esc(g.g) + '</i>' : '') + g.i.map(function (x) { return '<button type="button" data-ng="' + x.k + '" class="' + (x.k === cur ? 'on' : '') + '">' + esc(TOOL_SHORT[x.k] || x.t) + '</button>'; }).join(''); }).join('');
 }
