@@ -2537,6 +2537,8 @@ html.shdk .shh { border-color:#2b323d; color:#b0b8c1; }
 .shg span[data-shd] { position:relative; cursor:pointer; } .shdo { position:absolute; left:0; right:0; bottom:2px; display:flex; gap:3px; justify-content:center; height:6px; } .shg span.sel b { box-shadow:inset 0 0 0 2px var(--txt); }
 .sdb { margin-top:14px; padding-top:14px; border-top:1px solid var(--line); } .sdw2 { font-size:12px; font-weight:500; color:var(--mute); margin-left:4px; } .sdh { font-size:16px; font-weight:800; margin-bottom:4px; display:flex; align-items:center; justify-content:space-between; min-height:40px; } .sdbd, .sdg, .sdx { display:none; }
 /* 2026-11-29 실장님 UI 검토: 휴대폰은 날짜 상세를 아래에서 올라오는 시트로 (딤 전체 · 닫기 40px 검정 원 · 뒤 화면 그대로) */
+.crac { display:block; width:100%; text-align:left; border:0; font:inherit; color:inherit; cursor:pointer; } .cram b { font-weight:700; color:var(--txt); margin-right:8px; } .crat2 { font-size:16px; font-weight:700; margin:6px 0 4px; line-height:1.4; } .crac .crax { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.arp .sdh { display:flex; align-items:center; justify-content:space-between; gap:12px; } .arpm { font-size:13px; color:var(--mute); } .arpm b { color:var(--txt); margin-right:8px; } .arpt { font-size:20px; font-weight:800; line-height:1.4; margin:12px 0 10px; } .arps { font-size:15px; line-height:1.7; margin:0 0 16px; } .arph { font-size:13px; font-weight:700; color:var(--mute); margin:16px 0 8px; } .arpp { margin:0; padding-left:18px; font-size:14px; line-height:1.7; } .arpk { display:flex; flex-wrap:wrap; gap:6px; margin-top:14px; } .arpk span { font-size:12px; font-weight:600; color:var(--sub); background:var(--bg); border-radius:999px; padding:4px 10px; } .arpn { font-size:14px; line-height:1.6; margin:0; white-space:pre-wrap; } .arpw { font-size:13px; color:var(--mute); margin:14px 0 0; } .arpo { display:flex; align-items:center; justify-content:center; height:46px; margin-top:20px; border-radius:12px; background:var(--txt); color:#fff; font-weight:700; text-decoration:none; }
 .sdbw { position:fixed; inset:0; z-index:60; } .sdbd { display:block; position:absolute; inset:0; background:rgba(0,0,0,.45); } .sdbw .sdb { position:absolute; margin:0; border-top:0; background:var(--card, #fff); overflow:auto; } html.shdk .sdbw .sdb { background:#1a1f27 !important; }
 /* PC: 내용 공간 정가운데 팝업 (실장님 UI 규칙) */
 @media (min-width:1024px) { .sdbw .sdb { left:calc(50% + var(--sw, 0px) / 2); top:50%; transform:translate(-50%, -50%); width:min(520px, calc(100vw - var(--sw, 0px) - 80px)); max-height:80vh; border-radius:20px; padding:20px 24px 24px; } .sdx { display:flex; width:40px; height:40px; border:0; border-radius:50%; background:var(--txt); color:#fff; align-items:center; justify-content:center; padding:0; cursor:pointer; } .sdx svg { width:18px; height:18px; } }
@@ -2945,7 +2947,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm352';
+var APP_VER = '20261129hm353';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4419,18 +4421,37 @@ function crLocMap(pts) {
   if (!crLocMap.ld) { crLocMap.ld = 1; var j = document.createElement('script'); j.src = 'https://dapi.kakao.com/v2/maps/sdk.js?appkey=' + KAKAO_JS + '&autoload=false'; j.onload = function () { kakao.maps.load(function () { crLocMap.ok = 1; var d = crLocMap.q; if (d) crLocMap(d); }); }; document.head.appendChild(j); }
   crLocMap.q = pts;
 }
+// 2026-11-29 실장님 디깅 아카이브: 링크를 서버가 읽고 카테고리 · 제목 · 요약 자동. 카드를 누르면 팝업(PC 가운데 · 휴대폰 아래 시트)으로 요약 페이지
 function crArc() {
   var L = S.crArc, q = (S.arq || '').trim().toLowerCase(), f = S.arf || '';
   if (!L) { $('#main').innerHTML = '<div class="cra"><div class="cre">불러오는 중</div></div>'; if (!crPin()) return; crCall('memo', 'appArc', crPin()).then(function (r) { S.crArc = r || []; if (S.view === 'crarc') crArc(); }).catch(function (e) { S.crArc = []; toast(e.message); if (S.view === 'crarc') crArc(); }); return; }
-  var cnt = {}; L.forEach(function (x) { cnt[x.src] = (cnt[x.src] || 0) + 1; });
-  var srcs = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; }).slice(0, 8);
-  var V = L.filter(function (x) { return (!f || x.src === f) && (!q || (x.text + ' ' + x.url + ' ' + x.src).toLowerCase().indexOf(q) >= 0); });
-  $('#main').innerHTML = '<div class="cra"><p class="crad">' + L.length + '개 · 웹서핑하다 공유 → 플리쉬로 보내기로 모은 링크와 글이에요. 정리가 필요하면 Claude에게 \"아카이브 정리해\"라고 하세요.</p>' +
+  var cnt = {}; L.forEach(function (x) { var c = x.cat || '분류 전'; cnt[c] = (cnt[c] || 0) + 1; });
+  var cats = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; });
+  var hay = function (x) { return [x.title, x.text, x.url, x.src, x.cat, x.sum && x.sum.s, x.sum && (x.sum.k || []).join(' ')].join(' ').toLowerCase(); };
+  var V = L.filter(function (x) { return (!f || (x.cat || '분류 전') === f) && (!q || hay(x).indexOf(q) >= 0); });
+  $('#main').innerHTML = '<div class="cra">' +
     '<div class="crab"><div class="crat"><input id="arQ" type="search" placeholder="찾기" value="' + esc(S.arq || '') + '"></div>' +
-    '<div class="shf"><button type="button" data-arf="" class="' + (!f ? 'on' : '') + '">전체</button>' + srcs.map(function (k) { return '<button type="button" data-arf="' + esc(k) + '" class="' + (f === k ? 'on' : '') + '">' + esc(k) + '</button>'; }).join('') + '</div></div>' +
-    (V.length ? '<div class="crag">' + V.map(function (x) { return '<div class="crac"><div class="cram">' + dot(x.d) + (x.t ? ' ' + esc(x.t) : '') + ' · ' + esc(x.src) + '</div>' + (x.text ? '<div class="crax">' + esc(x.text) + '</div>' : '') + (x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.url.replace(/^https?:\/\//, '').slice(0, 80)) + '</a>' : '') + '</div>'; }).join('') + '</div>' : '<div class="cre">' + (L.length ? '찾는 내용이 없어요' : '아직 모은 게 없어요') + '</div>') + '</div>';
+    '<div class="shf"><button type="button" data-arf="" class="' + (!f ? 'on' : '') + '">전체 ' + L.length + '</button>' + cats.map(function (k) { return '<button type="button" data-arf="' + esc(k) + '" class="' + (f === k ? 'on' : '') + '">' + esc(k) + ' ' + cnt[k] + '</button>'; }).join('') + '</div></div>' +
+    (V.length ? '<div class="crag">' + V.map(function (x) { var i = L.indexOf(x); return '<button type="button" class="crac" data-ari="' + i + '"><div class="cram"><b>' + esc(x.cat || '분류 전') + '</b>' + dot(x.d) + (x.t ? ' ' + esc(x.t) : '') + ' · ' + esc(x.src) + '</div><div class="crat2">' + esc(x.title || x.text || x.url.replace(/^https?:\/\//, '').slice(0, 60)) + '</div>' + (x.sum && x.sum.s ? '<div class="crax">' + esc(x.sum.s) + '</div>' : x.text && x.title ? '<div class="crax">' + esc(x.text) + '</div>' : '') + '</button>'; }).join('') + '</div>' : '<div class="cre">' + (L.length ? '찾는 내용이 없어요' : '아직 모은 링크가 없어요. 사파리에서 공유 → 플리쉬로 보내기를 눌러 보세요') + '</div>') + '</div>';
   var i = $('#arQ'); i.oninput = function () { S.arq = i.value; var c = i.selectionStart; crArc(); var j = $('#arQ'); j.focus(); try { j.setSelectionRange(c, c); } catch (x) {} };
   $$('[data-arf]').forEach(function (b) { b.onclick = function () { S.arf = b.dataset.arf; crArc(); }; });
+  $$('[data-ari]').forEach(function (b) { b.onclick = function () { crArcPop(L[+b.dataset.ari]); }; });
+}
+function crArcPop(x) {
+  if (!x) return; var old = $('#arPop'); if (old) old.remove();
+  var sm = x.sum || {}, w = document.createElement('div'); w.id = 'arPop'; w.className = 'sdbw';
+  var X = '<button type="button" class="sdx" data-sdx aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+  w.innerHTML = '<div class="sdbd" data-sdx></div><div class="sdb arp"><i class="sdg"></i><div class="sdh"><span class="arpm"><b>' + esc(x.cat || '분류 전') + '</b>' + dot(x.d) + (x.t ? ' ' + esc(x.t) : '') + ' · ' + esc(x.src) + '</span>' + X + '</div>' +
+    '<h3 class="arpt">' + esc(x.title || x.text || '링크') + '</h3>' +
+    (sm.s ? '<p class="arps">' + esc(sm.s) + '</p>' : '<p class="arps mute">아직 요약이 없어요</p>') +
+    (sm.p && sm.p.length ? '<div class="arph">핵심</div><ul class="arpp">' + sm.p.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '') +
+    (sm.k && sm.k.length ? '<div class="arpk">' + sm.k.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>' : '') +
+    (x.text && x.title ? '<div class="arph">내가 남긴 메모</div><p class="arpn">' + esc(x.text) + '</p>' : '') +
+    (sm.read === false ? '<p class="arpw">본문을 읽지 못해 제목 · 설명만으로 요약했어요 (로그인이 필요한 페이지일 수 있어요)</p>' : '') +
+    (x.url ? '<a class="arpo" href="' + esc(x.url) + '" target="_blank" rel="noopener">원문 보기</a>' : '') + '</div>';
+  document.body.appendChild(w);
+  $$('[data-sdx]', w).forEach(function (e) { e.onclick = function () { w.remove(); }; });
+  document.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { w.remove(); document.removeEventListener('keydown', k); } });
 }
 var CR_GH = 'https://iamhyona.github.io/';
 var CR_LINKS = [['업무', [['plysh', 'PLYSH', '디자인4팀 업무 웹앱', 'plysh/apple-touch-icon.png'], ['pitch-master', '핏치', '핏치 정산 · 견적', 'pitch-master/apple-touch-icon.png?v=3'], ['worktime', '근무표', '근무 시간 기록', '']]],
