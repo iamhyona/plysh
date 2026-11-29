@@ -1350,6 +1350,9 @@ html[data-nav="t"] #nsub.has { display:flex; }
 .pdck .tx { flex:1 1 120px; }
 .pdst { display:flex; gap:6px; flex:none; padding:6px 0; }
 .pdck .pjkx { order:1; } .pdck .pdst { order:2; }
+/* 2026-11-29 실장님: 마우스를 올린 행은 연하게 표시 */
+.pdck { margin:0 -10px; padding-left:10px; padding-right:10px; border-radius:12px; transition:background .12s; }
+@media (hover:hover) { .pdck:hover { background:#f2f4f6; } .pdck:hover .pdsb:not(.on) { background:#fff; } .pdck:hover + .pdck { border-top-color:transparent; } .pdck:hover { border-top-color:transparent; } .pdsb:not(.on):hover { background:#e5e8eb; } }
 .pdsb { display:inline-flex; align-items:center; gap:5px; height:32px; padding:0 10px 0 8px; border:0; border-radius:999px; background:#f2f4f6; color:var(--sub); font:inherit; font-size:12.5px; font-weight:600; white-space:nowrap; }
 .pdsb i { width:16px; height:16px; border-radius:5px; box-shadow:inset 0 0 0 1.5px #c4cad1; background:#fff; display:flex; align-items:center; justify-content:center; color:transparent; flex:none; }
 .pdsb i svg { width:11px; height:11px; }
