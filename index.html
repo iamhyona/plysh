@@ -2923,7 +2923,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm316';
+var APP_VER = '20261129hm317';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -7415,7 +7415,7 @@ function ldBoot() {
   if (STUDY) L = [['로그인 확인', '승인된 계정인지 확인해요'], ['공휴일', '홈 달력에 쉬는 날을 표시해요'], ['도우미', '지류 · MD · 디자인 도우미를 준비해요'], ['코딩도우미', 'UI 용어사전을 준비해요'], ['명칭 · 용어·견본', '용어 자료를 준비해요']];
   var t0 = Date.now(); clearInterval(ldBoot.t);
   ldBoot.t = setInterval(function () { var e = $('#ldbS'); if (!e) return clearInterval(ldBoot.t); var n = Math.floor((Date.now() - t0) / 1000); e.textContent = n + '초 지남' + (n >= 40 ? ' · 시트가 많아 조금 더 걸리고 있어요' : ''); }, 1000);
-  return '<div class="ldb"><div class="ldbh"><i class="ldsp"></i>' + (STUDY ? '처음 여는 거라 공부방을 준비하고 있어요' : '처음 접속이라 팀 자료를 한 번에 가져오고 있어요') + '</div><p>보통 10~30초쯤 걸려요. 다음부터는 저장해 둔 자료로 바로 열려요.</p><ul>' +
+  return '<div class="ldb"><div class="ldbh"><i class="ldsp"></i>' + (STUDY ? '처음 여는 거라 ' + (CR ? '코발트룸' : '공부방') + '을 준비하고 있어요' : '처음 접속이라 팀 자료를 한 번에 가져오고 있어요') + '</div><p>보통 10~30초쯤 걸려요. 다음부터는 저장해 둔 자료로 바로 열려요.</p><ul>' +
     L.map(function (x) { return '<li><b>' + x[0] + '</b><span>' + x[1] + '</span></li>'; }).join('') + '</ul><small id="ldbS">0초 지남</small></div>';
 }
 function lgEnter() { if (CR) crMoney(); clearInterval(showLogin.t); ls.set('d4:ok', '1'); $('#lgScr').classList.add('hide'); $('#main').innerHTML = cached() ? '<div class="ld">불러오는 중…</div>' : ldBoot(); shellBoot(); load(); dvBadge(); }
