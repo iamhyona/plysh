@@ -2958,7 +2958,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm386';
+var APP_VER = '20261129hm387';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -3259,8 +3259,8 @@ function rgDw(id, v, ph) { return '<label class="rgdw' + (v ? '' : ' e') + '"><s
 function rgTitle(a, b) { var md = function (x) { return x.slice(5).replace('-', '.'); }; return a.slice(0, 4) === b.slice(0, 4) ? md(a) + '–' + md(b) : a.slice(2).replace(/-/g, '.') + '–' + b.slice(2).replace(/-/g, '.'); }
 var IC_MINUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg>';
 // 2026-11-29 실장님: 주말을 접어도 오늘이 주말이면 오늘 요일 칸은 보이게 (오늘 동그라미가 숨지 않게)
-function foldCls() { if (!S.fold) return ''; var w = P(TODAY).getDay(); return ' fold' + (w === 0 ? ' fsu' : w === 6 ? ' fsa' : ''); }
-function foldBtn() { return '<button id="mFold" class="fbtn">' + (S.fold ? '주말 펼치기' : '주말 접기') + '</button>'; }   // 2026-11-27: 빈 상자처럼 보여서 글자로
+function foldCls() { if (CR) return '';  if (!S.fold) return ''; var w = P(TODAY).getDay(); return ' fold' + (w === 0 ? ' fsu' : w === 6 ? ' fsa' : ''); }
+function foldBtn() { if (CR) return ''; /* 2026-11-29 실장님: 코발트룸은 주말 접기 없음, 늘 주말 펼침 */ return '<button id="mFold" class="fbtn">' + (S.fold ? '주말 펼치기' : '주말 접기') + '</button>'; }   // 2026-11-27: 빈 상자처럼 보여서 글자로
 function bindFold() { var b = $('#mFold'); if (b) b.onclick = function () { S.fold = !S.fold; ls.set('d4:fold', S.fold ? '1' : ''); var y0 = window.scrollY; render(); window.scrollTo(0, y0); }; }
 function chipVis(bar, smooth) {
   if (!bar) return; var c = bar.querySelector('button.on'); if (!c) return;
@@ -4781,7 +4781,7 @@ function homeCal() {
   // 2026-11-27 실장님: 머리 단추 정리 — 모든 단추 높이 34px·모서리 10px 통일, PC 한 줄(왼쪽 연월·화살표·보기·프로젝트 / 오른쪽 달력 전체·일정 추가), 모바일 두 줄
   var h = '<div class="wsc whc"><div class="hch"><span class="hct">' + y + '.' + pad(m) + '</span><span class="hnv"><button type="button" id="hcP" aria-label="이전 달">' + IC_L + '</button><button type="button" id="hcN" aria-label="다음 달">' + IC_R + '</button>' + '<button type="button" class="tdk" id="hcT">오늘 보기</button>' + '</span>' +
     '<span class="hcg"><span class="aseg hcv" id="hcV"><button type="button" data-v="" class="' + (me ? '' : 'on') + '">프로젝트</button><button type="button" data-v="me" class="' + (me ? 'on' : '') + '">개인 일정</button></span></span>' +
-    '<span class="hcr">' + filterBar(1) + '<button type="button" class="hcadd" id="hcAdd" aria-label="일정 추가">' + IC_PS + '일정 추가</button></span></div>' +
+    '<span class="hcr">' + filterBar(1) + '<button type="button" class="hcadd" id="hcAdd" aria-label="일정 추가">' + IC_PS + (CR ? '일정' : '일정 추가') + '</button></span></div>' +
     '<div class="hmc"><div class="wd">' + WEN.map(function (w, i) {   /* 2026-11-29 실장님: 요일도 투두리스트와 같게 SUN~SAT */ return '<span class="' + (i === 0 ? 'su' : i === 6 ? 'sa' : '') + '">' + w + '</span>'; }).join('') + '</div><div class="gd gl">';
   for (var ws = st; ws <= en; ws = addD(ws, 7)) {
     var days = [0, 1, 2, 3, 4, 5, 6].map(function (i) { return addD(ws, i); });
@@ -5357,7 +5357,7 @@ function pgSync() {
   if (!a && S.view === 'ct' && S.ct && S.ct.url) a = { href: S.ct.url, title: '사내연락망 시트 열기', ic: SHIC }; // 2026-11-27 사내연락망: 표 모양 아이콘 → 연락망 시트
   if (!a && S.view === 'wl') { var wu = wlShUrl(wlMe()); if (wu) a = { href: wu, title: '내 근무표 시트 열기', ic: SHIC }; } // 2026-11-26 실장님: 근태 작성에서 로그인한 사람의 근무표 시트 바로가기
   // 2026-11-23 실장님: PC에선 오른쪽 아래 + 대신 머리 오른쪽에 글자 있는 '작성하기' 단추
-  var wb = i && fabOn() ? '<button type="button" class="pgw' + (a ? ' wa' : '') + '" id="pgW"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>' + (S.view === 'qk' ? '연락처 추가' : S.view === 'month' || S.view === 'week' ? '일정 추가' : '작성하기') + '</button>' : '';
+  var wb = i && fabOn() ? '<button type="button" class="pgw' + (a ? ' wa' : '') + '" id="pgW"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>' + (S.view === 'qk' ? '연락처 추가' : S.view === 'month' || S.view === 'week' ? (CR ? '일정' : '일정 추가') : (CR ? '작성' : '작성하기')) + '</button>' : '';
   document.documentElement.toggleAttribute('data-fabtop', !!wb);
   e.innerHTML = i ? wb + '<h1>' + esc(i.t) + '</h1><p>' + esc(i.d || '') + '</p>' + (a ? '<a class="pga" href="' + esc(a.href) + '" target="_blank" rel="noopener" title="' + esc(a.title || '시트 · 폴더 열기') + '" aria-label="' + esc(a.title || '시트 · 폴더 열기') + '">' + (a.ic || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>') + '</a>' : '') : '';
 }
@@ -5606,7 +5606,7 @@ function bindFoldDay() { S.dop = S.dop || {}; $$('details.fday').forEach(functio
 function goTodayEl(sel) { var e = document.querySelector(sel); if (!e) return; var r = e.getBoundingClientRect(); window.scrollTo({ top: Math.max(0, window.scrollY + r.top - 140), behavior: 'smooth' }); }
 function calHead(y, m) {
   return '<div class="hm2"><label class="hmt" id="cT">' + y + '.' + pad(m) + '<input type="month" class="dpk" id="cTD" value="' + y + '-' + pad(m) + '"></label>' +
-    '<div class="arw">' + foldBtn() + '<button id="nP" aria-label="이전 달">' + IC_L + '</button><button id="nN" aria-label="다음 달">' + IC_R + '</button><button class="tod tdk" id="nT">오늘 보기</button></div></div>';
+    '<div class="arw">' + foldBtn() + '<button id="nP" aria-label="이전 달">' + IC_L + '</button><button id="nN" aria-label="다음 달">' + IC_R + '</button><button class="tod tdk" id="nT">' + (CR ? '오늘' : '오늘 보기') + '</button></div></div>';
 }
 function modeSeg() { return '<div class="seg" id="mSeg"><button data-m="sched" class="' + (S.mm !== 'team' ? 'on' : '') + '">제작일정</button><button data-m="team" class="' + (S.mm === 'team' ? 'on' : '') + '">팀 업무</button></div>'; }
 function bindSeg() { $$('#mSeg button').forEach(function (b) { b.onclick = function () { S.mm = b.dataset.m; ls.set('d4:mm', S.mm); render(); }; }); if ($('#cTD')) $('#cTD').onchange = function () { var v = String(this.value || ''); if (/^\d{4}-\d\d/.test(v)) { S.y = +v.slice(0, 4); S.m = +v.slice(5, 7); render(); } }; }
@@ -5839,11 +5839,11 @@ function renderProject() {
   var top = lp === 'r'
     ? '<div class="hm2 hm2a"><label class="hmt">' + rgTitle(lrg[0], lrg[1]) + '</label>' + lseg + '</div><div class="rgrow">' + rgDw('lF', lrg[0], '시작일') + '<i>~</i>' + rgDw('lT', lrg[1], '종료일') + '</div>'
     : (function () { var cur = TODAY >= lrg[0] && TODAY <= lrg[1]; return '<div class="hm2 hm2a"><label class="hmt">' + perTitle(lp, lrg) + '<input type="date" class="dpk" id="lSegD" value="' + (S.ld || TODAY) + '"></label>' + lseg +
-      '<div class="arw"><button id="lP" aria-label="이전">' + IC_L + '</button><button id="lN" aria-label="다음">' + IC_R + '</button><button class="tod tdk" id="nT">오늘 보기</button></div></div>'; })();
+      '<div class="arw"><button id="lP" aria-label="이전">' + IC_L + '</button><button id="lN" aria-label="다음">' + IC_R + '</button><button class="tod tdk" id="nT">' + (CR ? '오늘' : '오늘 보기') + '</button></div></div>'; })();
   // 2026-11-20 실장님: 프로젝트 칩 줄 → 보기(날짜별·프로젝트별·디자이너별) + 프로젝트 여러 개 고르는 드롭다운(검색), 달력과 같은 선택
   var MODES = [['d', '날짜별'], ['p', '프로젝트별']].concat(tm ? [['w', '디자이너별']] : []), md = S.pjm || ls.get('d4:pjm') || 'd'; if (!MODES.some(function (x) { return x[0] === md; })) md = 'd'; S.pjm = md;
   // 2026-11-27 실장님: 가로형은 달 단위로 자르지 말고 지난 일정부터 앞으로 잡힌 일정(1·2월…)까지 한 줄로, 열면 오늘 칸, 좌우 스크롤로 오가기
-  if (!tm && md === 'd') { S.lrg = [addD(TODAY, -183), '9999-12-31']; top = '<div class="hm2"><label class="hmt" id="pgM">' + TODAY.slice(0, 4) + '.' + TODAY.slice(5, 7) + '</label><div class="arw"><button id="nP" aria-label="이전 달">' + IC_L + '</button><button id="nN" aria-label="다음 달">' + IC_R + '</button><button class="tod tdk" id="nT">오늘 보기</button></div></div>'; }   // 2026-11-29 실장님: 가로형도 세로형 · 리스트와 같은 머리 (연.월 · 화살표 · 오늘 보기)   // 2026-11-27 실장님: '전체 일정 · 지난 6개월부터' 줄 없앰 — 오늘 보기는 보기 전환 · 필터와 한 줄
+  if (!tm && md === 'd') { S.lrg = [addD(TODAY, -183), '9999-12-31']; top = '<div class="hm2"><label class="hmt" id="pgM">' + TODAY.slice(0, 4) + '.' + TODAY.slice(5, 7) + '</label><div class="arw"><button id="nP" aria-label="이전 달">' + IC_L + '</button><button id="nN" aria-label="다음 달">' + IC_R + '</button><button class="tod tdk" id="nT">' + (CR ? '오늘' : '오늘 보기') + '</button></div></div>'; }   // 2026-11-29 실장님: 가로형도 세로형 · 리스트와 같은 머리 (연.월 · 화살표 · 오늘 보기)   // 2026-11-27 실장님: '전체 일정 · 지난 6개월부터' 줄 없앰 — 오늘 보기는 보기 전환 · 필터와 한 줄
   var body = tm ? (md === 'p' ? pjTeamProj() : md === 'w' ? pjTeam(null) : pjTeamDate()) : (md === 'p' ? pjListProj() : pjGrid());
   var h = top + '<div class="seg" id="pSeg"><button data-m="sched" class="' + (tm ? '' : 'on') + '">제작일정</button><button data-m="team" class="' + (tm ? 'on' : '') + '">팀 업무</button></div>' +
     '<div class="pjtb">' + (tm ? '<div class="aseg" id="pjM">' + MODES.map(function (x) { return '<button data-m="' + x[0] + '" class="' + (x[0] === md ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' : cvKSeg()) + filterBar() + '</div>' +
