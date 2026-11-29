@@ -2923,7 +2923,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm315';
+var APP_VER = '20261129hm316';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -7380,7 +7380,9 @@ function showLogin(wait) {
   $('#pinScr').classList.add('hide'); $('#lgScr').classList.remove('hide');
   $('#lgWait').classList.toggle('hide', !wait); $('#gBtn').classList.toggle('hide', !!wait); $('#lgPin').classList.toggle('hide', !!wait); $('#lgCode').classList.toggle('hide', !!wait); $('#lgCodeBox').classList.add('hide'); $('#lgErr').classList.add('hide');
   $('#lgMsg').innerHTML = wait ? '실장님께 승인 요청을 보냈어요.' : CR ? '실장님 개인 공간이에요.<br>실장님 구글 계정으로 로그인해 주세요.' : '디자인4팀 전용 공간이에요.<br>구글 계정으로 로그인하면 실장님 승인 후 들어올 수 있어요.';
-  if (CR) { var lgo = $('#lgScr .lgLogo'); if (lgo) lgo.src = CRB + 'icon-192.png'; } $('#lgMsg').insertAdjacentHTML('beforeend', '<small class="lgLog">PLYSH 안에서 검수기 사용 · 다운로드 · 인쇄 · 복사 · 캡처 기록이 실장님께 남아요.</small>');
+  // 2026-11-29 코발트룸: PLYSH 문구·팀 PIN·연결 코드는 숨김 (실장님 개인 공간)
+  if (CR) { var lgo = $('#lgScr .lgLogo'); if (lgo) lgo.src = CRB + 'icon-192.png'; $('#lgPin').classList.add('hide'); $('#lgCode').classList.add('hide'); }
+  else $('#lgMsg').insertAdjacentHTML('beforeend', '<small class="lgLog">PLYSH 안에서 검수기 사용 · 다운로드 · 인쇄 · 복사 · 캡처 기록이 실장님께 남아요.</small>');
   clearInterval(showLogin.t);
   if (wait) { $('#lgWho').textContent = ls.get('d4:who') || ''; showLogin.t = setInterval(lgCheck, 5000); if (!showLogin.v) { showLogin.v = 1; document.addEventListener('visibilitychange', function () { if (!document.hidden && !$('#lgWait').classList.contains('hide') && !$('#lgScr').classList.contains('hide')) lgCheck(); }); } return; }
   gsiLoad().then(function () {
