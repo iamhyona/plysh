@@ -2945,7 +2945,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm338';
+var APP_VER = '20261129hm339';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -3590,7 +3590,7 @@ var TOOLS = [
 // 2026-11-28 실장님: 공부방 코딩도우미 = UI·UX 용어사전 (tools/ui, 분류마다 메뉴 하나)
 var UI_CATS = [['input', '입력·선택', '토글 · 체크박스 · 셀렉트 · 입력칸 · 날짜'], ['button', '버튼·아이콘', '버튼 종류 · 버튼 상태 · 메뉴 아이콘 별명'], ['layout', '화면 구조', '뼈대 · 화면 배치 · 목록 보기 · 간격'], ['layer', '레이어·알림', '모달 · 시트 · 토스트 · 배지 · 권한'], ['feedback', '피드백·진행', '로딩 · 진행 표시 · 완료 · 빈 화면'], ['motion', '모션', '등장 · 텍스트 · 속도 곡선 · 화면 전환 · 스크롤'], ['gesture', '제스처', '탭 · 길게 누르기 · 스와이프 · 드래그'], ['data', '데이터·그래프', '차트 · KPI 카드 · 참고범위 막대'], ['screens', '기능별 화면', '검색 · 로그인 · 쇼핑 · 평점 · 지도 · AI'], ['style', '스타일·원칙', '디자인 스타일 · 모던 요소 · 심리 · 리서치'], ['pairs', '헷갈리는 짝', '닮았는데 이름이 다른 것']];
 if (CR) TOOLS.push({ g: '기록', i: [['memo', '메모', '할 일과 메모 · 음성으로 받아쓰기', 'memo'], ['food', '식단', '끼니별 사진과 칼로리', 'food'], ['health', '건강', '처방 · 검사 수치 · 약', 'medical'], ['workout', '운동', '운동 기록 · 애플 피트니스 캡처로 채우기', 'workout']].map(function (x) { return { k: 'cr-' + x[0], t: x[1], s: x[2], f: CRB + 'routine/', pv: x[3], cr: 'routine' }; }) },
-  { g: '가계부', i: [['hyuna', '땡깡', '내 수입 · 지출'], ['share', '공용', '같이 쓰는 돈'], ['pitch', '핏치', '핏치 회사 지출']].map(function (x) { return { k: 'cr-' + x[0], t: x[1], s: x[2], f: CRB + 'money/', pv: x[0], cr: 'money' }; }) },
+  { g: '가계부', i: [['hyuna', '개인', '내 수입 · 지출'], ['share', '공용', '같이 쓰는 돈'], ['pitch', '핏치', '핏치 회사 지출']].map(function (x) { return { k: 'cr-' + x[0], t: x[1], s: x[2], f: CRB + 'money/', pv: x[0], cr: 'money' }; }) },
   { g: '날씨', i: [{ k: 'cr-weather', t: '날씨', s: '지금 날씨 · 시간별 · 미세먼지 · 자외선', f: 'https://iamhyona.github.io/study/weather/', cr: 'weather', hid: 1 }] });   // 2026-11-29 실장님: 날씨 화면도 코발트룸 메뉴에
 if (STUDY) TOOLS.push({ g: '코딩도우미', i: UI_CATS.map(function (c) { return { k: 'ui-' + c[0], t: c[1], s: c[2], f: 'tools/ui/', pv: c[0] }; }) });
 var TOOL_OLD = { proof: 'doc', label: 'formly', calc: 'cut', die: 'cut' }; // 예전 저장값 → 새 메뉴
@@ -3998,7 +3998,7 @@ if (STUDY) {
     NAV_IC.link = '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>';
     var crI = function (ks) { return ks.map(function (k) { return { k: 'cr-' + k, t: tl('cr-' + k).t, tool: 1 }; }); };
     SPACES.unshift({ k: 'rec', t: '기록', d: '메모 · 식단 · 건강 · 운동', home: 'space:rec', ic: 'note', g: [{ g: '기록', i: crI(['memo', 'food', 'health', 'workout']) }] },
-      { k: 'mon', t: '가계부', d: '땡깡 · 공용 · 핏치', home: 'space:mon', ic: 'wallet', g: [{ g: '가계부', i: crI(['hyuna', 'share', 'pitch']) }] });
+      { k: 'mon', t: '가계부', d: '개인 · 공용 · 핏치', home: 'space:mon', ic: 'wallet', g: [{ g: '가계부', i: crI(['hyuna', 'share', 'pitch']) }] });
     SPACES.splice(SPACES.map(function (x) { return x.k; }).indexOf('calm') + 1, 0, { k: 'wxm', t: '날씨', d: '지금 날씨 · 시간별 · 미세먼지 · 자외선', home: 'cr-weather', ic: 'sun', g: [] });   // 2026-11-29 실장님
     SPACES.splice(SPACES.map(function (x) { return x.k; }).indexOf('wxm') + 1, 0, { k: 'arcm', t: '디깅 아카이브', d: '웹서핑하다 공유 → 플리쉬로 보내기로 모은 링크 · 글', home: 'crarc', ic: 'bookmark', g: [] });   // 2026-11-29 실장님: 디깅 아카이브 (날씨 다음)
     NAV_IC.bookmark = '<path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/>';
@@ -4305,7 +4305,7 @@ function crLogin(cred) {
 }
 // 루틴 · 가계부 화면 안에서 로그인이 풀리면 → 로그인 화면 (구글 버튼을 누르면 세 서버 열쇠를 다시 받음)
 if (CR) window.hnAuth = function (app) { try { localStorage.removeItem(CR_PIN[app]); } catch (e) {} showLogin(false); };
-var CR_BOOK = { hyuna: '땡깡', share: '공용', pitch: '핏치' };
+var CR_BOOK = { hyuna: '개인', share: '공용', pitch: '핏치' };
 function crJ(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
 function crMoney() {
   var pin = ''; try { pin = localStorage.getItem('money:pin') || ''; } catch (e) {} if (!pin) return;
@@ -4365,8 +4365,8 @@ function crToday() {
   var box = function (cls, t, go, gt, body) { return '<div class="crb ' + cls + '"><div class="crbt">' + t + '<button type="button" data-ng="' + go + '">' + gt + '</button></div>' + body + '</div>'; };
   var h = '<div class="crw">' +
     '<div class="crk ex"><span>오늘 쓴 돈</span><b>' + crWon(todayE) + '</b><em>세 가계부 합계</em></div>' +
-    '<div class="crk ex"><span>' + m + '월 지출</span><b>' + crWon(monE) + '</b><em>땡깡</em></div>' +
-    '<div class="crk in"><span>' + m + '월 수입</span><b>' + crWon(monI) + '</b><em>땡깡</em></div>';
+    '<div class="crk ex"><span>' + m + '월 지출</span><b>' + crWon(monE) + '</b><em>개인</em></div>' +
+    '<div class="crk in"><span>' + m + '월 수입</span><b>' + crWon(monI) + '</b><em>개인</em></div>';
   h += box('h', '오늘 할 일', 'cr-memo', '메모', todos.length ? todos.slice(0, 6).map(function (t) { return '<div class="crr"><span class="t">' + esc(t.text) + (t.memo ? '<small>' + esc(t.memo) + '</small>' : '') + '</span><span class="m' + (t.due < TODAY ? ' od' : '') + '">' + (t.due < TODAY ? '지남' : '오늘') + '</span></div>'; }).join('') : '<div class="cre">오늘까지 할 일이 없어요</div>');
   h += box('h', '오늘 쓴 돈', 'cr-hyuna', '가계부', spent.length ? spent.slice(0, 6).map(function (x) { var r = x[1]; return '<div class="crr"><span class="t">' + esc(r.text || r.cat || '-') + '<small>' + CR_BOOK[x[0]] + (r.cat ? ' · ' + esc(r.cat) : '') + '</small></span><span class="a">−' + crWon(sv(r)) + '</span></div>'; }).join('') : '<div class="cre">' + (any ? '오늘 쓴 돈이 없어요' : '가계부를 한 번 열면 여기에 보여요') + '</div>');
   h += box('h', '식단', 'cr-food', '식단', food.length ? '<b style="font-size:20px">' + crWon(kcal) + '</b> <small style="color:var(--mute)">/ 1,600kcal</small><div class="crm"><i style="width:' + Math.min(100, kcal / 16) + '%"></i></div>' + food.map(function (p) { var k = crKcal(p.memo); return '<div class="crr"><span class="t">' + esc(p.cat) + '</span><span class="m">' + (k ? crWon(k) + 'kcal' : '') + '</span></div>'; }).join('') : '<div class="cre">오늘 올린 식단 사진이 없어요</div>');
@@ -4807,8 +4807,17 @@ function gdKids(gf, lv) { // 안내 문서 목차 → 소메뉴 항목
   G.forEach(function (x, i) { L.push({ t: x.t, on: i === on, lv: lv || 0, go: function () { var a = NAV.gdFr === $('#gdIn') && NAV.gdF === gf && $$('#gdToc a')[i]; if (a) a.onclick(); else NAV.gdPend = x.id; } }); });
   return L;
 }
+// 2026-11-29 실장님: PC에서는 가계부·기록 화면 위 탭(홈·달력·월별… / 요약·하루·달력)을 왼쪽 하위메뉴로
+function crFrameNav() {
+  if (!CR || S.view !== 'tk' || !/^cr-/.test(S.tk || '')) return null;
+  var f = subFrame(S.tk), d; try { d = f && f.contentDocument; } catch (e) { d = null; }
+  var nv = d && d.getElementById('nav'); if (!nv) return null;
+  var bs = [].slice.call(nv.querySelectorAll('button')).filter(function (b) { return !b.classList.contains('hide') && b.textContent.trim() && d.defaultView.getComputedStyle(b).display !== 'none'; });
+  return bs.length > 1 ? { d: d, bs: bs } : null;
+}
 function subItems() {
   var L = [];
+  var cfn = crFrameNav(); if (cfn) { cfn.bs.forEach(function (b) { L.push({ t: b.textContent.trim(), on: b.classList.contains('on'), go: function () { b.click(); } }); }); return L; }
   if (typeof SUB === 'object' && !(S.view === 'tk' && S.tk === 'ref')) SUB.refIn = 0;
   try {
     var nc = navCur();
@@ -4896,6 +4905,10 @@ function subHide(on) { // PC에서 화면 안 색인 숨기기
     var st = d.getElementById('s3hide'), tx = '@media (min-width:900px) { ' + x[1] + ' }'; if (on && !st) { st = d.createElement('style'); st.id = 's3hide'; d.head.appendChild(st); } else if (!on && st) { st.remove(); return; } if (on && st.textContent !== tx) st.textContent = tx;
   });
   document.documentElement.classList.toggle('s3pc', !!on);
+  // 코발트룸 가계부·기록: PC에서 왼쪽 하위메뉴가 보이면 화면 안 위 탭은 숨김
+  if (CR) { var cf = crFrameNav(), sd0 = document.getElementById('nsd'), pc0 = !!(sd0 && sd0.offsetWidth);
+    $$('#tkWrap iframe').forEach(function (f) { var d; try { d = f.contentDocument; } catch (e) { d = null; } if (!d || !d.head) return; var st = d.getElementById('crNavHide'), want = pc0 && cf && cf.d === d;
+      if (want && !st) { st = d.createElement('style'); st.id = 'crNavHide'; st.textContent = '@media (min-width:700px) { #nav { display:none !important; } }'; d.head.appendChild(st); } else if (!want && st) st.remove(); }); }
 }
 function subPaint(box, cur, cls) {
   if (!box) return; $$('.s3:not(.sfl)', box).forEach(function (e) { e.remove(); });
@@ -4907,6 +4920,7 @@ function subPaint(box, cur, cls) {
     on.onclick = function () { SUB.shut = !SUB.shut; w.hidden = SUB.shut; on.classList.toggle('op', !SUB.shut); }; }
   $$('[data-s3]', w).forEach(function (b) { b.onclick = function () { var x = L[+b.dataset.s3]; if (x && x.go) x.go(); if (box.id === 'nfm' && !x.part) navClose(); setTimeout(subTick, 60); }; });
 }
+if (CR) setInterval(function () { if (!document.hidden && S.view === 'tk' && /^cr-/.test(S.tk || '')) subTick(); }, 800);   // 안쪽 화면에서 탭이 바뀌어도 왼쪽 하위메뉴 선택 표시 맞춤
 function subTick() {
   var sd = document.getElementById('nsd'), pc = !!(sd && sd.offsetWidth);
   var L = subItems(), sig = S.view + '|' + (S.tk || '') + '|' + L.map(function (x) { return (x.h || x.t) + (x.n || '') + (x.on ? '*' : '') + (x.open ? '+' : ''); }).join(',');
