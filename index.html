@@ -1568,6 +1568,15 @@ html[data-hdmv] #npg #pgW, html[data-hdmv] #npg .pga { display:none !important; 
 .wckb button.sure { box-shadow:inset 0 0 0 1.5px var(--pc); } .wckb button.sure small { color:color-mix(in srgb, var(--pc) 80%, #191f28); }
 .wckb button:disabled { opacity:.38; cursor:default; }
 .wckb button.busy { opacity:.6; }
+/* 2026-11-29 실장님: 출퇴근 단추만 크게 (글자 크기는 그대로) · 아래 작은 글자 · 시간 막대 없앰, 찍힌 시각만 단추 안에 */
+.wckb button { height:104px !important; gap:6px !important; border-radius:16px; }
+.wckb button svg { width:26px !important; height:26px !important; }
+@media (min-width:1024px) { .wckb button { height:128px !important; } .wckb button svg { width:30px !important; height:30px !important; } }
+.wck .wckb { margin-top:6px; }
+/* 2026-11-29 실장님: 아이콘은 커져도 선 두께는 예전 그대로 · 단추 글자는 더 작게 */
+.wckb button svg * { vector-effect:non-scaling-stroke; stroke-width:1.5px; }
+.wckb button b { font-size:13px !important; } .wckb button small { font-size:11px !important; }
+@media (min-width:1024px) { .wckb button svg * { stroke-width:1.8px; } .wckb button b { font-size:14px !important; } .wckb button small { font-size:12px !important; } }
 .wckx { display:flex; gap:8px; margin-top:10px; } .wckx[hidden] { display:none; }
 .wckx input { flex:1; min-width:0; height:44px; box-sizing:border-box; border:0; border-radius:10px; background:var(--bg); padding:0 12px; font-size:14px; color:var(--txt); }
 .wckx button { flex:none; height:44px; border:0; border-radius:10px; background:var(--pc); color:#fff; font-weight:700; font-size:14px; padding:0 16px; cursor:pointer; }
@@ -2139,6 +2148,9 @@ html[data-nav] #cvSeg { display:none !important; }
 #main .hm2.hdt .hnv .tod { height:28px !important; min-height:28px !important; padding:0 10px !important; font-size:12px !important; border-radius:8px !important; }
 .whc .hch .hnv button[aria-label], #main .hm2.hdt .hnv button[aria-label] { width:28px !important; height:28px !important; min-height:28px !important; padding:0 !important; }
 @container whc (max-width:400px) { .whc .hch > .hcr > button.hcadd { width:var(--ui-h) !important; padding:0 !important; font-size:0 !important; gap:0 !important; } }
+/* 2026-11-29 실장님: 아이콘만 있는 + 단추는 그림을 정확히 가운데로 (글자 옆 간격 margin 없앰) */
+@container whc (max-width:400px) { .whc .hch > .hcr > button.hcadd { display:inline-flex !important; align-items:center !important; justify-content:center !important; } .whc .hch > .hcr > button.hcadd .ip { margin:0 !important; width:16px; height:16px; vertical-align:0; display:block; } }
+.ctdq, #ntAdd { display:inline-flex !important; align-items:center !important; justify-content:center !important; } .ctdq .ip, #ntAdd .ip { margin:0 !important; vertical-align:0; display:block; }
 .pmdf button[disabled] { opacity:.4; cursor:default; }
 
 .pmdn { display:flex; align-items:center; justify-content:space-between; width:100%; height:40px; margin:6px 0 2px; padding:0 10px; border:0; border-radius:10px; background:#f2f4f6; color:var(--sub); font-family:inherit; font-size:13px; font-weight:700; cursor:pointer; } .pmdn span { font-size:12px; font-weight:600; color:var(--mute); }
@@ -2366,6 +2378,7 @@ button:focus, button:focus-visible, a:focus-visible { outline:none !important; }
 #nsd .sx button small + .cv { margin-left:10px !important; }
 #nfm .s3 button:before, #nfm .stg button:before { display:none !important; }
 
+@media (min-width:1024px) { #nfm .col > b { display:flex; align-items:center; gap:8px; } #nfm .col > b .nvi { width:22px; height:22px; flex:none; color:var(--sub); } #nfm .col > b .cv { display:none; } }
 /* 2026-11-29 실장님: 모바일 전체 메뉴 = PC 왼쪽 메뉴와 같은 단계 · 접기 */
 @media (max-width:1023px) {
   #nfm .cols { gap:0 !important; padding-top:8px !important; }
@@ -2406,7 +2419,7 @@ button:focus, button:focus-visible, a:focus-visible { outline:none !important; }
 .shw { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.3fr); gap:16px; align-items:stretch; }
 @media (max-width:760px) { .shw { grid-template-columns:1fr; } }
 .shkc, .shc { background:#fff; border-radius:20px; padding:24px; }
-.shkc { display:flex; flex-direction:column; gap:20px; } .shtop { display:flex; align-items:center; gap:20px; } /* 2026-11-29 실장님: 시계는 왼쪽, 글은 오른쪽, 날씨 자세히는 아래 칸 */
+.shkc { display:flex; flex-direction:column; gap:20px; } .shtop { display:flex; align-items:center; gap:clamp(28px, 7vw, 44px); padding-left:4px; } /* 2026-11-29 실장님: 시계와 글 사이 더 띄우기 */ /* 2026-11-29 실장님: 시계는 왼쪽, 글은 오른쪽, 날씨 자세히는 아래 칸 */
 .shk { flex:none; width:clamp(128px, 37%, 210px); height:auto; filter:drop-shadow(0 4px 14px rgba(0,0,0,.06)); }
 .shk circle:first-child { stroke:#e5e8eb; stroke-width:1.5; }
 .shd { display:flex; flex-direction:column; align-items:flex-start; gap:4px; text-align:left; min-width:0; }
@@ -2456,6 +2469,21 @@ html.study header .hr { display:none !important; }
 #nfm .col button small { margin-left:auto; font-size:12px; font-weight:600; color:var(--faint); }
 #nfm .col button small + .cv { margin-left:10px !important; }
 html:not([data-mrok]) [data-sp="report"], html:not([data-mrok]) [data-ng="mrep"] { display:none !important; }
+/* 2026-11-29 실장님: 선택한 메뉴는 모든 단계(대·중·소)에서 확실히 진하게 — 검은 글자 + 굵게, 안 고른 항목은 회색 보통 굵기 */
+#nsd#nsd .ss.on, #nsd#nsd .sx .si.on, #nsd#nsd .sx .si.tgh.on, #nsd#nsd .sx .s3 button.on, #nsd#nsd .sx .stg button.on, #nsd#nsd .sx .gx button.on, #nsd#nsd .sx .s4.on, #nsd#nsd .sx .s5.on,
+#nfm#nfm .col button.lk.on, #nfm#nfm .s3 button.on, #nfm#nfm .stg button.on, #nfm#nfm .gx button.on, #nfm#nfm .s4.on, #nfm#nfm .s5.on { color:var(--txt) !important; font-weight:800 !important; }
+#nsd#nsd .sx .s3 button.on:before, #nfm#nfm .s3 button.on:before { background:var(--txt) !important; }
+#nsd#nsd .sx .s3 button:not(.on):not(.pt):not(.pt2), #nfm#nfm .s3 button:not(.on):not(.pt):not(.pt2) { font-weight:500 !important; }
+#nsd#nsd .sx .si.tgh:not(.on) { font-weight:500 !important; }
+/* 2026-11-29 실장님: 캘린더 옆 할 일 = 투두리스트 카드 모양 · 일정 추가는 할 일 위 */
+#main.ctdOn > #ctd.ctd { background:none; padding:0; border-radius:0; }
+#ctd .ctdtop { background:var(--card, #fff); border-radius:20px; padding:16px 16px 14px; margin-bottom:12px; }
+#ctd .ctdtop .ctdst { border-top:1px solid var(--line); padding-top:12px; margin:12px 0 0; }
+#ctd .tdcard { margin-bottom:12px; } #ctd .tdcard:last-child { margin-bottom:0; }
+#ctd .tdcard .ctdme { font-size:12px; font-weight:600; color:var(--mute); }
+@media (min-width:1280px) { #main.ctdOn > .ctdL { grid-column:1; grid-row:1; } #main.ctdOn > #ctd { grid-column:2; grid-row:1; } #main.ctdOn > .ctdbar { grid-column:2; grid-row:1; align-self:start; justify-self:end; display:flex; margin-bottom:0 !important; padding:0 !important; position:relative; z-index:2; } #main.ctdOn > .ctdbar > .hrt { margin-left:0; } }
+/* 2026-11-29 실장님: 너비를 줄여 할 일이 캘린더 아래로 내려가면 사람별 카드는 2열 */
+@media (min-width:700px) and (max-width:1279px) { #main.ctdOn > #ctd { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; align-items:start; } #main.ctdOn > #ctd > .ctdtop { grid-column:1 / -1; margin:0; } #main.ctdOn > #ctd > .tdcard { margin:0; } }
 </style>
 </head>
 <body>
@@ -2753,8 +2781,9 @@ var PJCOL = ['#ff3b30', '#007aff', '#ffb800', '#af52de', '#34c759', '#ff7a00', '
 var PCOL = ['#6f9fe8', '#e08aa6', '#6dba8f', '#e2aa5e', '#a092e0', '#5fb4d4', '#e48f80', '#6cbcb2', '#c08fd8', '#e7a173'];
 var S = { pin: ls.get('d4:pin') || '', view: ls.get('d4:view') || 'pj', tk: ls.get('d4:tk') || '', y: +TODAY.slice(0, 4), m: +TODAY.slice(5, 7), ws: sunOf(TODAY),
   off: JSON.parse(ls.get('d4:off') || '{}'), D: null, sel: null };
-S.cv = ls.get('d4:cv') || 'proj'; // 2026-11-23 실장님: 달력 기본 = 가로형
+S.cv = 'cal'; // 2026-11-29 실장님: 달력 기본 = 세로형 (들어올 때마다 세로형으로 시작)
 if (S.view === 'designer' || S.view === 'team' || S.view === 'project') { S.view = 'month'; S.cv = 'proj'; }
+if (S.view === 'todo') S.view = 'month';   // 2026-11-29: 예전 투두리스트 화면 → 투두리스트(캘린더+할 일)
 if (S.view === 'home' || S.view === 'tl' || S.view === 'spec') S.view = 'pj';
 if (['pj', 'month', 'todo', 'wl', 'spec', 'qk', 'ct', 'exp', 'mrep'].indexOf(S.view) < 0) S.view = 'start';
 if (STUDY) { S.view = 'start'; } // 2026-11-29 실장님: 공부방은 홈(시계 · 달력)부터
@@ -2773,7 +2802,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm287';
+var APP_VER = '20261129hm295';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -3395,8 +3424,8 @@ var TOOLS = [
   { g: '계산', i: [
     { k: 'paper', t: '용지 크기', s: '규격 용지와 생활 속 인쇄물 크기를 실제 비율로 비교', f: 'tools/paper/' },
     { k: 'spine', t: '책등 계산기', s: '쪽수·종이·제본으로 책등 두께와 표지 펼친 크기', v: 'spine' },
-    { k: 'cut', t: '종이연수·칼선', s: '완성 크기·칼선 형태로 원판 걸이와 필요 전지(연) 수, 전개도 일러스트 파일', f: 'tools/proof/', pv: 'calc' },
-    { k: 'impose', t: '터잡기', s: '대 구성별 앞뒷면 판면, 같은 판에 걸리는 쪽 확인', v: 'impose' },
+    { hid: 1, k: 'cut', t: '종이연수·칼선', s: '완성 크기·칼선 형태로 원판 걸이와 필요 전지(연) 수, 전개도 일러스트 파일', f: 'tools/proof/', pv: 'calc' },
+    { hid: 1, k: 'impose', t: '터잡기', s: '대 구성별 앞뒷면 판면, 같은 판에 걸리는 쪽 확인', v: 'impose' },
     { k: 'unit', t: '단위 환산', s: 'mm · cm · m · in · ft · yd · pt · pc · Q · px 한 번에 바꾸기', f: 'tools/unit/' },
     { k: 'mark', t: '분리배출 · 표시 마크', s: '제품 · 포장 재질과 판매 국가(한국 · 일본)로 넣을 마크 · 위치 · 조합', f: 'tools/mark/' }] },
   { g: '검수', i: [
@@ -3430,13 +3459,13 @@ function openTool(k) {
 function toolBar() {
   var bar = $('#tkBar'), k = toolKey(), on = isToolView(S.view) && S.view !== 'tools';
   bar.classList.toggle('hide', !on); if (!on) return;
-  bar.innerHTML = '<button type="button" data-tk="" class="tkall">전체</button>' + TOOL_LIST.map(function (x) { return '<button type="button" data-tk="' + x.k + '"' + (x.k === k ? ' class="on"' : '') + '>' + esc(TOOL_SHORT[x.k] || x.t) + '</button>'; }).join('');
+  bar.innerHTML = '<button type="button" data-tk="" class="tkall">전체</button>' + TOOL_LIST.filter(function (x) { return !x.hid; }).map(function (x) { return '<button type="button" data-tk="' + x.k + '"' + (x.k === k ? ' class="on"' : '') + '>' + esc(TOOL_SHORT[x.k] || x.t) + '</button>'; }).join('');
   $$('#tkBar button').forEach(function (b) { b.onclick = function () { if (!b.dataset.tk) { S.view = 'tools'; ls.set('d4:view', 'tools'); window.scrollTo(0, 0); render(); } else openTool(b.dataset.tk); }; });
   chipVis(bar);
 }
 function renderTools() {
   $('#main').innerHTML = TOOLS.map(function (gr) {
-    return '<div class="gdg"><h4>' + esc(gr.g) + '</h4><div class="tkl">' + gr.i.map(function (x) {
+    return '<div class="gdg"><h4>' + esc(gr.g) + '</h4><div class="tkl">' + gr.i.filter(function (x) { return !x.hid; }).map(function (x) {
       return '<button class="tkc" type="button" data-tool="' + x.k + '"><b>' + esc(x.t) + (x.nw ? '<em>NEW</em>' : '') + '</b>' + (x.e ? '<small>' + esc(x.e) + '</small>' : '') + '<span>' + esc(x.s) + '</span></button>';
     }).join('') + '</div></div>';
   }).join('');
@@ -3762,16 +3791,17 @@ var SPACES = [
   // 2026-11-27 실장님: 홈 메뉴 없앰(PLYSH 로고 = 홈), 자주 쓰는 6개를 하위 없는 대메뉴로 맨 위에 (이름 실장님 그대로)
   { k: 'wlm', t: '근태 작성', d: '출퇴근 · 휴가 · 업무 기록', home: 'wl', ic: 'clock', g: [] },
   { k: 'pjm', t: '프로젝트', d: '프로젝트를 열면 일정 · 할 일 · 사양서 · 검수 · 파일명이 한곳에', home: 'pj', ic: 'proj', g: [] },
-  { k: 'calm', t: '캘린더', d: '모든 프로젝트 일정을 가로형 · 세로형 · 리스트로', home: 'cal', ic: 'cal', g: [] },
-  { k: 'tdm', t: '투두리스트', d: '프로젝트별 할 일', home: 'todo', ic: 'todo', g: [] },
-  { k: 'qkm', t: '퀵 배차', d: '카카오 T 퀵 주문 · 거래처 주소와 연락처', home: 'qk', ic: 'truck', g: [] },
-  { k: 'expm', t: '지출 결의서 작성', d: '지출결의서 작성 · 목록', home: 'exp', ic: 'won', g: [] },   // 2026-11-27 실장님: 돈 아이콘
+  { k: 'calm', t: '투두리스트', d: '프로젝트 일정과 할 일을 한 화면에 · 세로형 · 가로형 · 리스트', home: 'cal', ic: 'todo', g: [] },   // 2026-11-29 실장님: 할 일이 캘린더로 합쳐져 메뉴 이름 = 투두리스트
+  { k: 'tdm', hid: 1, t: '할 일 (예전)', d: '프로젝트별 할 일', home: 'todo', ic: 'todo', g: [] },   // 2026-11-29 실장님: 대메뉴에서 없앰 (투두리스트 = 캘린더 화면)
   // 2026-11-27 실장님: 도구의 지류 · MD · 디자인을 대메뉴로 (지류도우미 · MD도우미 · 디자인도우미), 공통은 도구에 그대로
-  { k: 'ppm', t: '지류도우미', d: '용지 크기 · 사양서 · 검수 · 책등 · 종이연수 · 칼선 · 터잡기 · 인쇄 디자인 실무', home: 'space:ppm', ic: 'doc', gx: [{ t: '인쇄 디자인 실무', gi: 2, c: '인쇄 데이터' }], g: [{ g: '지류도우미', i: [{ k: 'paper', t: '용지 크기', tool: 1 }, { k: 'doc', t: '사양서 작성', tool: 1 }, { k: 'review', t: '인쇄파일 검수기', s: '인쇄 파일 · 사양서', tool: 1 }, { k: 'spine', t: '책등 계산기', tool: 1 }, { k: 'cut', t: '종이연수·칼선', tool: 1 }, { k: 'impose', t: '터잡기', tool: 1 }] }] },
+  { k: 'ppm', t: '지류도우미', d: '용지 크기 · 사양서 · 검수 · 책등 · 인쇄 디자인 실무', home: 'space:ppm', ic: 'doc', gx: [{ t: '인쇄 디자인 실무', gi: 2, c: '인쇄 데이터' }], g: [{ g: '지류도우미', i: [{ k: 'paper', t: '용지 크기', tool: 1 }, { k: 'doc', t: '사양서 작성', tool: 1 }, { k: 'review', t: '인쇄파일 검수기', s: '인쇄 파일 · 사양서', tool: 1 }, { k: 'spine', t: '책등 계산기', tool: 1 }] }] },
   { k: 'mdm', t: 'MD도우미', d: '작업지시서 양식 · 검수 · 상품 정보 라벨 · MD 디자인 실무', home: 'space:mdm', ic: 'aid', gx: [{ t: 'MD 디자인 실무', gi: 2, c: '상품별 디자인' }], g: [{ g: 'MD도우미', i: [{ k: 'wo', t: '작업지시서 양식', s: '품목별 AI · PDF 양식', tool: 1 }, { k: 'gcheck', t: '작업지시서 검수기', s: '굿즈 작업지시서 검수', tool: 1 }, { k: 'formly', t: '상품 정보 라벨 생성기', s: '후면 표시사항 · 부착 라벨', tool: 1 }, { k: 'mark', t: '분리배출 · 표시 마크', s: '재질 · 국가로 넣을 마크 계산', tool: 1 }, { k: 'pack', t: '포장재 찾기', s: 'OPP 봉투 · 블리스터 · 케이스 · 봉투 · 박스 · 지관통 · 틴케이스 · 지퍼백 규격 · 구매 링크', tool: 1 }] }] },
-  { k: 'dsm', t: '디자인도우미', d: '로고 · 폰트 찾기 · 단위 환산 · 팬톤 · 프로그램 기본 셋팅 · 코드 · 마크 · 촬영 · 사진', home: 'space:dsm', ic: 'pen', gx: [{ t: '프로그램 기본 셋팅', gi: 1 }, { t: '코드 · 마크', gi: 2, c: '코드 · 마크' }, { t: '촬영 · 사진', gi: 2, c: '촬영 · 사진' }], g: [{ g: '디자인도우미', i: [{ k: 'logo', t: '로고', tool: 1 }, { k: 'fonts', t: '폰트 찾기', tool: 1 }, { k: 'unit', t: '단위 환산', tool: 1 }, { k: 'pt', t: '팬톤', tool: 1 }] }] },
+  { k: 'dsm', t: '디자인도우미', d: '로고 · 폰트 찾기 · 단위 환산 · 팬톤 · 프로그램 기본 셋팅 · 코드 · 마크 · 기타', home: 'space:dsm', ic: 'pen', gx: [{ t: '프로그램 기본 셋팅', gi: 1 }, { t: '코드 · 마크', gi: 2, c: '코드 · 마크' }, { t: '기타', gi: 2, c: '촬영 · 사진' }], g: [{ g: '디자인도우미', i: [{ k: 'logo', t: '로고', tool: 1 }, { k: 'fonts', t: '폰트 찾기', tool: 1 }, { k: 'unit', t: '단위 환산', tool: 1 }, { k: 'pt', t: '팬톤', tool: 1 }] }] },
   // 2026-11-27 실장님: 도구(공통) 없앰 → 폴더·파일명 생성기를 하위 없는 대메뉴로
   { k: 'fnm', t: '폴더·파일명 생성기', d: '규칙에 맞는 폴더 · 파일 이름 만들기', home: 'filename', ic: 'tool', g: [] },
+  // 2026-11-29 실장님: 퀵 배차 · 지출 결의서 작성은 폴더·파일명 생성기 밑으로
+  { k: 'qkm', t: '퀵 배차', d: '카카오 T 퀵 주문 · 거래처 주소와 연락처', home: 'qk', ic: 'truck', g: [] },
+  { k: 'expm', t: '지출 결의서 작성', d: '지출결의서 작성 · 목록', home: 'exp', ic: 'won', g: [] },   // 2026-11-27 실장님: 돈 아이콘
   // 2026-11-22 실장님: 명칭(상품별 부위 명칭)을 용어·견본에서 빼서 따로 대메뉴로, 하위 카테고리로 나눔
   { k: 'name', t: '명칭', d: '상품별 부위 명칭 · MD 공통 용어 · 책 구조 · 의류 · 모자 · 양말 · 가방 · 부자재 · 굿즈', home: 'space:name', ic: 'tag', g: [
     { g: '명칭', i: [{ k: 'ref:명칭 MD 공통 용어', t: 'MD 공통 용어', ct: '명칭 · MD 공통 용어', s: '생산 · 발주 · 계약 · 정산 (라이선스 · 로열티 · MG · OEM · 위탁 · 사입 · 감수) · 치수 · 단위 · 표시 · 인증 마크 (KOMCA · FSC · 바코드 · QR · SOY INK)' }, { k: 'ref:명칭 책 구조', t: '책 구조', ct: '명칭 · 책 구조', s: '하드커버 (양장) · 소프트커버 (무선 · PUR) 부위 그림 · 차이' }, { k: 'ref:명칭 의류', t: '의류', ct: '명칭 · 의류', s: '의류 공통 용어 (봉제 현장 말 · 원단 · 치수) · 티셔츠 · 링거티 · 카라티 · 맨투맨 · 후디 · 파자마 (긴팔 · 반팔) · 앞뒤 그림' }, { k: 'ref:명칭 모자·양말', t: '모자 · 양말', ct: '명칭 · 모자 · 양말', s: '볼캡 · 양말' }, { k: 'ref:명칭 가방', t: '가방', ct: '명칭 · 가방', s: '에코백 · 토트백 · 스트링백 · 파우치 · 백팩' }, { k: 'ref:명칭 부자재', t: '부자재', ct: '명칭 · 부자재', s: '부자재 공통 용어 · 지퍼 · 랜야드' }, { k: 'ref:명칭 굿즈·소품', t: '굿즈 · 소품', ct: '명칭 · 굿즈 · 소품', s: '아크릴 키링 · 아크릴 스탠드 · 인형 · 캔 뱃지 · 메탈 뱃지 · 우산 · 머그컵 · 쿠션 · 담요 · 반다나 · 와펜' }] }] },
@@ -3796,7 +3826,15 @@ var SPACES = [
 if (STUDY) {
   SPACES.splice(SPACES.map(function (s) { return s.k; }).indexOf('fnm'), 0, { k: 'cdm', t: '코딩도우미', d: 'UI · UX 용어를 움직여 보며 익히기 · AI에게 정확한 이름으로 시키기', home: 'space:cdm', ic: 'code', g: [{ g: '코딩도우미', i: UI_CATS.map(function (c) { return { k: 'ui-' + c[0], t: c[1], tool: 1 }; }) }] });
   // 2026-11-28 실장님: 디자인 실무 하위를 도우미로 나눔 — PLYSH · 공부방 둘 다 SPACES의 gx 묶음(gxHtml)으로 처리
-  var STK = ['ppm', 'mdm', 'dsm', 'cdm', 'fnm', 'name', 'gloss'];
+  // 2026-11-29 실장님: 명칭 · 용어·견본 하위를 지류 · MD · 디자인도우미로 옮기고 두 대메뉴는 없앰
+  (function () { var SP = {}; SPACES.forEach(function (x) { SP[x.k] = x; }); var nm = {}, gl = {}; (SP.name ? SP.name.g[0].i : []).forEach(function (x) { nm[x.k] = x; }); (SP.gloss ? SP.gloss.g : []).forEach(function (g) { g.i.forEach(function (x) { gl[x.k] = x; }); });
+    var pick = function (M, K) { return K.map(function (k) { return M[k]; }).filter(Boolean); };
+    if (SP.ppm) SP.ppm.rg = [{ g: '용어·견본', gk: 'ppm|용어', i: pick(gl, ['ref:지류 소재', 'ref:지류 인쇄', 'ref:지류 후가공', 'ref:지류 제본', 'ref:지류 포장', 'ref:지류 납품', 'ref:음반']) }, { g: '명칭 · 책 구조', gk: 'ppm|명칭', i: pick(nm, ['ref:명칭 책 구조']) }];
+    if (SP.mdm) SP.mdm.rg = [{ g: '용어·견본', gk: 'mdm|용어', i: pick(gl, ['ref:MD', 'ref:부자재', 'ref:포장']) }, { g: '명칭', gk: 'mdm|명칭', i: pick(nm, ['ref:명칭 MD 공통 용어', 'ref:명칭 의류', 'ref:명칭 모자·양말', 'ref:명칭 가방', 'ref:명칭 부자재', 'ref:명칭 굿즈·소품']) }];
+    ['ppm', 'mdm', 'dsm'].forEach(function (k) { if (SP[k] && SP[k].d) SP[k].d += ' · 용어·견본' + (k === 'dsm' ? '' : ' · 명칭'); });
+    if (SP.dsm) SP.dsm.rg = [{ g: '용어·견본', gk: 'dsm|용어', i: pick(gl, ['ref:디자인']) }];
+  })();
+  var STK = ['ppm', 'mdm', 'dsm', 'cdm', 'fnm'];
   SPACES = SPACES.filter(function (s) { return STK.indexOf(s.k) >= 0; });
 } else SPACES.forEach(function (s) { if (s.k === 'name' || s.k === 'gloss') s.hid = 1; }); // 2026-11-29 실장님: PLYSH 메뉴에서 명칭 · 용어·견본 없앰 (공부방에만). 화면 · 파일은 그대로
 function studyOk(k) { // 공부방에서 회사 업무 화면(근태 · 프로젝트 · 캘린더 · 할 일 · 퀵 · 지출 · 연락망 · 리포트 · 전산실 · 행정실)은 열지 않음
@@ -3821,12 +3859,13 @@ function spOf() {
   if (inWs()) return 'pjm';
   var c = navCur(); if (c === 'spec') return 'pjm';
   if (S.view === 'gdoc') { var ow = gxOwner(S.gdf); if (ow) return ow; }
-  for (var i = 0; i < SPACES.length; i++) if (SPACES[i].home === c || spItems(SPACES[i]).some(function (x) { return x.k === c; })) return SPACES[i].k;
+  for (var i = 0; i < SPACES.length; i++) if (SPACES[i].home === c || spItems(SPACES[i]).some(function (x) { return x.k === c; }) || (SPACES[i].rg || []).some(function (g) { return g.i.some(function (x) { return x.k === c; }); })) return SPACES[i].k;
   return 'pjm';
 }
 function navGo(k) {
   if (!studyOk(k)) k = 'space:' + SPACES[0].k;
   navClose(); S.ws = null;
+  if (k === 'todo') k = 'cal';   // 2026-11-29 실장님: 예전 투두리스트 → 투두리스트(캘린더+할 일) 화면
   if (TOOL_OLD[k]) k = TOOL_OLD[k]; // 예전 메뉴 키 (전개도 생성기 → 종이연수·칼선)
   if (k === 'ref') { NAV.refHome = 1; NAV.refPart = ''; S.refP = ''; } // 용어사전 메뉴를 누르면 늘 첫 화면(분류 카드)
   if (k.indexOf('refq:') === 0) { NAV.refHome = 0; NAV.refPart = ''; S.refP = ''; NAV.refQ = k.slice(5); k = 'ref'; } // 안내 문서 → 용어사전 검색
@@ -3840,7 +3879,7 @@ function navGo(k) {
   if (k.indexOf('gl:') === 0) { S.gl = +k.slice(3); S.view = 'glist'; window.scrollTo(0, 0); return render(); }
   if (k === 'guide' || k === 'space:design') k = 'space:dsm'; // 작업 기초 지침 대메뉴 삭제(2026-11-28)
   if (k.indexOf('space:') === 0) { S.spk = k.slice(6); S.view = 'space'; window.scrollTo(0, 0); return render(); }
-  if (k === 'cal' || k === 'sched' || k === 'month') { S.cv = k === 'cal' ? 'proj' : k === 'sched' ? 'proj' : (ls.get('d4:cv') || 'proj'); if (k === 'cal') { S.pjm = 'd'; ls.set('d4:pjm', 'd'); } ls.set('d4:cv', S.cv); k = 'month'; }
+  if (k === 'cal' || k === 'sched' || k === 'month') { S.cv = k === 'cal' ? 'cal' : k === 'sched' ? 'proj' : (ls.get('d4:cv') || 'proj'); if (k === 'cal') { S.pjm = 'd'; ls.set('d4:pjm', 'd'); } ls.set('d4:cv', S.cv); k = 'month'; }
   menuReset(k);
   S.view = k; if (k !== 'refs') ls.set('d4:view', k); window.scrollTo(0, 0); render();
 }
@@ -3886,7 +3925,7 @@ function wsBar() {
     (nx ? '다음 · ' + esc(nx.t) + ' ' + dot(nx.d) + ' <em>' + (dd === 0 ? '오늘' : 'D-' + dd) + '</em>' : '남은 일정 없음') + ' · 일정 ' + E.length + '건</small></div>' +
     '<div class="wl">' + (w.url ? '<a href="' + esc(w.url) + '" target="_blank" rel="noopener">' + navIc('sheet') + '<span>일정 시트</span></a>' : '') + '<a href="https://drive.google.com/drive/folders/11nRHl1v00YxiSLaQyQy07cUN8hq8rbY8" target="_blank" rel="noopener">' + navIc('proj') + '<span>폴더</span></a></div></div>' +
     '<div class="wtab">' + T.map(function (t) { return '<button type="button" data-wt="' + t[0] + '" class="' + ((t[0] === 'spine' ? 'calc' : t[0]) === tab ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div>' +
-    (tab === 'calc' ? '<div class="wcalc">' + [['spine', '책등'], ['cut', '종이연수·칼선'], ['impose', '터잡기']].map(function (x) { return '<button type="button" data-wt="' + x[0] + '" class="' + (c === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' : '');
+    (false ? '<div class="wcalc">' + [].map(function (x) { return '<button type="button" data-wt="' + x[0] + '" class="' + (c === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' : '');
 }
 function renderWs() {
   var w = S.ws; if (!w) { S.view = 'pj'; return renderPj(); }
@@ -4190,10 +4229,10 @@ function puCard() {
   return '<div class="wsc wck" style="--pc:' + dcol(me) + '"><h3>출퇴근<span class="wckh">' + (auto ? '<span class="wckme">' + esc(me) + '</span>' : '<button type="button" id="puWho">' + esc(me) + ' 바꾸기</button>') + '<button type="button" id="puEd">기록 고치기</button></span></h3>' +
     '<div class="wckn"><b id="puClk">' + wlHm(nm) + '</b><span class="' + k + '">' + line + '</span></div>' +
     '<div class="wckb">' + [['i', '출근'], ['x', '외근'], ['b', '복귀'], ['o', '퇴근']].map(function (b) {
-      return '<button type="button" data-pu="' + b[0] + '" class="' + (nx === b[0] ? 'nx ' : '') + (tm[b[0]] ? 'done' : '') + '"' + (dis[b[0]] && !tm[b[0]] ? ' disabled' : '') + '>' + puIc(b[0]) + '<b>' + b[1] + '</b><small>' + (tm[b[0]] ? tm[b[0]].replace(/^0(?=\d:)/, '') : '–') + '</small></button>';
+      return '<button type="button" data-pu="' + b[0] + '" class="' + (nx === b[0] ? 'nx ' : '') + (tm[b[0]] ? 'done' : '') + '"' + (dis[b[0]] && !tm[b[0]] ? ' disabled' : '') + '>' + puIc(b[0]) + '<b>' + b[1] + '</b>' + (tm[b[0]] ? '<small>' + tm[b[0]].replace(/^0(?=\d:)/, '') + '</small>' : '') + '</button>';
     }).join('') + '</div>' +
     '<div class="wckx" id="puEx" hidden><input id="puExT" maxlength="60" placeholder="외근 장소·내용 (안 적어도 돼요)" enterkeyhint="done"><button type="button" id="puExGo">외근 시작</button></div>' +
-    bar + '</div>';
+    '</div>';   // 2026-11-29 실장님: 시간 막대 · 안내 글자 없앰, 단추를 크게
 }
 function puSave(kind, place) {
   var me = hmMe(); if (!me) return;
@@ -4290,6 +4329,7 @@ function renderSpace(k) {
   $('#main').innerHTML = '<div class="spg">' + sp.g.map(function (g) { return (g.g === sp.t ? '' : '<h4>' + esc(g.g) + '</h4>') + '<div class="tkl">' + g.i.map(function (x) { return '<button class="tkc" type="button" data-ng="' + x.k + '"><b>' + esc(x.t) + '</b><span>' + esc(x.s || '') + '</span></button>'; }).join('') + '</div>'; }).join('') +
     (sp.gx || []).map(function (sec) { var by = [], m = {}; gxDocs(sec).forEach(function (d) { var c2 = d.c2 || ''; if (!m[c2]) { m[c2] = []; by.push(c2); } m[c2].push(d); });
       return '<h4 class="glc">' + esc(sec.t) + '</h4>' + by.map(function (c2) { return (c2 ? '<h5 class="glc2">' + esc(c2) + '</h5>' : '') + '<div class="tkl">' + m[c2].map(function (d) { return '<button class="tkc" type="button" data-ng="gd:' + esc(d.f) + '"><b>' + esc(d.t) + '</b><span>' + esc((d.s || []).slice(0, 4).map(function (x) { return x[0]; }).join(' · ')) + '</span></button>'; }).join('') + '</div>'; }).join(''); }).join('') + '</div>';
+  if (sp.rg && $('#main .spg')) $('#main .spg').insertAdjacentHTML('beforeend', sp.rg.map(function (g) { return '<h4 class="glc">' + esc(g.g) + '</h4><div class="tkl">' + g.i.map(function (x) { return '<button class="tkc" type="button" data-ng="' + x.k + '"><b>' + esc(x.t) + '</b><span>' + esc(x.s || '') + '</span></button>'; }).join('') + '</div>'; }).join('')); // 2026-11-29 실장님: 공부방 도우미 첫 화면에도 용어·견본 · 명칭
   bindGo($('#main'));
 }
 function renderToolsHome() { navGo('filename'); }
@@ -4483,7 +4523,7 @@ setInterval(subTick, 500);
 function fullMenu() {
   var f = navEl('nfm', 'div', function (e) { document.body.appendChild(e); }), cur = navCur();
   f.innerHTML = '<div class="top"><b>' + APPN + '</b><button type="button" class="fq">' + navIc('search') + (STUDY ? '도구 · 문서 · 용어 찾기' : '프로젝트 · 도구 · 연락처 찾기') + '</button><button type="button" class="nx" aria-label="닫기" style="width:40px;height:40px;border:0;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center">' + navIc('x') + '</button></div>' +
-    '<div class="cols">' + spVis().map(function (sp) { return '<div class="col' + (sp.g.length ? '' : ' c1') + '"><b data-ng="' + sp.home + '">' + esc(sp.t) + '</b>' + (sp.k === 'tool' && sp.g.length > 1 ? tgHtml(sp, 'lk') : sp.k === 'gloss' ? glHtml(sp, 'lk') : sp.g.map(function (g) { return (sp.g.length > 1 ? '<i class="fsg">' + esc(g.g) + '</i>' : '') + g.i.map(function (x) { var hs = (/^(ref:|gl:)/.test(x.k) && !/^ref:명칭 (MD 공통 용어|책 구조)$/.test(x.k)) || /^ui-/.test(x.k); return '<button type="button" class="lk' + (hs ? ' tgh' + (x.k === cur ? ' op' : '') : '') + (x.k === cur ? ' on' : '') + '" data-ng="' + x.k + '">' + (hs ? '<span class="cv" style="order:2"></span>' : '') + esc(x.t) + '</button>'; }).join(''); }).join('')) + gxHtml(sp) + '</div>'; }).join('') + '</div>';
+    '<div class="cols">' + spVis().map(function (sp) { return '<div class="col' + (sp.g.length ? '' : ' c1') + '"><b data-ng="' + sp.home + '">' + esc(sp.t) + '</b>' + (sp.k === 'tool' && sp.g.length > 1 ? tgHtml(sp, 'lk') : sp.k === 'gloss' ? glHtml(sp, 'lk') : sp.g.map(function (g) { return (sp.g.length > 1 ? '<i class="fsg">' + esc(g.g) + '</i>' : '') + g.i.map(function (x) { var hs = (/^(ref:|gl:)/.test(x.k) && !/^ref:명칭 (MD 공통 용어|책 구조)$/.test(x.k)) || /^ui-/.test(x.k) || x.k === 'pack' || x.k === 'wo';   /* 2026-11-29 실장님: 포장재 찾기 · 작업지시서 양식도 소메뉴 꺾쇠로 펴고 접기 */ return '<button type="button" class="lk' + (hs ? ' tgh' + (x.k === cur ? ' op' : '') : '') + (x.k === cur ? ' on' : '') + '" data-ng="' + x.k + '">' + (hs ? '<span class="cv" style="order:2"></span>' : '') + esc(x.t) + '</button>'; }).join(''); }).join('')) + gxHtml(sp) + (sp.rg ? glHtml({ g: sp.rg }, 'lk') : '') + '</div>'; }).join('') + '</div>';
   // 2026-11-29 실장님: 모바일 전체 메뉴도 PC처럼 대메뉴는 접힌 채 (지금 보는 메뉴만 펼침), 눌러서 펴고 접기
   var csk = S.view === 'start' ? '' : spOf();
   $$('.cols > .col', f).forEach(function (c) {
@@ -4507,12 +4547,13 @@ function tgHtml(sp, cls) { var cur = navCur(); return sp.g.map(function (g) { va
 // 용어·견본: 중메뉴(명칭 · 지류 · MD · 음반 · 디자인). 항목이 하나뿐인 중메뉴는 그 자체가 메뉴, 여럿이면 접고 펴는 묶음
 function glHtml(sp, cls) { var cur = navCur(); NAV.tgo = NAV.tgo || {}; return sp.g.map(function (g) {
   if (g.i.length === 1) { var x = g.i[0], on = x.k === cur && !inWs(); return '<button type="button" class="' + cls + ' tgh' + (on && !(window.SUB || {}).shut ? ' op' : '') + (on ? ' on' : '') + '" data-ng="' + x.k + '">' + esc(g.g) + '<span class="cv"></span></button>'; }
-  var key = 'ref|' + g.g, has = g.i.some(function (x) { return x.k === cur; }), op = NAV.tgo[key] != null ? NAV.tgo[key] : has;
+  var key = 'ref|' + (g.gk || g.g), has = g.i.some(function (x) { return x.k === cur; }), op = NAV.tgo[key] != null ? NAV.tgo[key] : has;
   return '<button type="button" class="' + cls + ' tgh' + (op ? ' op' : '') + '" data-tg="' + esc(key) + '">' + esc(g.g) + '<span class="cv"></span></button><div class="stg"' + (op ? '' : ' hidden') + '>' + g.i.map(function (x) { var on = x.k === cur && !inWs(); return '<button type="button" class="si3 tgh' + (on && !(window.SUB || {}).shut ? ' op' : '') + (on ? ' on' : '') + '" data-ng="' + x.k + '">' + esc(x.t) + '<span class="cv"></span></button>'; }).join('') + '</div>'; }).join(''); }
 function tgBind(root) { $$('[data-tg]', root).forEach(function (b) { b.onclick = function () { var w = b.nextElementSibling, op = w.hasAttribute('hidden'); NAV.tgo = NAV.tgo || {}; NAV.tgo[b.dataset.tg] = op; if (op) w.removeAttribute('hidden'); else w.setAttribute('hidden', ''); b.classList.toggle('op', op); }; }); }
 // 2026-11-27 실장님: 대메뉴 펼침은 직접 닫을 때만 닫힘 — 펼친 목록을 기억(d4:sopen), 새로 들어간 대메뉴는 자동으로 펼침
-var SOPEN = (function () { try { return JSON.parse(ls.get('d4:sopen') || '{}') || {}; } catch (x) { return {}; } })();
-function soSave() { try { ls.set('d4:sopen', JSON.stringify(SOPEN)); } catch (x) {} }
+// 2026-11-29 실장님: 처음 접속하면 대메뉴는 모두 닫힘 (지금 들어간 대메뉴만 펼침) — 펼침 기억은 접속한 동안만
+var SOPEN = {};
+function soSave() {}
 // 2026-11-28 실장님: 디자인 실무 문서를 도우미 대메뉴 안에 늘 그림 (지금 화면과 상관없이) — 사이드바 · 모바일 전체 메뉴 같은 모양
 function gxDocs(sec) { var G = GUIDE_GROUPS[sec.gi]; return G ? G.i.filter(function (d) { return d.f !== 'folder-file.html' && (!sec.c || d.c === sec.c); }) : []; }
 function gxOwner(f) { if (!f) return ''; var o = ''; SPACES.forEach(function (sp) { if (!o && sp.gx && sp.gx.some(function (sec) { return gxDocs(sec).some(function (d) { return d.f === f; }); })) o = sp.k; }); return o; }
@@ -4546,8 +4587,8 @@ function sideHtml() {
       h += '<div class="sx">';
       if (sp.k === 'proj') {
         h += [['pj', '목록'], ['cal', '달력'], ['todo', '할 일']].map(function (x) { return '<button type="button" class="si' + (cur === x[0] && !inWs() ? ' on' : '') + '" data-ng="' + x[0] + '">' + x[1] + '</button>'; }).join('');
-      } else if (sp.k === 'tool' && sp.g.length > 1) h += tgHtml(sp, 'si'); else if (sp.k === 'gloss') h += glHtml(sp, 'si'); else sp.g.forEach(function (g) { if (sp.g.length > 1) h += '<div class="sg">' + esc(g.g) + '</div>'; h += g.i.map(function (x) { var on = x.k === cur && !inWs(), hs = (/^(ref:|gl:)/.test(x.k) && !/^ref:명칭 (MD 공통 용어|책 구조)$/.test(x.k)) || /^ui-/.test(x.k); return '<button type="button" class="si' + (hs ? ' tgh' + (on && !(window.SUB || {}).shut ? ' op' : '') : '') + (on ? ' on' : '') + '" data-ng="' + x.k + '">' + esc(x.t) + (hs ? '<span class="cv"></span>' : '') + '</button>'; }).join(''); });
-      h += gxHtml(sp);
+      } else if (sp.k === 'tool' && sp.g.length > 1) h += tgHtml(sp, 'si'); else if (sp.k === 'gloss') h += glHtml(sp, 'si'); else sp.g.forEach(function (g) { if (sp.g.length > 1) h += '<div class="sg">' + esc(g.g) + '</div>'; h += g.i.map(function (x) { var on = x.k === cur && !inWs(), hs = (/^(ref:|gl:)/.test(x.k) && !/^ref:명칭 (MD 공통 용어|책 구조)$/.test(x.k)) || /^ui-/.test(x.k) || x.k === 'pack' || x.k === 'wo';   /* 2026-11-29 실장님: 포장재 찾기 · 작업지시서 양식도 소메뉴 꺾쇠로 펴고 접기 */ return '<button type="button" class="si' + (hs ? ' tgh' + (on && !(window.SUB || {}).shut ? ' op' : '') : '') + (on ? ' on' : '') + '" data-ng="' + x.k + '">' + esc(x.t) + (hs ? '<span class="cv"></span>' : '') + '</button>'; }).join(''); });
+      h += gxHtml(sp); if (sp.rg) h += glHtml({ g: sp.rg }, 'si'); // 2026-11-29 실장님: 공부방 — 명칭 · 용어·견본을 도우미 안으로
       return h + '</div>';
     }).join('');
 }
@@ -4611,7 +4652,7 @@ function navSync() {
     b.onmouseleave = function () { clearTimeout(NAV.ht); };
   });
   var cr = navEl('ncr', 'div', function (e) { $('#brand').insertAdjacentElement('afterend', e); }); cr.innerHTML = crumbHtml();
-  navEl('nfs', 'button', function (e) { e.type = 'button'; hd.insertBefore(e, $('.hr', hd)); e.onclick = function () { navPal(); }; }, navIc('search') + '<span>프로젝트 · 도구 · 연락처 찾기</span><kbd>⌘K</kbd>');
+  navEl('nfs', 'button', function (e) { e.type = 'button'; hd.insertBefore(e, $('.hr', hd)); e.onclick = function () { navPal(); }; }, navIc('search') + '<span>' + (STUDY ? '도구 · 문서 · 용어' : '프로젝트 · 도구 · 연락처') + ' 찾기</span><kbd>⌘K</kbd>');
   navEl('nhm', 'button', function (e) { e.type = 'button'; e.className = 'ib'; e.setAttribute('aria-label', '전체 메뉴'); $('.hr', hd).appendChild(e); e.onclick = fullMenu; }, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">' + NAV_IC.menu + '</svg>');
   $('#nhm').style.display = NAV.s !== 't' && window.innerWidth >= 1024 ? 'none' : '';
   var ws = navEl('nws', 'div', function (e) { hdr.appendChild(e); });
@@ -4629,7 +4670,7 @@ function navSync() {
     // 2026-11-27 실장님: 하위 메뉴가 있는 대메뉴는 글자를 눌러도 펴고 접힘 (꺾쇠만이 아니라 줄 전체)
     $$('.ss.tgh', sd).forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); e.preventDefault(); var k = (SPACES.filter(function (sp) { return sp.home === b.dataset.ng; })[0] || {}).k; if (!k) return; if (SOPEN[k]) SOPEN[k] = 0; else SOPEN[k] = 1; soSave(); var y = sd.scrollTop; navSync(); var s2 = $("#nsd"); if (s2) s2.scrollTop = y; }; });
     $$('[data-sst]', sd).forEach(function (c) { c.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); var b = c.parentNode, k = (SPACES.filter(function (sp) { return sp.home === b.dataset.ng; })[0] || {}).k; if (!k) return; if (SOPEN[k]) SOPEN[k] = 0; else SOPEN[k] = 1; soSave(); var y = sd.scrollTop; navSync(); var s2 = $("#nsd"); if (s2) s2.scrollTop = y; }, true); }); $('.sfs', sd).onclick = function () { navPal(); }; SUB.sig = ''; setTimeout(subTick, 0);
-    var T = [['wlm', 'clock', '근태 작성'], ['calm', 'cal', '캘린더'], ['home', 'home', '홈'], ['tdm', 'todo', '투두리스트'], ['all', 'menu', '전체']];   // 2026-11-29 실장님: 홈은 가운데 동그라미   // 2026-11-27 새 대메뉴에 맞춤
+    var T = [['wlm', 'clock', '근태 작성'], ['calm', 'todo', '투두리스트'], ['home', 'home', '홈'], ['pjm', 'proj', '프로젝트'], ['all', 'menu', '전체']];   // 2026-11-29: 투두리스트(캘린더 화면) · 프로젝트   // 2026-11-29 실장님: 홈은 가운데 동그라미   // 2026-11-27 새 대메뉴에 맞춤
     // 2026-11-29 실장님: 공부방 아래 탭은 공부방 대메뉴로 (근태 · 캘린더 · 투두 없음)
     if (STUDY) { var spT = function (k) { var sp = SPACES.filter(function (x) { return x.k === k; })[0]; return [k, sp.ic, sp.t]; }; T = [spT('ppm'), ['find', 'search', '찾기'], ['start', 'home', '홈'], spT('cdm'), ['all', 'menu', '전체']]; } // 2026-11-29 실장님: 공부방 아래 메뉴 = 떠 있는 둥근 막대, 가운데 찾기
     var tb = navEl('ntb', 'nav', function (e) { document.body.appendChild(e); });
@@ -4863,35 +4904,55 @@ function renderMonthTeam() {
   $$('.mcal .grid > button').forEach(function (b) { b.onclick = function () { openDay(b.dataset.d); }; });
   bindFold();
 }
-function renderMonth() {
-  if (S.mm === 'team') return renderMonthTeam();
-  var y = S.y, m = S.m, first = y + '-' + pad(m) + '-01', start = sunOf(first), L = pvis();
-  var last = F(new Date(y, m, 0)), end = addD(sunOf(last), 6);
-  // 이번 달: 지난 주차는 접고, 접은 만큼 다음 달 주차를 더 보여줌 (2026-10-20)
-  var tw = sunOf(TODAY), cur = TODAY.slice(0, 7) === first.slice(0, 7), pastN = cur ? Math.round((P(tw) - P(start)) / 864e5 / 7) : 0, folded = pastN > 0 && !S.calPast && innerWidth >= 1100;   // 모바일은 한 주씩 스크롤이라 접지 않음
-  if (innerWidth < 1100) pastN = 0;
-  if (folded) { start = tw; end = addD(end, pastN * 7); }
-  var h = calHead(y, m) + '<div class="pjtb">' + cvKSeg() + filterBar() + '</div>';
-  h += '<div class="mcal' + (S.fold ? ' fold' : '') + '"><div class="wd">' + WEN.map(function (w) { return '<div>' + w + '</div>'; }).join('') + '</div>' +
-    (pastN > 0 ? '<button class="wkf" id="wkF">' + (folded ? '지난 ' + pastN + '주 펼치기' : '지난 주 접기') + '<i class="chev' + (folded ? '' : ' up') + '"></i>' + '</button>' : '') + '<div class="grid">';
-  // 2026-11-27 실장님: 프로젝트마다 줄 위치 고정 — 주마다 그 주에 나오는 프로젝트를 같은 순서(홈 달력과 같은 순서)로 줄 세우고, 그날 일정이 없으면 빈 줄
-  var RK = {}; pfs().forEach(function (f) { RK[f.id] = pjRel(f) + '|' + f.name; });
+function calWeeksHtml(a, b) {   // a, b = 일요일 (b 주까지)
+  var L = pvis(), h = '', RK = {}; pfs().forEach(function (f) { RK[f.id] = pjRel(f) + '|' + f.name; });
   var lanes = [], lmax = {};
-  for (var d = start; d <= end; d = addD(d, 1)) {
+  for (var d = a; d <= addD(b, 6); d = addD(d, 1)) {
     if (P(d).getDay() === 0) {
       var we = addD(d, 6), WE = L.filter(function (e) { return e.d >= d && e.d <= we; }); lanes = []; lmax = {};
       WE.forEach(function (e) { if (lanes.indexOf(e.f) < 0) lanes.push(e.f); var k = e.f + '|' + e.d; lmax[k] = (lmax[k] || 0) + 1; });
       lanes.sort(function (p, q) { return (RK[p] || '') < (RK[q] || '') ? -1 : (RK[p] || '') > (RK[q] || '') ? 1 : 0; });
       var mx = {}; Object.keys(lmax).forEach(function (k) { var f = k.split('|')[0]; mx[f] = Math.max(mx[f] || 0, lmax[k]); }); lmax = mx;
     }
-    var l0 = onDay(d, L), l = [], w = P(d).getDay(), hl = hol(d), max = 999;   // 2026-11-27 실장님: +n으로 숨기지 말고 다 보이게
+    var l0 = onDay(d, L), l = [], w = P(d).getDay(), hl = hol(d), dd = P(d).getDate();
     lanes.forEach(function (f) { var x = l0.filter(function (e) { return e.f === f; }); l = l.concat(x); for (var i = x.length; i < lmax[f]; i++) l.push(null); });
-    h += '<button data-d="' + d + '" class="' + (d.slice(0, 7) !== first.slice(0, 7) ? 'out ' : '') + (d === TODAY ? 'td ' : '') + (hl ? 'hol ' : '') + (w === 0 ? 'sun ' : w === 6 ? 'sat ' : '') + (l0.length ? 'has ' : '') + (S.sel === d ? 'sel' : '') + '">' +
-      '<span class="dn"><b>' + P(d).getDate() + '</b>' + (hl ? '<small>' + esc(hl) + '</small>' : '') + '</span>' +
-      l.slice(0, l.length > max ? max - 1 : max).map(function (e) { if (!e) return '<span class="ev evx" aria-hidden="true">&nbsp;</span>'; return '<span class="ev' + (e.k === '데드라인' || e.k === '공식' ? ' dl' : '') + (e.k === '소속사' ? ' ag' : '') + '" data-mv="' + esc(e.id) + '"><i style="background:' + e.file.color + '"></i>' + (e.file.type === 'proj' ? '<b class="ea">' + esc(e.file.short) + '</b>' : '') + esc(e.t) + '</span>'; }).join('') +
-      (l.length > max ? '<span class="evm">+' + (l.length - max + 1) + '</span>' : '') + '</button>';
+    h += '<button data-d="' + d + '" class="' + (d === TODAY ? 'td ' : '') + (hl ? 'hol ' : '') + (w === 0 ? 'sun ' : w === 6 ? 'sat ' : '') + (l0.length ? 'has ' : '') + (S.sel === d ? 'sel' : '') + '">' +
+      '<span class="dn"><b>' + (dd === 1 ? (+d.slice(5, 7)) + '.' + dd : dd) + '</b>' + (hl ? '<small>' + esc(hl) + '</small>' : '') + '</span>' +
+      l.map(function (e) { if (!e) return '<span class="ev evx" aria-hidden="true">&nbsp;</span>'; return '<span class="ev' + (e.k === '데드라인' || e.k === '공식' ? ' dl' : '') + (e.k === '소속사' ? ' ag' : '') + '" data-mv="' + esc(e.id) + '"><i style="background:' + e.file.color + '"></i>' + (e.file.type === 'proj' ? '<b class="ea">' + esc(e.file.short) + '</b>' : '') + esc(e.t) + '</span>'; }).join('') + '</button>';
   }
+  return h;
+}
+// 2026-11-29 실장님: 세로형 달력은 달로 끊지 않고 달력 안에서 위아래로 스크롤하면 주가 끝없이 이어짐 (지난 주 펼치기 없앰)
+function calRange() { var tw = sunOf(TODAY); if (!S.calR) S.calR = [addD(tw, -7 * 8), addD(tw, 7 * 16)]; if (!S.calTop) S.calTop = tw; if (S.calTop < S.calR[0]) S.calR[0] = addD(S.calTop, -7 * 8); if (S.calTop > addD(S.calR[1], -7 * 4)) S.calR[1] = addD(S.calTop, 7 * 16); return S.calR; }
+function calRowBind(nodes) {
+  nodes.forEach(function (b) { b.onclick = function () { if ($('#ctd')) { S.ctd = b.dataset.d; ctdSel(); ctdPaint(); } else openDay(b.dataset.d, 1); }; });
+}
+function calLab(g) {
+  var t = $('#cT'); if (!t || !g) return; var B = g.querySelectorAll(':scope > button[data-d]'), top = g.scrollTop + 2, c = null;
+  for (var i = 0; i < B.length; i += 7) { if (B[i].offsetTop - B[0].offsetTop + B[i].offsetHeight > top) { c = B[i]; break; } }
+  if (!c) return; S.calTop = c.dataset.d; var k = c.dataset.d.slice(0, 7), y = k.slice(0, 4), m = k.slice(5, 7);
+  if (t.firstChild && t.firstChild.nodeType === 3) t.firstChild.nodeValue = y + '.' + m; S.y = +y; S.m = +m;
+  var dk = $('#cTD'); if (dk) dk.value = y + '-' + m;
+}
+function calGoWeek(g, sun, smooth) { var b = g && g.querySelector(':scope > button[data-d="' + sun + '"]'), b0 = g && g.querySelector(':scope > button[data-d]'); if (!b || !b0) return false; g.scrollTo({ top: b.offsetTop - b0.offsetTop, behavior: smooth ? 'smooth' : 'auto' }); return true; }
+function calInf() {
+  var g = $('.mcal .grid'); if (!g || g._inf) return; g._inf = 1;
+  var busy = false;
+  g.addEventListener('scroll', function () {
+    calLab(g); if (busy) return;
+    if (g.scrollTop < 240) { busy = true; var a = addD(S.calR[0], -7 * 8), tmp = document.createElement('div'); tmp.innerHTML = calWeeksHtml(a, addD(S.calR[0], -7)); var n = [].slice.call(tmp.children), h0 = g.scrollHeight, t0 = g.scrollTop; var f = document.createDocumentFragment(); n.forEach(function (x) { f.appendChild(x); }); g.insertBefore(f, g.firstChild); S.calR[0] = a; calRowBind(n); g.scrollTop = t0 + (g.scrollHeight - h0); if (window.ctdSel) ctdSel(); busy = false; }
+    else if (g.scrollTop + g.clientHeight > g.scrollHeight - 240) { busy = true; var b = addD(S.calR[1], 7 * 8), tmp2 = document.createElement('div'); tmp2.innerHTML = calWeeksHtml(addD(S.calR[1], 7), b); var n2 = [].slice.call(tmp2.children); n2.forEach(function (x) { g.appendChild(x); }); S.calR[1] = b; calRowBind(n2); if (window.ctdSel) ctdSel(); busy = false; }
+  }, { passive: true });
+}
+function calGoInit() { var g = $('.mcal .grid'); if (!g) return; if (innerWidth >= 1280 || !$('#ctd')) calGoWeek(g, S.calTop || sunOf(TODAY)); calLab(g); calInf(); }
+function renderMonth() {
+  if (S.mm === 'team') return renderMonthTeam();
+  var R = calRange(), y = S.y, m = S.m;
+  var h = calHead(y, m) + '<div class="pjtb">' + cvKSeg() + filterBar() + '</div>';
+  h += '<div class="mcal calinf' + (S.fold ? ' fold' : '') + '"><div class="wd">' + WEN.map(function (w) { return '<div>' + w + '</div>'; }).join('') + '</div><div class="grid">';
+  h += calWeeksHtml(R[0], R[1]);
   h += '</div></div>';
+  var first = y + '-' + pad(m) + '-01', last = F(new Date(y, m, 0)), folded = false, end = last, tw = sunOf(TODAY), cur = TODAY.slice(0, 7) === first.slice(0, 7), L = pvis();
   var r1 = folded ? end : last, me = L.filter(function (e) { return e.d >= first && e.d <= r1; }).slice().sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; }), md2 = [];
   me.forEach(function (e) { if (md2.indexOf(e.d) < 0) md2.push(e.d); });
   // 2026-11-20 실장님: 달력 아래 제작일정 목록은 화면에 안 붙임
@@ -4910,13 +4971,14 @@ function renderMonth() {
   calList += restD.length ? restD.map(function (d) { var l = me.filter(function (e) { return e.d === d; }); return foldDay(d, l.length + '건', '<div class="list">' + l.map(function (e) { return itemHtml(e); }).join('') + '</div>'); }).join('')
     : (wks.length ? '' : '<div class="day"><div class="empty2">이 달 일정이 없어요</div></div>');
   $('#main').innerHTML = h; bindFilter(); bindItems(); bindSeg(); bindFoldDay();
-  if ($('#wkF')) $('#wkF').onclick = function () { S.calPast = !S.calPast; var y0 = window.scrollY; render(); window.scrollTo(0, y0); };
-  $('#nP').onclick = function () { S.m--; if (S.m < 1) { S.m = 12; S.y--; } render(); };
-  $('#nN').onclick = function () { S.m++; if (S.m > 12) { S.m = 1; S.y++; } render(); };
-  if ($('#nT')) $('#nT').onclick = function () { S.y = +TODAY.slice(0, 4); S.m = +TODAY.slice(5, 7); render(); goTodayEl('.mcal .grid > button.td'); };
-  $$('.mcal .grid > button').forEach(function (b) { b.onclick = function () { openDay(b.dataset.d); }; });
+  var calTo = function (y2, m2) { var k = y2 + '-' + pad(m2) + '-01', sun = sunOf(k); if (sun < k) sun = addD(sun, 7);   /* 연.월 = 맨 위 줄 일요일의 달 → 그 달 첫 일요일 줄로 */ S.calTop = sun; var g = $('.mcal .grid'); if (!calGoWeek(g, sun, 1)) { calRange(); render(); } };
+  $('#nP').onclick = function () { var m2 = S.m - 1, y2 = S.y; if (m2 < 1) { m2 = 12; y2--; } calTo(y2, m2); };
+  $('#nN').onclick = function () { var m2 = S.m + 1, y2 = S.y; if (m2 > 12) { m2 = 1; y2++; } calTo(y2, m2); };
+  if ($('#nT')) $('#nT').onclick = function () { var sun = sunOf(TODAY); S.calTop = sun; var g = $('.mcal .grid'); if (!calGoWeek(g, sun, 1)) { calRange(); render(); } goTodayEl('.mcal .grid > button.td'); };
+  if ($('#cTD')) $('#cTD').onchange = function () { var v = String(this.value || ''); if (/^\d{4}-\d\d/.test(v)) calTo(+v.slice(0, 4), +v.slice(5, 7)); };
   bindFold();
-  $$('.mcal .grid > button').forEach(function (b) { b.onclick = function () { openDay(b.dataset.d, 1); }; });
+  calRowBind($$('.mcal .grid > button'));
+  setTimeout(calGoInit, 0);
 }
 // WEEK: 하루씩 카드
 function renderWeek() {
@@ -5042,7 +5104,7 @@ function renderProject() {
   // 2026-11-20 실장님: 프로젝트 칩 줄 → 보기(날짜별·프로젝트별·디자이너별) + 프로젝트 여러 개 고르는 드롭다운(검색), 달력과 같은 선택
   var MODES = [['d', '날짜별'], ['p', '프로젝트별']].concat(tm ? [['w', '디자이너별']] : []), md = S.pjm || ls.get('d4:pjm') || 'd'; if (!MODES.some(function (x) { return x[0] === md; })) md = 'd'; S.pjm = md;
   // 2026-11-27 실장님: 가로형은 달 단위로 자르지 말고 지난 일정부터 앞으로 잡힌 일정(1·2월…)까지 한 줄로, 열면 오늘 칸, 좌우 스크롤로 오가기
-  if (!tm && md === 'd') { S.lrg = [addD(TODAY, -183), '9999-12-31']; top = '<div class="hm2 hm2h"><label class="hmt"></label><div class="arw"><button class="tod tdk" id="nT">오늘 보기</button></div></div>'; }   // 2026-11-27 실장님: '전체 일정 · 지난 6개월부터' 줄 없앰 — 오늘 보기는 보기 전환 · 필터와 한 줄
+  if (!tm && md === 'd') { S.lrg = [addD(TODAY, -183), '9999-12-31']; top = '<div class="hm2"><label class="hmt" id="pgM">' + TODAY.slice(0, 4) + '.' + TODAY.slice(5, 7) + '</label><div class="arw"><button id="nP" aria-label="이전 달">' + IC_L + '</button><button id="nN" aria-label="다음 달">' + IC_R + '</button><button class="tod tdk" id="nT">오늘 보기</button></div></div>'; }   // 2026-11-29 실장님: 가로형도 세로형 · 리스트와 같은 머리 (연.월 · 화살표 · 오늘 보기)   // 2026-11-27 실장님: '전체 일정 · 지난 6개월부터' 줄 없앰 — 오늘 보기는 보기 전환 · 필터와 한 줄
   var body = tm ? (md === 'p' ? pjTeamProj() : md === 'w' ? pjTeam(null) : pjTeamDate()) : (md === 'p' ? pjListProj() : pjGrid());
   var h = top + '<div class="seg" id="pSeg"><button data-m="sched" class="' + (tm ? '' : 'on') + '">제작일정</button><button data-m="team" class="' + (tm ? 'on' : '') + '">팀 업무</button></div>' +
     '<div class="pjtb">' + (tm ? '<div class="aseg" id="pjM">' + MODES.map(function (x) { return '<button data-m="' + x[0] + '" class="' + (x[0] === md ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' : cvKSeg()) + filterBar() + '</div>' +
@@ -5052,6 +5114,14 @@ function renderProject() {
   var gw = $('#main .pjs1 .pgw'); if (gw) { var th = [].filter.call(gw.querySelectorAll('[data-gd]'), function (x) { return x.dataset.gd >= TODAY; })[0], nm = gw.querySelector('.pgn'); if (th && nm) gw.scrollLeft = Math.max(0, gw.scrollLeft + th.getBoundingClientRect().left - gw.getBoundingClientRect().left - nm.offsetWidth); }
   // 2026-11-29 실장님: 모바일 가로형은 프로젝트 두 줄만 보이고 그 안에서 스크롤 (날짜 줄은 위에 고정)
   if (gw && window.innerWidth < 1024) { var gr = gw.querySelectorAll('tbody tr'), gh = gw.querySelector('thead'); if (gr.length > 2 && gh) { var pj = gw.parentNode; pj.style.maxHeight = 'none'; pj.style.overflow = 'visible'; gw.style.height = 'auto'; gw.style.maxHeight = (gh.offsetHeight + gr[0].offsetHeight + gr[1].offsetHeight + 16) + 'px'; gw.style.overflowY = 'auto'; gw.style.overscrollBehavior = 'contain'; } }
+  if (gw && $('#pgM')) { // 가로형: 화면 왼쪽 첫 날짜의 연.월 표시, 화살표 = 한 달씩 좌우로
+    var pgCells = function () { return [].slice.call(gw.querySelectorAll('thead [data-gd]')); }, pgNm = gw.querySelector('.pgn'), pgL = function () { return gw.getBoundingClientRect().left + (pgNm ? pgNm.offsetWidth : 0); };
+    var pgFirst = function () { var L0 = pgL(); return pgCells().filter(function (c) { return c.getBoundingClientRect().right > L0 + 4; })[0]; };
+    var pgLab = function () { var c = pgFirst(); if (c) $('#pgM').textContent = c.dataset.gd.slice(0, 4) + '.' + c.dataset.gd.slice(5, 7); };
+    var pgGo = function (dir) { var c = pgFirst(); if (!c) return; var C = pgCells(), ck = c.dataset.gd.slice(0, 7), k; if (dir < 0) { var pr = C.filter(function (x) { return x.dataset.gd.slice(0, 7) < ck; }).pop(); if (!pr) return; k = pr.dataset.gd.slice(0, 7); } else { var nx = C.filter(function (x) { return x.dataset.gd.slice(0, 7) > ck; })[0]; if (!nx) return; k = nx.dataset.gd.slice(0, 7); } var t = C.filter(function (x) { return x.dataset.gd.slice(0, 7) >= k; })[0];   /* 일정 있는 날만 칸이 있어 달을 건너뛸 수 있음 */ if (!t) return; gw.scrollLeft = Math.max(0, gw.scrollLeft + t.getBoundingClientRect().left - pgL()); pgLab(); };
+    $('#nP').onclick = function () { pgGo(-1); }; $('#nN').onclick = function () { pgGo(1); };
+    gw.addEventListener('scroll', function () { pgLab(); }, { passive: true }); pgLab();
+  }
   $$('#lSeg button').forEach(function (b) { b.onclick = function () { S.lp = b.dataset.p; ls.set('d4:lp', S.lp); render(); }; });
   if ($('#lSegD')) $('#lSegD').onchange = function () { if (this.value) { S.ld = this.value; render(); } };
   if ($('#lF')) { $('#lF').onchange = function () { if (this.value) { S.lf = this.value; ls.set('d4:lf', S.lf); render(); } }; $('#lT').onchange = function () { if (this.value) { S.lt = this.value; ls.set('d4:lt', S.lt); render(); } }; }
@@ -5715,15 +5785,18 @@ function ctdHtml() {
   var who = ''; try { who = ls.get('d4:ctdwho') || ''; } catch (x) {} if (who && TT.indexOf(who) < 0) who = '';
   if (who) { TT = [who]; R = R.filter(function (x) { return x.p === who; }); }
   var wsel = '<select class="ctdw" id="ctdW" aria-label="할 일 보기"><option value="">전체 보기</option>' + T.map(function (n) { return '<option value="' + esc(n) + '"' + (n === who ? ' selected' : '') + '>' + esc(n) + (n === me ? ' (나)' : '') + '</option>'; }).join('') + '</select>';
-  h += '<div class="ctds"><div class="ctdst">할 일<small>' + R.filter(function (x) { return x.c; }).length + ' / ' + R.length + '</small>' + wsel + (me ? '<button type="button" class="ctda" data-tdq="' + esc(me) + '|' + d + '">' + IC_PS + '할 일</button>' : '') + '</div>';
-  var any = false;
+  // 2026-11-29 실장님: 캘린더 옆 할 일 = 투두리스트 메뉴와 같은 사람별 카드 (이름 · 아직 없어요 · + 할 일 추가)
+  h += '<div class="ctdst">할 일<small>' + R.filter(function (x) { return x.c; }).length + ' / ' + R.length + '</small>' + wsel + '</div>';
+  h = '<div class="ctdtop">' + h + '</div>';
   TT.forEach(function (n) {
-    var L = R.filter(function (x) { return x.p === n; }); if (!L.length && n !== me && n !== who) return; any = true;
-    h += '<div class="ctdp"><div class="ctdpn"><i style="background:' + dcol(n) + '"></i>' + esc(n) + (n === me ? '<small>나</small>' : '') + (L.length ? (function () { var all = L.every(function (x) { return x.c; }); return '<button type="button" class="tdallck' + (all ? ' on' : '') + '" data-tdall="' + esc(L.map(function (x) { return x.id; }).join('\n')) + '">' + CKSVG + (all ? '전체 풀기' : '전체 완료') + '</button>'; })() : '') + '<button type="button" class="ctdq" data-tdq="' + esc(n) + '|' + d + '" aria-label="' + esc(n) + ' 할 일 추가">' + IC_PS + '</button></div>' +
-      (L.length ? '<div class="tdl">' + tdGroup(L) + '</div>' : '<button type="button" class="ctd0 ctd0b" data-tdq="' + esc(n) + '|' + d + '">+ 이 날 할 일 쓰기</button>') + '</div>';
+    var L = R.filter(function (x) { return x.p === n; });
+    h += '<div class="bd tdd tdcard"><div class="bdh"><div><div class="tdnm"><b>' + esc(n) + '</b>' + (n === me ? '<small class="ctdme">나</small>' : '') +
+      (tdCount(L) ? '<span class="tdcn">' + tdCount(L) + ' 완료</span>' : '') +
+      (L.length ? (function () { var all = L.every(function (x) { return x.c; }); return '<button type="button" class="tdallck' + (all ? ' on' : '') + '" data-tdall="' + esc(L.map(function (x) { return x.id; }).join('\n')) + '">' + CKSVG + (all ? '전체 풀기' : '전체 완료') + '</button>'; })() : '') + '</div></div></div>' +
+      '<div class="tdl">' + (L.length ? tdGroup(L) : '<div class="empty2">아직 없어요</div>') + '</div>' +
+      '<button type="button" class="tdqb" data-tdq="' + esc(n) + '|' + d + '">' + IC_PS + '할 일 추가</button></div>';
   });
-  if (!any) h += '<div class="ctd0">이 날 할 일이 없어요</div>';
-  return h + '</div>';
+  return h;
 }
 function ctdPaint() {
   var a = $('#ctd'); if (!a) return;
@@ -5749,7 +5822,7 @@ function ctdMount() {
   // 날짜를 누르면 오른쪽(아래) 할 일이 그날로 — 세로형 칸 · 가로형 날짜 머리
   $$('.mcal .grid > button[data-d]', L).forEach(function (b) { b.onclick = function () { S.ctd = b.dataset.d; ctdSel(); ctdPaint(); }; });
   $$('[data-gd]', L).forEach(function (c) { c.addEventListener('click', function (ev) { if (ev.target.closest('[data-mv], button, a, input')) return; S.ctd = c.dataset.gd; ctdSel(); ctdPaint(); }); });
-  ctdWeek(); ctdFit(); setTimeout(ctdFit, 0); setTimeout(ctdFit, 300);
+  ctdWeek(); ctdFit(); setTimeout(ctdFit, 0); setTimeout(ctdFit, 300); setTimeout(function () { var g = $('.mcal .grid'); if (g) g._inf = 0; calGoInit(); }, 30);
 }
 // 2026-11-27 실장님: 모바일 세로형은 달력 상자를 최대 3주 높이로 (지난주 · 고른 주 · 다음 주), 그 안에서 위아래로 스크롤해 다른 주
 function ctdWeek() {
@@ -5758,12 +5831,22 @@ function ctdWeek() {
   var B = [].slice.call(g.querySelectorAll(':scope > button[data-d]')); if (!B.length) return;
   var c = g.querySelector('button[data-d="' + (S.ctd || TODAY) + '"]') || g.querySelector('button.td') || B[0];
   var rows = []; B.forEach(function (b) { var t = b.offsetTop; if (rows.indexOf(t) < 0) rows.push(t); }); rows.sort(function (a, b) { return a - b; });
-  var ci = rows.indexOf(c.offsetTop), a = Math.max(0, Math.min(ci - 1, rows.length - 3)), z = Math.min(rows.length, a + 3);
+  var ci = rows.indexOf(c.offsetTop), a = Math.max(0, Math.min(ci, rows.length - 2)), z = Math.min(rows.length, a + 2);   // 2026-11-29 실장님: 좁을 땐 이번 주 · 다음 주 두 줄만 (아래 할 일 쓰기 쉽게)
   var bot = 0; B.forEach(function (b) { if (b.offsetTop === rows[z - 1]) bot = Math.max(bot, b.offsetTop + b.offsetHeight); });
   g.classList.add('ctdwk'); g.style.maxHeight = (bot - rows[a]) + 'px'; g.scrollTop = rows[a] - rows[0];
 }
 // 2026-11-27 실장님: PC 오른쪽 할 일 패널은 달력과 위·아래 높이를 맞추고, 넘치면 패널 안에서 스크롤
+// 2026-11-29 실장님: PC에선 '일정 추가'(+ 주말 접기)를 오른쪽 할 일 패널 위로
+function ctdBar() {
+  return;   // 2026-11-29 실장님 정정: 일정 추가 · 주말 접기는 다시 달력 머리 쪽 (할 일 위로 옮기지 않음)
+  var m = $('#main.ctdOn'), L = $('#main .ctdL'); if (!m || !L) return;
+  var hrt = $('.hm2 > .hrt', L), bar = $('#ctdBar'), pc = innerWidth >= 1280;
+  if (pc && !bar && hrt) { bar = document.createElement('div'); bar.id = 'ctdBar'; bar.className = 'hm2 hdt ctdbar'; var sp = document.createElement('span'); sp.className = 'hrt'; bar.appendChild(sp); ['#mFold', '.hwr'].forEach(function (q) { var e = $(q, hrt); if (e) sp.appendChild(e); }); if (sp.children.length) m.appendChild(bar); else bar = null; }
+  else if (!pc && bar) { var sp2 = bar.firstChild; if (hrt && sp2) while (sp2.firstChild) hrt.appendChild(sp2.firstChild); bar.remove(); bar = null; }
+  if (bar && hrt) { bar.style.marginTop = '0px'; var pj = $('.pjtb', hrt) || hrt; var r = pj.getBoundingClientRect(), br = bar.getBoundingClientRect(); bar.style.marginTop = (r.top + r.height / 2 - (br.top + br.height / 2)) + 'px'; }
+}
 function ctdFit() {
+  ctdBar();
   var A = $('#ctd'), L = $('#main .ctdL'); if (!A || !L) return;
   if (innerWidth < 1280) { A.style.marginTop = A.style.height = ''; return; }
   var t = $('.mcal', L) || $('.pjs1', L) || L.lastElementChild; if (!t) return;
