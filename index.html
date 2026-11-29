@@ -2958,7 +2958,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261130hm395';
+var APP_VER = '20261130hm396';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4622,7 +4622,7 @@ function crToday() {
   return h + '</div>';
 }
 // 2026-11-29 실장님: 정보 아카이브 — 아이폰 공유 시트 단축어 '플리쉬로 보내기'가 기록 서버로 보냄 → 'Daily Archive_정보 아카이브' 시트. 여기선 모아보기 · 찾기 · 출처별
-(function () { if (!CR) return; var st = document.createElement('style'); st.textContent = '.sdx{background:#191f28 !important;color:#fff !important;border:1px solid rgba(255,255,255,.18) !important}' + '@media (max-width:1023px){html[data-nav="w"] #ntb{background:rgba(42,50,63,.9) !important;border:1px solid rgba(255,255,255,.1) !important;box-shadow:0 10px 32px rgba(0,0,0,.55),0 0 0 .5px rgba(0,0,0,.6) !important}html[data-nav="w"] #ntb button{color:#8b95a1 !important}html[data-nav="w"] #ntb button.on{background:rgba(255,255,255,.08) !important;color:#f2f4f6 !important}html[data-nav="w"] #ntb button.ctr,html[data-nav="w"] #ntb button.ctr.on{background:#f2f4f6 !important;color:#101318 !important}}' + '#main .mcal .grid > button .ev[style*="--c"]:not(.evx),.mcal .ev[style*="--c"],.hmc .ev[style*="--c"]{background:color-mix(in srgb,var(--c) 30%,#1a1f27) !important;color:#e5e8eb !important}.mcal .ev[style*="--c"] .ea,#main .mcal .grid > button .ev[style*="--c"]:not(.evx) .ea{color:#fff !important}' + '#main .hm2.hdt .hnv #nP,#main .hm2.hdt .hnv #nN{width:32px !important;height:32px !important}#main .hm2.hdt .hnv .tod{height:36px !important;padding:0 16px !important}#cvK button{height:36px !important;padding:0 16px !important}' + '.mcal.noteam .grid > button .ev:not(.evx):not(.crev){display:none !important}#crTdF{margin:0 0 12px}' + '.lcsel{height:32px;border-radius:16px;padding:0 26px 0 12px;font:inherit;font-size:13px;font-weight:600;background:rgba(255,255,255,.06);color:#e5e8eb;border:1px solid rgba(255,255,255,.12);margin-right:6px}.lcrg{white-space:nowrap}.lcs{display:flex;gap:16px;padding:4px 0 12px;font-size:13px;color:#8b95a1}.lcs b{font-size:18px;color:#f2f4f6;margin-right:2px}.lcq .lcx{min-width:0;flex:1}.lcq .lcx b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.lcbar{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.08);margin-top:6px;overflow:hidden}.lcbar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#1b64da,#4dabf7)}.lcq .lct{white-space:nowrap}' + '#lcMap > div{filter:brightness(.84) saturate(.8) contrast(.95)}.lcdk{filter:invert(1) hue-rotate(200deg) brightness(.78) contrast(.92) saturate(.6)}.lct{line-height:1.35}'; (document.head || document.documentElement).appendChild(st); try { st.__crt = st.textContent; st.sheet.__crd = 1; } catch (e) {} })();   // 2026-11-29 실장님 UI 규칙: 닫기는 40px 검정 원 + 흰 X (다크 변환 제외)
+(function () { if (!CR) return; var st = document.createElement('style'); st.textContent = '.sdx{background:#191f28 !important;color:#fff !important;border:1px solid rgba(255,255,255,.18) !important}' + '@media (max-width:1023px){html[data-nav="w"] #ntb{background:rgba(42,50,63,.9) !important;border:1px solid rgba(255,255,255,.1) !important;box-shadow:0 10px 32px rgba(0,0,0,.55),0 0 0 .5px rgba(0,0,0,.6) !important}html[data-nav="w"] #ntb button{color:#8b95a1 !important}html[data-nav="w"] #ntb button.on{background:rgba(255,255,255,.08) !important;color:#f2f4f6 !important}html[data-nav="w"] #ntb button.ctr,html[data-nav="w"] #ntb button.ctr.on{background:#f2f4f6 !important;color:#101318 !important}}' + '#main .mcal .grid > button .ev[style*="--c"]:not(.evx),.mcal .ev[style*="--c"],.hmc .ev[style*="--c"]{background:color-mix(in srgb,var(--c) 30%,#1a1f27) !important;color:#e5e8eb !important}.mcal .ev[style*="--c"] .ea,#main .mcal .grid > button .ev[style*="--c"]:not(.evx) .ea{color:#fff !important}' + '#main .hm2.hdt .hnv #nP,#main .hm2.hdt .hnv #nN{width:32px !important;height:32px !important}#main .hm2.hdt .hnv .tod{height:36px !important;padding:0 16px !important}#cvK button{height:36px !important;padding:0 16px !important}' + '.mcal.noteam .grid > button .ev:not(.evx):not(.crev){display:none !important}#crTdF{margin:0 0 12px}' + '.lcsel{height:32px;border-radius:16px;padding:0 26px 0 12px;font:inherit;font-size:13px;font-weight:600;background:rgba(255,255,255,.06);color:#e5e8eb;border:1px solid rgba(255,255,255,.12);margin-right:6px}.lcrg{white-space:nowrap}.lcs{display:flex;gap:16px;padding:4px 0 12px;font-size:13px;color:#8b95a1}.lcs b{font-size:18px;color:#f2f4f6;margin-right:2px}.lcq .lcx{min-width:0;flex:1}.lcq .lcx b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.lcbar{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.08);margin-top:6px;overflow:hidden}.lcbar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#1b64da,#4dabf7)}.lcq .lct{white-space:nowrap}' + '.wkg{padding-left:12px;border-left:1px solid rgba(255,255,255,.08);margin-left:16px}.wkg.hide{display:none}#nfm .wkc > .cbd{padding-left:10px}' + '#lcMap > div{filter:invert(1) hue-rotate(180deg) saturate(.55) brightness(.92) contrast(.9)}#lcMap > div i{filter:invert(1) hue-rotate(180deg)}.lcdk{filter:invert(1) hue-rotate(200deg) brightness(.78) contrast(.92) saturate(.6)}.lct{line-height:1.35}'; (document.head || document.documentElement).appendChild(st); try { st.__crt = st.textContent; st.sheet.__crd = 1; } catch (e) {} })();   // 2026-11-29 실장님 UI 규칙: 닫기는 40px 검정 원 + 흰 X (다크 변환 제외)
 // 2026-11-29 실장님: GPS 동선 — 아이폰 단축어(30분마다 · 집/회사 도착·출발)가 기록 서버로 보낸 위치. 날짜를 골라 지도 + 시간순 목록
 // 2026-11-29 실장님: 30분마다 '이동 · 집'이 줄줄이 → 같은 곳에 머문 기록은 한 줄로 묶음 (도착·출발은 따로)
 function crLocGroup(L) {
@@ -5285,6 +5285,24 @@ function crSrTick() {   // 2026-11-29 실장님: 휴대폰 맨 위 오른쪽 = [
 if (CR) setInterval(crSrTick, 700);
 function crShF() { if (S.view !== 'tk') return null; return $$('#tkWrap iframe').filter(function (x) { return !x.classList.contains('hide'); })[0] || null; }
 if (CR) setInterval(crShTick, 500);
+// 2026-11-30 실장님: 지류 · MD · 디자인 · 코딩도우미 · 폴더·파일명 생성기를 '작업도우미' 대메뉴 하나로 묶음 (코발트룸)
+var WK_KEYS = ['ppm', 'mdm', 'dsm', 'cdm', 'fnm'];
+function crWkGroup(root, mob) {
+  if (!CR || !root) return; var homes = {}; SPACES.forEach(function (sp) { if (WK_KEYS.indexOf(sp.k) >= 0) homes[sp.home] = 1; });
+  var inWk = WK_KEYS.indexOf(spOf()) >= 0 && S.view !== 'start', op = !!SOPEN.wkh || inWk;
+  if (!mob) {
+    var bs = $$('.ss', root).filter(function (b) { return homes[b.dataset.ng]; }); if (!bs.length) return;
+    var hd = document.createElement('button'); hd.type = 'button'; hd.className = 'ss tgh wkh' + (op ? ' op' : '') + (inWk ? ' on' : ''); hd.innerHTML = navIc('tool') + '<span>작업도우미</span><i class="cv"></i>';
+    var bx = document.createElement('div'); bx.className = 'wkg' + (op ? '' : ' hide'); bs[0].parentNode.insertBefore(hd, bs[0]); hd.parentNode.insertBefore(bx, hd.nextSibling);
+    bs.forEach(function (b) { var nx = b.nextElementSibling; bx.appendChild(b); if (nx && nx.classList.contains('sx')) bx.appendChild(nx); });
+    hd.addEventListener('click', function (e) { e.preventDefault(); e.stopImmediatePropagation(); var o = bx.classList.contains('hide'); bx.classList.toggle('hide', !o); hd.classList.toggle('op', o); SOPEN.wkh = o ? 1 : 0; soSave(); }, true);
+  } else {
+    var cs = $$('.cols > .col', root).filter(function (c) { return c.firstElementChild && homes[c.firstElementChild.dataset.ng]; }); if (!cs.length) return;
+    var col = document.createElement('div'); col.className = 'col wkc' + (op ? ' op' : ''); col.innerHTML = '<b>' + navIc('tool') + '<span>작업도우미</span><i class="cv"></i></b><div class="cbd"></div>';
+    cs[0].parentNode.insertBefore(col, cs[0]); var bd = col.lastChild; cs.forEach(function (c) { bd.appendChild(c); });
+    col.firstChild.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); var o = !col.classList.contains('op'); col.classList.toggle('op', o); SOPEN.wkh = o ? 1 : 0; soSave(); }, true);
+  }
+}
 function fullMenu() {
   var f = navEl('nfm', 'div', function (e) { document.body.appendChild(e); }), cur = navCur();
   f.innerHTML = '<div class="top"><b>' + APPN + '</b><button type="button" class="fq">' + navIc('search') + (STUDY ? '도구 · 문서 · 용어 찾기' : '프로젝트 · 도구 · 연락처 찾기') + '</button><button type="button" class="nx" aria-label="닫기" style="width:40px;height:40px;border:0;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center">' + navIc('x') + '</button></div>' +
@@ -5299,6 +5317,7 @@ function fullMenu() {
     if (SOPEN[sp.k] || sp.k === csk) c.classList.add('op');
     b.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); var o = !c.classList.contains('op'); c.classList.toggle('op', o); SOPEN[sp.k] = o ? 1 : 0; soSave(); }, true);
   });
+  crWkGroup(f, 1);
   bindGo(f); tgBind(f); flBind(f); $('.nx', f).onclick = navClose; $('.fq', f).onclick = function () { navClose(); navPal(); };
   var bd = navEl('nfb', 'div', function (e) { document.body.appendChild(e); e.onclick = navClose; });
   if (!f._sw) { f._sw = 1; var x0 = null; f.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true }); f.addEventListener('touchend', function (e) { if (x0 != null && e.changedTouches[0].clientX - x0 > 70) navClose(); x0 = null; }, { passive: true }); }
@@ -5433,7 +5452,7 @@ function navSync() {
   hdr.onmouseleave = function (ev) { if (NAV.hv && !(ev.relatedTarget && $('#nmg').contains(ev.relatedTarget))) navClose(); };
   if (NAV.s === 'w' || NAV.s === 'c') {
     var sd = navEl('nsd', 'aside', function (e) { document.body.appendChild(e); });
-    sd.innerHTML = sideHtml(); bindGo(sd); tgBind(sd); flBind(sd);
+    sd.innerHTML = sideHtml(); bindGo(sd); tgBind(sd); flBind(sd); crWkGroup(sd, 0);
     // 2026-11-27 실장님: 하위 메뉴가 있는 대메뉴는 글자를 눌러도 펴고 접힘 (꺾쇠만이 아니라 줄 전체)
     $$('.ss.tgh', sd).forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); e.preventDefault(); var k = (SPACES.filter(function (sp) { return sp.home === b.dataset.ng; })[0] || {}).k; if (!k) return; if (CR && !e.target.closest('.cv, .ssv')) { SOPEN[k] = 1; soSave(); navGo(b.dataset.ng); return; }   /* 2026-11-29 실장님: 대메뉴 이름을 누르면 그 메뉴 전체 대시보드, 꺾쇠는 접기·펼치기 */ if (SOPEN[k]) SOPEN[k] = 0; else SOPEN[k] = 1; soSave(); var y = sd.scrollTop; navSync(); var s2 = $("#nsd"); if (s2) s2.scrollTop = y; }; });
     $$('[data-sst]', sd).forEach(function (c) { c.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); var b = c.parentNode, k = (SPACES.filter(function (sp) { return sp.home === b.dataset.ng; })[0] || {}).k; if (!k) return; if (SOPEN[k]) SOPEN[k] = 0; else SOPEN[k] = 1; soSave(); var y = sd.scrollTop; navSync(); var s2 = $("#nsd"); if (s2) s2.scrollTop = y; }, true); }); $('.sfs', sd).onclick = function () { navPal(); }; SUB.sig = ''; setTimeout(subTick, 0);
