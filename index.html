@@ -2366,6 +2366,13 @@ button:focus, button:focus-visible, a:focus-visible { outline:none !important; }
 #nsd .sx button small + .cv { margin-left:10px !important; }
 #nfm .s3 button:before, #nfm .stg button:before { display:none !important; }
 
+/* 2026-11-29 실장님: 모바일 찾기 = 아래에서 올라오는 시트, 쓸어내려 닫기 */
+#npl .pgr { display:none; }
+@media (max-width:1023px) {
+  #npl .bx { left:0 !important; right:0; top:auto !important; bottom:0; transform:none; width:100% !important; max-height:85vh !important; border-radius:22px 22px 0 0 !important; padding:6px 12px calc(12px + env(safe-area-inset-bottom)) !important; transition:transform .25s; }
+  #npl .pgr { display:block; width:40px; height:5px; border-radius:3px; background:#d1d6db; margin:4px auto 10px; flex:none; }
+}
+
 /* 2026-11-29 실장님: 아래 메뉴는 PLYSH · 공부방 모두 떠 있는 둥근 막대 (보내주신 앱처럼) — 고른 칸은 둥근 회색 바탕, 가운데 찾기는 검정 동그라미 */
 @media (max-width:1023px) {
   html[data-nav="w"] #ntb { left:16px; right:16px; bottom:calc(10px + env(safe-area-inset-bottom)); height:64px; padding:6px; border:0; border-radius:32px; background:rgba(255,255,255,.82); -webkit-backdrop-filter:blur(18px) saturate(1.4); backdrop-filter:blur(18px) saturate(1.4); box-shadow:0 8px 28px rgba(0,0,0,.12), inset 0 0 0 1px rgba(255,255,255,.6); align-items:center; }
@@ -2382,11 +2389,25 @@ button:focus, button:focus-visible, a:focus-visible { outline:none !important; }
 .shw { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.3fr); gap:16px; align-items:stretch; }
 @media (max-width:760px) { .shw { grid-template-columns:1fr; } }
 .shkc, .shc { background:#fff; border-radius:20px; padding:24px; }
-.shkc { display:flex; flex-direction:row; align-items:center; gap:20px; } /* 2026-11-29 실장님: 시계는 작게 왼쪽, 글은 오른쪽 */
-.shk { flex:none; width:clamp(120px, 34%, 200px); height:auto; filter:drop-shadow(0 4px 14px rgba(0,0,0,.06)); }
+.shkc { display:flex; flex-direction:column; gap:20px; } .shtop { display:flex; align-items:center; gap:20px; } /* 2026-11-29 실장님: 시계는 왼쪽, 글은 오른쪽, 날씨 자세히는 아래 칸 */
+.shk { flex:none; width:clamp(150px, 44%, 240px); height:auto; filter:drop-shadow(0 4px 14px rgba(0,0,0,.06)); }
 .shk circle:first-child { stroke:#e5e8eb; stroke-width:1.5; }
 .shd { display:flex; flex-direction:column; align-items:flex-start; gap:4px; text-align:left; min-width:0; }
 .shd > b { font-size:28px; font-weight:800; letter-spacing:-0.02em; } .shd > span { font-size:15px; font-weight:600; color:var(--sub); } .shd .wwx { margin:6px 0 0 !important; font-size:13px; flex-wrap:wrap; row-gap:2px; } .shd .wwx b { font-size:14px; } .shd .wwx .wxs { flex-basis:100%; margin:0 !important; font-size:12px; line-height:1.5; }
+.shk .shf { fill:#fff; stroke:#e5e8eb; stroke-width:1.5; } .shk .tm { stroke:#d1d6db; } .shk .th, .shk .hn { stroke:#191f28; } .shk .hc { fill:#191f28; }
+#shWx { display:flex; align-items:center; gap:6px; font-style:normal; margin-top:6px; font-size:15px; font-weight:600; color:var(--sub); } #shWx svg { width:22px; height:22px; } #shWx b { font-size:18px; font-weight:800; color:var(--txt); }
+.shx { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:8px; } @media (max-width:600px) { .shx { grid-template-columns:repeat(2, minmax(0,1fr)); } }
+.shx > div { background:var(--bg); border-radius:14px; padding:12px 14px; display:flex; flex-direction:column; gap:2px; min-width:0; }
+.shx small { font-size:12px; font-weight:600; color:var(--mute); } .shx b { font-size:17px; font-weight:800; color:var(--txt); } .shx i { font-style:normal; font-size:11.5px; color:var(--faint); }
+.shx > div.bad b { color:var(--red, #f04452); } .shx .shxl { grid-column:1/-1; margin:0; font-size:13px; color:var(--mute); }
+/* 해 지면 다크 모드 (공부방 홈) */
+html.shdk, html.shdk body { background:#0f1217 !important; } html.shdk header, html.shdk #brand { background:transparent !important; color:#f2f4f6 !important; }
+html.shdk .shkc, html.shdk .shc { background:#1a1f27 !important; } html.shdk .shx > div, html.shdk .shch button { background:#232934 !important; }
+html.shdk .shd > b, html.shdk #shWx b, html.shdk .shx b, html.shdk .shch b, html.shdk .shg span { color:#f2f4f6 !important; } html.shdk .shd > span, html.shdk #shWx, html.shdk .shch button { color:#b0b8c1 !important; }
+html.shdk .shx small, html.shdk .shg em { color:#8b95a1 !important; } html.shdk .shg span.re, html.shdk .shg em.re { color:#ff6b75 !important; } html.shdk .shg span.td b { background:#f2f4f6; color:#0f1217; }
+html.shdk .shk .shf { fill:#12161c; stroke:#2b323d; } html.shdk .shk .tm { stroke:#3a424e; } html.shdk .shk .th, html.shdk .shk .hn { stroke:#f2f4f6; } html.shdk .shk .hc { fill:#f2f4f6; }
+html.shdk .shh { border-color:#2b323d; color:#b0b8c1; }
+@media (max-width:1023px) { html.shdk[data-nav="w"] #ntb { background:rgba(30,35,44,.82) !important; box-shadow:0 8px 28px rgba(0,0,0,.4) !important; } html.shdk[data-nav="w"] #ntb button { color:#8b95a1; } html.shdk[data-nav="w"] #ntb button.ctr { background:#f2f4f6 !important; color:#0f1217 !important; } }
 .shch { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; } .shch b { font-size:18px; font-weight:800; }
 .shch span { display:flex; gap:6px; align-items:center; } .shch button { height:32px; min-width:32px; border:0; border-radius:16px; background:var(--bg); display:flex; align-items:center; justify-content:center; padding:0 10px; font-size:13px; font-weight:700; color:var(--sub); cursor:pointer; } .shch button svg { width:16px; height:16px; }
 .shg { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; text-align:center; }
@@ -3924,13 +3945,53 @@ function calCard(E) {
 var CLK_T = 0;
 function clkTick() { clearTimeout(CLK_T); var hH = document.getElementById('chH'); if (!hH) return; var n = new Date(), hh = n.getHours(), ac = document.getElementById('aClk'); if (ac) ac.classList.toggle('night', hh >= 18 || hh < 6); var sec = n.getSeconds(), mi = n.getMinutes() + sec / 60, hr = n.getHours() % 12 + mi / 60; hH.setAttribute('transform', 'rotate(' + hr * 30 + ' 50 50)'); document.getElementById('chM').setAttribute('transform', 'rotate(' + mi * 6 + ' 50 50)'); document.getElementById('chS').setAttribute('transform', 'rotate(' + sec * 6 + ' 50 50)'); CLK_T = setTimeout(clkTick, 1000 - n.getMilliseconds()); }
 
+
+/* 공부방 홈 날씨 (2026-11-29 실장님): 체감온도 · 자외선 · 미세먼지 · 습도 · 강수량 · 풍속, 해 지면 다크 모드 */
+function shWxGet() {
+  var w = null; try { w = JSON.parse(ls.get('st:wx') || 'null'); } catch (e) {}
+  if (w && Date.now() - w.at < 20 * 60000) return;
+  if (shWxGet.busy) return; shWxGet.busy = 1;
+  var go = function (la, lo) {
+    Promise.all([
+      fetch('https://api.open-meteo.com/v1/forecast?latitude=' + la + '&longitude=' + lo + '&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,uv_index,precipitation&daily=precipitation_sum,sunrise,sunset&wind_speed_unit=ms&forecast_days=1&timezone=auto').then(function (r) { return r.json(); }),
+      fetch('https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + la + '&longitude=' + lo + '&current=pm10,pm2_5&timezone=auto').then(function (r) { return r.json(); }).catch(function () { return {}; })
+    ]).then(function (R) {
+      var c = R[0] && R[0].current, a = R[1] && R[1].current, d = R[0] && R[0].daily; if (!c) return;
+      ls.set('st:wx', JSON.stringify({ t: c.temperature_2m, c: c.weather_code, f: c.apparent_temperature, h: c.relative_humidity_2m, ws: c.wind_speed_10m, uv: c.uv_index, p: d && d.precipitation_sum ? d.precipitation_sum[0] : c.precipitation, pm10: a && a.pm10, pm25: a && a.pm2_5, sr: d && d.sunrise ? d.sunrise[0] : '', ss: d && d.sunset ? d.sunset[0] : '', at: Date.now() }));
+      shWxPaint(); shDark();
+    }).catch(function () {}).then(function () { shWxGet.busy = 0; });
+  };
+  var seoul = function () { go(37.5665, 126.978); };
+  try { if (navigator.permissions && navigator.geolocation) navigator.permissions.query({ name: 'geolocation' }).then(function (p) { if (p.state === 'granted') navigator.geolocation.getCurrentPosition(function (pos) { go(pos.coords.latitude.toFixed(3), pos.coords.longitude.toFixed(3)); }, seoul, { timeout: 5000, maximumAge: 1800000 }); else seoul(); }, seoul); else seoul(); } catch (e) { seoul(); }
+}
+function shWxPaint() {
+  var w = null; try { w = JSON.parse(ls.get('st:wx') || 'null'); } catch (e) {}
+  var e1 = $('#shWx'), e2 = $('#shX'); if (!e1 || !e2) return;
+  if (!w) { e1.innerHTML = ''; e2.innerHTML = '<p class="shxl">날씨를 불러오는 중…</p>'; return; }
+  var n = wxName(w.c), num = function (v, k) { return typeof v === 'number' ? (Math.round(v * k) / k) : null; };
+  var uvL = function (u) { return u == null ? '' : u < 3 ? '낮음' : u < 6 ? '보통' : u < 8 ? '높음' : u < 11 ? '매우 높음' : '위험'; };
+  var pmL = function (v, t) { return v == null ? '' : v <= t[0] ? '좋음' : v <= t[1] ? '보통' : v <= t[2] ? '나쁨' : '매우 나쁨'; };
+  var bad = function (l) { return /나쁨|높음|위험/.test(l) ? ' bad' : ''; };
+  e1.innerHTML = WX_ICON[n[1]] + '<span>' + n[0] + '</span><b>' + Math.round(w.t) + '°</b>';
+  var u = num(w.uv, 1), p10 = num(w.pm10, 1), p25 = num(w.pm25, 1), l10 = pmL(p10, [30, 80, 150]), l25 = pmL(p25, [15, 35, 75]), lu = uvL(u);
+  var X = [['체감온도', num(w.f, 1) != null ? Math.round(w.f) + '°' : '-', ''], ['자외선', u != null ? lu : '-', u != null ? '지수 ' + u : '', bad(lu)],
+    ['미세먼지', p10 != null ? l10 : '-', p10 != null ? p10 + '㎍/㎥' : '', bad(l10)], ['초미세먼지', p25 != null ? l25 : '-', p25 != null ? p25 + '㎍/㎥' : '', bad(l25)],
+    ['습도', num(w.h, 1) != null ? Math.round(w.h) + '%' : '-', ''], ['강수량', num(w.p, 10) != null ? num(w.p, 10) + 'mm' : '-', ''], ['풍속', num(w.ws, 10) != null ? num(w.ws, 10) + 'm/s' : '-', '']];
+  e2.innerHTML = X.map(function (x) { return '<div class="' + (x[3] || '').trim() + '"><small>' + x[0] + '</small><b>' + x[1] + '</b>' + (x[2] ? '<i>' + x[2] + '</i>' : '') + '</div>'; }).join('');
+}
+function shDark() {
+  var w = null; try { w = JSON.parse(ls.get('st:wx') || 'null'); } catch (e) {}
+  var t = new Date(), hm = String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0'), sr = (w && w.sr || '').slice(11, 16) || '06:30', ss = (w && w.ss || '').slice(11, 16) || '18:00';
+  var on = STUDY && S.view === 'start' && (hm >= ss || hm < sr);
+  document.documentElement.classList.toggle('shdk', !!on);
+}
 /* 2026-11-29 실장님: 공부방 홈 = 원형 시계 + 달력 */
 function studyHome() {
   var now = new Date(), ym = S.shm || TODAY.slice(0, 7), Y = +ym.slice(0, 4), M = +ym.slice(5, 7);
-  var tk = ''; for (var i = 0; i < 60; i++) { var a = i * 6 * Math.PI / 180, r1 = i % 5 ? 88 : 82, r2 = 92; tk += '<line x1="' + (100 + r1 * Math.sin(a)).toFixed(1) + '" y1="' + (100 - r1 * Math.cos(a)).toFixed(1) + '" x2="' + (100 + r2 * Math.sin(a)).toFixed(1) + '" y2="' + (100 - r2 * Math.cos(a)).toFixed(1) + '" stroke="' + (i % 5 ? '#d1d6db' : '#191f28') + '" stroke-width="' + (i % 5 ? 1.2 : 2.4) + '" stroke-linecap="round"/>'; }
+  var tk = ''; for (var i = 0; i < 60; i++) { var a = i * 6 * Math.PI / 180, r1 = i % 5 ? 88 : 82, r2 = 92; tk += '<line x1="' + (100 + r1 * Math.sin(a)).toFixed(1) + '" y1="' + (100 - r1 * Math.cos(a)).toFixed(1) + '" x2="' + (100 + r2 * Math.sin(a)).toFixed(1) + '" y2="' + (100 - r2 * Math.cos(a)).toFixed(1) + '" class="' + (i % 5 ? 'tm' : 'th') + '" stroke-width="' + (i % 5 ? 1.2 : 2.4) + '" stroke-linecap="round"/>'; }
   var nums = ''; for (var n = 1; n <= 12; n++) { var b = n * 30 * Math.PI / 180; nums += '<text x="' + (100 + 68 * Math.sin(b)).toFixed(1) + '" y="' + (100 - 68 * Math.cos(b) + 5).toFixed(1) + '" text-anchor="middle" font-size="14" font-weight="700" fill="#191f28">' + n + '</text>'; }
-  var clk = '<svg viewBox="0 0 200 200" class="shk"><circle cx="100" cy="100" r="97" fill="#fff"/>' + tk + nums +
-    '<line id="shH" x1="100" y1="108" x2="100" y2="54" stroke="#191f28" stroke-width="6" stroke-linecap="round"/><line id="shM" x1="100" y1="112" x2="100" y2="30" stroke="#191f28" stroke-width="4" stroke-linecap="round"/><line id="shS" x1="100" y1="118" x2="100" y2="24" stroke="#f04452" stroke-width="1.6" stroke-linecap="round"/><circle cx="100" cy="100" r="5" fill="#191f28"/><circle cx="100" cy="100" r="2" fill="#f04452"/></svg>';
+  var clk = '<svg viewBox="0 0 200 200" class="shk"><circle class="shf" cx="100" cy="100" r="97"/>' + tk +
+    '<line id="shH" class="hn" x1="100" y1="108" x2="100" y2="54" stroke-width="6" stroke-linecap="round"/><line id="shM" class="hn" x1="100" y1="112" x2="100" y2="30" stroke-width="4" stroke-linecap="round"/><line id="shS" x1="100" y1="118" x2="100" y2="24" stroke="#f04452" stroke-width="1.6" stroke-linecap="round"/><circle class="hc" cx="100" cy="100" r="5"/><circle cx="100" cy="100" r="2" fill="#f04452"/></svg>';
   var first = new Date(Y, M - 1, 1), sd = first.getDay(), dim = new Date(Y, M, 0).getDate(), cells = '', H = [];
   for (var e = 0; e < sd; e++) cells += '<i></i>';
   for (var d = 1; d <= dim; d++) {
@@ -3941,12 +4002,13 @@ function studyHome() {
   var cal = '<div class="shc"><div class="shch"><b>' + Y + '년 ' + M + '월</b><span><button id="shP" aria-label="이전 달">' + IC_L + '</button>' + (ym !== TODAY.slice(0, 7) ? '<button id="shT" class="tod">이번 달</button>' : '') + '<button id="shN" aria-label="다음 달">' + IC_R + '</button></span></div>' +
     '<div class="shg"><em class="re">일</em><em>월</em><em>화</em><em>수</em><em>목</em><em>금</em><em class="re">토</em>' + cells + '</div>' +
     (H.length ? '<div class="shh">' + H.map(function (x) { return '<span><b>' + M + '/' + x[0] + '</b>' + esc(x[1]) + '</span>'; }).join('') + '</div>' : '') + '</div>';
-  $('#main').innerHTML = '<div class="shw"><div class="shkc">' + clk + '<div class="shd"><b id="shTm"></b><span>' + (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + '일월화수목금토'.charAt(now.getDay()) + '요일</span><small class="wwx">' + wxHtml() + '</small></div></div>' + cal + '</div>';
+  $('#main').innerHTML = '<div class="shw"><div class="shkc"><div class="shtop">' + clk + '<div class="shd"><b id="shTm"></b><span>' + (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + '일월화수목금토'.charAt(now.getDay()) + '요일</span><em id="shWx"></em></div></div><div class="shx" id="shX"></div></div>' + cal + '</div>';
+  shWxPaint(); shWxGet();
   var mv = function (k) { var y = Y, m = M + k; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } S.shm = y + '-' + String(m).padStart(2, '0'); studyHome(); };
   $('#shP').onclick = function () { mv(-1); }; $('#shN').onclick = function () { mv(1); }; if ($('#shT')) $('#shT').onclick = function () { S.shm = ''; studyHome(); };
   clearInterval(studyHome.t); var tick = function () { var h = $('#shH'); if (!h) return clearInterval(studyHome.t); var t = new Date(), sec = t.getSeconds() + t.getMilliseconds() / 1000, mi = t.getMinutes() + sec / 60, hr = (t.getHours() % 12) + mi / 60;
     h.setAttribute('transform', 'rotate(' + (hr * 30) + ' 100 100)'); $('#shM').setAttribute('transform', 'rotate(' + (mi * 6) + ' 100 100)'); $('#shS').setAttribute('transform', 'rotate(' + (Math.floor(sec) * 6) + ' 100 100)');
-    var hh = t.getHours(); $('#shTm').textContent = (hh < 12 ? '오전 ' : '오후 ') + ((hh % 12) || 12) + ':' + String(t.getMinutes()).padStart(2, '0'); };
+    shDark(); var hh = t.getHours(); $('#shTm').textContent = (hh < 12 ? '오전 ' : '오후 ') + ((hh % 12) || 12) + ':' + String(t.getMinutes()).padStart(2, '0'); };
   tick(); studyHome.t = setInterval(tick, 1000);
 }
 function renderStart() {
@@ -4546,11 +4608,15 @@ function navSync() {
 /* ── 어디서나 찾기 (⌘K): 프로젝트 · 메뉴 · 연락처 ── */
 function navPal() {
   navClose();
-  var p = navEl('npl', 'div', function (e) { document.body.appendChild(e); e.innerHTML = '<div class="dm"></div><div class="bx"><label class="pq">' + navIc('search') + '<input type="search" placeholder="' + (STUDY ? '도구 · 문서 · 용어 메뉴 이름으로 찾기' : '프로젝트, 도구, 연락처 이름으로 찾기') + '" autocomplete="off"></label><div class="rs"></div><div class="pf">↑↓ 고르기 · Enter 열기 · Esc 닫기</div></div>'; $('.dm', e).onclick = navClose;
+  var p = navEl('npl', 'div', function (e) { document.body.appendChild(e); e.innerHTML = '<div class="dm"></div><div class="bx"><i class="pgr" aria-hidden="true"></i><label class="pq">' + navIc('search') + '<input type="search" placeholder="' + (STUDY ? '도구 · 문서 · 용어 메뉴 이름으로 찾기' : '프로젝트, 도구, 연락처 이름으로 찾기') + '" autocomplete="off"></label><div class="rs"></div><div class="pf">↑↓ 고르기 · Enter 열기 · Esc 닫기</div></div>'; $('.dm', e).onclick = navClose;
     var i = $('input', e);
     i.oninput = function () { NAV.pq = i.value; NAV.pi = 0; navPalRs(); };
     i.onkeydown = function (ev) { var n = $$('#npl .pr').length; if (ev.key === 'ArrowDown') { NAV.pi = Math.min(n - 1, NAV.pi + 1); navPalRs(); ev.preventDefault(); } else if (ev.key === 'ArrowUp') { NAV.pi = Math.max(0, NAV.pi - 1); navPalRs(); ev.preventDefault(); } else if (ev.key === 'Enter') { var h = $('#npl .pr.hl'); if (h) h.click(); } };
   });
+  if (!p._sw) { p._sw = 1; var bx = $('.bx', p), rs = $('.rs', p), y0 = null, dy = 0; // 2026-11-29 실장님: 모바일 찾기도 쓸어내려 닫기
+    bx.addEventListener('touchstart', function (e) { if (window.innerWidth >= 1024 || (rs.scrollTop > 0 && !e.target.closest('.pgr,.pq'))) { y0 = null; return; } y0 = e.touches[0].clientY; dy = 0; }, { passive: true });
+    bx.addEventListener('touchmove', function (e) { if (y0 === null) return; dy = e.touches[0].clientY - y0; if (dy > 0) { bx.style.transition = 'none'; bx.style.transform = 'translateY(' + dy + 'px)'; if (e.cancelable) e.preventDefault(); } else { y0 = null; bx.style.transition = ''; bx.style.transform = ''; } }, { passive: false });
+    bx.addEventListener('touchend', function () { if (y0 === null) return; bx.style.transition = ''; bx.style.transform = ''; if (dy > 80) navClose(); y0 = null; }); }
   NAV.pq = ''; NAV.pi = 0; $('input', p).value = ''; navPalRs(); p.classList.add('open'); setTimeout(function () { $('input', p).focus(); }, 30);
 }
 function navPalRs() {
