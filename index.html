@@ -1568,12 +1568,10 @@ html[data-hdmv] #npg #pgW, html[data-hdmv] #npg .pga { display:none !important; 
 .wckb button.sure { box-shadow:inset 0 0 0 1.5px var(--pc); } .wckb button.sure small { color:color-mix(in srgb, var(--pc) 80%, #191f28); }
 .wckb button:disabled { opacity:.38; cursor:default; }
 .wckb button.busy { opacity:.6; }
-/* 2026-11-29 실장님: 출퇴근 단추 크게 (아래 작은 글자 · 시간 막대 없앰, 찍힌 시각만 단추 안에) */
+/* 2026-11-29 실장님: 출퇴근 단추만 크게 (글자 크기는 그대로) · 아래 작은 글자 · 시간 막대 없앰, 찍힌 시각만 단추 안에 */
 .wckb button { height:104px !important; gap:6px !important; border-radius:16px; }
 .wckb button svg { width:26px !important; height:26px !important; }
-.wckb button b { font-size:18px !important; font-weight:800; }
-.wckb button small { font-size:13.5px !important; font-weight:700; }
-@media (min-width:1024px) { .wckb button { height:128px !important; } .wckb button svg { width:30px !important; height:30px !important; } .wckb button b { font-size:20px !important; } .wckb button small { font-size:14.5px !important; } }
+@media (min-width:1024px) { .wckb button { height:128px !important; } .wckb button svg { width:30px !important; height:30px !important; } }
 .wck .wckb { margin-top:6px; }
 .wckx { display:flex; gap:8px; margin-top:10px; } .wckx[hidden] { display:none; }
 .wckx input { flex:1; min-width:0; height:44px; box-sizing:border-box; border:0; border-radius:10px; background:var(--bg); padding:0 12px; font-size:14px; color:var(--txt); }
