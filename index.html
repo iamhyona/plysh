@@ -2937,7 +2937,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm326';
+var APP_VER = '20261129hm327';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4327,7 +4327,7 @@ function crDayLoad(ds) {
 function crDayBox() {
   var ds = S.shd; if (!ds) return ''; var p = P(ds), L = crDayEv(ds), w = (S.crWx || {})[ds], lc = (S.crLoc || {})[ds];
   var ev = L.length ? L.map(function (x) { return '<div class="sdr"><u class="' + x.src + '"></u><span class="sn">' + CR_SRCN[x.src] + '</span><span class="sdt">' + (x.t || '하루 종일') + '</span><span class="tt">' + esc(x.title) + '</span></div>'; }).join('') : '<div class="sde">일정이 없어요</div>';
-  var wx = w ? '<div class="sdw"><b>' + esc(w.wx || '') + '</b><span>' + (w.tmax !== '' && w.tmax != null ? Math.round(w.tmax) + '° / ' + Math.round(w.tmin) + '°' : '') + '</span>' + (w.pm10 !== '' && w.pm10 != null ? '<span>미세 ' + Math.round(w.pm10) + ' · 초미세 ' + Math.round(w.pm25) + '</span>' : '') + '</div>' : '<div class="sde">날씨 기록이 없어요</div>';
+  var wx = w ? '<div class="sdw"><b>' + esc(w.wx || '') + '</b><span>' + (isFinite(parseFloat(w.tmax)) ? Math.round(parseFloat(w.tmax)) + '° / ' + Math.round(parseFloat(w.tmin)) + '°' : '') + '</span>' + (isFinite(parseFloat(w.pm10)) ? '<span>미세 ' + Math.round(parseFloat(w.pm10)) + (isFinite(parseFloat(w.pm25)) ? ' · 초미세 ' + Math.round(parseFloat(w.pm25)) : '') + '</span>' : '') + '</div>' : '<div class="sde">날씨 기록이 없어요</div>';
   var lo = lc === 'ing' ? '<div class="sde">불러오는 중</div>' : lc && lc.length ? lc.map(function (o) { return '<div class="sdr"><span class="sdt">' + esc(String(o.t).slice(0, 5)) + '</span><span class="tt">' + esc(o.ev || o.place || '') + (o.addr && !o.place ? '<small>' + esc(o.addr) + '</small>' : '') + '</span></div>'; }).join('') : '<div class="sde">동선 기록이 없어요</div>';
   return '<div class="sdbw"><div class="sdbd" data-sdx></div><div class="sdb"><i class="sdg"></i><div class="sdh">' + (p.getMonth() + 1) + '월 ' + p.getDate() + '일 ' + '일월화수목금토'.charAt(p.getDay()) + '요일<button type="button" class="sdx" data-sdx aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
     '<h5>일정</h5>' + ev + '<h5>날씨</h5>' + wx + '<h5>동선</h5>' + lo + '</div></div>';
