@@ -2507,7 +2507,7 @@ html.shdk .crw .crk, html.shdk .crw .crb { background:#1a1f27 !important; } html
 html.shdk .crw { color:#f2f4f6; } html.shdk .crw .crk span, html.shdk .crw .crbt button { color:#b0b8c1 !important; } html.shdk .crw .crr { border-color:#2b323d; } html.shdk .crw .crm { background:#232934; }
 .lch { display:flex; align-items:center; justify-content:space-between; margin:0 0 12px; } .lch b { font-size:20px; font-weight:800; } .lch span { display:flex; gap:8px; } .lch button { height:36px; min-width:36px; border:0; border-radius:18px; background:var(--card, #fff); color:var(--sub); display:flex; align-items:center; justify-content:center; padding:0 16px; font-size:14px; font-weight:700; cursor:pointer; } .lch button svg { width:18px; height:18px; } .lch button:disabled { opacity:.35; }
 .lcm { height:320px; border-radius:20px; overflow:hidden; background:var(--card, #fff); margin-bottom:12px; display:flex; align-items:center; justify-content:center; } .lcm.leaflet-container { display:block; } @media (min-width:1024px) { .lcm { height:420px; } }
-.lcl { background:var(--card, #fff); border-radius:20px; padding:8px 20px; } @media (max-width:1023px) { .lcl { padding:8px 16px; } } .lcr { display:flex; gap:16px; align-items:baseline; padding:12px 0; border-top:1px solid var(--line); } .lcr:first-child { border-top:0; } .lct { width:44px; flex:none; font-size:13px; color:var(--mute); font-variant-numeric:tabular-nums; } .lcx b { display:block; font-size:15px; font-weight:700; } .lcx small { display:block; font-size:13px; color:var(--mute); margin-top:2px; }
+.lcl { background:var(--card, #fff); border-radius:20px; padding:8px 20px; } @media (min-width:1024px) { .lcb { display:grid; grid-template-columns:minmax(0, 1.6fr) minmax(280px, 1fr); gap:12px; align-items:start; } .lcb .lcm { height:calc(100vh - 260px); min-height:420px; margin-bottom:0; position:sticky; top:16px; } .lcb .lcl { max-height:calc(100vh - 260px); min-height:120px; overflow:auto; } } @media (max-width:1023px) { .lcl { padding:8px 16px; } } .lcr { display:flex; gap:16px; align-items:baseline; padding:12px 0; border-top:1px solid var(--line); } .lcr:first-child { border-top:0; } .lct { width:44px; flex:none; font-size:13px; color:var(--mute); font-variant-numeric:tabular-nums; } .lcx b { display:block; font-size:15px; font-weight:700; } .lcx small { display:block; font-size:13px; color:var(--mute); margin-top:2px; }
 .crah { font-size:22px; font-weight:800; margin:4px 0 6px; } .crah small { font-size:14px; color:var(--mute); margin-left:8px; font-weight:700; } .crad { font-size:14px; color:var(--mute); margin:0 0 20px; }
 .crat input { width:100%; height:46px; border:0; border-radius:12px; background:var(--card, #fff); padding:0 16px; font-size:15px; color:var(--txt); }
 .crag { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:12px; } .crac { background:var(--card, #fff); border-radius:20px; padding:20px; min-width:0; } @media (max-width:1023px) { .crac { padding:16px; } }
@@ -2945,7 +2945,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm341';
+var APP_VER = '20261129hm342';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4392,7 +4392,7 @@ function crLoc() {
   var pts = L === 'ing' ? [] : L.filter(function (o) { return isFinite(parseFloat(o.lat)) && isFinite(parseFloat(o.lon)); }).sort(function (a, b) { return String(a.t) < String(b.t) ? -1 : 1; });
   var rows = L === 'ing' ? '<div class="cre">불러오는 중</div>' : L.length ? crLocGroup(L).map(function (g) { var t0 = String(g.a.t).slice(0, 5), t1 = String(g.b.t).slice(0, 5); return '<div class="lcr"><span class="lct">' + esc(t0) + (g.n > 1 ? '<br>~ ' + esc(t1) : '') + '</span><span class="lcx"><b>' + esc(g.title) + '</b><small>' + esc(g.sub) + '</small></span></div>'; }).join('') : '<div class="cre">이 날은 동선 기록이 없어요</div>';
   $('#main').innerHTML = '<div class="lcw"><div class="lch"><b>' + dot(ds) + '<small class="sdw2">' + '일월화수목금토'.charAt(p.getDay()) + '</small></b><span><button type="button" id="lcP" aria-label="이전 날">' + IC_L + '</button>' + (ds !== TODAY ? '<button type="button" id="lcT" class="tod">오늘</button>' : '') + '<button type="button" id="lcN" aria-label="다음 날"' + (ds >= TODAY ? ' disabled' : '') + '>' + IC_R + '</button></span></div>' +
-    '<div class="lcm" id="lcMap">' + (pts.length ? '' : '<div class="cre">지도에 표시할 위치가 없어요</div>') + '</div><div class="lcl">' + rows + '</div></div>';
+    '<div class="lcb"><div class="lcm" id="lcMap">' + (pts.length ? '' : '<div class="cre">지도에 표시할 위치가 없어요</div>') + '</div><div class="lcl">' + rows + '</div></div></div>';   // 2026-11-29 실장님: PC는 왼쪽 지도 · 오른쪽 기록
   $('#lcP').onclick = function () { S.locd = addD(ds, -1); crLoc(); }; $('#lcN').onclick = function () { if (ds < TODAY) { S.locd = addD(ds, 1); crLoc(); } }; if ($('#lcT')) $('#lcT').onclick = function () { S.locd = ''; crLoc(); };
   if (pts.length) crLocMap(pts);
 }
