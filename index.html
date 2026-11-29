@@ -2560,10 +2560,10 @@ html:not([data-mrok]) [data-sp="report"], html:not([data-mrok]) [data-ng="mrep"]
 /* 2026-11-29 실장님: 너비를 줄여 할 일이 캘린더 아래로 내려가면 사람별 카드는 2열 */
 @media (min-width:700px) and (max-width:1279px) { #main.ctdOn > #ctd { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; align-items:start; } #main.ctdOn > #ctd > .ctdtop { grid-column:1 / -1; margin:0; } #main.ctdOn > #ctd > .tdcard { margin:0; } }
 /* 2026-11-29 실장님: 투두리스트 달력 일정 = 홈 달력과 같은 칩 (프로젝트 색 옅은 바탕 · 프로젝트 이름 굵게), 글자는 홈(10.5px)보다 조금 작게 */
-#main .mcal .grid > button .ev:not(.evx) { display:block !important; font-size:10px !important; line-height:1.4 !important; font-weight:500 !important; color:#333d4b !important; background:color-mix(in srgb, var(--c, #c9cdd2) 20%, #fff) !important; border:0 !important; border-radius:4px !important; padding:1px 4px !important; margin:0 0 2px !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#main .mcal .grid > button .ev:not(.evx) { display:block !important; font-size:10px !important; line-height:1.4 !important; font-weight:500 !important; color:#333d4b !important; background:color-mix(in srgb, var(--c, #c9cdd2) 20%, #fff) !important; border:0 !important; border-radius:3px !important; padding:1px 4px !important; margin:0 1.5px 2px !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 #main .mcal .grid > button .ev:not(.evx) i { display:none !important; }
 #main .mcal .grid > button .ev .ea { font-size:inherit !important; font-weight:800 !important; margin-right:.3em !important; }
-#main .mcal .grid > button .ev.evx { font-size:10px !important; line-height:1.4 !important; padding:1px 4px !important; margin:0 0 2px !important; }
+#main .mcal .grid > button .ev.evx { font-size:10px !important; line-height:1.4 !important; padding:1px 4px !important; margin:0 1.5px 2px !important; }
 #main .mcal .grid > button .ev.dl { color:var(--txt) !important; font-weight:800 !important; }
 #main .mcal .grid > button.pa .ev:not(.evx) { opacity:.55 !important; }   /* 홈처럼 지난 날 일정은 흐리게 */
 #main.ctdOn .pjs1 .pgw .pge { font-size:11px !important; }
@@ -2575,6 +2575,26 @@ html:not([data-mrok]) [data-sp="report"], html:not([data-mrok]) [data-ng="mrep"]
 #main .pgt .pgd.td b { display:inline-flex !important; align-items:center; height:22px; padding:0 8px; border-radius:11px; font-size:12px !important; }
 #main .it .d2.tdy { display:inline-flex; align-items:center; justify-content:flex-start; height:22px; padding:0 6px !important; border-radius:11px; box-sizing:border-box; white-space:nowrap; margin-left:-6px; margin-right:6px; }
 #main .it .d2.tdy small { color:rgba(255,255,255,.8) !important; }
+/* 2026-11-29 실장님: 달력 일괄 통일 ①글자 — 아티스트(프로젝트) 이름만 굵게(800), 나머지 일정 제목은 기본(400). 홈 · 투두리스트 세로형 · 가로형 · 리스트 · 대시보드 일정 모두 */
+#main .hmc .ev em, #main .hmc .ev.dl em, #main .hmc .ev.dl, #main .mcal .grid > button .ev:not(.evx), #main .mcal .grid > button .ev.dl, #main .pgx, #main .it .m div, #main .pgt .pgn span, #main .pjbh span { font-weight:400 !important; }
+#main .hmc .ev em b, #main .mcal .grid > button .ev .ea, #main .artb, #main .pgt .pgn b, #main .pjbh b { font-weight:800 !important; }
+/* ②정렬 — 요일 · 날짜 · 일정 칩 왼쪽 끝을 같은 선(칸 왼쪽 3px)에, 칩은 칸 너비 꽉 (홈 기준) */
+#main .mcal .wd > div { padding-left:3px !important; text-align:left !important; }
+#main .mcal .grid > button { padding-left:0 !important; padding-right:0 !important; }
+#main .mcal .grid > button .dn { padding-left:3px !important; margin-left:0 !important; }
+#main .mcal .grid > button .ev { margin-left:1.5px !important; margin-right:1.5px !important; width:calc(100% - 3px) !important; box-sizing:border-box !important; }
+/* ③모바일 — 홈처럼 요일 · 날짜 가운데, 일정은 4px 색 띠 */
+@media (max-width:640px) {
+  #main .mcal .wd > div { padding-left:0 !important; text-align:center !important; }
+  #main .mcal .grid > button .dn { padding-left:0 !important; justify-content:center !important; display:flex !important; }
+  #main .mcal .grid > button .ev:not(.evx) { height:4px !important; padding:0 !important; font-size:0 !important; line-height:0 !important; background:var(--c, #c9cdd2) !important; border-radius:2px !important; margin:0 1.5px 3px !important; }
+  #main .mcal .grid > button .ev:not(.evx) * { display:none !important; }
+  #main .mcal .grid > button .ev.evx { height:4px !important; padding:0 !important; font-size:0 !important; line-height:0 !important; margin:0 1.5px 3px !important; }
+}
+/* ④모서리 — 달력 안 모든 일정 표기는 사각형에 모서리만 살짝 (3px) */
+#main .hmc .ev, #main .mcal .grid > button .ev, #main .pge { border-radius:3px !important; }
+#main .hmc .wk .ev.cont { border-radius:0 3px 3px 0 !important; }
+@media (max-width:640px) { #main .hmc .ev, #main .mcal .grid > button .ev { border-radius:2px !important; } }
 /* 2026-11-29 실장님: 요일 머리 일괄 통일 — 홈 달력도 투두리스트와 같은 SUN~SAT · 굵기 600 · 일 빨강 · 나머지 회색, PC 13px / 모바일 10px, 날짜 숫자와 같은 줄 맞춤 */
 #main .hmc .wd span { font-size:13px !important; font-weight:600 !important; letter-spacing:.02em !important; text-align:left !important; padding-left:3px; }
 #main .hmc .wd span:not(.su):not(.sa) { color:#8b95a1 !important; }
@@ -2899,7 +2919,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm311';
+var APP_VER = '20261129hm312';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
