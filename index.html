@@ -2879,7 +2879,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm304';
+var APP_VER = '20261129hm305';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4073,7 +4073,7 @@ function renderWs() {
   else if (w.sp && !G.length && !adds.length) ck += '<div class="emp">사양서에 품목이 없어요</div>';
   if (all.length) {
     ck += '<div class="pdtb"><div class="pdck pdhd"><span class="tx">품목</span>' + WSTG.map(function (st) { var p = st.split(' '); return '<span class="th">' + (p.length > 1 ? p[0] + '<br> ' + p[1] : st) + '</span>'; }).join('') + '</div>';
-    G.forEach(function (g) { g.it.forEach(function (x) { ck += wckRow(x.k, x.t, x.s, DN, 0, (!g.g || x.t === g.g) ? '' : g.g); }); });
+    G.forEach(function (g) { g.it.forEach(function (x) { ck += wckRow(x.k, x.t, x.s, DN, 0, (!g.g || x.t === g.g || /선방\s*입고/.test(g.g)) ? '' : g.g);   // 2026-11-29 실장님: 선방입고 묶음 이름은 빼고 품목명만 }); });
     adds.forEach(function (a) { ck += wckRow('+' + a, a, '', DN, 1); });
     ck += '</div>';
   }
