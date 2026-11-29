@@ -2945,7 +2945,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm342';
+var APP_VER = '20261129hm343';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4396,17 +4396,20 @@ function crLoc() {
   $('#lcP').onclick = function () { S.locd = addD(ds, -1); crLoc(); }; $('#lcN').onclick = function () { if (ds < TODAY) { S.locd = addD(ds, 1); crLoc(); } }; if ($('#lcT')) $('#lcT').onclick = function () { S.locd = ''; crLoc(); };
   if (pts.length) crLocMap(pts);
 }
+// 2026-11-29 실장님: 카카오맵 (오늘날씨 앱 JavaScript 키, 도메인 iamhyona.github.io 등록) · 다크는 지도 칸만 반전
+var KAKAO_JS = '8d96a721911e032535499911edb498ce';
 function crLocMap(pts) {
   var draw = function () {
-    var el = $('#lcMap'); if (!el || !window.L) return; if (crLocMap.m) { try { crLocMap.m.remove(); } catch (e) {} }
-    var LL = pts.map(function (o) { return [parseFloat(o.lat), parseFloat(o.lon)]; }), m = window.L.map(el, { zoomControl: false, attributionControl: true }); crLocMap.m = m;
-    window.L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16, attribution: '&copy; Esri' }).addTo(m); window.L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16 }).addTo(m);   // 2026-11-29 실장님: 선·글자 많던 OSM → 처음부터 어두운 단순 지도(Esri 다크 그레이, 키 필요 없음)   // 2026-11-29 CARTO가 API 키를 요구해서 OSM 타일 + 어둡게(.lcdk)
-    window.L.polyline(LL, { color: '#3182f6', weight: 3, opacity: .9 }).addTo(m);
-    LL.forEach(function (c, i) { window.L.circleMarker(c, { radius: i === LL.length - 1 ? 6 : 4, color: '#3182f6', fillColor: i === LL.length - 1 ? '#3182f6' : '#101318', fillOpacity: 1, weight: 2 }).addTo(m); });
-    if (LL.length === 1) m.setView(LL[0], 15); else m.fitBounds(LL, { padding: [24, 24], maxZoom: 16 });
+    var el = $('#lcMap'); if (!el || !window.kakao || !kakao.maps || !kakao.maps.LatLng) return; el.innerHTML = '';
+    var K = kakao.maps, LL = pts.map(function (o) { return new K.LatLng(parseFloat(o.lat), parseFloat(o.lon)); });
+    var m = new K.Map(el, { center: LL[LL.length - 1], level: 4 }); crLocMap.m = m;
+    new K.Polyline({ map: m, path: LL, strokeWeight: 4, strokeColor: '#3182f6', strokeOpacity: .9, strokeStyle: 'solid' });
+    LL.forEach(function (c, i) { var last = i === LL.length - 1; new K.Circle({ map: m, center: c, radius: last ? 22 : 12, strokeWeight: 2, strokeColor: '#3182f6', strokeOpacity: 1, fillColor: last ? '#3182f6' : '#ffffff', fillOpacity: 1 }); });
+    if (LL.length > 1) { var b = new K.LatLngBounds(); LL.forEach(function (c) { b.extend(c); }); m.setBounds(b, 40, 40, 40, 40); }
   };
-  if (window.L) return draw();
-  if (!crLocMap.ld) { crLocMap.ld = 1; var c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(c); var j = document.createElement('script'); j.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; j.onload = draw; document.head.appendChild(j); }
+  if (window.kakao && kakao.maps && kakao.maps.LatLng) return draw();
+  if (!crLocMap.ld) { crLocMap.ld = 1; var j = document.createElement('script'); j.src = 'https://dapi.kakao.com/v2/maps/sdk.js?appkey=' + KAKAO_JS + '&autoload=false'; j.onload = function () { kakao.maps.load(function () { crLocMap.ok = 1; var d = crLocMap.q; if (d) crLocMap(d); }); }; document.head.appendChild(j); }
+  crLocMap.q = pts;
 }
 function crArc() {
   var L = S.crArc, q = (S.arq || '').trim().toLowerCase(), f = S.arf || '';
