@@ -2386,6 +2386,7 @@ button:focus, button:focus-visible, a:focus-visible { outline:none !important; }
 #npl .pgr { display:none; }
 @media (max-width:1023px) {
   #npl .bx { left:0 !important; right:0; top:auto !important; bottom:0; transform:none; width:100% !important; max-height:85vh !important; border-radius:22px 22px 0 0 !important; padding:6px 12px calc(12px + env(safe-area-inset-bottom)) !important; transition:transform .25s; }
+  #npl .pf { display:none !important; }
   #npl .pgr { display:block; width:40px; height:5px; border-radius:3px; background:#d1d6db; margin:4px auto 10px; flex:none; }
 }
 
@@ -2412,7 +2413,7 @@ button:focus, button:focus-visible, a:focus-visible { outline:none !important; }
 .shd > b { font-size:28px; font-weight:800; letter-spacing:-0.02em; } .shd > span { font-size:15px; font-weight:600; color:var(--sub); } .shd .wwx { margin:6px 0 0 !important; font-size:13px; flex-wrap:wrap; row-gap:2px; } .shd .wwx b { font-size:14px; } .shd .wwx .wxs { flex-basis:100%; margin:0 !important; font-size:12px; line-height:1.5; }
 .shk .shf { fill:#fff; stroke:#e5e8eb; stroke-width:1.5; } .shk .tm { stroke:#d1d6db; } .shk .th, .shk .hn { stroke:#191f28; } .shk .hc { fill:#191f28; }
 #shWx { display:flex; align-items:center; gap:6px; font-style:normal; margin-top:6px; font-size:15px; font-weight:600; color:var(--sub); } #shWx svg { width:22px; height:22px; } #shWx b { font-size:18px; font-weight:800; color:var(--txt); }
-.shx { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:8px; } @media (max-width:600px) { .shx { grid-template-columns:repeat(2, minmax(0,1fr)); } }
+.shx { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; }
 .shx > div { background:var(--bg); border-radius:14px; padding:12px 14px; display:flex; flex-direction:column; gap:2px; min-width:0; }
 .shx small { font-size:12px; font-weight:600; color:var(--mute); } .shx b { font-size:17px; font-weight:800; color:var(--txt); } .shx i { font-style:normal; font-size:11.5px; color:var(--faint); }
 .shx > div.bad b { color:var(--red, #f04452); } .shx .shxl { grid-column:1/-1; margin:0; font-size:13px; color:var(--mute); }
@@ -3991,7 +3992,7 @@ function shWxPaint() {
   e1.innerHTML = WX_ICON[n[1]] + '<span>' + n[0] + '</span><b>' + Math.round(w.t) + '°</b>';
   var u = num(w.uv, 1), p10 = num(w.pm10, 1), p25 = num(w.pm25, 1), l10 = pmL(p10, [30, 80, 150]), l25 = pmL(p25, [15, 35, 75]), lu = uvL(u);
   var X = [['체감온도', num(w.f, 1) != null ? Math.round(w.f) + '°' : '-', ''], ['자외선', u != null ? lu : '-', u != null ? '지수 ' + u : '', bad(lu)],
-    ['미세먼지', p10 != null ? l10 : '-', p10 != null ? p10 + '㎍/㎥' : '', bad(l10)], ['초미세먼지', p25 != null ? l25 : '-', p25 != null ? p25 + '㎍/㎥' : '', bad(l25)],
+    (function () { var rk = ['좋음', '보통', '나쁨', '매우 나쁨'], lw = rk.indexOf(l25) > rk.indexOf(l10) ? l25 : l10; return ['미세먼지', lw || '-', (p10 != null ? '미세 ' + p10 : '') + (p25 != null ? ' · 초미세 ' + p25 : '') + (p10 != null || p25 != null ? '㎍/㎥' : ''), bad(lw)]; })(),
     ['습도', num(w.h, 1) != null ? Math.round(w.h) + '%' : '-', ''], ['강수량', num(w.p, 10) != null ? num(w.p, 10) + 'mm' : '-', ''], ['풍속', num(w.ws, 10) != null ? num(w.ws, 10) + 'm/s' : '-', '']];
   e2.innerHTML = X.map(function (x) { return '<div class="' + (x[3] || '').trim() + '"><small>' + x[0] + '</small><b>' + x[1] + '</b>' + (x[2] ? '<i>' + x[2] + '</i>' : '') + '</div>'; }).join('');
 }
@@ -4479,7 +4480,7 @@ function fullMenu() {
   f.innerHTML = '<div class="top"><b>' + APPN + '</b><button type="button" class="fq">' + navIc('search') + (STUDY ? '도구 · 문서 · 용어 찾기' : '프로젝트 · 도구 · 연락처 찾기') + '</button><button type="button" class="nx" aria-label="닫기" style="width:40px;height:40px;border:0;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center">' + navIc('x') + '</button></div>' +
     '<div class="cols">' + spVis().map(function (sp) { return '<div class="col' + (sp.g.length ? '' : ' c1') + '"><b data-ng="' + sp.home + '">' + esc(sp.t) + '</b>' + (sp.k === 'tool' && sp.g.length > 1 ? tgHtml(sp, 'lk') : sp.k === 'gloss' ? glHtml(sp, 'lk') : sp.g.map(function (g) { return (sp.g.length > 1 ? '<i class="fsg">' + esc(g.g) + '</i>' : '') + g.i.map(function (x) { var hs = (/^(ref:|gl:)/.test(x.k) && !/^ref:명칭 (MD 공통 용어|책 구조)$/.test(x.k)) || /^ui-/.test(x.k); return '<button type="button" class="lk' + (hs ? ' tgh' + (x.k === cur ? ' op' : '') : '') + (x.k === cur ? ' on' : '') + '" data-ng="' + x.k + '">' + (hs ? '<span class="cv" style="order:2"></span>' : '') + esc(x.t) + '</button>'; }).join(''); }).join('')) + gxHtml(sp) + '</div>'; }).join('') + '</div>';
   // 2026-11-29 실장님: 모바일 전체 메뉴도 PC처럼 대메뉴는 접힌 채 (지금 보는 메뉴만 펼침), 눌러서 펴고 접기
-  var csk = spOf();
+  var csk = S.view === 'start' ? '' : spOf();
   $$('.cols > .col', f).forEach(function (c) {
     var b = c.firstElementChild, sp = SPACES.filter(function (x) { return x.home === b.dataset.ng; })[0]; if (!sp) return;
     b.innerHTML = navIc(sp.ic) + '<span>' + esc(sp.t) + '</span>' + (c.classList.contains('c1') ? '' : '<i class="cv"></i>');
