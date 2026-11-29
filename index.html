@@ -1346,6 +1346,21 @@ html[data-nav="t"] #nsub.has { display:flex; }
 .pjkg .pdh + .pdck { border-top:1px solid #f2f4f6; }
 .pdck .tx { flex:1; min-width:0; font-size:14px; color:var(--txt); line-height:1.4; padding:10px 0; }
 .pdck .tx small { margin-left:6px; font-size:12.5px; color:var(--mute); }
+.pdck { flex-wrap:wrap; column-gap:12px; row-gap:0; }
+.pdck .tx { flex:1 1 120px; }
+.pdst { display:flex; gap:6px; flex:none; padding:6px 0; }
+.pdck .pjkx { order:1; } .pdck .pdst { order:2; }
+.pdsb { display:inline-flex; align-items:center; gap:5px; height:32px; padding:0 10px 0 8px; border:0; border-radius:999px; background:#f2f4f6; color:var(--sub); font:inherit; font-size:12.5px; font-weight:600; white-space:nowrap; }
+.pdsb i { width:16px; height:16px; border-radius:5px; box-shadow:inset 0 0 0 1.5px #c4cad1; background:#fff; display:flex; align-items:center; justify-content:center; color:transparent; flex:none; }
+.pdsb i svg { width:11px; height:11px; }
+.pdsb.on { background:#191f28; color:#fff; } .pdsb.on i { background:#fff; box-shadow:none; color:#191f28; }
+.pdck.done .tx { color:var(--faint); text-decoration:line-through; }
+@media (max-width:600px) { .pdck { padding-bottom:4px; } .pdst { width:100%; gap:4px; padding:0 0 8px; } .pdsb { flex:1; justify-content:center; padding:0 4px; font-size:12px; gap:4px; } .pdck .tx { padding:10px 0 6px; } }
+/* 2026-11-29 실장님: 체크박스 크기 통일 = 할 일 체크박스(16px · 모서리 5 · 선 1.5px). 누르는 범위는 ::before로 넓게 유지 */
+.ck, .pgk, .cb, .pdsb i { width:16px !important; height:16px !important; min-width:16px; flex:0 0 16px !important; border-radius:5px !important; box-sizing:border-box; }
+.ck, .pgk, .cb { border-width:1.5px !important; position:relative; }
+button.ck::before, button.pgk::before { content:""; position:absolute; inset:-10px; }
+.ck svg, .pgk svg, .cb svg, .pdsb i svg { width:11px !important; height:11px !important; }
 .pdck.one .tx { font-weight:700; } .pdck.one .tx i { font-style:normal; font-size:12px; font-weight:700; color:var(--mute); margin-right:8px; }
 .pdck.done .tx { color:var(--faint); text-decoration:line-through; }
 .pdb { flex:none; width:22px; height:22px; border-radius:6px; border:0; box-shadow:inset 0 0 0 2px #d1d6db; background:#fff; padding:0; display:flex; align-items:center; justify-content:center; color:transparent; }
@@ -3998,8 +4013,12 @@ function wckSpec(d) {
   });
   return G;
 }
-function wckRow(k, t, s, d, x, no) {
-  return '<div class="pdck' + (no != null ? ' one' : '') + (d ? ' done' : '') + '"><button type="button" class="pdb" data-wck="' + esc(k) + '" aria-label="완료">' + CKSVG + '</button><span class="tx">' + (no ? '<i>' + esc(no) + '</i>' : '') + esc(t) + (s ? '<small>' + esc(s) + '</small>' : '') + '</span>' +
+// 2026-11-29 실장님: 품목마다 샘플 1차 · 샘플 2차 · 샘플 확정 · 본작업 체크
+var WSTG = ['샘플 1차', '샘플 2차', '샘플 확정', '본작업'];
+function wckFin(DN, k) { return !!DN[k + '::' + WSTG[3]]; }
+function wckRow(k, t, s, DN, x, no) {
+  return '<div class="pdck' + (no != null ? ' one' : '') + (wckFin(DN, k) ? ' done' : '') + '"><span class="tx">' + esc(t) + (s ? '<small>' + esc(s) + '</small>' : '') + '</span>' +
+    '<span class="pdst">' + WSTG.map(function (g) { var kk = k + '::' + g; return '<button type="button" class="pdsb' + (DN[kk] ? ' on' : '') + '" data-wck="' + esc(kk) + '" aria-pressed="' + (DN[kk] ? 'true' : 'false') + '"><i>' + CKSVG + '</i>' + g + '</button>'; }).join('') + '</span>' +
     (x ? '<button type="button" class="pjkx" data-wcx="' + esc(k) + '" aria-label="항목 지우기">' + IC_X + '</button>' : '') + '</div>';
 }
 function renderWs() {
@@ -4008,7 +4027,8 @@ function renderWs() {
   var up = E.filter(function (e) { return e.d >= TODAY; }), past = E.filter(function (e) { return e.d < TODAY; }), nx = up[0];
   var sd = w.sp ? S.SC[w.sp + '|'] : null, G = wckSpec(sd), DN = wckMap(WCK_N, w.name), AD = wckMap(WCK_A, w.name), adds = Object.keys(AD);
   var all = []; G.forEach(function (g) { g.it.forEach(function (x) { all.push(x.k); }); }); adds.forEach(function (a) { all.push('+' + a); });
-  var nd = all.filter(function (x) { return DN[x]; }).length, pc = all.length ? Math.round(nd / all.length * 100) : 0;
+  var nd = all.filter(function (x) { return wckFin(DN, x); }).length, ns = 0; all.forEach(function (x) { WSTG.forEach(function (g) { if (DN[x + '::' + g]) ns++; }); });
+  var pc = all.length ? Math.round(ns / (all.length * WSTG.length) * 100) : 0;
   var tdLeft = Td.filter(function (x) { return !x.c; }).length;
   var dd = nx ? Math.round((P(nx.d) - P(TODAY)) / 864e5) : null;
   // 위 요약 3칸
@@ -4023,11 +4043,11 @@ function renderWs() {
   else if (w.sp && !G.length && !adds.length) ck += '<div class="emp">사양서에 품목이 없어요</div>';
   G.forEach(function (g) {
     var one = g.it.length === 1 && (g.it[0].t === g.g || !g.g);
-    if (one) { ck += '<div class="pjkg">' + wckRow(g.it[0].k, g.it[0].t, g.it[0].s, DN[g.it[0].k], 0, g.no) + '</div>'; return; }
-    var gd = g.it.filter(function (x) { return DN[x.k]; }).length;
-    ck += '<div class="pjkg"><div class="pdh"><span>' + esc(g.no) + '</span><b>' + esc(g.g) + '</b><em>' + gd + '/' + g.it.length + '</em></div>' + g.it.map(function (x) { return wckRow(x.k, x.t, x.s, DN[x.k]); }).join('') + '</div>';
+    if (one) { ck += '<div class="pjkg">' + wckRow(g.it[0].k, g.it[0].t, g.it[0].s, DN, 0, '') + '</div>'; return; }
+    var gd = g.it.filter(function (x) { return wckFin(DN, x.k); }).length;
+    ck += '<div class="pjkg"><div class="pdh"><b>' + esc(g.g) + '</b><em>' + gd + '/' + g.it.length + '</em></div>' + g.it.map(function (x) { return wckRow(x.k, x.t, x.s, DN); }).join('') + '</div>';
   });
-  if (adds.length) ck += '<div class="pjkg">' + (G.length ? '<div class="pdh"><b>직접 넣은 항목</b></div>' : '') + adds.map(function (a) { return wckRow('+' + a, a, '', DN['+' + a], 1); }).join('') + '</div>';
+  if (adds.length) ck += '<div class="pjkg">' + (G.length ? '<div class="pdh"><b>직접 넣은 항목</b></div>' : '') + adds.map(function (a) { return wckRow('+' + a, a, '', DN, 1); }).join('') + '</div>';
   ck += '<form class="pdadd" id="wcAdd"><input id="wcIn" placeholder="체크할 항목 추가 (예: 굿즈 목업)" autocomplete="off"><button type="submit" aria-label="추가">' + IC_PLUS + '</button></form></div>';
   // 일정
   S.wsPast = !!S.wsPast;
@@ -4045,8 +4065,8 @@ function renderWs() {
   if ($('#wsAll')) $('#wsAll').onclick = function () { if (w.fid) openProj(w.fid); };
   if ($('#wsPast')) $('#wsPast').onclick = function () { S.wsPast = !S.wsPast; renderWs(); };
   $$('#main [data-ev]').forEach(function (b) { b.onclick = function () { if (w.fid) openProj(w.fid); }; });
-  $$('#main [data-wck]').forEach(function (b) { b.onclick = function () { var it = b.dataset.wck, on = !DN[it]; b.parentNode.classList.toggle('done', on); wckSet(WCK_N, w.name, it, on ? TODAY : DN[it], on); renderWs(); }; });
-  $$('#main [data-wcx]').forEach(function (b) { b.onclick = function () { var it = b.dataset.wcx, a = it.slice(1); if (DN[it]) wckSet(WCK_N, w.name, it, DN[it], false); wckSet(WCK_A, w.name, a, AD[a], false); renderWs(); }; });
+  $$('#main [data-wck]').forEach(function (b) { b.onclick = function () { var it = b.dataset.wck, on = !DN[it]; wckSet(WCK_N, w.name, it, on ? TODAY : DN[it], on); renderWs(); }; });
+  $$('#main [data-wcx]').forEach(function (b) { b.onclick = function () { var it = b.dataset.wcx, a = it.slice(1); [it].concat(WSTG.map(function (g) { return it + '::' + g; })).forEach(function (kk) { if (DN[kk]) wckSet(WCK_N, w.name, kk, DN[kk], false); }); wckSet(WCK_A, w.name, a, AD[a], false); renderWs(); }; });
   $('#wcAdd').onsubmit = function (ev) { ev.preventDefault(); var v = $('#wcIn').value.replace(/\|/g, '/').trim(); if (!v) return; if (AD[v] || G.some(function (g) { return g.it.some(function (x) { return x.k === v; }); })) { toast('이미 있는 항목이에요'); return; } wckSet(WCK_A, w.name, v, TODAY, true); renderWs(); setTimeout(function () { var i = $('#wcIn'); if (i) i.focus(); }, 0); };
   if (w.sp && !sd && !renderWs.busy) { renderWs.busy = 1; call('appSpec', S.pin, w.sp, '').then(function (x) { S.SC[w.sp + '|'] = x; S.SC[w.sp + '|' + x.tab] = x; }).catch(function (e) { S.SC[w.sp + '|'] = { head: [], rows: [], tabs: [] }; toast(errMsg(e)); }).then(function () { renderWs.busy = 0; if (S.view === 'ws' && S.ws === w) renderWs(); }); }
 }
