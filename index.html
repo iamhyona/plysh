@@ -2366,6 +2366,17 @@ button:focus, button:focus-visible, a:focus-visible { outline:none !important; }
 #nsd .sx button small + .cv { margin-left:10px !important; }
 #nfm .s3 button:before, #nfm .stg button:before { display:none !important; }
 
+/* 2026-11-29 실장님: 공부방 아래 메뉴는 떠 있는 둥근 막대 (보내주신 앱처럼) — 고른 칸은 둥근 회색 바탕, 가운데 찾기는 검정 동그라미 */
+@media (max-width:1023px) {
+  html.study[data-nav="w"] #ntb { left:16px; right:16px; bottom:calc(10px + env(safe-area-inset-bottom)); height:64px; padding:6px; border:0; border-radius:32px; background:rgba(255,255,255,.82); -webkit-backdrop-filter:blur(18px) saturate(1.4); backdrop-filter:blur(18px) saturate(1.4); box-shadow:0 8px 28px rgba(0,0,0,.12), inset 0 0 0 1px rgba(255,255,255,.6); align-items:center; }
+  html.study[data-nav="w"] #ntb button { height:52px; justify-content:center; gap:2px; border-radius:26px; padding:0; color:var(--mute); font-size:10.5px; transition:background .2s, color .2s; }
+  html.study[data-nav="w"] #ntb button svg { width:22px; height:22px; }
+  html.study[data-nav="w"] #ntb button.on { background:rgba(25,31,40,.07); color:var(--txt); }
+  html.study[data-nav="w"] #ntb button[data-nt="find"] { width:52px; justify-self:center; border-radius:50%; background:var(--txt); color:#fff; font-size:0; gap:0; box-shadow:0 4px 12px rgba(25,31,40,.25); }
+  html.study[data-nav="w"] #ntb button[data-nt="find"] svg { width:22px; height:22px; stroke-width:2.4; }
+  html.study #main { padding-bottom:calc(110px + env(safe-area-inset-bottom)) !important; }
+}
+
 /* 2026-11-29 실장님: 공부방 홈 (원형 시계 + 달력) */
 .shw { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.3fr); gap:16px; align-items:stretch; }
 @media (max-width:760px) { .shw { grid-template-columns:1fr; } }
@@ -4524,7 +4535,7 @@ function navSync() {
     $$('[data-sst]', sd).forEach(function (c) { c.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); var b = c.parentNode, k = (SPACES.filter(function (sp) { return sp.home === b.dataset.ng; })[0] || {}).k; if (!k) return; if (SOPEN[k]) SOPEN[k] = 0; else SOPEN[k] = 1; soSave(); var y = sd.scrollTop; navSync(); var s2 = $("#nsd"); if (s2) s2.scrollTop = y; }, true); }); $('.sfs', sd).onclick = function () { navPal(); }; SUB.sig = ''; setTimeout(subTick, 0);
     var T = [['home', 'home', '홈'], ['wlm', 'clock', '근태 작성'], ['calm', 'cal', '캘린더'], ['tdm', 'todo', '투두리스트'], ['all', 'menu', '전체']];   // 2026-11-27 새 대메뉴에 맞춤
     // 2026-11-29 실장님: 공부방 아래 탭은 공부방 대메뉴로 (근태 · 캘린더 · 투두 없음)
-    if (STUDY) T = [['start', 'home', '홈']].concat(SPACES.filter(function (sp) { return ['ppm', 'mdm', 'cdm'].indexOf(sp.k) > -1; }).map(function (sp) { return [sp.k, sp.ic, sp.t]; })).concat([['all', 'menu', '전체']]);
+    if (STUDY) { var spT = function (k) { var sp = SPACES.filter(function (x) { return x.k === k; })[0]; return [k, sp.ic, sp.t]; }; T = [['start', 'home', '홈'], spT('ppm'), ['find', 'search', '찾기'], spT('cdm'), ['all', 'menu', '전체']]; } // 2026-11-29 실장님: 공부방 아래 메뉴 = 떠 있는 둥근 막대, 가운데 찾기
     var tb = navEl('ntb', 'nav', function (e) { document.body.appendChild(e); });
     tb.innerHTML = T.map(function (t) { return '<button type="button" data-nt="' + t[0] + '" class="' + ((STUDY && S.view === 'start' ? t[0] === 'start' : t[0] === sk) ? 'on' : '') + '">' + navIc(t[1]) + t[2] + '</button>'; }).join('');
     $$('#ntb button').forEach(function (b) { b.onclick = function () { if (b.dataset.nt === 'all') return fullMenu(); if (b.dataset.nt === 'find') return navPal(); if (b.dataset.nt === 'start') return navGo('start'); navGo(SPACES.filter(function (s) { return s.k === b.dataset.nt; })[0].home); }; });
@@ -4534,7 +4545,7 @@ function navSync() {
 /* ── 어디서나 찾기 (⌘K): 프로젝트 · 메뉴 · 연락처 ── */
 function navPal() {
   navClose();
-  var p = navEl('npl', 'div', function (e) { document.body.appendChild(e); e.innerHTML = '<div class="dm"></div><div class="bx"><label class="pq">' + navIc('search') + '<input type="search" placeholder="프로젝트, 도구, 연락처 이름으로 찾기" autocomplete="off"></label><div class="rs"></div><div class="pf">↑↓ 고르기 · Enter 열기 · Esc 닫기</div></div>'; $('.dm', e).onclick = navClose;
+  var p = navEl('npl', 'div', function (e) { document.body.appendChild(e); e.innerHTML = '<div class="dm"></div><div class="bx"><label class="pq">' + navIc('search') + '<input type="search" placeholder="' + (STUDY ? '도구 · 문서 · 용어 메뉴 이름으로 찾기' : '프로젝트, 도구, 연락처 이름으로 찾기') + '" autocomplete="off"></label><div class="rs"></div><div class="pf">↑↓ 고르기 · Enter 열기 · Esc 닫기</div></div>'; $('.dm', e).onclick = navClose;
     var i = $('input', e);
     i.oninput = function () { NAV.pq = i.value; NAV.pi = 0; navPalRs(); };
     i.onkeydown = function (ev) { var n = $$('#npl .pr').length; if (ev.key === 'ArrowDown') { NAV.pi = Math.min(n - 1, NAV.pi + 1); navPalRs(); ev.preventDefault(); } else if (ev.key === 'ArrowUp') { NAV.pi = Math.max(0, NAV.pi - 1); navPalRs(); ev.preventDefault(); } else if (ev.key === 'Enter') { var h = $('#npl .pr.hl'); if (h) h.click(); } };
@@ -4546,6 +4557,7 @@ function navPalRs() {
   function m(s) { return !q || String(s || '').toLowerCase().replace(/\s+/g, '').indexOf(q) > -1; }
   var PR = (q ? PL.filter(function (o) { return m(o.artist + o.title + (o.g ? o.g.f.name : '') + (o.sp ? o.sp.name : '')); }) : []).slice(0, 6).map(function (o) { return { t: (o.g ? o.g.f.name : o.sp ? o.sp.name : o.artist + ' ' + o.title), a: function () { wsOpen(o); }, ic: 'proj', r: '프로젝트' }; });
   if (!q) PR = NAV.rec.slice(0, 4).map(function (r) { return { t: r.name, a: function () { wsOpen(r); }, ic: 'proj', r: '최근' }; });
+  if (STUDY) PR = []; // 공부방 찾기는 메뉴 · 문서만
   if (PR.length) G.push([q ? '프로젝트' : '최근 연 프로젝트', PR]);
   SPACES.forEach(function (sp) { var L = spItems(sp).filter(function (x) { return m(x.t + (x.s || '') + sp.t + (TOOL_SHORT[x.k] || '')); }).map(function (x) { return { t: x.t, a: function () { navGo(x.k); }, ic: sp.ic, r: sp.t }; }); if (L.length) G.push([sp.t, L]); });
   if (q) { var D = GUIDES.filter(function (d) { return m(d.t + (d.s || []).map(function (x) { return x[0]; }).join('')); }).slice(0, 6).map(function (d) { return { t: d.t, a: function () { navGo('gd:' + d.f); }, ic: 'pen', r: '안내 문서' }; }); if (D.length) G.push(['안내 문서', D]); }
