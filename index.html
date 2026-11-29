@@ -2945,7 +2945,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm351';
+var APP_VER = '20261129hm352';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4013,6 +4013,7 @@ if (STUDY) {
     NAV_IC.pin = '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>';
     NAV_IC.sun = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
     SPACES.push({ k: 'lnk', t: '링크 모음', d: '업무 · 생활 · 게임 앱 바로가기', home: 'crln', ic: 'link', g: [] });
+    (function () { var K = function () { return SPACES.map(function (x) { return x.k; }); }, ai = K().indexOf('arcm'); if (ai < 0) return; var a = SPACES.splice(ai, 1)[0]; SPACES.splice(K().indexOf('locm') + 1, 0, a); })();   // 디깅 아카이브 = 동선 다음
   }
 } else SPACES.forEach(function (s) { if (s.k === 'name' || s.k === 'gloss') s.hid = 1; }); // 2026-11-29 실장님: PLYSH 메뉴에서 명칭 · 용어·견본 없앰 (공부방에만). 화면 · 파일은 그대로
 function studyOk(k) { // 공부방에서 회사 업무 화면(근태 · 프로젝트 · 캘린더 · 할 일 · 퀵 · 지출 · 연락망 · 리포트 · 전산실 · 행정실)은 열지 않음
