@@ -2941,7 +2941,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm329';
+var APP_VER = '20261129hm330';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -3586,7 +3586,8 @@ var TOOLS = [
 // 2026-11-28 실장님: 공부방 코딩도우미 = UI·UX 용어사전 (tools/ui, 분류마다 메뉴 하나)
 var UI_CATS = [['input', '입력·선택', '토글 · 체크박스 · 셀렉트 · 입력칸 · 날짜'], ['button', '버튼·아이콘', '버튼 종류 · 버튼 상태 · 메뉴 아이콘 별명'], ['layout', '화면 구조', '뼈대 · 화면 배치 · 목록 보기 · 간격'], ['layer', '레이어·알림', '모달 · 시트 · 토스트 · 배지 · 권한'], ['feedback', '피드백·진행', '로딩 · 진행 표시 · 완료 · 빈 화면'], ['motion', '모션', '등장 · 텍스트 · 속도 곡선 · 화면 전환 · 스크롤'], ['gesture', '제스처', '탭 · 길게 누르기 · 스와이프 · 드래그'], ['data', '데이터·그래프', '차트 · KPI 카드 · 참고범위 막대'], ['screens', '기능별 화면', '검색 · 로그인 · 쇼핑 · 평점 · 지도 · AI'], ['style', '스타일·원칙', '디자인 스타일 · 모던 요소 · 심리 · 리서치'], ['pairs', '헷갈리는 짝', '닮았는데 이름이 다른 것']];
 if (CR) TOOLS.push({ g: '기록', i: [['memo', '메모', '할 일과 메모 · 음성으로 받아쓰기', 'memo'], ['food', '식단', '끼니별 사진과 칼로리', 'food'], ['health', '건강', '처방 · 검사 수치 · 약', 'medical'], ['workout', '운동', '운동 기록 · 애플 피트니스 캡처로 채우기', 'workout']].map(function (x) { return { k: 'cr-' + x[0], t: x[1], s: x[2], f: CRB + 'routine/', pv: x[3], cr: 'routine' }; }) },
-  { g: '가계부', i: [['hyuna', '땡깡', '내 수입 · 지출'], ['share', '공용', '같이 쓰는 돈'], ['pitch', '핏치', '핏치 회사 지출']].map(function (x) { return { k: 'cr-' + x[0], t: x[1], s: x[2], f: CRB + 'money/', pv: x[0], cr: 'money' }; }) });
+  { g: '가계부', i: [['hyuna', '땡깡', '내 수입 · 지출'], ['share', '공용', '같이 쓰는 돈'], ['pitch', '핏치', '핏치 회사 지출']].map(function (x) { return { k: 'cr-' + x[0], t: x[1], s: x[2], f: CRB + 'money/', pv: x[0], cr: 'money' }; }) },
+  { g: '날씨', i: [{ k: 'cr-weather', t: '날씨', s: '지금 날씨 · 시간별 · 미세먼지 · 자외선', f: 'https://iamhyona.github.io/study/weather/', cr: 'weather', hid: 1 }] });   // 2026-11-29 실장님: 날씨 화면도 코발트룸 메뉴에
 if (STUDY) TOOLS.push({ g: '코딩도우미', i: UI_CATS.map(function (c) { return { k: 'ui-' + c[0], t: c[1], s: c[2], f: 'tools/ui/', pv: c[0] }; }) });
 var TOOL_OLD = { proof: 'doc', label: 'formly', calc: 'cut', die: 'cut' }; // 예전 저장값 → 새 메뉴
 var TOOL_LIST = []; TOOLS.forEach(function (gr) { gr.i.forEach(function (x) { TOOL_LIST.push(x); }); });
@@ -3625,7 +3626,7 @@ function renderTk() {
   if (!f) {
     f = document.createElement('iframe'); f.dataset.f = t.f; f.title = t.t;
     f.onload = function () { f._ok = 1; if (!t.cr) embTidy(f); tkGo(f); try { fsTick(); } catch (e) {} f.classList.add('rdy'); setTimeout(pgSync, 50); }; setTimeout(function () { f.classList.add('rdy'); }, 4000);
-    f.src = t.cr ? t.f + '?' + (t.cr === 'routine' ? 'm=' : 'b=') + t.pv : t.f + '?v=' + APP_VER + (t.pv ? '#' + t.pv : ''); $('#tkWrap').appendChild(f);
+    f.src = t.cr === 'weather' ? t.f : t.cr ? t.f + '?' + (t.cr === 'routine' ? 'm=' : 'b=') + t.pv : t.f + '?v=' + APP_VER + (t.pv ? '#' + t.pv : ''); $('#tkWrap').appendChild(f);
   }
   f._pv = t.pv || ''; if (f._ok) tkGo(f);
   rvSize(); window.scrollTo(0, 0);
@@ -3994,6 +3995,8 @@ if (STUDY) {
     var crI = function (ks) { return ks.map(function (k) { return { k: 'cr-' + k, t: tl('cr-' + k).t, tool: 1 }; }); };
     SPACES.unshift({ k: 'rec', t: '기록', d: '메모 · 식단 · 건강 · 운동', home: 'space:rec', ic: 'note', g: [{ g: '기록', i: crI(['memo', 'food', 'health', 'workout']) }] },
       { k: 'mon', t: '가계부', d: '땡깡 · 공용 · 핏치', home: 'space:mon', ic: 'wallet', g: [{ g: '가계부', i: crI(['hyuna', 'share', 'pitch']) }] });
+    SPACES.splice(SPACES.map(function (x) { return x.k; }).indexOf('calm') + 1, 0, { k: 'wxm', t: '날씨', d: '지금 날씨 · 시간별 · 미세먼지 · 자외선', home: 'cr-weather', ic: 'sun', g: [] });   // 2026-11-29 실장님
+    NAV_IC.sun = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
     SPACES.push({ k: 'arcm', t: '정보 아카이브', d: '아이폰 공유 시트로 보낸 링크 · 글 모아보기', home: 'crarc', ic: 'note', g: [] });   // 2026-11-29 실장님: 정보 아카이브
     SPACES.push({ k: 'lnk', t: '링크 모음', d: '업무 · 생활 · 게임 앱 바로가기', home: 'crln', ic: 'link', g: [] });
   }
@@ -4024,7 +4027,7 @@ function spOf() {
   for (var i = 0; i < SPACES.length; i++) if (SPACES[i].home === c || spItems(SPACES[i]).some(function (x) { return x.k === c; }) || (SPACES[i].rg || []).some(function (g) { return g.i.some(function (x) { return x.k === c; }); })) return SPACES[i].k;
   return 'pjm';
 }
-var CRH = { today: 'start', memo: 'cr-memo', food: 'cr-food', health: 'cr-health', medical: 'cr-health', workout: 'cr-workout', 'b-hyuna': 'cr-hyuna', 'b-share': 'cr-share', 'b-pitch': 'cr-pitch', links: 'crln', 'l-work': 'crln', 'l-life': 'crln', 'l-game': 'crln' };
+var CRH = { weather: 'cr-weather', today: 'start', memo: 'cr-memo', food: 'cr-food', health: 'cr-health', medical: 'cr-health', workout: 'cr-workout', 'b-hyuna': 'cr-hyuna', 'b-share': 'cr-share', 'b-pitch': 'cr-pitch', links: 'crln', 'l-work': 'crln', 'l-life': 'crln', 'l-game': 'crln' };
 function navGo(k) {
   if (CR && CRH[k]) k = CRH[k];
   try { var pm = S.D && palMenu()[k]; if (pm) palRec({ y: 'm', t: pm.t, k: k, ic: pm.ic }); } catch (e) {}
