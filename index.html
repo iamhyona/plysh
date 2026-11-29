@@ -2958,7 +2958,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261129hm379';
+var APP_VER = '20261129hm380';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -6602,7 +6602,7 @@ function crTodoDeco() {
   var k = $('#cvK'); if (k) k.remove(); var c0 = $('#ctd'); if (c0) c0.remove(); $('#main').classList.remove('ctdOn');
   var on = crTds(), g = $('.mcal .grid'); if (!g) return;
   var bar = $('#crTdF'); if (!bar) { bar = document.createElement('div'); bar.id = 'crTdF'; bar.className = 'shf'; var hm = $('#main .hm2') || $('#main .mcal'); hm.parentNode.insertBefore(bar, hm.nextSibling); }
-  var pf = $('#main .pmdb'); if (pf && pf.parentNode && pf.parentNode.parentNode && bar.nextSibling !== pf.parentNode) { var row = pf.parentNode; row.parentNode.insertBefore(bar, row); row.style.display = 'flex'; row.style.flexWrap = 'wrap'; row.style.alignItems = 'center'; row.style.gap = '8px'; }   // 2026-11-29 실장님: 플리쉬·핏치·개인은 밑줄 탭으로 따로 한 줄, 그 아래 필터·주말 접기
+  var pf = $('#main .pmdb'), row = pf && (pf.closest('.pjtb') || pf.parentNode); if (row && row.parentNode) { if (bar.nextSibling !== row) row.parentNode.insertBefore(bar, row); bar.style.width = '100%'; row.style.display = 'flex'; row.style.flexWrap = 'wrap'; row.style.alignItems = 'center'; row.style.gap = '8px'; var fo = $('#mFold'); if (fo && fo.parentNode !== row) row.appendChild(fo); }   // 2026-11-29 실장님: 플리쉬·핏치·개인은 밑줄 탭으로 따로 한 줄, 그 아래 필터·주말 접기
   bar.innerHTML = CRTD.map(function (x) { return '<button type="button" data-tds="' + x[0] + '" class="' + (on.indexOf(x[0]) >= 0 ? 'on' : '') + '">' + x[1] + '</button>'; }).join('');
   $$('[data-tds]', bar).forEach(function (b) { b.onclick = function () { var L = crTds().slice(), i = L.indexOf(b.dataset.tds); if (i >= 0) { if (L.length > 1) L.splice(i, 1); } else L.push(b.dataset.tds); S.tds = L; try { localStorage.setItem('cr:tds', L.join(',')); } catch (x) {} crTodoDeco(); }; });
   $('.mcal').classList.toggle('noteam', on.indexOf('team') < 0); $('.mcal').classList.toggle('crall', on.length === 3);   // 2026-11-29 실장님: 셋 다 켜면 플리쉬 · 핏치 · 개인 색으로, 하나씩 볼 땐 프로젝트 색
