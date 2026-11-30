@@ -2958,7 +2958,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261130hm397';
+var APP_VER = '20261130hm398';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4862,7 +4862,7 @@ function bindHomeCal() {
 }
 /* 2026-11-27 실장님: 홈 = 대시보드 · 출근·외근·복귀·퇴근 단추를 누르면 지금 시각으로 근태(WORK LOG) 기록
    외근은 WORK LOG '외근 내용'에 '14:10–16:30 장소'로 남김 (서버 항목 그대로 씀) */
-var PU_IC = {
+var PU_IC = { h: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M9.5 13.5l5 4.5M14.5 13.5l-5 4.5"/>',
   i: '<path d="M3 21h18M5 21V8l7-4 7 4v13"/><path d="M10 21v-6h4v6"/>',
   x: '<path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
   b: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
@@ -4903,7 +4903,8 @@ function wlNow(n) {
   var e = r && r.ex ? exParse(r.exn) : null, oo = r && r.o ? wlMin(hmOut(r.i, r.o)) : null;
   // 2026-11-30 실장님: 근무표에 미리 깔린 기본 09:00–18:00 (실제로 누른 기록 아님)은 18시 전까지 '기록 전'으로 보고 출근을 누르면 지금 시각으로 바꿈
   var plan = !!(r && D === TODAY && r.i === '09:00' && oo === 1080 && nm < 1080 && !r.ex);
-  var k = plan ? 'no' : r && oo != null && oo <= nm ? 'off' : e && e.a && !e.b ? 'ex' : r && r.i && wlMin(r.i) <= nm ? 'on' : 'no';
+  var hol = !!(r && /휴무/.test(String(r.m || '')) && !r.i);
+  var k = hol ? 'hol' : plan ? 'no' : r && oo != null && oo <= nm ? 'off' : e && e.a && !e.b ? 'ex' : r && r.i && wlMin(r.i) <= nm ? 'on' : 'no';
   return { k: k, r: r, e: e, d: D, nm: nm, plan: plan };
 }
 function puCard() {
@@ -4913,10 +4914,12 @@ function puCard() {
   var st = wlNow(me), r = st.r || {}, e = st.e, nm = nowMin(), k = st.k;
   var since = function (t) { var a = wlMin(t); if (a == null) return ''; var m = Math.max(0, st.nm - a); return m < 1 ? '방금' : m < 60 ? m + '분째' : wlHk(m) + '째'; };
   var hm0 = /재택/.test(String(r.m || '')) ? ' (재택)' : '';
-  var line = k === 'on' ? '근무 중' + hm0 + ' · ' + since(r.i) : k === 'ex' ? '외근 중' + (e.t ? ' · ' + esc(e.t) : '') + ' · ' + since(e.a) : k === 'off' ? '퇴근 · 오늘 ' + wlHk((wlDay(st.d, me) || {}).m || 0) + ' 근무' : '아직 출근 기록이 없어요';
-  var nx = k === 'no' ? 'i' : k === 'ex' ? 'b' : k === 'on' ? 'o' : '';
+  var line = k === 'on' ? '근무 중' + hm0 + ' · ' + since(r.i) : k === 'ex' ? '외근 중' + (e.t ? ' · ' + esc(e.t) : '') + ' · ' + since(e.a) : k === 'hol' ? '오늘은 휴무예요' : k === 'off' ? '퇴근 · 오늘 ' + wlHk((wlDay(st.d, me) || {}).m || 0) + ' 근무' : '아직 출근 기록이 없어요';
+  var nx = k === 'no' ? 'i' : k === 'ex' ? 'x' : k === 'on' ? 'o' : '';
   var tm = { i: r.i || '', x: e && e.a ? e.a : '', b: e && e.b ? e.b : '', o: r.o ? hmOut(r.i, r.o) : '' };
   if (st.plan) tm.i = tm.o = '';
+  tm.h = k === 'hol' ? '휴무' : ''; var dis2 = { h: k === 'on' || k === 'ex' || k === 'off', o: k === 'no' || k === 'hol', x: k === 'hol' || k === 'off' };
+  if (k === 'ex') tm.x = (e.a || '') + ' ~';
   var dis = { i: false, x: k === 'ex' || k === 'off', b: k !== 'ex', o: k === 'no' && !r.i };
   // 오늘 9–18시 진행 막대 (출근~지금, 외근 구간은 빗금)
   var A = 420, B = 1320, pc = function (v) { return ((Math.min(B, Math.max(A, v)) - A) / (B - A) * 100).toFixed(2); };
@@ -4930,8 +4933,8 @@ function puCard() {
   bar += '<p class="wckf">' + foot + '<span>점심 12–13시 빼고 계산</span></p>';
   return '<div class="wsc wck" style="--pc:' + dcol(me) + '"><h3>출퇴근<span class="wckh">' + (auto ? '<span class="wckme">' + esc(me) + '</span>' : '<button type="button" id="puWho">' + esc(me) + ' 바꾸기</button>') + '<button type="button" id="puEd">기록 고치기</button></span></h3>' +
     '<div class="wckn"><b id="puClk">' + wlHm(nm) + '</b><span class="' + k + '">' + line + '</span></div>' +
-    '<div class="wckb">' + [['i', '출근'], ['x', '외근'], ['b', '복귀'], ['o', '퇴근']].map(function (b) {
-      return '<button type="button" data-pu="' + b[0] + '" class="' + (nx === b[0] ? 'nx ' : '') + (tm[b[0]] ? 'done' : '') + '"' + (dis[b[0]] && !tm[b[0]] ? ' disabled' : '') + '>' + puIc(b[0]) + '<b>' + b[1] + '</b>' + (tm[b[0]] ? '<small>' + tm[b[0]].replace(/^0(?=\d:)/, '') + '</small>' : '') + '</button>';
+    '<div class="wckb">' + [['i', '출근'], ['o', '퇴근'], ['x', '외근'], ['h', '휴무']].map(function (b) {   // 2026-11-30 실장님: 출근 · 퇴근 · 외근 · 휴무 (외근 중에 외근을 다시 누르면 복귀)
+      return '<button type="button" data-pu="' + b[0] + '" class="' + (nx === b[0] ? 'nx ' : '') + (tm[b[0]] ? 'done' : '') + '"' + ((b[0] === 'h' || b[0] === 'o' || b[0] === 'x' ? dis2[b[0]] : dis[b[0]]) && !tm[b[0]] ? ' disabled' : '') + '>' + puIc(b[0]) + '<b>' + b[1] + '</b>' + (tm[b[0]] && b[0] !== 'h' ? '<small>' + tm[b[0]].replace(/^0(?=\d:)/, '') + '</small>' : '') + '</button>';
     }).join('') + '</div>' +
     '<div class="wckx" id="puEx" hidden><input id="puExT" maxlength="60" placeholder="외근 장소·내용 (안 적어도 돼요)" enterkeyhint="done"><button type="button" id="puExGo">외근 시작</button></div>' +
     '</div>';   // 2026-11-29 실장님: 시간 막대 · 안내 글자 없앰, 단추를 크게
@@ -4943,12 +4946,14 @@ function puSave(kind, place) {
   if (kind !== 'o' && st.d !== TODAY) { o = { d: TODAY, p: me, i: '', o: '', ot: false, fd: false, dn: 0, rs: '', ex: false, exn: '', tx: false, fare: 0, m: '' }; r = {}; t = wlHm(nowMin()); }
   t = hmN(t);
   if (kind === 'i') { o.i = t; if (st.plan) o.o = ''; }
+  if (kind === 'h') { o.i = ''; o.o = ''; o.m = ((o.m || '').replace(/휴무/g, '').trim() + ' 휴무').trim(); }
+  if (kind === 'i') o.m = (o.m || '').replace(/휴무/g, '').trim();
   if (kind === 'o') { o.o = hmOut(o.i || '', st.d !== TODAY ? pad(Math.floor(st.nm / 60)) + ':' + pad(st.nm % 60) : t); if (!o.i) o.i = '09:00'; }
   if (kind === 'x') { o.ex = true; o.exn = t + '~' + (place ? ' ' + place : ''); if (!o.i) o.i = t; }
   if (kind === 'b') { o.ex = true; o.exn = (e.a || t) + '–' + t + (e.t ? ' ' + e.t : ''); }
   var old = wlOpt(o); render();
   bgSave(call('appWlSet', S.pin, o).then(function (res) { S.D.wl = res.wl || S.D.wl; S.wt = {}; saveCache(); render(); })
-    .catch(function (er) { S.D.wl = old; render(); throw er; }), { i: '출근', x: '외근', b: '복귀', o: '퇴근' }[kind] + ' ' + t.replace(/^0/, ''));
+    .catch(function (er) { S.D.wl = old; render(); throw er; }), { i: '출근', x: '외근', b: '복귀', o: '퇴근', h: '휴무' }[kind] + (kind === 'h' ? '' : ' ' + t.replace(/^0/, '')));
 }
 function bindPu() {
   $$('[data-pume]').forEach(function (b) { b.onclick = function () { ls.set('d4:hme', b.dataset.pume); S.puPick = false; render(); }; });
@@ -4957,6 +4962,7 @@ function bindPu() {
   if ($('#puEd')) $('#puEd').onclick = function () { var me = hmMe(); if (me) openWl(wlNow(me).d, me); };
   $$('[data-pu]').forEach(function (b) { b.onclick = function () {
     var k = b.dataset.pu;
+    if (k === 'x' && wlNow(hmMe()).k === 'ex') { puSave('b'); return; }
     if (k === 'x') { var ex = $('#puEx'); ex.hidden = !ex.hidden; if (!ex.hidden) $('#puExT').focus(); return; }
     // 2026-11-27 실장님: 이미 찍힌 출근·복귀·퇴근을 다시 누르면 '기록 고치기' 창이 바로 열림 (덮어쓰지 않음)
     if (b.classList.contains('done') && k !== 'x') { var me = hmMe(); if (me) openWl(wlNow(me).d, me); return; }
