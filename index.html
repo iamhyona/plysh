@@ -2958,7 +2958,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261130hm396';
+var APP_VER = '20261130hm397';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4901,8 +4901,10 @@ function wlNow(n) {
   var nm = nowMin(), D = TODAY, r = wlRows(function (x) { return x.d === TODAY && x.p === n; })[0];
   if (nm < 360 && !(r && r.i)) { var y = addD(TODAY, -1), ry = wlRows(function (x) { return x.d === y && x.p === n; })[0]; if (ry && ry.i) { r = ry; D = y; nm += 1440; } }
   var e = r && r.ex ? exParse(r.exn) : null, oo = r && r.o ? wlMin(hmOut(r.i, r.o)) : null;
-  var k = r && oo != null && oo <= nm ? 'off' : e && e.a && !e.b ? 'ex' : r && r.i && wlMin(r.i) <= nm ? 'on' : 'no';
-  return { k: k, r: r, e: e, d: D, nm: nm };
+  // 2026-11-30 실장님: 근무표에 미리 깔린 기본 09:00–18:00 (실제로 누른 기록 아님)은 18시 전까지 '기록 전'으로 보고 출근을 누르면 지금 시각으로 바꿈
+  var plan = !!(r && D === TODAY && r.i === '09:00' && oo === 1080 && nm < 1080 && !r.ex);
+  var k = plan ? 'no' : r && oo != null && oo <= nm ? 'off' : e && e.a && !e.b ? 'ex' : r && r.i && wlMin(r.i) <= nm ? 'on' : 'no';
+  return { k: k, r: r, e: e, d: D, nm: nm, plan: plan };
 }
 function puCard() {
   var me = hmMe(), T = team(), auto = !!wlMe();
@@ -4914,6 +4916,7 @@ function puCard() {
   var line = k === 'on' ? '근무 중' + hm0 + ' · ' + since(r.i) : k === 'ex' ? '외근 중' + (e.t ? ' · ' + esc(e.t) : '') + ' · ' + since(e.a) : k === 'off' ? '퇴근 · 오늘 ' + wlHk((wlDay(st.d, me) || {}).m || 0) + ' 근무' : '아직 출근 기록이 없어요';
   var nx = k === 'no' ? 'i' : k === 'ex' ? 'b' : k === 'on' ? 'o' : '';
   var tm = { i: r.i || '', x: e && e.a ? e.a : '', b: e && e.b ? e.b : '', o: r.o ? hmOut(r.i, r.o) : '' };
+  if (st.plan) tm.i = tm.o = '';
   var dis = { i: false, x: k === 'ex' || k === 'off', b: k !== 'ex', o: k === 'no' && !r.i };
   // 오늘 9–18시 진행 막대 (출근~지금, 외근 구간은 빗금)
   var A = 420, B = 1320, pc = function (v) { return ((Math.min(B, Math.max(A, v)) - A) / (B - A) * 100).toFixed(2); };
@@ -4939,7 +4942,7 @@ function puSave(kind, place) {
   var o = { d: st.d, p: me, i: r.i || '', o: r.o || '', ot: false, fd: !!r.fd, dn: +r.dn || 0, rs: r.rs || '', ex: !!r.ex, exn: r.exn || '', tx: !!r.tx, fare: +r.fare || 0, m: r.m || '' };
   if (kind !== 'o' && st.d !== TODAY) { o = { d: TODAY, p: me, i: '', o: '', ot: false, fd: false, dn: 0, rs: '', ex: false, exn: '', tx: false, fare: 0, m: '' }; r = {}; t = wlHm(nowMin()); }
   t = hmN(t);
-  if (kind === 'i') o.i = t;
+  if (kind === 'i') { o.i = t; if (st.plan) o.o = ''; }
   if (kind === 'o') { o.o = hmOut(o.i || '', st.d !== TODAY ? pad(Math.floor(st.nm / 60)) + ':' + pad(st.nm % 60) : t); if (!o.i) o.i = '09:00'; }
   if (kind === 'x') { o.ex = true; o.exn = t + '~' + (place ? ' ' + place : ''); if (!o.i) o.i = t; }
   if (kind === 'b') { o.ex = true; o.exn = (e.a || t) + '–' + t + (e.t ? ' ' + e.t : ''); }
