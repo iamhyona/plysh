@@ -2958,7 +2958,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261130hm398';
+var APP_VER = '20261130hm399';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4949,7 +4949,7 @@ function puSave(kind, place) {
   if (kind === 'h') { o.i = ''; o.o = ''; o.m = ((o.m || '').replace(/휴무/g, '').trim() + ' 휴무').trim(); }
   if (kind === 'i') o.m = (o.m || '').replace(/휴무/g, '').trim();
   if (kind === 'o') { o.o = hmOut(o.i || '', st.d !== TODAY ? pad(Math.floor(st.nm / 60)) + ':' + pad(st.nm % 60) : t); if (!o.i) o.i = '09:00'; }
-  if (kind === 'x') { o.ex = true; o.exn = t + '~' + (place ? ' ' + place : ''); if (!o.i) o.i = t; }
+  if (kind === 'x') { o.ex = true; o.exn = t + '~' + (place ? ' ' + place : ''); }   // 2026-11-30 실장님: 외근은 팀에 알리는 용도 — 출퇴근 시간은 건드리지 않음
   if (kind === 'b') { o.ex = true; o.exn = (e.a || t) + '–' + t + (e.t ? ' ' + e.t : ''); }
   var old = wlOpt(o); render();
   bgSave(call('appWlSet', S.pin, o).then(function (res) { S.D.wl = res.wl || S.D.wl; S.wt = {}; saveCache(); render(); })
