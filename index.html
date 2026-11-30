@@ -1534,6 +1534,7 @@ html[data-hdmv] #npg #pgW, html[data-hdmv] #npg .pga { display:none !important; 
 
 .whc .hcv { display:inline-flex; width:auto; max-width:max-content; margin:0 0 8px; } .whc .hcv button { height:30px; padding:0 12px; font-size:12.5px; }
 
+.tdqf { display:flex; gap:8px; } .tdqf .tdqb { flex:1 1 auto; min-width:0; } .tdqf .tdqe { flex:0 0 30%; } .tdqf .tdqe.on { background:var(--txt); color:var(--card, #fff); }
 .tdqb { display:flex; align-items:center; justify-content:center; gap:6px; width:100%; height:40px; margin:10px 0 4px; border:0; border-radius:10px; background:var(--chip); color:var(--sub); font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
 .tdqb svg { width:16px; height:16px; }
 .tdadd .tdjx { flex:0 1 38%; min-width:0; height:38px; border:0; background:var(--chip); border-radius:10px; padding:0 10px; font-size:13px; outline:0; }
@@ -2959,7 +2960,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261130hm403';
+var APP_VER = '20261130hm404';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -6620,14 +6621,17 @@ function ctdHtml() {
     h += '<div class="bd tdd tdcard"><div class="bdh"><div><div class="tdnm"><b>' + esc(n) + '</b>' + (n === me ? '<small class="ctdme">나</small>' : '') +
       (tdCount(L) ? '<span class="tdcn">' + tdCount(L) + ' 완료</span>' : '') +
       (L.length ? (function () { var all = L.every(function (x) { return x.c; }); return '<button type="button" class="tdallck' + (all ? ' on' : '') + '" data-tdall="' + esc(L.map(function (x) { return x.id; }).join('\n')) + '">' + CKSVG + (all ? '전체 풀기' : '전체 완료') + '</button>'; })() : '') + '</div></div></div>' +
-      '<div class="tdl">' + (L.length ? tdGroup(L) : '<div class="empty2">아직 없어요</div>') + '</div>' +
-      '<button type="button" class="tdqb" data-tdq="' + esc(n) + '|' + d + '">' + IC_PS + '할 일 추가</button></div>';
+      (S.tdEdit === n && L.length ? tdEditList(L) : '<div class="tdl">' + (L.length ? tdGroup(L) : '<div class="empty2">아직 없어요</div>') + '</div>') +
+      tdFoot(n, d, L.length) + '</div>';
   });
   return h;
 }
+// 2026-11-30 실장님: 할 일 아래 단추 — 비어 있으면 '할 일 추가'만, 하나라도 있으면 옆에 '수정'
+function tdFoot(n, d, has) { var ed = S.tdEdit === n; return '<div class="tdqf"><button type="button" class="tdqb" data-tdq="' + esc(n) + '|' + d + '">' + IC_PS + '할 일 추가</button>' + (has ? '<button type="button" class="tdqb tdqe' + (ed ? ' on' : '') + '" data-ted="' + esc(n) + '">' + (ed ? '수정 끝' : '수정') + '</button>' : '') + '</div>'; }
 function ctdPaint() {
   var a = $('#ctd'); if (!a) return;
   a.innerHTML = ctdHtml(); bindItems(a); bindTd(a);
+  $$('[data-ted]', a).forEach(function (b) { b.onmousedown = function (e) { e.preventDefault(); }; b.onclick = function () { var x = document.activeElement; if (x && x.closest && x.closest('.tdei')) x.blur(); S.tdEdit = S.tdEdit === b.dataset.ted ? '' : b.dataset.ted; render(); }; }); try { bindTdEdit(); } catch (e) {}
   $$('[data-tdall]', a).forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); tdAllCk(b.dataset.tdall.split('\n')); setTimeout(ctdPaint, 50); }; });
   a.onclick = function (ev) { if (ev.target.closest('[data-tdck]')) setTimeout(ctdPaint, 60); };
   $$('[data-tdq]', a).forEach(function (b) { b.onclick = function () { var x = b.dataset.tdq.split('|'); openTdq(x[0], x[1]); }; });
@@ -6833,7 +6837,7 @@ function renderTodo() {
       (tdCount(L) ? '<span class="tdcn">' + tdCount(L) + ' 완료</span>' : '') +
       (L.length && S.tdEdit !== n ? (function () { var all = L.every(function (x) { return x.c; }); return '<button type="button" class="tdallck' + (all ? ' on' : '') + '" data-tdall="' + esc(L.map(function (x) { return x.id; }).join('\n')) + '">' + CKSVG + (all ? '전체 풀기' : '전체 완료') + '</button>'; })() : '') + '</div></div>' +
       (L.length ? (S.tdEdit === n ? '<button class="tded on" data-ted="' + esc(n) + '">저장</button>' : '<button class="tded" data-ted="' + esc(n) + '" aria-label="편집"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>') : '') + '</div>' +
-      (S.tdEdit === n ? tdEditList(L) + '<button type="button" class="tdqb" data-tdq="' + esc(n) + '|' + (one ? S.tdd : TODAY) + '">' + IC_PS + '할 일 추가</button>' : '<div class="tdl">' + (one ? list(L) : byDate(L)) + '</div>' + '<button type="button" class="tdqb" data-tdq="' + esc(n) + '|' + (one ? S.tdd : TODAY) + '">' + IC_PS + '할 일 추가</button>') + '</div>';
+      (S.tdEdit === n ? tdEditList(L) : '<div class="tdl">' + (one ? list(L) : byDate(L)) + '</div>') + tdFoot(n, one ? S.tdd : TODAY, L.length) + '</div>';
   });
   if (!tp) h += '</div>';
   var y0 = window.scrollY;
