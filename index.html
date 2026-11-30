@@ -2959,7 +2959,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261130hm402';
+var APP_VER = '20261130hm403';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -6152,7 +6152,7 @@ $('#npGo').onclick = function () {
 };
 
 /* ───── 업무보고 ───── */
-var TEAM0 = ['이혜선', '유이시', '허희원', '박주영', '변경연', '박현아'];
+var TEAM0 = ['이혜선', '유이시', '허희원', '박주영', '박현아', '변경연'];   // 2026-11-30 실장님: 변경연은 모든 곳에서 맨 끝
 var RCOL = '#8b95a1';
 // 프로젝트 이름 비교용: 연도·공백·기호 제거, SG/시그/시즌그리팅 통일
 function pnorm(x) {
@@ -6167,6 +6167,7 @@ function pdisp(x) {
 function team() {
   var seen = {}, out = [];
   TEAM0.concat((S.D.rep || []).map(function (r) { return r.p; })).forEach(function (n) { if (n && !seen[n]) { seen[n] = 1; out.push(n); } });
+  var i = out.indexOf('변경연'); if (i >= 0) { out.splice(i, 1); out.push('변경연'); }
   return out;
 }
 function pname(n) { // '혜선' → '이혜선'
