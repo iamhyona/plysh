@@ -2359,7 +2359,7 @@ button:focus, button:focus-visible, a:focus-visible { outline:none !important; }
 @media (max-width:1023px) { #main .hm2.hdt .hrt { flex-wrap:wrap; } #main .hm2.hdt .hrt > .pjtb.pjin { width:100%; flex-wrap:nowrap; margin:0; gap:6px; } #main .hm2.hdt .hrt:has(.pjin) > .hwr { display:none !important; } .pjtb.pjin .cvk button { padding:0 8px !important; } .pjtb.pjin .cvk svg { display:none; } .pjtb.pjin .pmd { min-width:0; } }
 
 /* 2026-11-30 실장님: 체크박스(16px)를 글자 첫 줄 가운데에 맞춤 (줄 높이 14px×1.45 + 위 여백 3px 기준) */
-.rpi .ck { margin-top:calc(3px + (14px * 1.45 - 16px) / 2) !important; align-self:flex-start; }
+.rpi .ck { margin-top:calc(3px + (14px * 1.45 - 16px) / 2) !important; align-self:flex-start; border-radius:50% !important; }   /* 2026-11-30 실장님: 할 일 체크는 원래대로 동그라미 */
 .memo .rpi .ck { margin-top:calc(3px + (18px * 1.45 - 16px) / 2) !important; }
 /* 캘린더 + 할 일 한 화면 (hm266) */
 /* 2026-11-30 실장님: 달력 글자 조금 작게 → 달력 폭 줄이고 할 일 칸 넓게 */
@@ -2987,7 +2987,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261130hm411';
+var APP_VER = '20261130hm412';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
