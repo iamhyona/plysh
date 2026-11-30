@@ -2365,7 +2365,7 @@ button:focus, button:focus-visible, a:focus-visible { outline:none !important; }
 /* 2026-11-30 실장님: 달력 글자 조금 작게 → 달력 폭 줄이고 할 일 칸 넓게 */
 @media (min-width:1024px) { #main.ctdOn .mcal .grid > button .ev:not(.evx), #main.ctdOn .mcal .grid > button .ev.evx { font-size:9.5px !important; } #main.ctdOn .mcal .grid > button .dn b { font-size:11px !important; min-width:20px; height:20px; } #main.ctdOn .mcal .dn small { font-size:9px; } }
 #main.ctdOn { display:grid; grid-template-columns:minmax(0, 1fr); gap:16px; }
-@media (min-width:1280px) { #main.ctdOn { grid-template-columns:minmax(0, 1fr) clamp(360px, 32%, 520px); align-items:start; } #main.ctdOn > .ctd { overflow:auto; box-sizing:border-box; } }
+@media (min-width:1280px) { #main.ctdOn { grid-template-columns:minmax(0, 1fr) clamp(420px, 40%, 640px); align-items:start; } #main.ctdOn > .ctd { overflow:auto; box-sizing:border-box; } }
 .ctdL { min-width:0; }
 .ctd { background:var(--card, #fff); border-radius:20px; padding:16px 16px 18px; }
 .ctdh { display:flex; align-items:center; gap:4px; margin-bottom:12px; }
@@ -2987,7 +2987,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261130hm413';
+var APP_VER = '20261130hm414';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -6795,7 +6795,7 @@ function tdItem(x, opt) {
     (opt.drag && !x.tmp ? '<span class="tdgrip" data-tdo="' + esc(tdoKey(x)) + '" aria-label="끌어서 순서 바꾸기 · 눌러서 수정·삭제" title="끌어서 순서 바꾸기 · 눌러서 수정·삭제"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>' : '') + '</div>';
 }
 // 완료 시각 표시: 2026-10-28 14:05 → 26.10.28(수) 14:05 (2026-10-28)
-function tdCt(s) { var m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{1,2}:\d{2})/); if (!m) return esc(s); return m[2] + '/' + m[3] + ' ' + ('0' + m[4]).slice(-5); }   // 2026-11-30 실장님: 완료 시각은 짧게 MM/DD HH:MM
+function tdCt(s) { var m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{1,2}:\d{2})/); if (!m) return esc(s); var w = '일월화수목금토'.charAt(new Date(+m[1], +m[2] - 1, +m[3]).getDay()); return m[2] + '/' + m[3] + '(' + w + ') ' + ('0' + m[4]).slice(-5); }   // 2026-11-30 실장님: 완료 시각은 짧게 MM/DD(요일) HH:MM
 function tdProjOpts() {
   // 2026-11-27 실장님: 예전 할 일에 적힌 이름(기안작성·나스 정리 등)은 빼고 제작일정 시트가 있는 프로젝트만, 맨 아래 '직접 입력'
   var names = S.D.files.filter(function (f) { return f.type === 'proj'; }).map(function (f) { return f.name; });
