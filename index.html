@@ -1610,6 +1610,7 @@ html[data-hdmv] #npg #pgW, html[data-hdmv] #npg .pga { display:none !important; 
 .wckn b { font-size:32px; font-weight:800; letter-spacing:-0.03em; font-variant-numeric:tabular-nums; color:var(--txt); line-height:1; }
 .wckn span { font-size:13.5px; font-weight:600; color:var(--sub); }
 .wckn span.on, .wckn span.ex { color:color-mix(in srgb, var(--pc) 80%, #191f28); }
+#puPop { position:fixed; left:50%; top:50%; z-index:9999; transform:translate(-50%,-46%) scale(.96); opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; min-width:240px; padding:22px 26px; border-radius:16px; background:#191f28; color:#fff; display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center; } #puPop.on { opacity:1; transform:translate(-50%,-50%) scale(1); } #puPop svg { width:32px; height:32px; color:var(--pc, #8b5cf6); background:rgba(255,255,255,.08); border-radius:50%; padding:6px; } #puPop b { font-size:17px; font-weight:700; } #puPop span { font-size:13px; color:rgba(255,255,255,.72); white-space:nowrap; }
 .wckb { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px; align-items:start; }
 @media (min-width:1024px) { .wckb button { height:92px !important; gap:5px; } .wckb button svg { width:22px; height:22px; } .wckb button b { font-size:15px; } .wckb button small { font-size:12.5px; } }
 .wckb button { height:76px; border:0; border-radius:12px; background:var(--bg); color:var(--txt); font-family:inherit; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; cursor:pointer; padding:0 4px; min-width:0; }
@@ -2958,7 +2959,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261130hm399';
+var APP_VER = '20261130hm400';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4933,11 +4934,20 @@ function puCard() {
   bar += '<p class="wckf">' + foot + '<span>점심 12–13시 빼고 계산</span></p>';
   return '<div class="wsc wck" style="--pc:' + dcol(me) + '"><h3>출퇴근<span class="wckh">' + (auto ? '<span class="wckme">' + esc(me) + '</span>' : '<button type="button" id="puWho">' + esc(me) + ' 바꾸기</button>') + '<button type="button" id="puEd">기록 고치기</button></span></h3>' +
     '<div class="wckn"><b id="puClk">' + wlHm(nm) + '</b><span class="' + k + '">' + line + '</span></div>' +
-    '<div class="wckb">' + [['i', '출근'], ['o', '퇴근'], ['x', '외근'], ['h', '휴무']].map(function (b) {   // 2026-11-30 실장님: 출근 · 퇴근 · 외근 · 휴무 (외근 중에 외근을 다시 누르면 복귀)
+    '<div class="wckb">' + [['i', '출근'], ['o', '퇴근'], ['x', '외근'], ['h', '휴무']].map(function (b) {
+      // 2026-11-30 실장님: 누르기 전 'OO 전', 누르면 'OO 완료' (외근은 나가 있는 동안 '외근 중')
+      b = [b[0], b[1] + (b[0] === 'x' && k === 'ex' ? ' 중' : tm[b[0]] ? ' 완료' : ' 전')];   // 2026-11-30 실장님: 출근 · 퇴근 · 외근 · 휴무 (외근 중에 외근을 다시 누르면 복귀)
       return '<button type="button" data-pu="' + b[0] + '" class="' + (nx === b[0] ? 'nx ' : '') + (tm[b[0]] ? 'done' : '') + '"' + ((b[0] === 'h' || b[0] === 'o' || b[0] === 'x' ? dis2[b[0]] : dis[b[0]]) && !tm[b[0]] ? ' disabled' : '') + '>' + puIc(b[0]) + '<b>' + b[1] + '</b>' + (tm[b[0]] && b[0] !== 'h' ? '<small>' + tm[b[0]].replace(/^0(?=\d:)/, '') + '</small>' : '') + '</button>';
     }).join('') + '</div>' +
     '<div class="wckx" id="puEx" hidden><input id="puExT" maxlength="60" placeholder="외근 장소·내용 (안 적어도 돼요)" enterkeyhint="done"><button type="button" id="puExGo">외근 시작</button></div>' +
     '</div>';   // 2026-11-29 실장님: 시간 막대 · 안내 글자 없앰, 단추를 크게
+}
+// 2026-11-30 실장님: 누르면 가운데 작은 창으로 'HH:MM:SS 출근 기록' 알림 → 2.5초 뒤 사라짐 (시트 저장 결과는 아래 알림으로)
+function puPop(kind) {
+  var n = new Date(), hms = [n.getHours(), n.getMinutes(), n.getSeconds()].map(pad).join(':'), L = { i: '출근', o: '퇴근', x: '외근', b: '복귀', h: '휴무' }[kind];
+  var el = document.getElementById('puPop'); if (!el) { el = document.createElement('div'); el.id = 'puPop'; document.body.appendChild(el); }
+  el.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><b>' + L + ' 완료</b><span>' + (kind === 'h' ? '오늘을 휴무로 기록했어요' : hms + ' ' + L + ' 기록이 저장되었어요') + '</span>';
+  el.className = 'on'; clearTimeout(puPop.h); puPop.h = setTimeout(function () { el.className = ''; }, 2500);
 }
 function puSave(kind, place) {
   var me = hmMe(); if (!me) return;
@@ -4951,7 +4961,7 @@ function puSave(kind, place) {
   if (kind === 'o') { o.o = hmOut(o.i || '', st.d !== TODAY ? pad(Math.floor(st.nm / 60)) + ':' + pad(st.nm % 60) : t); if (!o.i) o.i = '09:00'; }
   if (kind === 'x') { o.ex = true; o.exn = t + '~' + (place ? ' ' + place : ''); }   // 2026-11-30 실장님: 외근은 팀에 알리는 용도 — 출퇴근 시간은 건드리지 않음
   if (kind === 'b') { o.ex = true; o.exn = (e.a || t) + '–' + t + (e.t ? ' ' + e.t : ''); }
-  var old = wlOpt(o); render();
+  var old = wlOpt(o); render(); puPop(kind);
   bgSave(call('appWlSet', S.pin, o).then(function (res) { S.D.wl = res.wl || S.D.wl; S.wt = {}; saveCache(); render(); })
     .catch(function (er) { S.D.wl = old; render(); throw er; }), { i: '출근', x: '외근', b: '복귀', o: '퇴근', h: '휴무' }[kind] + (kind === 'h' ? '' : ' ' + t.replace(/^0/, '')));
 }
