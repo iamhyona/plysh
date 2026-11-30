@@ -2395,7 +2395,10 @@ button:focus, button:focus-visible, a:focus-visible { outline:none !important; }
   #main.ctdOn .ctdL > .pjs1 { max-height:480px; overflow-y:auto; overscroll-behavior:contain; } }
 
 /* 2026-11-27 실장님: 그날 패널 · 날짜 팝업의 프로젝트명은 색 없이 */
-.ctd .it .m small span, #dyB .it .m small span, .ctd .tdpj { color:var(--mute) !important; }
+.ctd .it .m small span, #dyB .it .m small span { color:var(--mute) !important; }
+/* 2026-11-30 실장님: 캘린더+할 일 화면 — 달력 일정은 한 가지 색, 할 일은 디자이너 색(프로젝트명 · 체크한 칸) */
+#main.ctdOn .mcal .ev { --c:#8b95a1 !important; }
+.rpi.done .ck { background:var(--ckc, var(--acc)) !important; border-color:var(--ckc, var(--acc)) !important; box-shadow:none !important; color:#fff !important; }
 /* 2026-11-27 실장님: 할 일 체크는 디자이너별 색 */
 .ctdpn .tdallck { margin:0 0 0 auto !important; height:26px; } .ctdpn .tdallck + .ctdq { margin-left:6px !important; }
 
@@ -2984,7 +2987,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261130hm410';
+var APP_VER = '20261130hm411';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
