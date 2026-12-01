@@ -2651,13 +2651,17 @@ html:not([data-mrok]) [data-sp="report"], html:not([data-mrok]) [data-ng="mrep"]
 #main .mcal .grid > button { padding-left:0 !important; padding-right:0 !important; }
 #main .mcal .grid > button .dn { padding-left:3px !important; margin-left:0 !important; }
 #main .mcal .grid > button .ev { margin-left:1.5px !important; margin-right:1.5px !important; width:calc(100% - 3px) !important; box-sizing:border-box !important; }
-/* ③모바일 — 홈처럼 요일 · 날짜 가운데, 일정은 4px 색 띠 */
+/* 2026-12-01: 고른 날(오늘 아님)은 연회색 동그라미 + 진한 글자 — 오늘(검정/빨강)과 구분, 검정 바탕에 검정 글자로 안 보이던 문제 */
+#main .mcal .grid > button.ctdon:not(.td) .dn b { background:#e5e8eb !important; color:#191f28 !important; }
+#main .mcal .grid > button.ctdon.sun:not(.td) .dn b, #main .mcal .grid > button.ctdon.sat:not(.td) .dn b, #main .mcal .grid > button.ctdon.hol:not(.td) .dn b { color:#f04452 !important; }
+/* ③모바일 — 요일 · 날짜 가운데. 투두리스트 달력 일정은 모바일에서도 글자 칩 그대로 (2026-12-01 실장님: 막대만 보이면 너무 간단) */
 @media (max-width:640px) {
   #main .mcal .wd > div { padding-left:0 !important; text-align:center !important; }
   #main .mcal .grid > button .dn { padding-left:0 !important; justify-content:center !important; display:flex !important; }
-  #main .mcal .grid > button .ev:not(.evx) { height:4px !important; padding:0 !important; font-size:0 !important; line-height:0 !important; background:var(--c, #c9cdd2) !important; border-radius:2px !important; margin:0 1.5px 3px !important; }
-  #main .mcal .grid > button .ev:not(.evx) * { display:none !important; }
-  #main .mcal .grid > button .ev.evx { height:4px !important; padding:0 !important; font-size:0 !important; line-height:0 !important; margin:0 1.5px 3px !important; }
+  /* 좁은 칸에서도 읽히게: 아티스트 이름 한 줄 + 제목 두 줄까지, 9px */
+  #main .mcal .grid > button .ev:not(.evx) { white-space:normal !important; font-size:9px !important; line-height:1.3 !important; padding:2px 3px !important; display:-webkit-box !important; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; word-break:keep-all; overflow-wrap:anywhere; text-overflow:clip; }
+  #main .mcal .grid > button .ev .ea { display:block; margin-right:0 !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #main .mcal .grid > button .ev.evx { display:none !important; }
 }
 /* ④모서리 — 달력 안 모든 일정 표기는 사각형에 모서리만 살짝 (3px) */
 #main .hmc .ev, #main .mcal .grid > button .ev, #main .pge { border-radius:3px !important; }
@@ -2972,7 +2976,13 @@ var S = { pin: ls.get('d4:pin') || '', view: ls.get('d4:view') || 'pj', tk: ls.g
   off: JSON.parse(ls.get('d4:off') || '{}'), D: null, sel: null };
 S.cv = 'cal'; // 2026-11-29 실장님: 달력 기본 = 세로형 (들어올 때마다 세로형으로 시작)
 if (S.view === 'designer' || S.view === 'team' || S.view === 'project') { S.view = 'month'; S.cv = 'proj'; }
-if (S.view === 'todo') S.view = 'month';   // 2026-11-29: 예전 투두리스트 화면 → 투두리스트(캘린더+할 일)
+if (S.view === 'todo') S.view = 'month';
+// 2026-12-01 실장님: 새로 접속하면(주소창·북마크·홈 화면 아이콘으로 열기) 늘 홈부터. 새로고침 · 뒤로 가기 · 새 버전 자동 갱신일 때만 보던 화면 유지
+(function () { var t = ''; try { var ne = performance.getEntriesByType('navigation')[0]; t = ne ? ne.type : (performance.navigation && performance.navigation.type === 1 ? 'reload' : ''); } catch (e) {}
+  var keep = false; try { keep = !!sessionStorage.getItem('d4:keepv'); sessionStorage.removeItem('d4:keepv'); } catch (e) {}
+  if (!STUDY && !keep && t !== 'reload' && t !== 'back_forward') { S.view = 'start'; S.homeBoot = 1; if (location.hash) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} } })();
+// 앱을 한 시간 넘게 안 보다가 다시 열면(휴대폰에서 탭이 그대로 살아 있을 때) 홈으로
+(function () { var hid = 0; document.addEventListener('visibilitychange', function () { if (document.hidden) { hid = Date.now(); return; } if (!STUDY && hid && Date.now() - hid > 3600000 && S.D && S.view !== 'start' && !document.querySelector('.bs.open')) { try { navGo('start'); } catch (e) {} } hid = 0; }); })();   // 2026-11-29: 예전 투두리스트 화면 → 투두리스트(캘린더+할 일)
 if (S.view === 'home' || S.view === 'tl' || S.view === 'spec') S.view = 'pj';
 if (['pj', 'month', 'todo', 'wl', 'spec', 'qk', 'ct', 'exp', 'mrep'].indexOf(S.view) < 0) S.view = 'start';
 if (STUDY) { S.view = 'start'; } // 2026-11-29 실장님: 공부방은 홈(시계 · 달력)부터
@@ -2991,11 +3001,11 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261130hm417';
+var APP_VER = '20261201hm418';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
-    if (m && m[1] !== APP_VER && !document.querySelector('.bs.open')) location.replace(location.pathname + '?v=' + m[1] + location.hash);
+    if (m && m[1] !== APP_VER && !document.querySelector('.bs.open')) { try { sessionStorage.setItem('d4:keepv', '1'); } catch (e) {} } if (m && m[1] !== APP_VER && !document.querySelector('.bs.open')) location.replace(location.pathname + '?v=' + m[1] + location.hash);
   }).catch(function () {});
 }
 document.addEventListener('visibilitychange', function () {
