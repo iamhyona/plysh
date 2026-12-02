@@ -2991,7 +2991,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261130hm417';
+var APP_VER = '20261202hm418';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -3211,6 +3211,8 @@ function specFields(d) {
   var H = d.head, ix = function (re) { for (var i = 0; i < H.length; i++) if (re.test(H[i])) return i; return -1; };
   var iNo = ix(/^번호$/), iCat = ix(/^대분류$/), iItem = ix(/^품목$/), iSub = ix(/^세부 ?품목$/), iCode = ix(/품번/), iSet = ix(/^구성$/);
   var grp = iCat >= 0 ? [iNo, iCat] : [iNo, iItem], nm = iCat >= 0 ? iItem : iSub;
+  // 2026-12-02 실장님: MySelf 양식(대분류 · 소분류 · 세부 품목, '품목' 칸 없음) — 소분류로 묶고 세부 품목을 이름으로
+  if (iCat >= 0 && iItem < 0 && iSub >= 0) { var iMid = ix(/^소분류$/); grp = [iNo, iMid >= 0 ? iMid : iCat]; nm = iSub; }
   return { iNo: iNo, gName: grp[1], nm: nm, iCode: iCode, iSet: iSet };
 }
 function specVal(v) { v = String(v || '').trim(); if (v === 'TRUE') return 'O'; if (!v || v === '-' || v === 'FALSE' || v === '—') return ''; return v; }
