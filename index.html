@@ -1365,7 +1365,8 @@ button.ck::before, button.pgk::before { content:""; position:absolute; inset:-10
 /* 2026-12-02 실장님: 팩샷 텍스트 (사양서 품목 → 영문명 · 사이즈 · 구성) */
 .pkl { display:block; }
 .pkr { padding:11px 0; border-top:1px solid var(--line); }
-.pkr:first-child { border-top:0; padding-top:2px; }
+.pkr:first-child, .pkh + .pkr { border-top:0; padding-top:2px; }
+.pkh { font-size:12.5px; font-weight:600; color:var(--mute); padding:16px 0 8px; } .pkh:first-child { padding-top:0; }
 .pkr b { display:block; font-size:14px; font-weight:700; color:var(--txt); letter-spacing:0; line-height:1.4; }
 .pkr span { display:block; font-size:13px; color:var(--sub); line-height:1.5; margin-top:2px; }
 .pkr .pks { margin-top:6px; padding-left:12px; font-size:13px; color:var(--sub); }
@@ -3002,7 +3003,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261202hm420';
+var APP_VER = '20261202hm421';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4219,16 +4220,20 @@ var PK_EN = [[/달력\s*포스터|캘린더\s*포스터/, 'CALENDAR POSTER'], [/
   [/만년\s*다이어리/, 'UNDATED DIARY'], [/다이어리/, 'DIARY'], [/탁상\s*(달력|캘린더)/, 'DESK CALENDAR'], [/벽걸이\s*(달력|캘린더)/, 'WALL CALENDAR'], [/달력|캘린더/, 'CALENDAR'], [/포토\s*북/, 'PHOTO BOOK'],
   [/폴라로이드/, 'POLAROID'], [/렌티큘러/, 'LENTICULAR CARD'], [/아이디\s*카드|ID\s*카드/i, 'ID CARD'], [/포토\s*필름|필름/, 'PHOTO FILM'], [/알판|CD/, 'CD'], [/가사지/, 'LYRIC PAPER'], [/북마크|책갈피/, 'BOOKMARK'],
   [/떡\s*메모지|메모지|메모\s*패드/, 'MEMO PAD'], [/노트/, 'NOTE'], [/룸\s*피규어/, 'ROOM FIGURE'], [/피규어/, 'FIGURE'], [/그립\s*톡/, 'GRIP TOK'], [/마그넷|자석/, 'MAGNET'], [/액자/, 'FRAME'], [/트레이딩\s*카드/, 'TRADING CARD'],
-  [/머그/, 'MUG'], [/텀블러/, 'TUMBLER'], [/파우치/, 'POUCH'], [/에코\s*백/, 'ECO BAG'], [/티\s*셔츠/, 'T-SHIRT'], [/후드/, 'HOODIE'], [/담요|블랭킷/, 'BLANKET'], [/쿠션/, 'CUSHION'], [/슬로건/, 'SLOGAN'], [/꽃잎/, 'PETAL'],
+  [/브로슈어/, 'PHOTO BROCHURE'], [/증명\s*사진/, 'ID PHOTO'], [/핸드\s*타[올월]|타[올월]/, 'TOWEL'], [/명찰|네임\s*택/, 'NAME TAG'], [/포토\s*세트/, 'PHOTO SET'], [/인레이/, 'INLAY'], [/북클릿/, 'BOOKLET'], [/쥬얼\s*케이스|주얼\s*케이스/, 'JEWEL CASE'], [/디지\s*팩/, 'DIGIPACK'], [/내지/, 'INNER PAGES'], [/표지/, 'COVER'], [/머그/, 'MUG'], [/텀블러/, 'TUMBLER'], [/파우치/, 'POUCH'], [/에코\s*백/, 'ECO BAG'], [/티\s*셔츠/, 'T-SHIRT'], [/후드/, 'HOODIE'], [/담요|블랭킷/, 'BLANKET'], [/쿠션/, 'CUSHION'], [/슬로건/, 'SLOGAN'], [/꽃잎/, 'PETAL'],
   [/아웃\s*박스|집\s*박스/, 'OUT BOX'], [/박스/, 'BOX'], [/봉투/, 'ENVELOPE'], [/카드/, 'CARD']];
 var PK_SKIP = /골판지|내부지|내부\s*구성|구성품?\s*박스|^대지|원형\s*스티커|칼선|인서트|칸막이|싸개|합지|면지|가름끈|헤드밴드|^보드/;   // 포장재·부속은 팩샷에서 뺌
-function pkEn(t) { t = String(t || '').split('\n')[0].replace(/\([^)]*\)/g, '').trim(); for (var i = 0; i < PK_EN.length; i++) if (PK_EN[i][0].test(t)) return PK_EN[i][1] + (/세트/.test(t) && !/SET$/.test(PK_EN[i][1]) ? ' SET' : ''); return t; }
+function pkEn(t) { t = String(t || '').split('\n')[0].replace(/\([^)]*\)/g, '').replace(/^\s*\[[^\]]*\]\s*/, '').trim(); var ver = (t.match(/\s([A-Z])$/) || [])[1]; for (var i = 0; i < PK_EN.length; i++) if (PK_EN[i][0].test(t)) return PK_EN[i][1] + (/세트/.test(t) && !/SET$/.test(PK_EN[i][1]) ? ' SET' : '') + (ver ? ' (' + ver + ' ver.)' : ''); return t; }
+function pkKnown(t) { t = String(t || '').split('\n')[0]; return PK_EN.some(function (x) { return x[0].test(t); }); }
 function pkSize(v) {
-  v = String(v || '').replace(/\n/g, ' ').trim(); if (!v || !/\d/.test(v)) return '';
-  var fold = /펼침/.test(v); v = v.replace(/\((외경|내경|펼침\s*기준|펼침)\)/g, '').replace(/약\s*/g, '').replace(/\(\d+\s*pcs\)/i, '').trim();
-  v = v.replace(/(\d)\s*[x×*]\s*(?=\d)/gi, '$1 × ').replace(/,(\d{3})/g, '$1').replace(/Ø\s*/g, 'Ø ');
-  v = v.replace(/(\d(?:\.\d+)?)(?!.*\d)/, '$1 mm').replace(/mm\s*mm/, 'mm');
-  return v.replace(/\s+/g, ' ').trim() + (fold ? ' (unfolded)' : '');
+  v = String(v || '').replace(/\n/g, ' ').trim(); if (!v || !/\d/.test(v) || /미정|확인\s*필요|맞춤|칼선/.test(v)) return '';
+  var fold = /^\s*\(펼침/.test(v), fd = (v.match(/접지\s*후\s*([\d.]+\s*[x×*]\s*[\d.]+)/) || [])[1], ud = (v.match(/\(\s*펼침\s*([\d.]+\s*[x×*]\s*[\d.]+)/) || [])[1];
+  v = v.replace(/\([^)]*\)/g, function (m) { return /[가-힣]/.test(m) ? '' : m; }).replace(/약\s*/g, '').replace(/받침/g, 'base').replace(/\(\d+\s*pcs\)/i, '');
+  v = v.replace(/(\d)\s*[x×*]\s*(?=\d)/gi, '$1 × ').replace(/,(\d{3})/g, '$1').replace(/Ø\s*/g, 'Ø ').replace(/(\d)\s*mm/g, '$1 mm').replace(/\(\s*[A-Z]\d\s*\)/g, '');
+  if (!/mm/.test(v)) v = v.replace(/(^|[\s×Ø])(\d+(?:\.\d+)?)(?![\d.]*\s*×)(?!.*\d)/, '$1$2 mm');
+  v = v.replace(/\s+/g, ' ').replace(/\s*\+\s*/g, ' + ').trim();
+  if (fd) v += ' (folded ' + fd.replace(/\s*[x×*]\s*/, ' × ') + ' mm)'; else if (ud) v += ' (unfolded ' + ud.replace(/\s*[x×*]\s*/, ' × ') + ' mm)'; else if (fold) v += ' (unfolded)';
+  return v;
 }
 function pkCnt(v) {
   v = String(v || '').replace(/\n/g, ' ').trim(); if (!v) return '';
@@ -4242,8 +4247,10 @@ function pkList(sd) {
   var iNo = ix(/^번호$/), iCat = ix(/^대분류$/), iMid = ix(/^소분류$/), iItem = ix(/^품목$/), iSub = ix(/^세부 ?품목$/), iSize = ix(/판형|크기|사이즈/), iQty = ix(/^수량$|^구성$|장수|종수/), iMat = ix(/용지|종이|소재|원단/);
   var my = iSub >= 0 && iItem < 0;   // MySelf 양식
   var R = sd.rows.map(function (r) { return { no: specVal(r[iNo]), cat: specVal(r[iCat]), mid: iMid >= 0 ? specVal(r[iMid]) : '', nm: specVal(r[my ? iSub : iItem]), size: iSize >= 0 ? specVal(r[iSize]) : '', qty: iQty >= 0 ? specVal(r[iQty]) : '', mat: iMat >= 0 ? specVal(r[iMat]) : '' }; }).filter(function (x) { return x.no || x.nm; });
-  var out = [], byBase = {};
-  R.forEach(function (x, i) {
+  var out = [], byBase = {}, push0 = out.push;
+  out.push = function (o) { o.sec = my ? String(R[curI].cat || '').split('\n')[0].replace(/\([^)]*\)/g, '').trim() : ''; return push0.call(out, o); };
+  var curI = 0;
+  R.forEach(function (x, i) { curI = i;
     var base = String(x.no).split('-')[0], hasPar = String(x.no).indexOf('-') > 0 && R.some(function (y) { return y.no === base && y.cat === x.cat; });
     var key = x.cat + '|' + base;
     if (!my) {   // 번호·대분류 양식: 같은 번호는 한 품목 (이름 = 대분류)
@@ -4251,15 +4258,21 @@ function pkList(sd) {
     }
     if (String(x.no).indexOf('-') < 0 || !x.no) { var o2 = { ko: x.nm, size: x.size, qty: x.qty, mat: x.mat, sub: [] }; byBase[key] = o2; out.push(o2); return; }
     if (hasPar) { if (!PK_SKIP.test(x.nm)) byBase[key].sub.push({ ko: x.nm, size: x.size, qty: x.qty }); return; }
-    // 1-1·1-2처럼 묶음 번호만 있는 줄: 소분류 이름으로 한 품목 (사이즈는 첫 줄)
-    if (byBase[key]) return; var o3 = { ko: (x.mid || x.nm).split('\n')[0], size: x.size, qty: x.qty, mat: x.mat, sub: [] }; byBase[key] = o3; out.push(o3);
+    // 1-1·1-2처럼 묶음 번호만 있는 줄 = 한 품목 (사이즈는 첫 줄). 이름: 세부 품목 공통 앞말 → 소분류(아는 품목명일 때) → 첫 줄 이름
+    if (byBase[key]) return;
+    var sib = R.filter(function (y) { return y.cat === x.cat && String(y.no).split('-')[0] === base; }).map(function (y) { return y.nm.replace(/\([^)]*\)/g, '').trim().split(/\s+/); });
+    var cp = []; for (var k = 0; k < sib[0].length; k++) { if (sib.every(function (z) { return z[k] === sib[0][k]; })) cp.push(sib[0][k]); else break; }
+    var nm3 = sib.length > 1 && cp.length ? cp.join(' ') : (x.mid && pkKnown(x.mid) ? x.mid.split('\n')[0] : x.nm);
+    var o3 = { ko: nm3, size: x.size, qty: x.qty, mat: x.mat, sub: [] }; byBase[key] = o3; out.push(o3);
   });
   return out.filter(function (o) { return !PK_SKIP.test(o.ko); });
 }
 function pkText(L, title, md) {
   var line = function (o) { return [pkSize(o.size) || '사이즈 확인 필요', pkCnt(o.qty)].filter(Boolean).join(' / '); };
-  return (title ? '[' + title + ']\n\n' : '') + L.map(function (o) {
-    return pkEn(o.ko) + '\n' + line(o) + o.sub.map(function (s) { return '\n+ ' + pkEn(s.ko) + ' ' + line(s); }).join('') + (md && o.mat ? '\n소재: ' + o.mat : '');
+  var secs = L.map(function (o) { return o.sec; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; }), ms = secs.length > 1, prev = null;
+  return (title ? String(title).replace(/\s*\n\s*/g, ' ') + '\n\n' : '') + L.map(function (o) {
+    var hd = ms && o.sec !== prev ? '[' + o.sec + ']\n\n' : ''; prev = o.sec;
+    return hd + pkEn(o.ko) + '\n' + line(o) + o.sub.map(function (s) { return '\n+ ' + pkEn(s.ko) + ' ' + line(s); }).join('') + (md && o.mat ? '\n소재: ' + o.mat : '');
   }).join('\n\n');
 }
 function pkCard(w, sd) {
@@ -4267,7 +4280,7 @@ function pkCard(w, sd) {
   var md = !pkIsSet(w, sd), title = sd.info && sd.info[0] && sd.info[0][0] ? sd.info[0][0].t : '';
   var line = function (o) { var z = pkSize(o.size); return esc([z || '', pkCnt(o.qty)].filter(Boolean).join(' / ')) + (z ? '' : '<em>사이즈 확인 필요</em>'); };
   return '<div class="wsc"><h3>팩샷 텍스트<button type="button" class="pkcp" id="pkCopy" aria-label="팩샷 텍스트 복사">' + IC_COPY + '복사</button></h3><div class="pkl">' +
-    L.map(function (o) { return '<div class="pkr"><b>' + esc(pkEn(o.ko)) + '</b><span>' + line(o) + '</span>' + o.sub.map(function (s) { return '<div class="pks">+ <i>' + esc(pkEn(s.ko)) + '</i> ' + line(s) + '</div>'; }).join('') + (md && o.mat ? '<span>소재 ' + esc(o.mat) + '</span>' : '') + '</div>'; }).join('') +
+    L.map(function (o, i) { var ms = L.some(function (y) { return y.sec && y.sec !== L[0].sec; }); return (ms && (i === 0 || L[i - 1].sec !== o.sec) ? '<div class="pkh">' + esc(o.sec) + '</div>' : '') + '<div class="pkr"><b>' + esc(pkEn(o.ko)) + '</b><span>' + line(o) + '</span>' + o.sub.map(function (s) { return '<div class="pks">+ <i>' + esc(pkEn(s.ko)) + '</i> ' + line(s) + '</div>'; }).join('') + (md && o.mat ? '<span>소재 ' + esc(o.mat) + '</span>' : '') + '</div>'; }).join('') +
     '</div></div>';
 }
 function renderWs() {
