@@ -2683,7 +2683,7 @@ html:not([data-mrok]) [data-sp="report"], html:not([data-mrok]) [data-ng="mrep"]
 #main .hmc .wd span, #main .mcal .wd > div { font-size:11px !important; font-weight:500 !important; letter-spacing:.02em !important; text-align:left !important; padding-left:3px !important; }   /* 2026-11-29 실장님: 요일은 날짜(12px)보다 작고 약하게 */
 #main .hmc .wd span:not(.su):not(.sa) { color:#8b95a1 !important; }
 @media (max-width:640px) { #main .hmc .wd span, #main .mcal .wd > div { font-size:9.5px !important; text-align:center !important; padding-left:0 !important; } }
-</style>
+.shme{background:var(--bg);border-radius:14px;padding:12px 14px;margin:0 0 8px;display:flex;flex-direction:column}html.cr .shme,html.shdk .shme{background:#232934;color:#f2f4f6}.shme .shmt{font-size:13px;font-weight:700;color:#8b95a1;margin-bottom:4px}.shme .r{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid rgba(127,127,127,.15)}.shme .r:nth-child(2){border-top:0}.shme .t{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}.shme .x{font-size:16px;font-weight:700;min-width:0}.shme .x small{display:block;font-size:12.5px;font-weight:500;color:#8b95a1;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hsb{font-size:.82em;font-weight:500;opacity:.7}</style>
 </head>
 <body>
 <div class="full hide" id="pinScr">
@@ -3003,7 +3003,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261202hm422';
+var APP_VER = '20261205hm423';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4512,7 +4512,7 @@ function crKcal(t) { var m = String(t || '').match(/([\d,]+)\s*kcal/i); return m
 var CR_FOOD = ['아침', '아점', '점심', '점저', '저녁', '야식', '간식', '음료', '카페', '음식'];
 // 2026-11-29 실장님 '너가 알아서': 코발트룸 홈 달력 = 전체 · 4팀(PLYSH 제작일정) · 핏치(개인일정 캘린더 [핏치] 제목) · 개인(개인일정 캘린더). 날짜 누르면 그날 일정 · 날씨 · 동선
 var CR_SRC = [['all', '전체'], ['team', '플리쉬'], ['pitch', '핏치'], ['me', '개인']], CR_SRCN = { team: '플리쉬', pitch: '핏치', me: '개인' };
-function crShs() { if (S.shs == null) { try { S.shs = localStorage.getItem('cr:shs') || 'all'; } catch (x) { S.shs = 'all'; } } return S.shs; }
+function crShs() { if (S.shs == null) { try { S.shs = localStorage.getItem('cr:shs2') || 'me'; } catch (x) { S.shs = 'all'; } } return S.shs; }
 function crPin() { try { return localStorage.getItem('memo:pin') || ''; } catch (x) { return ''; } }
 function crCalLoad(ym) {
   S.crCal = S.crCal || {}; if (S.crCal[ym] || !crPin()) return; S.crCal[ym] = 'ing';
@@ -4523,16 +4523,22 @@ function crCalLoad(ym) {
 function crDayEv(ds) {
   var f = crShs(), L = [];
   if (f === 'all' || f === 'team') { try { (S.D && S.D.events || []).forEach(function (e) { if (e.d === ds && e.file && e.file.type === 'proj') L.push({ src: 'team', t: '', c: e.file.color, title: (e.file.short ? e.file.short + ' · ' : '') + e.t }); }); } catch (x) {} }
-  var C = S.crCal && S.crCal[ds.slice(0, 7)]; if (C && C.forEach) C.forEach(function (e) { if ((f === 'all' || f === e.src) && e.d <= ds && (e.e || e.d) >= ds) L.push({ src: e.src, t: e.t, title: e.title }); });
+  var C = S.crCal && S.crCal[ds.slice(0, 7)]; if (C && C.forEach) C.forEach(function (e) { if ((f === 'all' || f === e.src) && e.d <= ds && (e.e || e.d) >= ds) L.push({ src: e.src, t: e.t, title: e.title, sub: e.sub, hosp: e.hosp }); });
   return L.sort(function (a, b) { return (a.t || '') < (b.t || '') ? -1 : 1; });
 }
 function crDayLoad(ds) {
   S.crLoc = S.crLoc || {}; if (S.crLoc[ds] || !crPin()) return; S.crLoc[ds] = 'ing';
   crCall('memo', 'appLoc', crPin(), ds, ds).then(function (r) { S.crLoc[ds] = r || []; if (S.shd === ds && S.view === 'start' && STUDY) studyHome(); }).catch(function () { S.crLoc[ds] = []; });
 }
+function crTodayMe() {   // 2026-12-05 실장님: 날씨보다 위에 오늘 개인 일정(병원 예약 포함) — 있을 때만
+  if (!CR) return ''; var C = S.crCal && S.crCal[TODAY.slice(0, 7)]; if (!C || !C.filter) return '';
+  var L = C.filter(function (e) { return e.src === 'me' && e.d <= TODAY && (e.e || e.d) >= TODAY; }).sort(function (a, b) { return (a.t || '') < (b.t || '') ? -1 : 1; });
+  if (!L.length) return '';
+  return '<div class="shme"><b class="shmt">오늘 개인 일정</b>' + L.map(function (e) { return '<div class="r"><span class="t">' + (e.t || '하루 종일') + '</span><span class="x">' + (e.hosp ? esc(e.title) + '<small>' + esc(e.sub || '') + '</small>' : esc(e.title)) + '</span></div>'; }).join('') + '</div>';
+}
 function crDayBox() {
   var ds = S.shd; if (!ds) return ''; var p = P(ds), L = crDayEv(ds), w = (S.crWx || {})[ds], lc = (S.crLoc || {})[ds];
-  var ev = L.length ? L.map(function (x) { return '<div class="sdr"><span class="sn">' + CR_SRCN[x.src] + '</span><span class="sdt">' + (x.t || '하루 종일') + '</span><span class="tt">' + esc(x.title) + '</span></div>'; }).join('') : '<div class="sde">일정이 없어요</div>';
+  var ev = L.length ? L.map(function (x) { return '<div class="sdr"><span class="sn">' + CR_SRCN[x.src] + '</span><span class="sdt">' + (x.t || '하루 종일') + '</span><span class="tt">' + crEvT(x) + '</span></div>'; }).join('') : '<div class="sde">일정이 없어요</div>';
   var wx = w ? '<div class="sdw"><b>' + esc(w.wx || '') + '</b><span>' + (isFinite(parseFloat(w.tmax)) ? Math.round(parseFloat(w.tmax)) + '° / ' + Math.round(parseFloat(w.tmin)) + '°' : '') + '</span>' + (isFinite(parseFloat(w.pm10)) ? '<span>미세 ' + Math.round(parseFloat(w.pm10)) + (isFinite(parseFloat(w.pm25)) ? ' · 초미세 ' + Math.round(parseFloat(w.pm25)) : '') + '</span>' : '') + '</div>' : '<div class="sde">날씨 기록이 없어요</div>';
   var lo = lc === 'ing' ? '<div class="sde">불러오는 중</div>' : lc && lc.length ? lc.map(function (o) { return '<div class="sdr"><span class="sdt">' + esc(String(o.t).slice(0, 5)) + '</span><span class="tt">' + esc(o.ev || o.place || '') + (o.addr && !o.place ? '<small>' + esc(o.addr) + '</small>' : '') + '</span></div>'; }).join('') : '<div class="sde">동선 기록이 없어요</div>';
   return '<div class="sdbw"><div class="sdbd" data-sdx></div><div class="sdb"><i class="sdg"></i><div class="sdh"><span>' + dot(ds) + '<small class="sdw2">' + '일월화수목금토'.charAt(p.getDay()) + '</small></span><button type="button" class="sdx" data-sdx aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
@@ -4593,7 +4599,7 @@ function crWxBind() {
 }
 (function () { if (!CR) return; var st = document.createElement('style'); st.textContent =
   '.wxp{max-width:1100px}.wxs{display:flex;gap:6px;margin-bottom:14px}.wxs button{height:36px;padding:0 16px;border:0;border-radius:18px;background:#232934;color:#b0b8c1;font:inherit;font-size:14px;font-weight:600;cursor:pointer}.wxs button.on{background:#f2f4f6;color:#101318}' +
-  '.wxf{width:100%;height:calc(100vh - 150px);min-height:560px;border:0;border-radius:0;background:transparent}' +
+  '.wxf{display:block;width:1px;min-width:100%;max-width:100%;height:calc(100vh - 150px);min-height:560px;border:0;border-radius:0;background:transparent}.wxp{overflow-x:hidden}' +
   '.wxn{display:flex;align-items:center;gap:8px;margin:0 0 12px}.wxn b{font-size:17px;font-weight:800;color:#f2f4f6;min-width:120px;text-align:center}.wxn button{width:32px;height:32px;border:0;border-radius:16px;background:#232934;color:#b0b8c1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}.wxn button:disabled{opacity:.3}.wxn svg{width:16px;height:16px}' +
   '.wxc{background:#1a1f27;border-radius:20px;padding:14px}.wxw,.wxg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.wxw em{font-style:normal;font-size:12px;font-weight:700;color:#8b95a1;padding:0 6px 6px}.wxw em.re{color:#ff6b75}' +
   '.wxd{min-height:84px;border:0;border-radius:12px;background:none;align-items:center;text-align:center !important;color:#e5e8eb;font:inherit;text-align:left;padding:6px 7px;display:flex;flex-direction:column;gap:2px;cursor:pointer;min-width:0}.wxd b{font-size:13px;width:26px;height:26px;line-height:26px;border-radius:50%;text-align:center}.wxd.re b{color:#ff6b75}.wxd.td b{background:#f2f4f6;color:#111418}.wxd.on b{box-shadow:inset 0 0 0 1.5px #8b95a1}.wxd .wxi{width:24px;height:24px;margin:2px 0}@media(max-width:480px){.wxc{padding:10px 6px}.wxw,.wxg{gap:2px}.wxd{padding:4px 0;min-height:76px}.wxd .tt{font-size:11px;letter-spacing:-.03em}}.wxr .wx{display:flex;align-items:center;gap:6px}.wxr .wxi{width:20px;height:20px;flex:none}.wxd.fu{opacity:.35}' +
@@ -4638,6 +4644,7 @@ function crPtCard() {
 if (CR) setInterval(function () { if (S.view === 'start' && document.getElementById('crPtBg') && !crPtCard._done) { var c = document.querySelector('.crw .cpt'), x = crPtSum(); if (c && x) { crPtCard._done = 1; c.outerHTML = crPtCard(); bindGo($('#main')); } } }, 3000);
 // 2026-11-29 실장님: 코발트룸 홈 달력을 플리쉬 홈처럼 자세하게 — 이번 달은 첫 줄 = 지난주, 둘째 줄 = 이번 주 (5주), 칸마다 일정 제목
 // 2026-11-29 실장님: 달력 일정은 맨 앞 '누구/어디'(아티스트 · 진료과 · 만나는 사람)만 굵게
+function crEvT(e) { return e && e.hosp ? '<b class="ea">' + esc(e.title) + '</b> <small class="hsb">' + esc(e.sub || '') + '</small>' : crBoldT(e && e.title); }   // 2026-12-05 실장님: 병원 = 날짜·시간·진료과 크게, 병원·교수 작게
 function crBoldT(t) { t = String(t || ''); var m = t.match(/^(.+?) · (.+)$/) || t.match(/^(\[[^\]]+\])\s*(.+)$/) || t.match(/^(\S+)\s+(.+)$/); return m ? '<b class="ea">' + esc(m[1]) + '</b> ' + esc(m[2]) : esc(t); }
 var CR_SC = { team: '#3182f6', pitch: '#f59e0b', me: '#22c55e' };
 function crBigCal(ym) {
@@ -4647,7 +4654,7 @@ function crBigCal(ym) {
   for (var d = st; d <= en; d = addD(d, 1)) {
     var w = P(d).getDay(), hl = hol(d), L = crDayEv(d), mo = d.slice(0, 7) !== ym && !cur;
     h += '<button type="button" data-shd="' + d + '" class="cbd' + (w === 0 || w === 6 || hl ? ' re' : '') + (d === TODAY ? ' td' : '') + (d < TODAY ? ' pa' : '') + (mo ? ' out' : '') + (S.shd === d ? ' sel' : '') + '"><span class="cbn"><b>' + (+d.slice(8) === 1 ? (+d.slice(5, 7)) + '.1' : +d.slice(8)) + '</b>' + (hl ? '<small>' + esc(hl) + '</small>' : '') + '</span>' +
-      L.slice(0, 4).map(function (e) { return '<i class="cbe" style="--c:' + ((crShs() !== 'all' && e.c) || CR_SC[e.src] || '#8b95a1') + '">' + (e.t ? '<u>' + esc(e.t) + '</u>' : '') + crBoldT(e.title) + '</i>'; }).join('') + (L.length > 4 ? '<i class="cbm">+' + (L.length - 4) + '</i>' : '') + '</button>';
+      L.slice(0, 4).map(function (e) { return '<i class="cbe" style="--c:' + ((crShs() !== 'all' && e.c) || CR_SC[e.src] || '#8b95a1') + '">' + (e.t ? '<u>' + esc(e.t) + '</u>' : '') + crEvT(e) + '</i>'; }).join('') + (L.length > 4 ? '<i class="cbm">+' + (L.length - 4) + '</i>' : '') + '</button>';
   }
   return h + '</div></div>';
 }
@@ -4879,9 +4886,9 @@ function studyHome() {
     (CR ? '<div class="shf">' + CR_SRC.map(function (x) { return '<button type="button" data-shs="' + x[0] + '" class="' + (crShs() === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' : '') +
     (CR ? crBigCal(ym) : '<div class="shg"><em class="re">일</em><em>월</em><em>화</em><em>수</em><em>목</em><em>금</em><em class="re">토</em>' + cells + '</div>') +
     (H.length ? '<div class="shh">' + H.map(function (x) { return '<span><b>' + M + '/' + x[0] + '</b>' + esc(x[1]) + '</span>'; }).join('') + '</div>' : '') + (CR ? crDayBox() : '') + '</div>';
-  $('#main').innerHTML = '<div class="shw' + (CR ? ' crh' : '') + '"><div class="shkc"><div class="shtop">' + clk + '<div class="shd"><b id="shTm"></b><span>' + (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + '일월화수목금토'.charAt(now.getDay()) + '요일</span><em id="shWx"></em></div></div><div class="shx" id="shX"></div></div>' + cal + '</div>';
+  $('#main').innerHTML = '<div class="shw' + (CR ? ' crh' : '') + '"><div class="shkc"><div class="shtop">' + clk + '<div class="shd"><b id="shTm"></b><span>' + (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + '일월화수목금토'.charAt(now.getDay()) + '요일</span><em id="shWx"></em></div></div>' + crTodayMe() + '<div class="shx" id="shX"></div></div>' + cal + '</div>';
   if (CR) { crHomeLoad(); if (!crJ('money:yr:hyuna' + new Date().getFullYear()) && !crMoney._t) { crMoney._t = 1; crMoney(); } $('.shw').insertAdjacentHTML('beforeend', crToday()); bindGo($('#main')); crCalLoad(ym);
-    $$('[data-shs]').forEach(function (b) { b.onclick = function () { S.shs = b.dataset.shs; try { localStorage.setItem('cr:shs', S.shs); } catch (x) {} studyHome(); }; });
+    $$('[data-shs]').forEach(function (b) { b.onclick = function () { S.shs = b.dataset.shs; try { localStorage.setItem('cr:shs2', S.shs); } catch (x) {} studyHome(); }; });
     $$('[data-shd]').forEach(function (b) { b.onclick = function () { S.shd = S.shd === b.dataset.shd ? '' : b.dataset.shd; studyHome(); if (S.shd) crDayLoad(S.shd); }; });
     $$('[data-sdx]').forEach(function (b) { b.onclick = function () { S.shd = ''; studyHome(); }; }); }
   shWxPaint(); shWxGet();
@@ -5680,7 +5687,7 @@ function bindFilter() {
   bb.onclick = function (e) { e.stopPropagation(); S.fltO = !S.fltO; $('#flt').classList.toggle('open', S.fltO); if (S.fltO && window.innerWidth >= 1024) { var qi = $('#fltQ'); if (qi) qi.focus(); } };
   $('#flt .pmdp').onclick = function (e) { e.stopPropagation(); };
   $('#fltQ').oninput = function () { S.fltQ = this.value; rr(1); };
-  $$('#flt input[data-ftds]').forEach(function (c) { c.onchange = function () { var L = crTds().slice(), k = c.dataset.ftds, i = L.indexOf(k); if (c.checked && i < 0) L.push(k); if (!c.checked && i >= 0 && L.length > 1) L.splice(i, 1); S.tds = L; try { localStorage.setItem('cr:tds', L.join(',')); } catch (x) {} crTodoDeco(); }; });
+  $$('#flt input[data-ftds]').forEach(function (c) { c.onchange = function () { var L = crTds().slice(), k = c.dataset.ftds, i = L.indexOf(k); if (c.checked && i < 0) L.push(k); if (!c.checked && i >= 0 && L.length > 1) L.splice(i, 1); S.tds = L; try { localStorage.setItem('cr:tds2', L.join(',')); } catch (x) {} crTodoDeco(); }; });
   $$('#flt input[data-f]').forEach(function (c) { c.onchange = function () { var id = c.dataset.f; if (c.checked) delete S.off[id]; else S.off[id] = 1; if (pfs().every(function (f) { return S.off[f.id]; })) S.off = {}; rr(); }; });
   if ($('#fltDn')) $('#fltDn').onclick = function (e) { e.stopPropagation(); S.fltDn = !S.fltDn; var l = $('#flt .pmdl'), y = l ? l.scrollTop : 0; rr(); var l2 = $('#flt .pmdl'); if (l2) l2.scrollTop = y; };
   $$('#flt [data-fa]').forEach(function (b) { b.onclick = function () { if (b.dataset.fa === 'all') { S.off = {}; rr(); } else if (b.dataset.fa === 'none') { S.off = {}; pfs().forEach(function (f) { S.off[f.id] = 1; }); rr(); } else { S.fltO = false; $('#flt').classList.remove('open'); } }; });
@@ -6819,7 +6826,7 @@ function renderCal() {
 }
 // 2026-11-29 실장님: 코발트룸 투두리스트 — 세로형 하나, 팀원 할 일 칸 없음, 플리쉬 · 핏치 · 개인 세 가지를 켜고 끄며 봄
 var CRTD = [['team', '플리쉬', ''], ['pitch', '핏치', '#f59e0b'], ['me', '개인', '#22c55e']];
-function crTds() { if (!S.tds) { var v = ''; try { v = localStorage.getItem('cr:tds') || ''; } catch (x) {} S.tds = v ? v.split(',') : ['team', 'pitch', 'me']; } return S.tds; }
+function crTds() { if (!S.tds) { var v = ''; try { v = localStorage.getItem('cr:tds2') || ''; } catch (x) {} S.tds = v ? v.split(',') : ['me']; }   /* 2026-12-05 실장님: 개인 일정 보기가 기본 (예전 저장값 cr:tds는 안 씀) */ return S.tds; }
 function crTodoDeco() {
   if (!CR || !/^(cal|month)$/.test(S.view) || !$('.mcal .grid')) return;
   var k = $('#cvK'); if (k) k.remove(); var c0 = $('#ctd'); if (c0) c0.remove(); $('#main').classList.remove('ctdOn');
@@ -6828,7 +6835,7 @@ function crTodoDeco() {
   var pf = $('#main .pmdb'), row = pf && (pf.closest('.pjtb') || pf.parentNode); if (row && row.parentNode) { var fl = $('#flt'); if (fl && bar.nextSibling !== fl) row.insertBefore(bar, fl);  /* 2026-11-29 실장님: 플리쉬·핏치·개인은 단추, 같은 줄에 프로젝트 필터 · 주말 접기 */ bar.style.width = ''; bar.style.margin = '0'; row.style.display = 'flex'; row.style.flexWrap = 'wrap'; row.style.alignItems = 'center'; row.style.gap = '8px'; var fo = $('#mFold'); if (fo && fo.parentNode !== row) row.appendChild(fo); }
   var arw = $('#main .hm2 .arw'); if (arw && row) { if (bar.parentNode !== arw) arw.appendChild(bar); var fl2 = $('#flt'); if (fl2 && fl2.parentNode !== arw) arw.appendChild(fl2); if (!row.querySelector('button, .pmd')) row.style.display = 'none'; }   /* 2026-11-29 실장님: 한 줄에 날짜 · 화살표 · 오늘 · 플리쉬 · 핏치 · 개인 · 필터 */   // 2026-11-29 실장님: 플리쉬·핏치·개인은 밑줄 탭으로 따로 한 줄, 그 아래 필터·주말 접기
   bar.innerHTML = CRTD.map(function (x) { return '<button type="button" data-tds="' + x[0] + '" class="' + (on.indexOf(x[0]) >= 0 ? 'on' : '') + '">' + x[1] + '</button>'; }).join('');
-  $$('[data-tds]', bar).forEach(function (b) { b.onclick = function () { var L = crTds().slice(), i = L.indexOf(b.dataset.tds); if (i >= 0) { if (L.length > 1) L.splice(i, 1); } else L.push(b.dataset.tds); S.tds = L; try { localStorage.setItem('cr:tds', L.join(',')); } catch (x) {} crTodoDeco(); }; });
+  $$('[data-tds]', bar).forEach(function (b) { b.onclick = function () { var L = crTds().slice(), i = L.indexOf(b.dataset.tds); if (i >= 0) { if (L.length > 1) L.splice(i, 1); } else L.push(b.dataset.tds); S.tds = L; try { localStorage.setItem('cr:tds2', L.join(',')); } catch (x) {} crTodoDeco(); }; });
   $('.mcal').classList.toggle('noteam', on.indexOf('team') < 0); $('.mcal').classList.toggle('crall', on.length === 3);   // 2026-11-29 실장님: 셋 다 켜면 플리쉬 · 핏치 · 개인 색으로, 하나씩 볼 땐 프로젝트 색
   var B = [].slice.call(g.querySelectorAll(':scope > button[data-d]')); if (!B.length) return;
   var mons = {}; B.forEach(function (b) { mons[b.dataset.d.slice(0, 7)] = 1; }); Object.keys(mons).forEach(function (ym) { crCalLoad(ym); });
@@ -6836,19 +6843,18 @@ function crTodoDeco() {
     $$('.crev', b).forEach(function (x) { x.remove(); });
     var d = b.dataset.d, C = S.crCal && S.crCal[d.slice(0, 7)]; if (!C || !C.forEach) return;
     C.forEach(function (e) { if (on.indexOf(e.src) < 0 || !(e.d <= d && (e.e || e.d) >= d)) return; var col = e.src === 'pitch' ? '#f59e0b' : '#22c55e';
-      var sp = document.createElement('span'); sp.className = 'ev crev'; sp.style.setProperty('--c', col); sp.innerHTML = '<i style="background:' + col + '"></i>' + (e.t ? '<small class="et">' + esc(e.t) + '</small> ' : '') + crBoldT(e.title); b.appendChild(sp); b.classList.add('has'); });
+      var sp = document.createElement('span'); sp.className = 'ev crev'; sp.style.setProperty('--c', col); sp.innerHTML = '<i style="background:' + col + '"></i>' + (e.t ? '<small class="et">' + esc(e.t) + '</small> ' : '') + crEvT(e); b.appendChild(sp); b.classList.add('has'); });
   });
   if (!g._crObs) { g._crObs = 1; new MutationObserver(function () { clearTimeout(g._crT); g._crT = setTimeout(crTodoDeco, 120); }).observe(g, { childList: true }); }
   crCalBox(g);
 }
 // 2026-11-30 실장님: 모바일 달력 — 두 손가락 벌리면 줄이 늘어나 일정 글자가 보이고, 오므리면 다시 색 띠로 간단히 · 옆으로 밀면 달 넘김
-function crCz() { try { return localStorage.getItem('cr:cz') === '1'; } catch (x) { return false; } }
+function crCz() { return true; }   // 2026-12-05 실장님: 간단히(색 띠) 보기 없앰 — 늘 일정 글자 보이게
 function crPinch(c) {
   if (!c || c._pin) return; c._pin = 1; var d0 = 0, z0 = false, sx = 0, sy = 0, one = false;
   var dist = function (t) { var a = t[0], b = t[1]; return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); };
   c.addEventListener('touchstart', function (e) { if (e.touches.length === 2) { d0 = dist(e.touches); z0 = c.classList.contains('cz'); one = false; } else if (e.touches.length === 1) { one = true; sx = e.touches[0].clientX; sy = e.touches[0].clientY; } }, { passive: true });
-  c.addEventListener('touchmove', function (e) { if (e.touches.length !== 2 || !d0) return; e.preventDefault(); one = false; var r = dist(e.touches) / d0, z = r > 1.15 ? true : r < .87 ? false : z0;
-    if (z !== c.classList.contains('cz')) { c.classList.toggle('cz', z); try { localStorage.setItem('cr:cz', z ? '1' : '0'); } catch (x) {} } }, { passive: false });
+  c.addEventListener('touchmove', function (e) { if (e.touches.length !== 2 || !d0) return; e.preventDefault(); one = false; /* 2026-12-05 오므려 간단히 보기 없앰 */ }, { passive: false });
   c.addEventListener('touchend', function (e) { if (e.touches.length < 2) d0 = 0; if (!one || e.touches.length) return; one = false; var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
     if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.8) { var b = $(dx < 0 ? '#nN' : '#nP'); if (b) b.click(); } }, { passive: true });
 }
