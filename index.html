@@ -3003,7 +3003,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261206hm453';
+var APP_VER = '20261206hm454';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4860,6 +4860,7 @@ document.addEventListener('click', function (e) {   // 2026-12-05 실장님: 홈
 });
 document.addEventListener('click', function (e) { var g = e.target.closest && e.target.closest('#crSh .crlgo'); if (g) { var w = document.getElementById('crSh'); if (w && w._close) w._close(); } });
 
+(function () { var st = document.createElement('style'); st.textContent = '#lcMap .cre.lcme{color:#b0b8c1 !important;font-size:14px;display:flex;align-items:center;justify-content:center;height:100%;margin:0}'; document.head.appendChild(st); })();   // 2026-12-06 실장님: 지도 빈 상태 글자가 안 보임
 document.addEventListener('click', function (e) {   // 2026-12-05 홈 인바디: 위 칸 누르면 그 항목 그래프, 아래 줄 누르면 아래 창(그 항목 전체 기록)
   var t = e.target.closest && e.target.closest('[data-cbk]'); if (t) { try { localStorage.setItem('cr:bk', t.dataset.cbk); } catch (x) {} if (typeof render === 'function') { var y0 = scrollY; render(); scrollTo(0, y0); } return; }
   var s2 = e.target.closest && e.target.closest('[data-cbl]'); if (!s2 || typeof crSheet !== 'function') return;
@@ -4907,7 +4908,7 @@ function crLocMany() {
     top.map(function (k) { return '<div class="lcr lcq"><span class="lcx"><b>' + esc(k) + '</b><i class="lcbar"><i style="width:' + Math.round(cnt[k] / mx * 100) + '%"></i></i></span><span class="lct">' + cnt[k] + '번</span></div>'; }).join('');
   var lab = R[0] === R[1] ? dot(R[0]) : dot(R[0]) + ' ~ ' + dot(R[1]);
   $('#main').innerHTML = '<div class="lcw"><div class="lch"><b class="lcrg">' + lab + '</b><span>' + crLocSel(r) + (r !== 'a' ? '<button type="button" id="lcP" aria-label="이전">' + IC_L + '</button>' + (e !== TODAY ? '<button type="button" id="lcT" class="tod">오늘</button>' : '') + '<button type="button" id="lcN" aria-label="다음"' + (e >= TODAY ? ' disabled' : '') + '>' + IC_R + '</button>' : '') + '</span></div>' +
-    '<div class="lcb"><div class="lcm" id="lcMap">' + (pts.length ? '' : '<div class="cre">지도에 표시할 위치가 없어요</div>') + '</div><div class="lcl">' + rows + '</div></div></div>';
+    '<div class="lcb"><div class="lcm" id="lcMap">' + (pts.length ? '' : '<div class="cre lcme">' + (L === 'ing' ? '지도 불러오는 중' : '지도에 표시할 위치가 없어요') + '</div>') + '</div><div class="lcl">' + rows + '</div></div></div>';
   var st = r === 'w' ? 7 : 30;
   if ($('#lcP')) { $('#lcP').onclick = function () { S.locd = addD(e, -st); crLoc(); }; $('#lcN').onclick = function () { if (e < TODAY) { var n = addD(e, st); S.locd = n > TODAY ? '' : n; crLoc(); } }; if ($('#lcT')) $('#lcT').onclick = function () { S.locd = ''; crLoc(); }; }
   crLocBind(); if (pts.length) crLocMap(pts, Object.keys(days).sort().map(function (d) { return days[d]; }));
@@ -4922,7 +4923,7 @@ function crLoc() {
   var pts = L === 'ing' ? [] : L.filter(function (o) { return isFinite(parseFloat(o.lat)) && isFinite(parseFloat(o.lon)); }).sort(function (a, b) { return String(a.t) < String(b.t) ? -1 : 1; });
   var rows = L === 'ing' ? '<div class="cre">불러오는 중</div>' : L.length ? crLocGroup(L).map(function (g) { var t0 = String(g.a.t).slice(0, 5), t1 = String(g.b.t).slice(0, 5); return '<div class="lcr"><span class="lct">' + esc(t0) + (g.n > 1 ? '<br>~ ' + esc(t1) : '') + '</span><span class="lcx"><b>' + esc(g.title) + '</b><small>' + esc(g.sub) + '</small></span></div>'; }).join('') : '<div class="cre">이 날은 동선 기록이 없어요</div>';
   $('#main').innerHTML = '<div class="lcw"><div class="lch"><b>' + dot(ds) + '<small class="sdw2">' + '일월화수목금토'.charAt(p.getDay()) + '</small></b><span>' + crLocSel('d') + '<button type="button" id="lcP" aria-label="이전 날">' + IC_L + '</button>' + (ds !== TODAY ? '<button type="button" id="lcT" class="tod">오늘</button>' : '') + '<button type="button" id="lcN" aria-label="다음 날"' + (ds >= TODAY ? ' disabled' : '') + '>' + IC_R + '</button></span></div>' +
-    '<div class="lcb"><div class="lcm" id="lcMap">' + (pts.length ? '' : '<div class="cre">지도에 표시할 위치가 없어요</div>') + '</div><div class="lcl">' + rows + '</div></div></div>';   // 2026-11-29 실장님: PC는 왼쪽 지도 · 오른쪽 기록
+    '<div class="lcb"><div class="lcm" id="lcMap">' + (pts.length ? '' : '<div class="cre lcme">' + (L === 'ing' ? '지도 불러오는 중' : '지도에 표시할 위치가 없어요') + '</div>') + '</div><div class="lcl">' + rows + '</div></div></div>';   // 2026-11-29 실장님: PC는 왼쪽 지도 · 오른쪽 기록
   $('#lcP').onclick = function () { S.locd = addD(ds, -1); crLoc(); }; $('#lcN').onclick = function () { if (ds < TODAY) { S.locd = addD(ds, 1); crLoc(); } }; if ($('#lcT')) $('#lcT').onclick = function () { S.locd = ''; crLoc(); };
   crLocBind(); if (pts.length) crLocMap(pts);
 }
