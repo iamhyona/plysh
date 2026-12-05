@@ -3003,7 +3003,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261205hm449';
+var APP_VER = '20261205hm450';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4766,7 +4766,7 @@ function crToday() {
   h += hosC + bodyC + moneyC;   // 2026-12-05 실장님: 인바디 · 병원 일정이 먼저 보이게, 지출은 한 카드로
   // 최근 검사에서 참고치 밖 수치
   var LB = D.labs || [], ld = LB.reduce(function (x, l) { return l.d > x ? l.d : x; }, ''), bad = LB.filter(function (l) { return l.d === ld && l.flag; });
-  h += box('h clb', '최근 검사 · 참고치 밖', 'cr-hos-lab', '검사기록', bad.length ? '<div class="cre" style="margin-bottom:8px">' + dot(ld) + ' · ' + LB.filter(function (l) { return l.d === ld; }).length + '개 중 ' + bad.length + '개</div><div class="crhb">' + bad.slice(0, 6).map(function (l) { return '<span class="n">' + esc(String(l.item).slice(0, 18)) + '</span><span class="b" style="background:none"></span><span class="v" style="color:' + (l.flag === 'H' ? '#ff6b75' : '#4dabf7') + '">' + esc(l.val) + ' ' + (l.flag === 'H' ? '▲' : '▼') + '</span>'; }).join('') + '</div>' : '<div class="cre">' + (ld ? dot(ld) + ' 검사는 모두 참고치 안이에요' : '검사 기록이 없어요') + '</div>');
+  h += box('h clb', '최근 검사 · 참고치 밖', 'cr-hos-lab', '검사기록', bad.length ? '<div class="cre" style="margin-bottom:8px">' + dot(ld) + ' · ' + LB.filter(function (l) { return l.d === ld; }).length + '개 중 ' + bad.length + '개</div><div class="crhb">' + bad.slice(0, 6).map(function (l) { var a = ' data-clab="' + esc(l.item) + '"'; return '<span class="n"' + a + '>' + esc(String(l.item).slice(0, 18)) + '</span><span class="b"' + a + ' style="background:none"></span><span class="v"' + a + ' style="color:' + (l.flag === 'H' ? '#ff6b75' : '#4dabf7') + '">' + esc(l.val) + ' ' + (l.flag === 'H' ? '▲' : '▼') + '</span>'; }).join('') + '</div>' : '<div class="cre">' + (ld ? dot(ld) + ' 검사는 모두 참고치 안이에요' : '검사 기록이 없어요') + '</div>');
   h += crPtCard();
   // 이번 주 운동 (분)
   var wk7 = [6, 5, 4, 3, 2, 1, 0].map(function (n) { return addD(TODAY, -n); }), wm = {}; (D.workouts || []).forEach(function (x) { if (wk7.indexOf(x.d) >= 0) wm[x.d] = (wm[x.d] || 0) + (+x.dur || 0); });
@@ -4815,6 +4815,18 @@ document.addEventListener('click', function (e) {   // 홈 돈 카드: 많이 �
   } else h += '<div class="cst"><div><small>오늘 · ' + cur.length + '건</small><b>' + crWon(tot) + '</b></div></div>';
   h += cur.length ? '<ul class="csl">' + cur.map(function (r) { return '<li><span class="d">' + (+String(r.date).slice(5, 7)) + '/' + (+String(r.date).slice(8, 10)) + '</span><span class="t"><b>' + esc(r.text || r.cat || '-') + '</b><small>' + esc([r.time, r.cat, r.pay2 || r.kind || r.pay].filter(Boolean).join(' · ')) + '</small></span><span class="a" style="color:' + (r.type === '수입' ? '#3182f6' : r.type === '취소' ? '#3182f6' : '#f2f4f6') + '">' + (r.type === '취소' ? '−' : '') + crWon(r.amt) + '</span></li>'; }).join('') + '</ul>' : '<div class="cse">결제 건이 없어요</div>';
   crSheet(k === '@inc' ? M + '월 수입' : k === '@today' ? '오늘 쓴 돈' : M + '월 ' + k, h);
+});
+document.addEventListener('click', function (e) {   // 2026-12-05 실장님: 홈 검사 값 누르면 아래 창 — 이번 값·참고치·지난 기록
+  var c = e.target.closest && e.target.closest('[data-clab]'); if (!c || typeof crSheet !== 'function') return;
+  var it = c.dataset.clab, L = []; try { L = (JSON.parse(localStorage.getItem('cr:memoD') || '{}').labs || []).filter(function (l) { return l.item === it; }); } catch (x) {}
+  L.sort(function (a, b) { return a.d < b.d ? -1 : 1; }); var la = L[L.length - 1]; if (!la) return;
+  var Q = L.slice(-8), vs = Q.map(function (l) { return parseFloat(String(l.val).replace(/[^\d.\-]/g, '')); }), mx = Math.max.apply(null, vs.filter(isFinite).concat([1]));
+  var col = function (l) { return l.flag === 'H' ? '#ff6b75' : l.flag === 'L' ? '#4dabf7' : '#2fb67c'; };
+  var bars = isFinite(mx) && vs.some(isFinite) ? '<div class="crlbar">' + Q.map(function (l, i) { var v = vs[i]; return '<div><em>' + esc(String(l.val)) + '</em><i style="height:' + (isFinite(v) ? Math.max(6, v / mx * 100) : 4) + '%;background:' + col(l) + '"></i><small>' + String(l.d).slice(2, 7).replace('-', '.') + '</small></div>'; }).join('') + '</div>' : '';
+  crSheet(it, '<div class="crl1"><b style="color:' + col(la) + '">' + esc(String(la.val)) + '</b><small>' + esc(la.unit || '') + '</small><span>' + (la.flag === 'H' ? '높음' : la.flag === 'L' ? '낮음' : la.flag ? '이상' : '정상') + '</span></div>'
+    + '<div class="crl2"><div><small>참고치</small><b>' + esc(la.ref || '-') + '</b></div><div><small>검사일</small><b>' + String(la.d).slice(2, 10).replace(/-/g, '.') + '</b></div><div><small>검사 횟수</small><b>' + L.length + '회</b></div></div>'
+    + (bars ? '<div class="crbcl">최근 ' + Q.length + '회</div>' + bars : '')
+    + '<a class="crlgo" href="#cr-hos-lab">검사기록에서 설명 보기</a>');
 });
 document.addEventListener('click', function (e) {   // 2026-12-05 실장님: 인바디 그래프 점을 누르면 그날 값
   var c = e.target.closest && e.target.closest('.crbhit'); if (!c) return; var x = (window.__crBD || [])[+c.dataset.i]; if (!x) return;
