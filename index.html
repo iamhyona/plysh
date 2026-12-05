@@ -3003,7 +3003,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261205hm437';
+var APP_VER = '20261205hm438';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4755,7 +4755,7 @@ function crToday() {
   var bx = function (k, n, u, dp) { if (!bl || bl[k] == null || bl[k] === '') return ''; var v = +bl[k], pv = bp && bp[k] != null && bp[k] !== '' ? +bp[k] : null, x = pv == null ? null : Math.round((v - pv) * 10) / 10; return '<div><small>' + n + '</small><b>' + (dp ? v.toFixed(dp) : v) + '<em>' + u + '</em></b>' + (x != null ? '<i>' + (x > 0 ? '+' : '') + x + '</i>' : '') + '</div>'; };
   var bodyC = box('h6 cbd2', '인바디', 'cr-body', '인바디', bl ? '<div class="crsl"><div><small>체중</small><b>' + bl.w + 'kg' + dv('w', '') + '</b></div><div><small>골격근</small><b>' + (bl.smm || '-') + 'kg' + dv('smm', '') + '</b></div><div><small>체지방률</small><b>' + (bl.pbf || '-') + '%' + dv('pbf', '') + '</b></div></div>'
     + '<div class="crbcl">체중 추이 · 최근 ' + Math.min(12, BD.length) + '회 (kg)</div>' + bChartH(BD.slice(-12))
-    + '<div class="crb6">' + bx('bmi', 'BMI', '', 1) + bx('bfm', '체지방량', 'kg') + bx('vfl', '내장지방', 'Lv') + bx('bmr', '기초대사량', 'kcal') + bx('score', '인바디 점수', '점') + '<div><small>마지막 측정</small><b style="font-size:15px">' + dot(bl.d) + '</b><i>' + BD.length + '회째</i></div></div>' : '<div class="cre">인바디 기록이 없어요</div>');
+    + '<div class="crb6">' + bx('bmi', 'BMI', '', 1) + bx('bfm', '체지방량', 'kg') + bx('vfl', '내장지방', 'Lv') + bx('bmr', '기초대사량', 'kcal') + bx('score', '인바디 점수', '점') + '<div><small>마지막 측정</small><b style="font-size:15px">' + dot(bl.d) + '</b><i>' + (function (n) { return n <= 0 ? '오늘' : n === 1 ? '어제' : n + '일 전'; })(Math.round((P(TODAY) - P(bl.d)) / 864e5)) + '</i></div></div>' : '<div class="cre">인바디 기록이 없어요</div>');
   h += hosC + bodyC + moneyC;   // 2026-12-05 실장님: 인바디 · 병원 일정이 먼저 보이게, 지출은 한 카드로
   // 최근 검사에서 참고치 밖 수치
   var LB = D.labs || [], ld = LB.reduce(function (x, l) { return l.d > x ? l.d : x; }, ''), bad = LB.filter(function (l) { return l.d === ld && l.flag; });
