@@ -3003,7 +3003,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261205hm444';
+var APP_VER = '20261205hm445';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -6909,7 +6909,7 @@ function crTodoDeco() {
   B.forEach(function (b) {
     $$('.crev', b).forEach(function (x) { x.remove(); });
     var d = b.dataset.d, C = S.crCal && S.crCal[d.slice(0, 7)]; if (!C || !C.forEach) return;
-    C.forEach(function (e) { if (on.indexOf(e.src) < 0 || !(e.d <= d && (e.e || e.d) >= d)) return; var col = e.src === 'pitch' ? '#f59e0b' : '#22c55e';
+    C.forEach(function (e) { if (on.indexOf(e.src) < 0 || !(e.d <= d && (e.e || e.d) >= d)) return; var col = e.src === 'pitch' ? '#f59e0b' : e.hosp ? (/검사/.test(e.title || '') ? '#e5484d' : '#5b8def') : '#22c55e';   /* 2026-12-05 실장님: 병원 진료 파랑 · 검사 빨강 */
       var sp = document.createElement('span'); sp.className = 'ev crev'; sp.style.setProperty('--c', col); sp.innerHTML = '<i style="background:' + col + '"></i>' + (e.t ? '<small class="et">' + esc(e.t) + '</small> ' : '') + crEvT(e); b.appendChild(sp); b.classList.add('has'); });
   });
   if (!g._crObs) { g._crObs = 1; new MutationObserver(function () { clearTimeout(g._crT); g._crT = setTimeout(crTodoDeco, 120); }).observe(g, { childList: true }); }
