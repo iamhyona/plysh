@@ -3003,7 +3003,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261205hm432';
+var APP_VER = '20261205hm433';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -3692,7 +3692,8 @@ function renderTk() {
   if (!f) {
     f = document.createElement('iframe'); f.dataset.f = t.f; f.title = t.t;
     f.onload = function () { f._ok = 1; if (!t.cr) embTidy(f); if (t.cr === 'pitch') crPtTidy(f); tkGo(f); try { fsTick(); } catch (e) {} f.classList.add('rdy'); setTimeout(pgSync, 50); }; setTimeout(function () { f.classList.add('rdy'); }, 4000);
-    f.src = t.cr === 'weather' || t.cr === 'pitch' ? t.f : t.cr ? t.f + '?' + (t.cr === 'routine' ? 'm=' : 'b=') + t.pv : t.f + '?v=' + APP_VER + (t.pv ? '#' + t.pv : ''); $('#tkWrap').appendChild(f);
+    var cv = Math.floor(Date.now() / 6e4);   // 2026-12-05 실장님 '바뀐 게 안 보임': 안쪽 화면 주소에 버전 없어서 예전 화면을 캐시로 보여주던 것 → 1분마다 바뀌는 값 붙임
+    f.src = t.cr === 'weather' || t.cr === 'pitch' ? t.f + (t.f.indexOf('?') < 0 ? '?' : '&') + 'v=' + cv : t.cr ? t.f + '?' + (t.cr === 'routine' ? 'm=' : 'b=') + t.pv + '&v=' + cv : t.f + '?v=' + APP_VER + (t.pv ? '#' + t.pv : ''); $('#tkWrap').appendChild(f);
   }
   f._pv = t.pv || ''; if (f._ok) tkGo(f);
   rvSize(); window.scrollTo(0, 0);
