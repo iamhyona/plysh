@@ -3003,7 +3003,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261205hm452';
+var APP_VER = '20261206hm453';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4758,12 +4758,41 @@ function crToday() {
     window.__crBD = P2;
     return '<svg class="crbch" viewBox="0 0 ' + W2 + ' ' + H2 + '" role="img" aria-label="최근 체중 추이">' + g + '</svg><div class="crbtip hint">점을 누르면 그날 기록이 보여요</div>'; };
   var bx = function (k, n, u, dp) { if (!bl || bl[k] == null || bl[k] === '') return ''; var v = +bl[k], pv = bp && bp[k] != null && bp[k] !== '' ? +bp[k] : null, x = pv == null ? null : Math.round((v - pv) * 10) / 10; return '<div><small>' + n + '</small><b>' + (dp ? v.toFixed(dp) : v) + '<em>' + u + '</em></b>' + (x != null ? '<i>' + (x > 0 ? '+' : '') + x + '</i>' : '') + '</div>'; };
-  var bodyC = box('h6 cbd2', '인바디', 'cr-body', '인바디', bl ? '<div class="crsl"><div><small>체중</small><b>' + bl.w + 'kg' + dv('w', '') + '</b></div>' + (function () {   // 2026-12-05 실장님: 아이폰 건강 기록엔 골격근이 없어 '-kg' → 마지막으로 잰 값 + 날짜
-      var lk = function (k) { for (var i = BD.length - 1; i >= 0; i--) if (BD[i][k] != null && BD[i][k] !== '') return BD[i]; return null; };
-      var cell = function (k, n, u) { if (bl[k] != null && bl[k] !== '') return '<div><small>' + n + '</small><b>' + bl[k] + u + dv(k, '') + '</b></div>'; var o = lk(k); return '<div><small>' + n + (o ? '<em>' + (+o.d.slice(5, 7)) + '/' + (+o.d.slice(8, 10)) + '</em>' : '') + '</small><b>' + (o ? o[k] + u : '-') + '</b></div>'; };
-      return cell('smm', '골격근', 'kg') + cell('pbf', '체지방률', '%'); })() + '</div>'
-    + '<div class="crbcl">체중 추이 · 최근 ' + Math.min(12, BD.length) + '회 (kg)</div>' + bChartH(BD.slice(-12))
-    + '<div class="crb6">' + bx('bmi', 'BMI', '', 1) + bx('bfm', '체지방량', 'kg') + bx('vfl', '내장지방', 'Lv') + bx('bmr', '기초대사량', 'kcal') + bx('score', '인바디 점수', '점') + '<div><small>마지막 측정</small><b style="font-size:15px">' + dot(bl.d) + '</b><i>' + (function (n) { return n <= 0 ? '오늘' : n === 1 ? '어제' : n + '일 전'; })(Math.round((P(TODAY) - P(bl.d)) / 864e5)) + '</i></div></div>' : '<div class="cre">인바디 기록이 없어요</div>');
+  // 2026-12-05 실장님 '홈 인바디가 최선이니': 건강기록 인바디 화면 짜임으로 — 위 4칸(값·지난 측정 대비 화살표, 누르면 그 항목 그래프) / 부드러운 추이선(최근 7회) / 변화·평균·최저·최고 (누르면 아래 창 전체 기록)
+  var BK2 = [['w', '체중', 'kg', 1, -1], ['smm', '골격근량', 'kg', 1, 1], ['pbf', '체지방률', '%', 1, -1], ['score', '인바디 점수', '점', 0, 1]];
+  var cbk = (function () { try { return localStorage.getItem('cr:bk') || 'w'; } catch (x) { return 'w'; } })(); if (!BK2.some(function (o) { return o[0] === cbk; })) cbk = 'w';
+  var lastOf = function (k) { for (var i = BD.length - 1; i >= 0; i--) if (BD[i][k] != null && BD[i][k] !== '' && !isNaN(+BD[i][k])) return i; return -1; };
+  var prevOf = function (k, i) { for (var j = i - 1; j >= 0; j--) if (BD[j][k] != null && BD[j][k] !== '' && !isNaN(+BD[j][k])) return j; return -1; };
+  var arw = function (x, good) { if (x == null || !x) return '<i class="z">0</i>'; var gd = good * x > 0; return '<i class="' + (gd ? 'g' : 'b') + '">' + (x > 0 ? '↑' : '↓') + ' ' + Math.abs(x) + '</i>'; };
+  var bodyC = box('h6 cbd2', '인바디', 'cr-body', '인바디', bl ? (function () {
+    var tiles = BK2.map(function (o) { var i = lastOf(o[0]); if (i < 0) return '<button type="button" class="cbt" data-cbk="' + o[0] + '"><small>' + o[1] + '</small><b>-</b><i class="z"></i></button>';
+      var r = BD[i], j = prevOf(o[0], i), v = +r[o[0]], x = j < 0 ? null : Math.round((v - +BD[j][o[0]]) * 10) / 10, old = r !== bl;
+      return '<button type="button" class="cbt' + (o[0] === cbk ? ' on' : '') + '" data-cbk="' + o[0] + '"><small>' + o[1] + '</small><b>' + (o[3] ? v.toFixed(1) : Math.round(v)) + '<em>' + o[2] + '</em></b>' + (old ? '<i class="z">' + (+r.d.slice(5, 7)) + '/' + (+r.d.slice(8, 10)) + ' 측정</i>' : arw(x, o[4])) + '</button>'; }).join('');
+    var o = BK2.filter(function (q) { return q[0] === cbk; })[0], P2 = BD.filter(function (r) { return r[cbk] != null && r[cbk] !== '' && !isNaN(+r[cbk]); }).slice(-7), vs = P2.map(function (r) { return +r[cbk]; }), g = '';
+    if (vs.length > 1) {
+      var mob = innerWidth < 768, W2 = mob ? 340 : 620, H2 = mob ? 170 : 190, l = 14, r2 = 14, t = 28, bt = 30, iw = W2 - l - r2, ih = H2 - t - bt, fs = mob ? 12 : 11.5;
+      var mn = Math.min.apply(null, vs), mx2 = Math.max.apply(null, vs), pad = (mx2 - mn || 1) * .35; mn -= pad; mx2 += pad;
+      var X = function (i) { return l + 12 + (iw - 24) * i / (vs.length - 1); }, Y = function (v) { return t + ih * (1 - (v - mn) / (mx2 - mn)); }, av = vs.reduce(function (a2, b2) { return a2 + b2; }, 0) / vs.length;
+      var pts = vs.map(function (v, i) { return [X(i), Y(v)]; }), d = 'M' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1);
+      for (var i = 0; i < pts.length - 1; i++) { var p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2; d += 'C' + (p1[0] + (p2[0] - p0[0]) / 6).toFixed(1) + ' ' + (p1[1] + (p2[1] - p0[1]) / 6).toFixed(1) + ' ' + (p2[0] - (p3[0] - p1[0]) / 6).toFixed(1) + ' ' + (p2[1] - (p3[1] - p1[1]) / 6).toFixed(1) + ' ' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1); }
+      var C = '#2fb67c';
+      g += '<line x1="' + l + '" x2="' + (W2 - r2) + '" y1="' + Y(av).toFixed(1) + '" y2="' + Y(av).toFixed(1) + '" stroke="' + C + '" stroke-opacity=".55" stroke-dasharray="4 4"/>';
+      g += '<line x1="' + l + '" x2="' + (W2 - r2) + '" y1="' + (H2 - bt) + '" y2="' + (H2 - bt) + '" stroke="rgba(255,255,255,.08)"/>';
+      g += '<path d="' + d + '" fill="none" stroke="' + C + '" stroke-opacity=".75" stroke-width="2.4" stroke-linecap="round"/>';
+      var last = vs.length - 1;
+      vs.forEach(function (v, i) { var lst = i === last;
+        g += '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="' + (lst ? 6 : 4) + '" fill="' + (lst ? C : '#1a1f27') + '" stroke="' + C + '" stroke-width="2.2"/>';
+        g += '<text x="' + X(i).toFixed(1) + '" y="' + (Y(v) - 11).toFixed(1) + '" text-anchor="middle" font-size="' + (lst ? fs + 1 : fs) + '" font-weight="' + (lst ? 800 : 700) + '" fill="' + (lst ? '#f2f4f6' : '#b0b8c1') + '">' + (o[3] ? v.toFixed(1) : Math.round(v)) + '</text>';
+        g += '<circle class="crbhit" data-i="' + i + '" cx="' + X(i).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="14" fill="transparent" style="cursor:pointer"/>';
+        if (i === 0 || lst || (!mob && i % 2 === 0) || (mob && i === Math.round(last / 2))) g += '<text x="' + X(i).toFixed(1) + '" y="' + (H2 - 9) + '" text-anchor="' + (i === 0 ? 'start' : lst ? 'end' : 'middle') + '" font-size="' + (fs - .5) + '" fill="#8b95a1">' + (+P2[i].d.slice(5, 7)) + '/' + (+P2[i].d.slice(8, 10)) + '</text>'; });
+      window.__crBD = P2;
+    }
+    var f = function (v) { return o[3] ? (Math.round(v * 10) / 10).toFixed(1) : Math.round(v); };
+    var st = vs.length ? '<button type="button" class="cbs" data-cbl="' + cbk + '"><div><small>변화</small><b>' + (vs.length > 1 ? arw(Math.round((vs[vs.length - 1] - vs[0]) * 10) / 10, o[4]).replace('<i', '<span').replace('</i>', '</span>') : '-') + '</b><em>' + (vs.length > 1 ? f(vs[0]) + ' → ' + f(vs[vs.length - 1]) : '') + '</em></div><div><small>평균</small><b>' + f(vs.reduce(function (a2, b2) { return a2 + b2; }, 0) / vs.length) + '<u>' + o[2] + '</u></b><em>' + vs.length + '회 측정</em></div><div><small>최저 / 최고</small><b><span class="lo">' + f(Math.min.apply(null, vs)) + '</span><span class="sl">/</span><span class="hi">' + f(Math.max.apply(null, vs)) + '</span><u>' + o[2] + '</u></b><em>전체 기록 보기 ›</em></div></button>' : '';
+    var nd = Math.round((P(TODAY) - P(bl.d)) / 864e5);
+    return '<div class="cbsub">마지막 측정 · ' + (nd <= 0 ? '오늘' : nd === 1 ? '어제' : nd + '일 전') + (bl.t ? ' ' + esc(bl.t) : '') + '</div><div class="cbt4">' + tiles + '</div>'
+      + (g ? '<div class="crbcl">' + o[1] + ' · 최근 ' + vs.length + '회<span class="cbav">┄ 평균</span></div><svg class="crbch" viewBox="0 0 ' + W2 + ' ' + H2 + '" role="img" aria-label="최근 ' + o[1] + ' 추이">' + g + '</svg><div class="crbtip hint">점을 누르면 그날 기록이 보여요</div>' : '') + st;
+  })() : '<div class="cre">인바디 기록이 없어요</div>');
   h += hosC + bodyC + moneyC;   // 2026-12-05 실장님: 인바디 · 병원 일정이 먼저 보이게, 지출은 한 카드로
   // 최근 검사에서 참고치 밖 수치
   var LB = D.labs || [], ld = LB.reduce(function (x, l) { return l.d > x ? l.d : x; }, ''), bad = LB.filter(function (l) { return l.d === ld && l.flag; });
@@ -4830,6 +4859,16 @@ document.addEventListener('click', function (e) {   // 2026-12-05 실장님: 홈
     + '<a class="crlgo" href="#cr-hos-lab">검사기록에서 설명 보기</a>');
 });
 document.addEventListener('click', function (e) { var g = e.target.closest && e.target.closest('#crSh .crlgo'); if (g) { var w = document.getElementById('crSh'); if (w && w._close) w._close(); } });
+
+document.addEventListener('click', function (e) {   // 2026-12-05 홈 인바디: 위 칸 누르면 그 항목 그래프, 아래 줄 누르면 아래 창(그 항목 전체 기록)
+  var t = e.target.closest && e.target.closest('[data-cbk]'); if (t) { try { localStorage.setItem('cr:bk', t.dataset.cbk); } catch (x) {} if (typeof render === 'function') { var y0 = scrollY; render(); scrollTo(0, y0); } return; }
+  var s2 = e.target.closest && e.target.closest('[data-cbl]'); if (!s2 || typeof crSheet !== 'function') return;
+  var k = s2.dataset.cbl, N = { w: ['체중', 'kg', 1], smm: ['골격근량', 'kg', 1], pbf: ['체지방률', '%', 1], score: ['인바디 점수', '점', 0] }[k] || ['', '', 1];
+  var L = []; try { L = (JSON.parse(localStorage.getItem('cr:memoD') || '{}').body || []).filter(function (r) { return r[k] != null && r[k] !== '' && !isNaN(+r[k]); }).sort(function (a, b) { return (a.d + (a.t || '')) < (b.d + (b.t || '')) ? 1 : -1; }); } catch (x) {}
+  var f = function (v) { return N[2] ? (+v).toFixed(1) : Math.round(v); };
+  crSheet(N[0] + ' 기록', L.length ? '<ul class="csl">' + L.slice(0, 60).map(function (r, i) { var nx = L[i + 1], x = nx ? Math.round((+r[k] - +nx[k]) * 10) / 10 : null; return '<li><span class="d">' + r.d.slice(2, 10).replace(/-/g, '.') + '</span><span class="t"><b>' + f(r[k]) + ' ' + N[1] + '</b><small>' + esc([r.t, r.dev].filter(Boolean).join(' · ')) + '</small></span><span class="a" style="color:' + (x > 0 ? '#ff6b75' : x < 0 ? '#4dabf7' : '#8b95a1') + '">' + (x == null ? '' : (x > 0 ? '+' : '') + x) + '</span></li>'; }).join('') + '</ul>' : '<div class="cse">기록이 없어요</div>');
+});
+(function () { var st = document.createElement('style'); st.textContent = '.cbd2 .cbsub{font-size:13px;color:#8b95a1;margin:-4px 0 12px}.cbt4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:18px}@media(max-width:520px){.cbt4{grid-template-columns:repeat(2,minmax(0,1fr))}}.cbt{border:2px solid transparent;background:#101318;border-radius:16px;padding:12px 8px 11px;text-align:center;color:#f2f4f6;font:inherit;cursor:pointer;min-width:0}.cbt.on{border-color:#f2f4f6}.cbt small{display:block;font-size:12.5px;color:#8b95a1;white-space:nowrap}.cbt b{display:block;font-size:26px;font-weight:800;letter-spacing:-.02em;margin:4px 0 2px;white-space:nowrap}.cbt b em{font-style:normal;font-size:13px;font-weight:600;color:#8b95a1;margin-left:2px}.cbt i,.cbs span.g,.cbs span.b{font-style:normal;font-size:13px;font-weight:800}.cbt i.g,.cbs .g{color:#4dabf7}.cbt i.b,.cbs .b{color:#ff6b75}.cbt i.z{color:#8b95a1;font-weight:600}.cbd2 .crbcl{display:flex;align-items:center}.cbav{margin-left:auto;font-size:12px;color:#2fb67c;font-weight:600}.cbs{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:10px;width:100%;margin-top:14px;padding:14px 4px 0;border:0;border-top:1px solid rgba(255,255,255,.08);background:none;color:#f2f4f6;font:inherit;text-align:left;cursor:pointer}.cbs small{display:block;font-size:12.5px;color:#8b95a1}.cbs b{display:block;font-size:20px;font-weight:800;margin:3px 0 2px;white-space:nowrap}.cbs b u{text-decoration:none;font-size:12px;color:#8b95a1;margin-left:2px;font-weight:600}.cbs .lo{color:#ff6b75}.cbs .hi{color:#4dabf7}.cbs .sl{color:#6b7684;margin:0 4px;font-weight:500}.cbs em{font-style:normal;font-size:12px;color:#8b95a1;white-space:nowrap}'; document.head.appendChild(st); })();
 document.addEventListener('click', function (e) {   // 2026-12-05 실장님: 인바디 그래프 점을 누르면 그날 값
   var c = e.target.closest && e.target.closest('.crbhit'); if (!c) return; var x = (window.__crBD || [])[+c.dataset.i]; if (!x) return;
   var tip = c.closest('.crb') && c.closest('.crb').querySelector('.crbtip'); if (!tip) return;
