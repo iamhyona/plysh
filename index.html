@@ -3003,7 +3003,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261205hm431';
+var APP_VER = '20261205hm432';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4718,7 +4718,8 @@ function crToday() {
   var CK = Object.keys(cat).sort(function (x, y) { return cat[y] - cat[x]; }).slice(0, 4), cmx = CK.length ? cat[CK[0]] : 1, left = monI - monE;
   var dpp = pToDay ? Math.round((monE - pToDay) / pToDay * 100) : null;
   /* 2026-12-05 실장님: 지출 정보가 흩어져 헷갈림 → 한 카드: 이번 달 쓴 돈(크게) · 지난달 같은 날 대비 · 수입 / 남은 돈 / 오늘 쓴 돈 · 많이 쓴 곳 4개 */
-  var moneyC = box('h2 cmo', m + '월 돈 · 개인', 'cr-hyuna', '가계부', any ? '<div class="cmoT"><div><small>이번 달 쓴 돈</small><b>' + crWon(monE) + '<em>원</em></b>' + (dpp != null ? '<span class="dl ' + (dpp > 0 ? 'up' : 'dn') + '">지난달 ' + dN + '일까지보다 ' + crWon(Math.abs(monE - pToDay)) + '원 ' + (dpp > 0 ? '더 씀' : '덜 씀') + '</span>' : '') + '<div class="kb" style="color:#f04452"><i style="width:' + (pE ? Math.min(100, monE / pE * 100) : 0) + '%"></i></div><small>지난달 전체 ' + crWon(pE) + '원</small></div>'
+  var mPin = ''; try { mPin = localStorage.getItem('money:pin') || ''; } catch (x) {}
+  var moneyC = box('h2 cmo', m + '월 돈 · 개인', 'cr-hyuna', '가계부', !mPin ? '<div class="cre">이 기기에서는 가계부에 아직 로그인하지 않았어요 · 가계부를 한 번 열면 여기에 보여요</div>' : any ? '<div class="cmoT"><div><small>이번 달 쓴 돈</small><b>' + crWon(monE) + '<em>원</em></b>' + (dpp != null ? '<span class="dl ' + (dpp > 0 ? 'up' : 'dn') + '">지난달 ' + dN + '일까지보다 ' + crWon(Math.abs(monE - pToDay)) + '원 ' + (dpp > 0 ? '더 씀' : '덜 씀') + '</span>' : '') + '<div class="kb" style="color:#f04452"><i style="width:' + (pE ? Math.min(100, monE / pE * 100) : 0) + '%"></i></div><small>지난달 전체 ' + crWon(pE) + '원</small></div>'
     + '<div class="cmo3"><div><small>수입</small><b style="color:#3182f6">' + crWon(monI) + '</b></div><div><small>남은 돈</small><b style="color:' + (left >= 0 ? '#3182f6' : '#f04452') + '">' + (left < 0 ? '−' : '') + crWon(Math.abs(left)) + '</b></div><div><small>오늘 쓴 돈 · ' + spent.length + '건</small><b>' + crWon(todayE) + '</b></div></div></div>'
     + (CK.length ? '<div class="crhb">' + CK.map(function (c) { return '<span class="n">' + esc(c) + '</span><span class="b"><i style="width:' + (cat[c] / cmx * 100) + '%"></i></span><span class="v">' + crWon(cat[c]) + '</span>'; }).join('') + '</div>' : '') : '<div class="cre">가계부를 받아 오고 있어요</div>');
   // 병원 예약 (D-day)
