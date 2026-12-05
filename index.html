@@ -3003,7 +3003,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261205hm440';
+var APP_VER = '20261205hm441';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4729,7 +4729,8 @@ function crToday() {
   var hosC = box('h6 cup', '다가오는 병원', 'cr-hos-cal', '병원 일정', up.length ? '<div class="crup crv">' + up.map(function (v) {   // 2026-12-05 실장님: 병원 일정 화면과 같은 모양 — 왼쪽 날짜·요일 / 시간(크게), 가운데 진료과(굵게) + 병원·구분·교수(작게), 오른쪽 D-day
       var P0 = String(v.note || '').split(/\s*·\s*/).filter(Boolean), tm = v.t || '', doc = '', loc = [];
       P0.forEach(function (x) { if (/^\d{1,2}:\d{2}$/.test(x)) tm = tm || x; else if (/(교수|전문의|선생님?|원장|의사)$/.test(x)) doc = x; else if (!/^(외래|검사|입원|초진|재진|과초진)/.test(x)) loc.push(x); });
-      var sub = [String(v.hosp || '').replace(/병원$/, ''), String(v.kind || '').replace(/^예약( · )?/, ''), doc].concat(loc).filter(Boolean).join(' · ');
+      var lt = loc.join(' '), fm = lt.match(/([가-힣]*관)?\s*(\d+)\s*층/), fl = fm ? ((fm[1] ? fm[1] + ' ' : '') + fm[2] + '층') : '', rest = lt.replace(/([가-힣]*관)?\s*\d+\s*층/, '').replace(v.dept || '\u0000', '').replace(/\s+/g, ' ').trim();   // 2026-12-05 실장님: 병원 바로 뒤에 층수, 구분은 검사일 때만
+      var sub = [String(v.hosp || '').replace(/병원$/, ''), fl, /검사/.test(v.kind || '') ? '검사' : '', doc, rest].filter(Boolean).join(' · ');
       return '<div class="r"><span class="d"><b class="dt">' + v.d.slice(2, 10).replace(/-/g, '.') + '<small>' + '일월화수목금토'.charAt(P(v.d).getDay()) + '</small></b><b class="tm' + (tm ? '' : ' un') + '">' + (tm || '시간 미정') + '</b></span><span class="x"><b>' + esc(v.dept || v.hosp || '병원') + (/검사/.test(v.kind || '') && !/검사/.test(v.dept || '') ? ' 검사' : '') + '</b><small>' + esc(sub) + '</small></span><span class="dd">' + dd(v.d) + '</span></div>'; }).join('') + '</div>' : '<div class="cre">다가오는 예약이 없어요</div>');
   // 인바디: 최근 값 + 체중 추이
   var BD = (D.body || []).filter(function (x) { return x.w; }).sort(function (x, y) { return x.d < y.d ? -1 : 1; }), bl = BD[BD.length - 1], bp = BD[BD.length - 2];
