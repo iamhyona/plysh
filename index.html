@@ -3003,7 +3003,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261205hm424';
+var APP_VER = '20261205hm425';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4068,7 +4068,7 @@ if (STUDY) {
     SPACES.unshift({ k: 'memom', t: '메모', d: '글 · 카톡 · 음성으로 빠르게 적고 AI가 정리', home: 'cr-memo', ic: 'note', g: [] },
       { k: 'hos', t: '병원', d: '일정 · 검사기록 · 처방약', home: 'cr-health', ic: 'hosp', g: [{ g: '병원', i: crI(['hos-cal', 'hos-lab', 'hos-rx']) }] },
       { k: 'hlt', t: '건강기록', d: '인바디 · 식단 · 운동', home: 'cr-hlt', ic: 'heart', g: [{ g: '건강기록', i: crI(['body', 'food', 'workout']) }] },
-      { k: 'mon', t: '가계부', d: '개인 · 공용 · 핏치를 골라서 함께 보기', home: 'cr-hyuna', ic: 'wallet', g: [] },
+      { k: 'mon', t: '가계부', d: '개인 · 공용 · 핏치', home: 'cr-hyuna', ic: 'wallet', g: [{ g: '가계부', i: [{ k: 'cr-hyuna', t: '개인', tool: 1 }, { k: 'cr-share', t: '공용', tool: 1 }, { k: 'cr-pitch', t: '핏치', tool: 1 }] }] }   /* 2026-12-05 실장님: 가계부 하위메뉴 = 개인 · 공용 · 핏치 */,
       { k: 'ptm', t: '핏치', d: '프로젝트 입금 · 지급 · 기록 · 자금 · 인보이스', home: 'cr-pt-dash', ic: 'brief', g: [{ g: '핏치', i: crI(['pt-taxbill', 'pt-pf', 'pt-invoice', 'pt-tx', 'pt-sch', 'pt-reg', 'pt-rates-bill']) }] });
     var ci = SPACES.map(function (x) { return x.k; }).indexOf('calm'); if (ci > 0) { var cs = SPACES.splice(ci, 1)[0]; cs.t = '스케줄'; cs.d = '플리쉬 · 핏치 · 개인 일정을 한 달력에'; SPACES.unshift(cs); }
     SPACES.splice(SPACES.map(function (x) { return x.k; }).indexOf('mon') + 1, 0, { k: 'wxm', t: '날씨', d: '오늘 날씨 · 지난 날씨 달력 · 체감 메모', home: 'crwx', ic: 'sun', g: [] });   // 2026-11-29 실장님
