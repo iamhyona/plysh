@@ -3003,7 +3003,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261205hm442';
+var APP_VER = '20261205hm443';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4724,7 +4724,8 @@ function crToday() {
     + '<div class="cmo3"><div data-mcat="@inc"><small>수입</small><b style="color:#3182f6">' + crWon(monI) + '</b></div><div><small>남은 돈</small><b style="color:' + (left >= 0 ? '#3182f6' : '#f04452') + '">' + (left < 0 ? '−' : '') + crWon(Math.abs(left)) + '</b></div><div data-mcat="@today"><small>오늘 쓴 돈 · ' + spent.length + '건</small><b>' + crWon(todayE) + '</b></div></div></div>'
     + (CK.length ? '<div class="crhb">' + CK.map(function (c) { return '<span class="n" data-mcat="' + esc(c) + '">' + esc(c) + '</span><span class="b" data-mcat="' + esc(c) + '"><i style="width:' + (cat[c] / cmx * 100) + '%"></i></span><span class="v" data-mcat="' + esc(c) + '">' + crWon(cat[c]) + '</span>'; }).join('') + '</div>' : '') : '<div class="cre">가계부를 받아 오고 있어요</div>');
   // 병원 예약 (D-day)
-  var up = (D.visits || []).filter(function (v) { return v.d >= TODAY && /예약/.test(v.kind || '') || (v.d > TODAY); }).sort(function (x, y) { return x.d < y.d ? -1 : 1; }).slice(0, 5);
+  var vtm = function (v) { var m0 = String(v.t || v.note || '').match(/\b(\d{1,2}):(\d{2})\b/); return m0 ? ('0' + m0[1]).slice(-2) + m0[2] : '9999'; };   // 같은 날이면 시간순
+  var up = (D.visits || []).filter(function (v) { return (v.d >= TODAY && /예약/.test(v.kind || '') || (v.d > TODAY)) && !/취소/.test(v.kind || ''); }).sort(function (x, y) { var a = x.d + vtm(x), b = y.d + vtm(y); return a < b ? -1 : a > b ? 1 : 0; }).slice(0, 5);
   var dd = function (d) { var n = Math.round((P(d) - P(TODAY)) / 864e5); return n === 0 ? '오늘' : 'D-' + n; };
   var hosC = box('h6 cup', '다가오는 병원', 'cr-hos-cal', '병원 일정', up.length ? '<div class="crup crv">' + up.map(function (v) {   // 2026-12-05 실장님: 병원 일정 화면과 같은 모양 — 왼쪽 날짜·요일 / 시간(크게), 가운데 진료과(굵게) + 병원·구분·교수(작게), 오른쪽 D-day
       var P0 = String(v.note || '').split(/\s*·\s*/).filter(Boolean), tm = v.t || '', doc = '', loc = [];
