@@ -3003,7 +3003,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261205hm443';
+var APP_VER = '20261205hm444';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -3933,7 +3933,9 @@ function fmCheck(f) {
       cat.addEventListener('wheel', function (e) { e.preventDefault(); }, { passive: false }); cat.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
     }
     f._fmEl = el; fmPlace(f, el);
+    if (innerWidth < 768 && !f._fmShift) { var rt = f.getBoundingClientRect().top; if (rt > 0) { f._fmShift = rt; f._fmH = f.style.height; f.style.translate = '0 ' + (-rt) + 'px'; f.style.height = (f.offsetHeight + rt) + 'px'; } }   // 2026-12-05 실장님: 폰에서 아래 창을 더 높게 — 안쪽 화면을 맨 위까지 올림
   } else if (was) {
+    if (f._fmShift) { f.style.translate = ''; f.style.height = f._fmH || ''; f._fmShift = 0; }
     f.classList.remove('fmon'); if (f._fmB) { f._fmB.style.translate = ''; f._fmB = null; } f._fmEl = null;
     ['fmDim', 'fmCat'].forEach(function (id) { var x = document.getElementById(id); if (x) x.parentNode.removeChild(x); });
   }
