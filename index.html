@@ -2519,6 +2519,9 @@ button:focus, button:focus-visible, a:focus-visible { outline:none !important; }
 @media (max-width:1180px) { .shw { grid-template-columns:1fr; } }   /* 2026-11-29 실장님: 좁은 PC 화면에서 날씨 칸 글자가 세로로 쪼개지던 것 → 한 줄에 하나 */
 @media (max-width:760px) { .shw { grid-template-columns:1fr; } }
 .shkc, .shc { background:#fff; border-radius:20px; padding:24px; }
+/* 2026-12-06 실장님 '인바디 박스 안쪽 여백이 발란스 좋은데 날씨·캘린더가 여백이 더 많아': 홈 카드(.crb)와 같은 안쪽 여백 */
+@media (max-width:760px) { .shkc, .shc { padding:16px !important; border-radius:16px !important; } .shtop { padding-left:0 !important; } }
+@media (min-width:761px) { .shkc, .shc { padding:20px 22px !important; } }
 .shkc { display:flex; flex-direction:column; gap:20px; } .shtop { display:flex; flex-wrap:nowrap; align-items:center; gap:clamp(28px, 7vw, 44px); padding-left:4px; } /* 2026-11-29 실장님: 시계와 글 사이 더 띄우기 */ /* 2026-11-29 실장님: 시계는 왼쪽, 글은 오른쪽, 날씨 자세히는 아래 칸 */
 .shk { flex:none; width:clamp(128px, 37%, 210px); height:auto; filter:drop-shadow(0 4px 14px rgba(0,0,0,.06)); }
 .shk circle:first-child { stroke:#e5e8eb; stroke-width:1.5; }
@@ -3003,7 +3006,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261206hm461';
+var APP_VER = '20261206hm462';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
