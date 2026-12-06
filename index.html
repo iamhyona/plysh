@@ -2689,12 +2689,12 @@ html:not([data-mrok]) [data-sp="report"], html:not([data-mrok]) [data-ng="mrep"]
 .shme{background:var(--bg);border-radius:14px;padding:12px 14px;margin:0 0 8px;display:flex;flex-direction:column}html.cr .shme,html.shdk .shme{background:#232934;color:#f2f4f6}.shme .shmt{font-size:13px;font-weight:700;color:#8b95a1;margin-bottom:4px}.shme .r{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid rgba(127,127,127,.15)}.shme .r:nth-child(2){border-top:0}.shme .t{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}.shme .x{font-size:16px;font-weight:700;min-width:0}.shme .x small{display:block;font-size:12.5px;font-weight:500;color:#8b95a1;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hsb{font-size:.82em;font-weight:500;opacity:.7}.crat{display:flex;gap:8px;align-items:center}.crat input{flex:1;min-width:0}.craadd{flex:none;display:inline-flex;align-items:center;gap:4px;height:46px;padding:0 14px 0 11px;border:0;border-radius:12px;background:var(--txt);color:var(--bg);font:inherit;font-size:14px;font-weight:700;cursor:pointer}.craadd svg{width:16px;height:16px}.araf{display:block;margin:14px 0 0}.araf span{display:block;font-size:13px;font-weight:600;color:var(--sub);margin:0 2px 6px}.araf input,.araf textarea{width:100%;box-sizing:border-box;border:0;border-radius:12px;background:var(--bg);color:var(--txt);font:inherit;font-size:15px;padding:12px 14px;resize:vertical}.araf input{height:46px}.arasv{display:block;width:100%;height:52px;margin-top:18px;border:0;border-radius:14px;background:var(--txt);color:var(--bg);font:inherit;font-size:16px;font-weight:700;cursor:pointer}.arasv:disabled{opacity:.6}.arah{font-size:12.5px;color:var(--mute);margin:10px 2px 4px;text-align:center}
 
 /* 2026-12-06 실장님 '이 레이아웃이 내가 늘 원하는 레이아웃이 맞니': PC 홈 = 묶음마다 12칸을 빈틈없이 채움 (빈 칸·혼자 남는 카드 없음) */
-@media (min-width:761px) and (max-width:1023px) { .crw > .crb.cfd { grid-column:span 12 !important; } }
+@media (min-width:761px) and (max-width:1023px) { .crw > .crb.crb.cfd { grid-column:span 12 !important; } }
 @media (min-width:1024px) {
-  .crw > .crb.ctd, .crw > .crb.cmm { grid-column:span 6 !important; }
-  .crw > .crb.cup { grid-column:span 7 !important; } .crw > .crb.clb { grid-column:span 5 !important; }
-  .crw > .crb.cbd2 { grid-column:span 8 !important; grid-row:span 2; } .crw > .crb.cwo, .crw > .crb.cfd { grid-column:span 4 !important; }
-  .crw > .crb.cmo { grid-column:span 8 !important; grid-row:span 2; } .crw > .crb.csp, .crw > .crb.cpt { grid-column:span 4 !important; }
+  .crw > .crb.crb.ctd, .crw > .crb.crb.cmm { grid-column:span 6 !important; }
+  .crw > .crb.crb.cup { grid-column:span 7 !important; } .crw > .crb.crb.clb { grid-column:span 5 !important; }
+  .crw > .crb.crb.cbd2 { grid-column:span 8 !important; grid-row:span 2; } .crw > .crb.crb.cwo, .crw > .crb.crb.cfd { grid-column:span 4 !important; }
+  .crw > .crb.crb.cmo { grid-column:span 8 !important; grid-row:span 2; } .crw > .crb.crb.csp, .crw > .crb.crb.cpt { grid-column:span 4 !important; }
 }
 .cwoT{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:4px 0 10px}.cwoT>div{padding:0 10px;min-width:0}.cwoT>div:first-child{padding-left:0}.cwoT>div+div{box-shadow:inset 1px 0 0 rgba(255,255,255,.08)}.cwoT small{display:block;font-size:12px;color:#8b95a1;font-weight:600}.cwoT b{font-size:20px;font-weight:800;white-space:nowrap}.cwoT b em{font-style:normal;font-size:12px;font-weight:600;color:#8b95a1;margin-left:2px}
 </style>
@@ -3017,7 +3017,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261206hm464';
+var APP_VER = '20261206hm465';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
