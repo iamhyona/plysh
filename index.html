@@ -2696,7 +2696,7 @@ html:not([data-mrok]) [data-sp="report"], html:not([data-mrok]) [data-ng="mrep"]
   html.cr .crw > .crb.crb.cbd2 { grid-column:span 8 !important; grid-row:span 2; } html.cr .crw > .crb.crb.cwo, html.cr .crw > .crb.crb.cfd { grid-column:span 4 !important; }
   html.cr .crw > .crb.crb.cmo { grid-column:span 8 !important; grid-row:span 2; } html.cr .crw > .crb.crb.csp, html.cr .crw > .crb.crb.cpt { grid-column:span 4 !important; }
 }
-.cwoT{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:4px 0 10px}.cwoT>div{padding:0 10px;min-width:0}.cwoT>div:first-child{padding-left:0}.cwoT>div+div{box-shadow:inset 1px 0 0 rgba(255,255,255,.08)}.cwoT small{display:block;font-size:12px;color:#8b95a1;font-weight:600}.cwoT b{font-size:20px;font-weight:800;white-space:nowrap}.cwoT b em{font-style:normal;font-size:12px;font-weight:600;color:#8b95a1;margin-left:2px}
+.cwoT{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:4px 0 10px}.cwoT>div{padding:0 8px;min-width:0}.cwoT>div:first-child{padding-left:0}.cwoT>div+div{box-shadow:inset 1px 0 0 rgba(255,255,255,.08)}.cwoT small{display:block;font-size:12px;color:#8b95a1;font-weight:600}.cwoT b{font-size:clamp(14px,1.5vw,18px);font-weight:800;white-space:nowrap;display:block;overflow:hidden;text-overflow:ellipsis}.cwoT b em{font-style:normal;font-size:12px;font-weight:600;color:#8b95a1;margin-left:2px}
 </style>
 </head>
 <body>
@@ -3017,7 +3017,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261206hm465';
+var APP_VER = '20261206hm466';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
