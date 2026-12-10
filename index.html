@@ -1277,15 +1277,15 @@ html[data-nav="t"] #nsub.has { display:flex; }
 #nws .wt small { display:block; font-size:12.5px; color:var(--mute); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 #nws .wt small em { font-style:normal; color:#f04452; font-weight:700; }
 #nws .wl { display:flex; gap:6px; flex:none; }
-#nws .wl a { display:flex; align-items:center; gap:5px; height:34px; padding:0 12px; border-radius:10px; background:var(--bg); color:var(--sub); font-size:12.5px; font-weight:600; text-decoration:none; }
-#nws .wl a svg { width:14px; height:14px; }
+#nws .wl a, #nws .wl button { border:0; font-family:inherit; cursor:pointer; display:flex; align-items:center; gap:5px; height:34px; padding:0 12px; border-radius:10px; background:var(--bg); color:var(--sub); font-size:12.5px; font-weight:600; text-decoration:none; }
+#nws .wl a svg, #nws .wl button svg { width:14px; height:14px; }
 #nws .wtab { display:flex; gap:2px; margin-top:10px; background:#e5e8eb; border-radius:12px; padding:3px; width:fit-content; max-width:100%; overflow-x:auto; scrollbar-width:none; }
 #nws .wtab button { flex:none; border:0; background:none; border-radius:10px; padding:0 16px; height:36px; font-size:13.5px; font-weight:700; color:var(--mute); }
 #nws .wtab button.on { background:#fff; color:var(--txt); }
 #nws .wcalc { display:flex; gap:6px; margin-top:8px; }
 #nws .wcalc button { border:0; background:#fff; border-radius:999px; padding:7px 12px; font-size:12.5px; font-weight:600; color:var(--sub); }
 #nws .wcalc button.on { background:var(--txt); color:#fff; }
-@media (max-width:1023px) { #nws .wl a span { display:none; } #nws .wl a { padding:0 10px; } #nws .wt b { font-size:16px; } }
+@media (max-width:1023px) { #nws .wl a span, #nws .wl button span { display:none; } #nws .wl a, #nws .wl button { padding:0 10px; } #nws .wt b { font-size:16px; } }
 /* 작업 공간 본문 · 오늘 */
 .wsg { display:grid; grid-template-columns:minmax(0, 1.2fr) minmax(0, 1fr); gap:12px; align-items:start; }
 .wsc { background:#fff; border-radius:16px; padding:16px; min-width:0; }
@@ -3026,7 +3026,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261210hm468';
+var APP_VER = '20261210hm469';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4193,6 +4193,13 @@ function wsTab(t) {
   if (t === 'spec') { if (w.sp) { S.sp = w.sp; S.st = ''; S.view = 'spec'; window.scrollTo(0, 0); return render(); } return openTool('doc'); }
   openTool(t);
 }
+// 2026-12-10 실장님: 폴더 버튼이 PLASH 맨 위 폴더로만 가서 드라이브에서 또 찾아야 했음 → 그 프로젝트 SHARE/Client 폴더로
+function wsObj(w) { return { artist: w.artist, title: w.title, g: w.fid ? { f: { id: w.fid } } : null, sp: w.sp ? { id: w.sp } : null }; }
+function wsDir(w) { try { return w ? nasOf(wsObj(w)) : null; } catch (e) { return null; } }
+// 상단 폴더 아이콘: 프로젝트 안에서는 그 프로젝트 폴더로
+document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('#drvBtn, #crDvB'); if (!a || !S.ws || !inWs()) return; var n = wsDir(S.ws); if (!n) return; e.preventDefault(); e.stopPropagation(); window.open(n.u, '_blank'); }, true);
+function wsBarPaint() { var el = document.getElementById('nws'); if (!el || !S.ws || !inWs()) return; el.innerHTML = wsBar(); bindGo(el); $$('[data-wt]', el).forEach(function (b) { b.onclick = function () { wsTab(b.dataset.wt); }; }); $$('[data-wdir]', el).forEach(function (b) { b.onclick = function () { wsDirGo(S.ws); }; }); }
+function wsDirGo(w) { var n = wsDir(w); if (n) window.open(n.u, '_blank'); else openNas(wsObj(w)); }
 function wsEvents() { var w = S.ws; return w && w.fid ? S.D.events.filter(function (e) { return e.f === w.fid; }) : []; }
 function wsBar() {
   var w = S.ws, c = navCur(), E = wsEvents(), nx = E.filter(function (e) { return e.d >= TODAY; })[0];
@@ -4202,7 +4209,7 @@ function wsBar() {
   var T = [['ws', '대시보드'], ['spec', w.sp ? '사양서' : '사양서 작성하기'], ['review', '인쇄파일 검수기']];
   return '<div class="wh"><button type="button" class="wb" data-ng="pj" aria-label="프로젝트 목록">' + navIc('back') + '</button><div class="wt"><b>' + wsName(w.name).replace(/^<b>|<\/b>$/g, '') + '</b><small>' +
     (nx ? '다음 · ' + esc(nx.t) + ' ' + dot(nx.d) + ' <em>' + (dd === 0 ? '오늘' : 'D-' + dd) + '</em>' : '남은 일정 없음') + ' · 일정 ' + E.length + '건</small></div>' +
-    '<div class="wl">' + (w.url ? '<a href="' + esc(w.url) + '" target="_blank" rel="noopener">' + navIc('sheet') + '<span>일정 시트</span></a>' : '') + '<a href="https://drive.google.com/drive/folders/11nRHl1v00YxiSLaQyQy07cUN8hq8rbY8" target="_blank" rel="noopener">' + navIc('proj') + '<span>폴더</span></a></div></div>' +
+    '<div class="wl">' + (w.url ? '<a href="' + esc(w.url) + '" target="_blank" rel="noopener">' + navIc('sheet') + '<span>일정 시트</span></a>' : '') + '<button type="button" data-wdir="1" aria-label="프로젝트 폴더">' + navIc('proj') + '<span>' + (wsDir(w) ? '폴더' : '폴더 지정') + '</span></button></div></div>' +
     '<div class="wtab">' + T.map(function (t) { return '<button type="button" data-wt="' + t[0] + '" class="' + (t[0] === tab ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div>';
 }
 /* 2026-11-29 실장님: 프로젝트 대시보드 = 디자인 체크리스트(사양서 품목) · 일정 · 할 일. 체크는 팀 모두에게 보이게 일정완료 탭(appEvDone)에 저장 */
@@ -4313,6 +4320,7 @@ function pkCard(w, sd) {
 }
 function renderWs() {
   var w = S.ws; if (!w) { S.view = 'pj'; return renderPj(); }
+  nasLoad(); pdLoad();
   var E = wsEvents(), k = pnorm(w.name), Td = tdRows(function (x) { return x.k === '데일리' && x.j && (pnorm(x.j) === k || k.indexOf(pnorm(x.j)) > -1); }).sort(function (a, b) { return (a.c ? 1 : 0) - (b.c ? 1 : 0) || String(a.p || '').localeCompare(String(b.p || '')); });
   var up = E.filter(function (e) { return e.d >= TODAY; }), past = E.filter(function (e) { return e.d < TODAY; }), nx = up[0];
   var sd = w.sp ? S.SC[w.sp + '|'] : null, G = wckSpec(sd), DN = wckMap(WCK_N, w.name), AD = wckMap(WCK_A, w.name), adds = Object.keys(AD);
@@ -5767,7 +5775,7 @@ function navSync() {
   $('#nhm').style.display = NAV.s !== 't' && window.innerWidth >= 1024 ? 'none' : '';
   var ws = navEl('nws', 'div', function (e) { hdr.appendChild(e); });
   ws.classList.toggle('on', inWs()); ws.innerHTML = inWs() ? wsBar() : '';
-  bindGo(ws); $$('[data-wt]', ws).forEach(function (b) { b.onclick = function () { wsTab(b.dataset.wt); }; });
+  bindGo(ws); $$('[data-wt]', ws).forEach(function (b) { b.onclick = function () { wsTab(b.dataset.wt); }; }); $$('[data-wdir]', ws).forEach(function (b) { b.onclick = function () { wsDirGo(S.ws); }; });
   var sb = navEl('nsub', 'div', function (e) { hdr.insertBefore(e, ws); }), sh = inWs() ? '' : subHtml();
   sb.innerHTML = sh; sb.classList.toggle('has', !!sh); bindGo(sb);
   var on = $('#nsub .on'); if (on) try { on.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {}
@@ -7329,14 +7337,14 @@ function nasLoad(force) {
   if (!S.nas) { try { S.nas = JSON.parse(ls.get('d4:nas') || 'null'); } catch (e) {} }
   if (S.nasAt && !force) return;
   S.nasAt = Date.now();
-  call('appNas', S.pin).then(function (r) { S.nas = r; ls.set('d4:nas', JSON.stringify(r)); if (S.view === 'pj') renderPj(); }).catch(function () { S.nasAt = 0; });
+  call('appNas', S.pin).then(function (r) { S.nas = r; ls.set('d4:nas', JSON.stringify(r)); if (S.view === 'pj') renderPj(); else wsBarPaint(); }).catch(function () { S.nasAt = 0; });
 }
 // 프로젝트 폴더 (2026.10.28): 폴더 아이콘 = PLASH/01_프로젝트/[아티스트] 프로젝트명/SHARE/Client
 function pdLoad(force) {
   if (!S.pd) { try { S.pd = JSON.parse(ls.get('d4:pd') || 'null'); } catch (e) {} }
   if (S.pdAt && !force) return;
   S.pdAt = Date.now();
-  call('appPjDirs', S.pin, !!force).then(function (r) { S.pd = r; ls.set('d4:pd', JSON.stringify(r)); if (S.view === 'pj') renderPj(); }).catch(function () { S.pdAt = 0; });
+  call('appPjDirs', S.pin, !!force).then(function (r) { S.pd = r; ls.set('d4:pd', JSON.stringify(r)); if (S.view === 'pj') renderPj(); else wsBarPaint(); }).catch(function () { S.pdAt = 0; });
 }
 function clOf(o) {
   var ids = [o.g && o.g.f && o.g.f.id, o.sp && o.sp.id].filter(Boolean);
@@ -7381,8 +7389,8 @@ function renderPj() {
     var sub = g ? (nx ? dot(nx.d) + ' ' + esc(nx.t) : '남은 일정 없음') : '사양서만 있어요';
     return '<div class="spi gsi pjr' + (dn ? ' dn' : '') + '"><button class="m" data-pj="' + i + '">' + artHtml(o) + '<small style="margin:3px 0 0;font-weight:500">' + sub + '</small></button><div class="pjic">' +
       '<button type="button" class="pjb pjck' + (dn ? ' on' : '') + '" data-pjck="' + i + '" aria-label="' + (dn ? '완료 취소' : '완료') + '" title="' + (dn ? '완료 취소' : '완료로 옮기기') + '">' + CKSVG + '</button>' +
-      (g ? '<a class="pjb" href="' + esc(g.f.url) + '" target="_blank" rel="noopener" aria-label="제작일정 시트">' + IC_CAL + '</a>' : '<span class="pjb off">' + IC_CAL + '</span>') +
-      (sp && sp.url ? '<a class="pjb" href="' + esc(sp.url) + '" target="_blank" rel="noopener" aria-label="사양서 시트">' + IC_DOC + '</a>' : '<span class="pjb off">' + IC_DOC + '</span>') +
+      (g ? '<button type="button" class="pjb" data-pjcal="' + i + '" aria-label="제작일정">' + IC_CAL + '</button>' : '<span class="pjb off">' + IC_CAL + '</span>') +
+      (sp && sp.id ? '<button type="button" class="pjb" data-pjsp="' + i + '" aria-label="사양서">' + IC_DOC + '</button>' : '<span class="pjb off">' + IC_DOC + '</span>') +
       '<button class="pjb' + (nas ? '' : ' off') + '" data-nas="' + i + '" aria-label="프로젝트 Client 폴더">' + IC_DIR + '</button></div></div>';
   };
   h += '<div class="bd spl">' + (act.length ? act.map(function (o, i) { return row(o, i); }).join('') : '<div class="empty2">' + (S.SL ? (fin.length ? '진행 중인 프로젝트가 없어요' : '찾는 프로젝트가 없어요') : '불러오는 중…') + '</div>') + '</div>';
@@ -7403,6 +7411,8 @@ function renderPj() {
     call('appEvDone', S.pin, { n: PJD_N, d: dd, t: k, done: on }).then(function () { saveCache(); })
       .catch(function (x) { var i = L.indexOf(ek); if (on && i >= 0) L.splice(i, 1); if (!on && i < 0) L.push(ek); on = !on; paint(); toast(errMsg(x)); });
   }; });
+  $$('[data-pjcal]').forEach(function (b) { b.onclick = function () { var o = PJL[+b.dataset.pjcal]; if (o && o.g) openProj(o.g.f.id); }; });
+  $$('[data-pjsp]').forEach(function (b) { b.onclick = function () { var o = PJL[+b.dataset.pjsp]; if (o && o.sp) { S.sp = o.sp.id; S.st = ''; ls.set('d4:sp', S.sp); S.view = 'spec'; window.scrollTo(0, 0); render(); } }; });
   $$('[data-pj]').forEach(function (b) { b.onclick = function () { var o = PJL[+b.dataset.pj]; if (window.wsOpen) return wsOpen(o); if (o.g) openProj(o.g.f.id); else if (o.sp) { S.sp = o.sp.id; S.st = ''; ls.set('d4:sp', S.sp); S.view = 'spec'; window.scrollTo(0, 0); render(); } }; });
   $$('[data-nas]').forEach(function (b) {
     var o = PJL[+b.dataset.nas], t = null, long = false;
@@ -7424,7 +7434,7 @@ function openNas(o) {
 $('#nsS').onclick = function () {
   var b = this, o = NS; if (!o) return;
   b.classList.add('busy');
-  call('appNasSet', S.pin, { a: o.artist, t: o.title, y: o.year, u: $('#nsU').value.trim() }).then(function (r) { S.nas = r; ls.set('d4:nas', JSON.stringify(r)); closeBs(); toast('NAS 링크를 저장했어요'); if (S.view === 'pj') renderPj(); })
+  call('appNasSet', S.pin, { a: o.artist, t: o.title, y: o.year, u: $('#nsU').value.trim() }).then(function (r) { S.nas = r; ls.set('d4:nas', JSON.stringify(r)); closeBs(); toast('NAS 링크를 저장했어요'); if (S.view === 'pj') renderPj(); else wsBarPaint(); })
     .catch(function (e) { toast(errMsg(e)); }).then(function () { b.classList.remove('busy'); });
 };
 
