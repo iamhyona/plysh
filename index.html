@@ -794,7 +794,7 @@ details.fday:not([open]) > summary { margin-bottom:0; }
 .ctc .cto { display:flex; align-items:center; gap:2px; min-width:0; flex:none; max-width:60%; font-size:13px; color:var(--sub); white-space:nowrap; }
 .ctc .cto span { overflow:hidden; text-overflow:ellipsis; }
 .ctc .cto svg { width:14px; height:14px; flex:none; color:var(--faint); }
-.ctc .ctf { display:grid; grid-template-columns:60px minmax(0,1fr); align-items:center; gap:8px; }
+.ctc .ctf { display:grid; grid-template-columns:72px minmax(0,1fr); align-items:center; gap:8px; }
 .ctc .ctf em { font-style:normal; font-size:12.5px; color:var(--mute); }
 .ctc .cta { display:block; min-width:0; height:32px; line-height:32px; border:0; background:none; padding:0 8px; margin:0 -8px; border-radius:8px; font-size:14px; color:var(--txt); text-decoration:none; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; }
 .ctc .cta:hover { background:var(--chip); }
@@ -1579,6 +1579,7 @@ html[data-hdmv] #npg #pgW, html[data-hdmv] #npg .pga { display:none !important; 
 .tdqf { display:flex; gap:8px; } .tdqf .tdqb { flex:1 1 auto; min-width:0; } .tdqf .tdqe { flex:0 0 30%; } .tdqf .tdqe.on { background:var(--txt); color:var(--card, #fff); }
 .tdqb { display:flex; align-items:center; justify-content:center; gap:6px; width:100%; height:40px; margin:10px 0 4px; border:0; border-radius:10px; background:var(--chip); color:var(--sub); font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
 .tdqb svg { width:16px; height:16px; }
+.tdqf .tdqc { flex:0 0 auto; width:auto; padding:0 14px; white-space:nowrap; }
 .tdadd .tdjx { flex:0 1 38%; min-width:0; height:38px; border:0; background:var(--chip); border-radius:10px; padding:0 10px; font-size:13px; outline:0; }
 .tqj { display:flex; flex-direction:column; gap:6px; margin-bottom:8px; } .tqj select, .tqj input { height:44px; border:0; background:var(--bg); border-radius:12px; padding:0 12px; font:inherit; font-size:14px; color:var(--txt); }
 #tqX { width:100%; border:0; background:var(--bg); border-radius:12px; padding:12px; font:inherit; font-size:15px; line-height:1.6; resize:vertical; color:var(--txt); }
@@ -2277,6 +2278,7 @@ html[data-nav] #cvSeg { display:none !important; }
 @keyframes ldspin { to { transform:rotate(360deg); } }
 
 /* 사내연락망 조직도 (hm257): PC 오른쪽 트리(필터 패널), 좁으면 위쪽 드롭다운 */
+.ctw1 { grid-template-columns:minmax(0,1fr) !important; }
 .ctw { display:grid; grid-template-columns:minmax(0,1fr) 248px; gap:16px; align-items:start; }
 .ctt { position:sticky; top:16px; max-height:calc(100vh - 32px); overflow:auto; background:#fff; border-radius:18px; padding:12px 10px 14px; }
 .ctth { display:flex; align-items:center; justify-content:space-between; height:32px; padding:0 6px 6px; font-size:13px; font-weight:800; }
@@ -3026,7 +3028,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261210hm469';
+var APP_VER = '20261211hm470';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -5647,7 +5649,7 @@ function fullMenu() {
     if (c.classList.contains('c1')) return;
     var bd = document.createElement('div'); bd.className = 'cbd'; while (b.nextSibling) bd.appendChild(b.nextSibling); c.appendChild(bd);
     if (SOPEN[sp.k] || sp.k === csk) c.classList.add('op');
-    b.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); var o = !c.classList.contains('op'); c.classList.toggle('op', o); SOPEN[sp.k] = o ? 1 : 0; soSave(); }, true);
+    b.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); var o = !c.classList.contains('op'); c.classList.toggle('op', o); SOPEN[sp.k] = o ? 1 : 0; if (!o) { navKidsShut(sp.k); $$('.stg, .flg', c).forEach(function (w) { w.setAttribute('hidden', ''); }); $$('.tgh.op, .pt.op, .pt2.op', c).forEach(function (x) { x.classList.remove('op'); }); } soSave(); }, true);
   });
   crWkGroup(f, 1);
   bindGo(f); tgBind(f); flBind(f); $('.nx', f).onclick = navClose; $('.fq', f).onclick = function () { navClose(); navPal(); };
@@ -5665,6 +5667,14 @@ function glHtml(sp, cls) { var cur = navCur(); NAV.tgo = NAV.tgo || {}; return s
   if (g.i.length === 1) { var x = g.i[0], on = x.k === cur && !inWs(); return '<button type="button" class="' + cls + ' tgh' + (on && !(window.SUB || {}).shut ? ' op' : '') + (on ? ' on' : '') + '" data-ng="' + x.k + '">' + esc(g.g) + '<span class="cv"></span></button>'; }
   var key = 'ref|' + (g.gk || g.g), has = g.i.some(function (x) { return x.k === cur; }), op = NAV.tgo[key] != null ? NAV.tgo[key] : has;
   return '<button type="button" class="' + cls + ' tgh' + (op ? ' op' : '') + '" data-tg="' + esc(key) + '">' + esc(g.g) + '<span class="cv"></span></button><div class="stg"' + (op ? '' : ' hidden') + '>' + g.i.map(function (x) { var on = x.k === cur && !inWs(); return '<button type="button" class="si3 tgh' + (on && !(window.SUB || {}).shut ? ' op' : '') + (on ? ' on' : '') + '" data-ng="' + x.k + '">' + esc(x.t) + '<span class="cv"></span></button>'; }).join('') + '</div>'; }).join(''); }
+// 2026-12-10 실장님: 대메뉴를 닫으면 안에 열려 있던 중·소메뉴도 모두 닫음 (다시 열면 접힌 채로)
+function navKidsShut(k) {
+  var sp = SPACES.filter(function (x) { return x.k === k; })[0]; if (!sp) return;
+  NAV.tgo = NAV.tgo || {}; NAV.flo = NAV.flo || {};
+  (sp.g || []).forEach(function (g) { NAV.tgo[g.g] = false; NAV.tgo['ref|' + (g.gk || g.g)] = false; });
+  (sp.gx || []).forEach(function (sec) { var q = sp.k + '|' + sec.t; Object.keys(NAV.flo).forEach(function (z) { if (z.indexOf(q) === 0) NAV.flo[z] = false; }); NAV.flo[q] = false; gxDocs(sec).forEach(function (d) { if (d.c2) NAV.flo[q + '|' + d.c2] = false; }); });
+  if (spOf() === k) { SUB.shutK = navCur(); SUB.shut = true; }
+}
 function tgBind(root) { $$('[data-tg]', root).forEach(function (b) { b.onclick = function () { var w = b.nextElementSibling, op = w.hasAttribute('hidden'); NAV.tgo = NAV.tgo || {}; NAV.tgo[b.dataset.tg] = op; if (op) w.removeAttribute('hidden'); else w.setAttribute('hidden', ''); b.classList.toggle('op', op); }; }); }
 // 2026-11-27 실장님: 대메뉴 펼침은 직접 닫을 때만 닫힘 — 펼친 목록을 기억(d4:sopen), 새로 들어간 대메뉴는 자동으로 펼침
 // 2026-11-29 실장님: 처음 접속하면 대메뉴는 모두 닫힘 (지금 들어간 대메뉴만 펼침) — 펼침 기억은 접속한 동안만
@@ -5786,8 +5796,8 @@ function navSync() {
     var sd = navEl('nsd', 'aside', function (e) { document.body.appendChild(e); });
     sd.innerHTML = sideHtml(); bindGo(sd); tgBind(sd); flBind(sd); crWkGroup(sd, 0);
     // 2026-11-27 실장님: 하위 메뉴가 있는 대메뉴는 글자를 눌러도 펴고 접힘 (꺾쇠만이 아니라 줄 전체)
-    $$('.ss.tgh', sd).forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); e.preventDefault(); var k = (SPACES.filter(function (sp) { return sp.home === b.dataset.ng; })[0] || {}).k; if (!k) return; if (CR && !e.target.closest('.cv, .ssv')) { SOPEN[k] = 1; soSave(); navGo(b.dataset.ng); return; }   /* 2026-11-29 실장님: 대메뉴 이름을 누르면 그 메뉴 전체 대시보드, 꺾쇠는 접기·펼치기 */ if (SOPEN[k]) SOPEN[k] = 0; else SOPEN[k] = 1; soSave(); var y = sd.scrollTop; navSync(); var s2 = $("#nsd"); if (s2) s2.scrollTop = y; }; });
-    $$('[data-sst]', sd).forEach(function (c) { c.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); var b = c.parentNode, k = (SPACES.filter(function (sp) { return sp.home === b.dataset.ng; })[0] || {}).k; if (!k) return; if (SOPEN[k]) SOPEN[k] = 0; else SOPEN[k] = 1; soSave(); var y = sd.scrollTop; navSync(); var s2 = $("#nsd"); if (s2) s2.scrollTop = y; }, true); }); $('.sfs', sd).onclick = function () { navPal(); }; SUB.sig = ''; setTimeout(subTick, 0);
+    $$('.ss.tgh', sd).forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); e.preventDefault(); var k = (SPACES.filter(function (sp) { return sp.home === b.dataset.ng; })[0] || {}).k; if (!k) return; if (CR && !e.target.closest('.cv, .ssv')) { SOPEN[k] = 1; soSave(); navGo(b.dataset.ng); return; }   /* 2026-11-29 실장님: 대메뉴 이름을 누르면 그 메뉴 전체 대시보드, 꺾쇠는 접기·펼치기 */ if (SOPEN[k]) SOPEN[k] = 0; else SOPEN[k] = 1; if (!SOPEN[k]) navKidsShut(k); soSave(); var y = sd.scrollTop; navSync(); var s2 = $("#nsd"); if (s2) s2.scrollTop = y; }; });
+    $$('[data-sst]', sd).forEach(function (c) { c.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); var b = c.parentNode, k = (SPACES.filter(function (sp) { return sp.home === b.dataset.ng; })[0] || {}).k; if (!k) return; if (SOPEN[k]) SOPEN[k] = 0; else SOPEN[k] = 1; if (!SOPEN[k]) navKidsShut(k); soSave(); var y = sd.scrollTop; navSync(); var s2 = $("#nsd"); if (s2) s2.scrollTop = y; }, true); }); $('.sfs', sd).onclick = function () { navPal(); }; SUB.sig = ''; setTimeout(subTick, 0);
     var T = [['wlm', 'clock', '근태 작성'], ['calm', 'todo', '투두리스트'], ['home', 'home', '홈'], ['pjm', 'proj', '프로젝트'], ['all', 'menu', '전체']];   // 2026-11-29: 투두리스트(캘린더 화면) · 프로젝트   // 2026-11-29 실장님: 홈은 가운데 동그라미   // 2026-11-27 새 대메뉴에 맞춤
     // 2026-11-29 실장님: 공부방 아래 탭은 공부방 대메뉴로 (근태 · 캘린더 · 투두 없음)
     if (STUDY) { var spT = function (k) { var sp = SPACES.filter(function (x) { return x.k === k; })[0]; return [k, sp.ic, sp.t]; }; T = CR ? [['hlt', 'heart', '건강'], spT('hos'), ['start', 'home', '홈'], ['mon1', 'wallet', '가계부'], ['all', 'menu', '전체']]   /* 2026-12-06 실장님: 아래 메뉴 = 건강 · 병원 · 홈 · 가계부 (스케줄 뺌) */   /* 2026-11-29 실장님 메뉴 재구성: 스케줄 · 병원 · 홈 · 가계부 · 전체 */ : [spT('ppm'), ['find', 'search', '찾기'], ['start', 'home', '홈'], spT('cdm'), ['all', 'menu', '전체']]; } // 2026-11-29 실장님: 공부방 아래 메뉴 = 떠 있는 둥근 막대, 가운데 찾기
@@ -6952,7 +6962,23 @@ function ctdHtml() {
   return h;
 }
 // 2026-11-30 실장님: 할 일 아래 단추 — 비어 있으면 '할 일 추가'만, 하나라도 있으면 옆에 '수정'
-function tdFoot(n, d, has) { var ed = S.tdEdit === n; return '<div class="tdqf"><button type="button" class="tdqb" data-tdq="' + esc(n) + '|' + d + '">' + IC_PS + '할 일 추가</button>' + (has ? '<button type="button" class="tdqb tdqe' + (ed ? ' on' : '') + '" data-ted="' + esc(n) + '">' + (ed ? '수정 끝' : '수정') + '</button>' : '') + '</div>'; }
+// 2026-12-10 실장님: 할 일은 그날 작성한 것만 보이고, 지난 날 못 끝낸 건 '불러오기'로 오늘로 가져오기
+function tdCarry(n, d) {
+  var have = {}; tdRows(function (x) { return x.k === '데일리' && x.p === n && x.d === d; }).forEach(function (x) { have[(x.j || '') + '|' + x.t] = 1; });
+  var P = tdRows(function (x) { return x.k === '데일리' && x.p === n && !x.c && !x.tmp && x.d < d && x.d >= addD(d, -14) && !have[(x.j || '') + '|' + x.t]; });
+  if (!P.length) return null;
+  var from = P.map(function (x) { return x.d; }).sort().pop();
+  return { from: from, items: P.filter(function (x) { return x.d === from; }) };
+}
+function tdCarryDo(n, d) {
+  var c = tdCarry(n, d); if (!c) return;
+  var os = c.items.map(function (x) { return { d: d, k: '데일리', p: n, j: x.j || '', t: x.t, c: false, m: String(x.m || '').replace(/\s*대기\s*/g, ' ').trim() }; });
+  os.forEach(function (o, i) { S.D.todo.push(Object.assign({ id: 'tmp|' + Date.now() + '|' + i, tmp: 1 }, o)); });
+  render(); toast(os.length + '개를 불러왔어요');
+  call('appTodoAdd', S.pin, os).then(function (res) { if (!tdMerge(res)) return load(); })
+    .catch(function (e) { S.D.todo = S.D.todo.filter(function (x) { return !x.tmp; }); render(); toast(errMsg(e)); });
+}
+function tdFoot(n, d, has) { var ed = S.tdEdit === n, cy = d && /^\d{4}-\d\d-\d\d$/.test(d) ? tdCarry(n, d) : null; return '<div class="tdqf"><button type="button" class="tdqb" data-tdq="' + esc(n) + '|' + d + '">' + IC_PS + '할 일 추가</button>' + (cy ? '<button type="button" class="tdqb tdqc" data-tdcarry="' + esc(n) + '|' + d + '">' + IC_CARRY + '불러오기 ' + cy.items.length + '</button>' : '') + (has ? '<button type="button" class="tdqb tdqe' + (ed ? ' on' : '') + '" data-ted="' + esc(n) + '">' + (ed ? '수정 끝' : '수정') + '</button>' : '') + '</div>'; }
 function ctdPaint() {
   var a = $('#ctd'); if (!a) return;
   a.innerHTML = ctdHtml(); bindItems(a); bindTd(a);
@@ -7188,6 +7214,7 @@ function bindTd(root) {
   root = root || document;
   root.querySelectorAll('[data-tdck]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); tdToggle(b.dataset.tdck); }; });
   root.querySelectorAll('[data-tdx]').forEach(function (b) { b.onclick = function () { openTd(b.dataset.tdx); }; });
+  root.querySelectorAll('[data-tdcarry]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); var a = b.dataset.tdcarry.split('|'); tdCarryDo(a[0], a[1]); }; });
   root.querySelectorAll('.tdadd').forEach(function (w) {
     var inp = w.querySelector('.tdi'), st = w.querySelector('.tdstar'), sj = w.querySelector('select.tdj');
     if (sj) sj.onchange = function () { if (sj.value !== '__own') return; var x = document.createElement('input'); x.className = 'tdj tdjx'; x.placeholder = '프로젝트 이름'; x.maxLength = 40; sj.replaceWith(x); x.focus(); };
@@ -7314,6 +7341,7 @@ sure($('#teDel'), function () {
 });
 
 /* ───── PROJECT (2026-10-20): 제작일정 + 사양서 합친 프로젝트 목록 · 시트 바로가기(달력=제작일정, 종이=사양서, 폴더=NAS) · 첫 화면 ───── */
+var IC_CARRY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg>';
 var IC_CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
 var IC_DOC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>';
 var IC_DIR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.5h7.5A2.5 2.5 0 0 1 21 10v7.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg>';
@@ -8499,16 +8527,20 @@ function ctCos() { var L = CT_CO.slice(); (S.ct.rows || []).forEach(function (r)
 function renderCt() {
   if (!S.ct) { $('#main').innerHTML = '<div class="ld">연락망 불러오는 중…</div>'; ctLoad().then(function () { if (S.view === 'ct') render(); }, function (e) { if (S.view === 'ct') $('#main').innerHTML = '<div class="ld">' + esc(errMsg(e)) + '</div>'; }); return; }
   if (!S.ctAt) { S.ctAt = Date.now(); ctLoad(true).then(function () { if (S.view === 'ct') ctList(); }, function () {}); } // 저장본 먼저 보여 주고 뒤에서 새로 받기
-  var k = ls.get('d4:ctk') || '';
+  var k = ls.get('d4:ctk') || '', cm = ctMode();
   if (k && ctCos().indexOf(k) < 0) k = '';
   var h = '<div class="srow"><label class="qkq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="ctQ" type="search" placeholder="이름 · 팀 · 메일 · 전화 검색" value="' + esc(S.ctq) + '" autocomplete="off"></label>';
-  h += '<div class="tabs2" id="ctK"><button data-k="" class="' + (k ? '' : 'on') + '">전체</button>' + ctCos().map(function (x) { return '<button data-k="' + esc(x) + '" class="' + (k === x ? 'on' : '') + '">' + esc(x) + '</button>'; }).join('') + '</div></div>';
-  h += '<div class="ctw"><div class="ctm"><div class="ctos" id="ctOs"></div><div id="ctL"></div></div><aside class="ctt" id="ctT"></aside></div>';
+  h += '<div class="tabs2" id="ctM"><button data-m="team" class="' + (cm === 'team' ? 'on' : '') + '">우리팀</button><button data-m="all" class="' + (cm === 'all' ? 'on' : '') + '">전사직원</button></div>';
+  if (cm === 'all') h += '<div class="tabs2" id="ctK"><button data-k="" class="' + (k ? '' : 'on') + '">전체</button>' + ctCos().map(function (x) { return '<button data-k="' + esc(x) + '" class="' + (k === x ? 'on' : '') + '">' + esc(x) + '</button>'; }).join('') + '</div></div>';
+  h += cm === 'team' ? '<div class="ctw ctw1"><div class="ctm"><div id="ctL"></div></div></div>' : '<div class="ctw"><div class="ctm"><div class="ctos" id="ctOs"></div><div id="ctL"></div></div><aside class="ctt" id="ctT"></aside></div>';
   $('#main').innerHTML = h;
-  ctTree(); ctList();
+  if (cm === 'all') ctTree(); ctList();
+  $$('#ctM button').forEach(function (b) { b.onclick = function () { ls.set('d4:ctm', b.dataset.m); S.cto = ''; render(); }; });
   $('#ctQ').oninput = function () { S.ctq = this.value; ctList(); };
   $$('#ctK button').forEach(function (b) { b.onclick = function () { ls.set('d4:ctk', b.dataset.k); S.cto = ''; render(); }; });
 }
+function ctMode() { return ls.get('d4:ctm') === 'all' ? 'all' : 'team'; }
+function ctTeamRow(r) { return r.co === '사운드컨텐츠' && /디자인/.test(r.b || '') && r.t === '4팀'; }   // 우리팀 = 디자인 본부 4팀
 // 2026-11-27 실장님: 사내연락망 오른쪽에 조직도 트리 (회사 > 본부 > 팀 > 사람). 누르면 목록이 그 부서로 걸러짐, 사람은 그 카드로 이동. 좁은 화면은 위쪽 드롭다운
 S.cto = '';
 function ctOrg() {
@@ -8560,8 +8592,10 @@ function ctList() {
   var L = $('#ctL'); if (!L || !S.ct) return;
   var k = ls.get('d4:ctk') || '', q = qkNorm(S.ctq), qd = String(S.ctq || '').replace(/\D/g, ''), cos = ctCos();
   var rows = (S.ct.rows || []).map(function (r, i) { r._i = i; return r; }).filter(function (r) {
+    if (ctMode() === 'team') { if (!ctTeamRow(r)) return false; } else {
     if (k && r.co !== k) return false;
     if (S.cto) { var o = S.cto.split('|'); if (r.co !== o[0] || (o.length > 1 && (r.b || '') !== o[1]) || (o.length > 2 && (r.t || '') !== o[2])) return false; }
+    }
     if (!q) return true;
     if (qkNorm([r.n, r.j, r.co, r.b, r.t, r.e].join(' ')).indexOf(q) >= 0) return true;
     return qd.length >= 3 && (r.m + r.l).replace(/\D/g, '').indexOf(qd) >= 0;
@@ -8585,12 +8619,14 @@ function ctList() {
       return '<div class="ctc" data-ci="' + r._i + '"><div class="cth"><div class="cn"><b>' + esc(r.n) + '</b>' + (r.j ? '<span>' + esc(r.j) + '</span>' : '') + '</div>' +
         (org ? '<div class="cto"><span>' + org.split(CV).join('</span>' + CV + '<span>') + '</span></div>' : '') + '</div>' +
         '<div class="ctf"><em>연락처</em>' + (tel ? '<button type="button" class="cta" data-cc="' + esc(tel) + '" data-cm="전화번호를 복사했어요" title="전화번호 복사">' + esc(tel) + '</button>' : '<span class="cta mute">없음</span>') + '</div>' +
-        '<div class="ctf"><em>메일주소</em>' + (r.e ? '<button type="button" class="cta" data-cc="' + esc(r.e) + '" title="메일 주소 복사">' + esc(r.e) + '</button>' : '<span class="cta mute">없음</span>') + '</div></div>';
+        '<div class="ctf"><em>회사 메일</em>' + (r.e ? '<button type="button" class="cta" data-cc="' + esc(r.e) + '" title="메일 주소 복사">' + esc(r.e) + '</button>' : '<span class="cta mute">없음</span>') + '</div>' +
+        (ctMode() === 'team' ? '<div class="ctf"><em>Apple ID</em>' + (r.ap ? '<button type="button" class="cta" data-cc="' + esc(r.ap) + '" title="Apple ID 복사">' + esc(r.ap) + '</button>' : '<span class="cta mute">없음</span>') + '</div>' +
+        '<div class="ctf"><em>Google 메일</em>' + (r.gm ? '<button type="button" class="cta" data-cc="' + esc(r.gm) + '" title="Google 메일 복사">' + esc(r.gm) + '</button>' : '<span class="cta mute">없음</span>') + '</div>' : '') + '</div>';
     }).join('');
   });
   if (lastCo !== null) h += '</div>';
   if (!rows.length) h = '<div class="ld">' + (q || k ? '찾는 사람이 없어요' : '연락망이 비어 있어요') + '</div>';
-  else h += '<div class="ctn">위하고 조직도 기준 · 고칠 내용은 오른쪽 위 시트 아이콘으로 연락망 시트를 열어 바로 고치면 돼요</div>';
+  else if (ctMode() === 'all') h += '<div class="ctn">위하고 조직도 기준 · 고칠 내용은 오른쪽 위 시트 아이콘으로 연락망 시트를 열어 바로 고치면 돼요</div>';
   L.innerHTML = h;
   function cp(t, m) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast(m); }, function () { prompt('복사해서 쓰세요', t); }); }
   // 2026-11-27 실장님: 연락처 · 메일주소 모두 누르면 복사 (휴대폰에서도 전화 걸기 대신 복사)
