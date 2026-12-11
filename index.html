@@ -3161,7 +3161,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm560';
+var APP_VER = '20261212hm561';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -3456,6 +3456,29 @@ function spPickOpen(td, d) {
   document.body.appendChild(p);
   $$('#spPick .spo').forEach(function (bt) { bt.onmousedown = function (e) { e.preventDefault(); td.textContent = bt.dataset.v; td.dataset.q = '0'; spPickClose(); td.blur(); }; });
 }
+// 사양서 기본값: 세부 품목을 쓰면 과거 사양서(20261212 탭)의 품목별 최빈값으로 '빈 칸만' 채움 (이미 쓴 칸은 건드리지 않음)
+function spDefGet() { if (S.spDef) return Promise.resolve(S.spDef); return call('appSpecDefaults', S.pin).then(function (x) { S.spDef = x || {}; return S.spDef; }); }
+function spDefFind(m, name) {
+  var k = String(name || '').replace(/\[[^\]]*\]|\([^)]*\)/g, '').replace(/-\s*(멤버|컬러)\s*매칭/g, '').replace(/\s+[A-Z0-9](\s|$)/g, ' ').replace(/\s+/g, ' ').trim();
+  if (m[k]) return m[k];
+  var best = null, bl = 0; Object.keys(m).forEach(function (x) { if (x.length >= 2 && k.indexOf(x) >= 0 && x.length > bl) { best = m[x]; bl = x.length; } });
+  return best;
+}
+function spAutoFill(td, d) {
+  var c = +td.dataset.c, i = +td.dataset.i; if (td.dataset.b === '1' || !/세부\s*품목/.test(String(d.head[c] || ''))) return;
+  var nm = (td.textContent || '').trim(), row = d.rows[i]; if (!nm || !row) return;
+  spDefGet().then(function (m) {
+    var f = spDefFind(m, nm); if (!f || !f.v) return; var n = 0;
+    d.head.forEach(function (h, j) {
+      var v = f.v[String(h).trim()]; if (!v || String(row[j] || '').trim()) return; n++;
+      call('appSpecPut', S.pin, S.sp, d.tab, d.rr[i], d.cc[j], v).then(function (x) {
+        var nv = x && x.v != null ? x.v : v; row[j] = nv; if (d.rows1 && d.rows1[i]) d.rows1[i][j] = nv;
+        var t = document.querySelector('#main .spgtb td.pke[data-i="' + i + '"][data-c="' + j + '"]:not([data-b="1"])'); if (t) { t.textContent = nv; t.dataset.o = nv; }
+      }).catch(function () { });
+    });
+    if (n) toast('과거 사양서 기본값으로 ' + n + '칸 채웠어요', 2200);
+  }).catch(function () { });
+}
 function spSave(td, d) {
   var i = +td.dataset.i, c = +td.dataset.c, j = c, nv = (td.textContent || '').replace(/\u00a0/g, ' ').trim(), ov = td.dataset.o;
   if (nv === String(ov).trim()) return;
@@ -3463,11 +3486,11 @@ function spSave(td, d) {
   call('appSpecPut', S.pin, S.sp, d.tab, td.dataset.b === '1' ? d.r2[i] : d.rr[i], d.cc[j], nv).then(function (x) {
     var v = x && x.v != null ? x.v : nv; if (td.dataset.b === '1') { if (d.rows2 && d.rows2[i]) d.rows2[i][c] = v; } else { if (d.rows1 && d.rows1[i]) d.rows1[i][c] = v; d.rows[i][c] = v; } td.dataset.o = v; td.textContent = v; td.classList.remove('sv');
     try { var k0 = S.sp + '|'; if (S.SC[k0] && S.SC[k0].tab === d.tab) localStorage.setItem('d4:spc:' + S.sp, JSON.stringify(S.SC[k0])); } catch (e) {}
-    toast('저장했어요', 1200);
+    toast('저장했어요', 1200); spAutoFill(td, d);
   }).catch(function (e) { td.classList.remove('sv'); td.textContent = ov; toast('저장하지 못했어요: ' + errMsg(e), 3200); });
 }
 function bindSpecOne(o, d) {
-  if ($('#spEd')) $('#spEd').onclick = function () { S.spEd = !S.spEd; spPickClose(); renderSpecOne(); };
+  if ($('#spEd')) $('#spEd').onclick = function () { S.spEd = !S.spEd; if (S.spEd) spDefGet().catch(function () { }); spPickClose(); renderSpecOne(); };
   if (d && S.spEd) { var spgw = $('#main .spgw'); if (spgw) spgw.onscroll = spPickClose; } if (d && S.spEd) $$('#main .spgtb td.pke').forEach(function (td) {
     td.onfocus = function () { td.dataset.q = '0'; spPickOpen(td, d); };
     td.oninput = function () { td.dataset.q = '1'; spPickOpen(td, d); };
