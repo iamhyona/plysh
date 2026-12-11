@@ -2704,6 +2704,9 @@ html:not([data-mrok]) [data-sp="report"], html:not([data-mrok]) [data-ng="mrep"]
 #ctd .tdcard .ctdme { font-size:12px; font-weight:600; color:var(--mute); }
 @media (min-width:1280px) { #main.ctdOn > .ctdL { grid-column:1; grid-row:1; } #main.ctdOn > #ctd { grid-column:2; grid-row:1; } #main.ctdOn > .ctdbar { grid-column:2; grid-row:1; align-self:start; justify-self:end; display:flex; margin-bottom:0 !important; padding:0 !important; position:relative; z-index:2; } #main.ctdOn > .ctdbar > .hrt { margin-left:0; } }
 /* 2026-11-29 실장님: 너비를 줄여 할 일이 캘린더 아래로 내려가면 사람별 카드는 2열 */
+/* 2026-12-12 실장님: 투두리스트 — 할 일과 달력 자리 바꿈 (PC = 할 일 왼쪽 · 달력 오른쪽, 모바일 = 할 일 위 · 달력 아래) */
+@media (min-width:1280px) { #main.ctdOn { grid-template-columns:clamp(420px, 40%, 640px) minmax(0, 1fr); } #main.ctdOn > #ctd { grid-column:1; grid-row:1; } #main.ctdOn > .ctdL { grid-column:2; grid-row:1; } }
+@media (max-width:1279px) { #main.ctdOn > #ctd { order:-1; } }
 @media (min-width:700px) and (max-width:1279px) { #main.ctdOn > #ctd { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; align-items:start; } #main.ctdOn > #ctd > .ctdtop { grid-column:1 / -1; margin:0; } #main.ctdOn > #ctd > .tdcard { margin:0; } }
 /* 2026-11-29 실장님: 투두리스트 달력 일정 = 홈 달력과 같은 칩 (프로젝트 색 옅은 바탕 · 프로젝트 이름 굵게), 글자는 홈(10.5px)보다 조금 작게 */
 #main .mcal .grid > button .ev:not(.evx) { display:block !important; font-size:10px !important; line-height:1.4 !important; font-weight:500 !important; color:#333d4b !important; background:color-mix(in srgb, var(--c, #c9cdd2) 20%, #fff) !important; border:0 !important; border-radius:3px !important; padding:1px 4px !important; margin:0 1.5px 2px !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -3161,7 +3164,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261212hm561';
+var APP_VER = '20261212hm562';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -8300,7 +8303,7 @@ function won(n) { return (+n || 0).toLocaleString('ko-KR'); }
 // 2026-11-26 실장님: 근태 작성에서 로그인한 사람 → 자기 근무표 시트(디자인본부근무현황_4팀_이름) 바로가기
 // 공개 저장소라 메일 주소는 그대로 안 적고 SHA-256 앞 12자리로만 맞춤
 var WL_SH = { '박현아': '1c6EIw6wx__8ZTpGog_ZGO_liD8IyBw2mI89bq_1l38Q', '박주영': '1jY8syRDCI5Kk2r9NYfksFp-g0WlQ6LsKjHj3eTDmIIQ', '이혜선': '1tHhd3KzlbOYrDCn3U54NSRUN-0zWgQDYoD-sUUA8bPs', '유이시': '1fmBKUgBq8FrKiIZ9JIcHhdp7FusPnDetspVpKK8VQXI', '허희원': '1WAJZHBEeZz9NmHvp0iC9XaTNH0C-r4FNnvZkD9PiOLk' };
-var WL_ME = { '64a474bb4f37': '박현아', '1411207bae7c': '박주영', '5ed6ade3753d': '이혜선', '78a5ca0bc3f9': '유이시' };
+var WL_ME = { '64a474bb4f37': '박현아', '1411207bae7c': '박주영', '5ed6ade3753d': '이혜선', '78a5ca0bc3f9': '유이시', '1b5d52e47aed': '허희원' };
 function wlShUrl(n) { return n && WL_SH[n] ? 'https://docs.google.com/spreadsheets/d/' + WL_SH[n] + '/edit' : ''; }
 function wlMe() { return S.wlMe || ''; }
 function wlMeInit() {
