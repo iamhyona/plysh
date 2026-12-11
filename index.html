@@ -593,6 +593,9 @@ textarea.dx { width:100%; border:0; background:var(--chip); border-radius:14px; 
 .spgtb td { padding:11px 12px; color:#191f28; border-bottom:1px solid #f2f4f6; vertical-align:middle; } .spgtb .cl { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; } .spgtb td.open .cl { white-space:normal; } .spgtb td.no { color:#8b95a1; font-weight:600; } .spgtb td.nm { font-weight:700; }
 .spgtb tr.gb td { padding:22px 12px 8px; border-bottom:0; } .spgtb tr.gb.g0 span { font-size:16px; font-weight:800; } .spgtb tr.gb.g1 td { padding:14px 12px 4px; } .spgtb tr.gb.g1 span { font-size:13px; font-weight:700; color:#4e5968; background:#f2f4f6; border-radius:8px; padding:4px 10px; }
 .spgtb tr.gb td span { display:inline-block; white-space:nowrap; position:sticky; left:12px; }
+.spgtb tr.hd td { padding:8px 12px; font-size:12px; font-weight:700; color:#8b95a1; white-space:nowrap; border-bottom:1px solid #e5e8eb; }
+.spe .spgtb { border-collapse:separate; border-spacing:0 6px; } .spe .spgtb td.pke { background:#f2f4f6; border:0 solid transparent; border-left-width:4px; border-right-width:4px; background-clip:padding-box; border-radius:12px; padding:9px 10px; white-space:pre-wrap; word-break:keep-all; outline:none; cursor:text; min-height:20px; } .spe .spgtb td.pke:focus { background:#fff; box-shadow:inset 0 0 0 1.5px #4e5968; } .spe .spgtb td.pke.sv { opacity:.5; } .spe .spgtb tr.hd td, .spe .spgtb tr.gb td { border-bottom:0; } .spe .spgtb td.no { padding-left:12px; }
+#spPick .spo { display:block; width:100%; text-align:left; padding:0 12px; min-height:36px; border:0; background:transparent; border-radius:10px; font-size:13px; font-weight:600; color:#191f28; white-space:normal; word-break:keep-all; line-height:1.4; } #spPick .spo:hover, #spPick .spo.on { background:#f2f4f6; }
 .spgh { display:flex; align-items:baseline; gap:8px; padding-bottom:10px; }
 .spgh .no { flex:none; font-size:13px; font-weight:800; color:var(--faint); }
 .spgh b { font-size:16px; font-weight:800; }
@@ -2820,7 +2823,7 @@ html:not([data-mrok]) [data-sp="report"], html:not([data-mrok]) [data-ng="mrep"]
 .pkxt table { table-layout:fixed; } .pkxb { margin-bottom:46px; } .pkxl { margin-bottom:18px; } .pkxb th, .pkxl th { color:#8b95a1; font-size:12px; font-weight:700; white-space:normal; word-break:keep-all; line-height:1.3; vertical-align:middle; padding:11px 10px; } .pkxb td, .pkxl td { font-weight:700; color:#191f28; } .pkxb i { font-style:normal; color:#b0b8c1; font-weight:600; } .pkxt td { word-break:keep-all; overflow-wrap:anywhere; }
 .pkx [data-cp] { cursor:pointer; } .pkx [data-cp]:hover { background:#f2f4f6; } .pkha { margin-left:auto; display:inline-flex; gap:16px; } .pkbf { display:flex; gap:8px; flex-wrap:wrap; align-items:center; } .pkxb td { vertical-align:middle; } .pkx .pkxt th, .pkx .pkxt td:not(.pke) { padding-top:8px; padding-bottom:8px; } .pkx .pkxt td.pkbfc { padding-top:3px; padding-bottom:3px; } .pkbf .pkup { display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 14px; border-radius:10px; background:#f2f4f6; color:#191f28; font-size:13px; font-weight:700; white-space:nowrap; cursor:pointer; border:0; } .pkbf .pkup svg { width:16px; height:16px; } .pkbf .pkup:active { background:#e5e8eb; } .pkbf .pkup.ld { opacity:.5; pointer-events:none; }
 .pkha .pkcp { margin-left:0; }
-.pked table { border-collapse:separate; border-spacing:0 8px; } .pked th, .pked td { border-bottom:0 !important; } .pked td.pke { background:#f2f4f6; border-radius:12px; padding:13px 14px; outline:none; cursor:text; min-height:20px; box-shadow:inset 0 0 0 1.5px transparent; } .pked td.pke:focus { background:#fff; box-shadow:inset 0 0 0 1.5px #4e5968; } .pked td.pke + th, .pked td.pke + td { } .pked .pkxt table td:first-child { padding-left:14px; } .pked td.pke:empty::before { content:'입력'; color:#c5cbd3; font-weight:600; }
+.pked table { border-collapse:separate; border-spacing:0 8px; } .pked th, .pked td { border-bottom:0 !important; } .pked td.pke { background:#f2f4f6; border-radius:12px; padding:13px 14px; outline:none; cursor:text; min-height:20px; box-shadow:inset 0 0 0 1.5px transparent; } .pked td.pke { border-left:4px solid transparent; border-right:4px solid transparent; background-clip:padding-box; } .pked .pkxt td { vertical-align:middle; } .pked td.pke:focus { background:#fff; box-shadow:inset 0 0 0 1.5px #4e5968; } .pked td.pke + th, .pked td.pke + td { } .pked .pkxt table td:first-child { padding-left:14px; } .pked td.pke:empty::before { content:'입력'; color:#c5cbd3; font-weight:600; }
 @media (max-width:640px) { .pkxt table { min-width:720px; } }
 
 .pkha .pkcp { height:36px; padding:0 14px; border-radius:10px; background:#f2f4f6; color:#191f28; font-size:13px; font-weight:700; gap:6px; white-space:nowrap; } .pkha .pkcp svg { width:16px; height:16px; } .pkha .pkcp:active { background:#e5e8eb; } .pked .pkha #pkEd { background:#191f28; color:#fff; }
@@ -3156,7 +3159,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm546';
+var APP_VER = '20261211hm548';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -3385,7 +3388,7 @@ function renderSpecOne() {
   var M = $('#main'), o = specList().filter(function (x) { return x.id === S.sp; })[0] || { id: S.sp, title: '사양서', artist: '', url: '' };
   var key = S.sp + '|' + (S.st || ''), d = S.SC[key];
   var link = function (gid) { return o.url ? o.url.replace(/[?#].*$/, '') + (gid != null ? '#gid=' + gid : '') : ''; };
-  var right = '<button id="spBack" aria-label="목록">' + IC_L + '</button>';
+  var right = '<button id="spEd" aria-label="' + (S.spEd ? '수정 완료' : '수정') + '">' + (S.spEd ? IC_OK : IC_PEN) + '</button><button id="spBack" aria-label="목록">' + IC_L + '</button>';
   var h = phd(esc(o.artist), esc(o.title), right).replace('class="phd"', 'class="phd spph"');
   if (!d) {
     M.innerHTML = h + '<div class="ld">사양서를 불러오는 중…</div>';
@@ -3405,19 +3408,59 @@ function renderSpecOne() {
   // 2026-12-11 실장님: 사양서 미리보기 = GD 사양서 구성(대분류 > 소분류 > 번호·세부 품목 · 항목 열)을 그대로, 모양은 엑셀 격자 말고 깔끔하게. 한 줄 표시 + 가로 스크롤
   var f = specFields(d), R = d.rows, gl = d.head.map(function (_, c) { return c; }).filter(function (c) { return c < f.iNo; }), cols = d.head.map(function (_, c) { return c; }).filter(function (c) { return c >= f.iNo; });
   var wd = cols.map(function (c) { if (c === f.iNo) return 56; var m = 0; R.forEach(function (r) { var l = String(r[c] || '').replace(/\n+/g, ' ').length; if (l > m) m = l; }); return Math.round(Math.max(String(d.head[c]).length * 13 + 26, 76, Math.min(m * 7.2 + 28, 520))); }), tw = wd.reduce(function (a, b) { return a + b; }, 0);
-  var body = '', pv = [], nc = cols.length;
-  R.forEach(function (r) {
+  var body = '', pv = [], nc = cols.length, ed = !!S.spEd;
+  var hdr = '<tr class="hd">' + cols.map(function (c) { return '<td>' + esc(d.head[c]) + '</td>'; }).join('') + '</tr>';
+  if (!gl.length) body += hdr;
+  R.forEach(function (r, ri) {
     gl.forEach(function (c, k) {
       var v = String(r[c] || '').replace(/\n+/g, ' ').trim(); if (!v || pv[k] === v) return; pv[k] = v; for (var q = k + 1; q < gl.length; q++) pv[q] = null;
-      body += '<tr class="gb g' + k + '"><td colspan="' + nc + '"><span>' + esc(v) + '</span></td></tr>';
+      body += '<tr class="gb g' + k + '"><td colspan="' + nc + '"><span>' + esc(v) + '</span></td></tr>' + (k === 0 ? hdr : '');
     });
-    body += '<tr>' + cols.map(function (c) { return '<td class="' + (c === f.iNo ? 'no' : c === f.nm ? 'nm' : '') + '"><div class="cl">' + esc(specVal(r[c])).replace(/\n+/g, ' ') + '</div></td>'; }).join('') + '</tr>';
+    body += '<tr>' + cols.map(function (c, ci) {
+      var raw = specVal(r[c]), cls = c === f.iNo ? 'no' : c === f.nm ? 'nm' : '';
+      if (ed && d.rr && c !== f.iNo) return '<td class="pke ' + cls + '" contenteditable="plaintext-only" spellcheck="false" data-i="' + ri + '" data-c="' + c + '" data-o="' + esc(String(r[c] || '')) + '">' + esc(String(r[c] || '')) + '</td>';
+      return '<td class="' + cls + '"><div class="cl">' + esc(raw).replace(/\n+/g, ' ') + '</div></td>';
+    }).join('') + '</tr>';
   });
-  h += '<div class="bd spgt"><div class="spgw"><table class="spgtb" style="width:' + tw + 'px"><colgroup>' + wd.map(function (x) { return '<col style="width:' + x + 'px">'; }).join('') + '</colgroup><thead><tr>' + cols.map(function (c) { return '<th>' + esc(d.head[c]) + '</th>'; }).join('') + '</tr></thead><tbody>' + body + '</tbody></table></div></div>';
+  h += '<div class="bd spgt' + (ed ? ' spe' : '') + '"><div class="spgw"><table class="spgtb" style="width:' + tw + 'px"><colgroup>' + wd.map(function (x) { return '<col style="width:' + x + 'px">'; }).join('') + '</colgroup><tbody>' + body + '</tbody></table></div></div>';
   M.innerHTML = h; bindSpecOne(o, d);
 }
+function spOpts(d, c) {
+  var o = (d.dv && d.dv[d.head.indexOf(d.head[c])] || []).slice(), seen = {}; o.forEach(function (x) { seen[x] = 1; });
+  d.rows.forEach(function (r) { var v = String(r[c] || '').trim(); if (v && v.length <= 60 && !seen[v] && !/^\d+(-\d+)*$/.test(v)) { seen[v] = 1; o.push(v); } });
+  return o;
+}
+function spPickClose() { var p = $('#spPick'); if (p) p.remove(); }
+function spPickOpen(td, d) {
+  spPickClose(); var c = +td.dataset.c, opts = spOpts(d, c); if (!opts.length || opts.length > 400) return;
+  var q = (td.textContent || '').trim().toLowerCase(), cur = td.dataset.o, L = opts.filter(function (x) { return !q || x.toLowerCase().indexOf(q) >= 0; }).slice(0, 40);
+  if (!L.length) return;
+  var b = td.getBoundingClientRect(), p = document.createElement('div'); p.id = 'spPick';
+  p.style.cssText = 'position:fixed;left:' + Math.max(8, Math.min(b.left, innerWidth - 268)) + 'px;top:' + (b.bottom + 4) + 'px;width:260px;max-height:240px;overflow:auto;background:#fff;border-radius:14px;z-index:90;padding:6px;border:1px solid #e5e8eb';
+  p.innerHTML = L.map(function (x) { return '<button type="button" class="spo' + (x === cur ? ' on' : '') + '" data-v="' + esc(x) + '">' + esc(x.replace(/\n+/g, ' ')) + '</button>'; }).join('');
+  if (b.bottom + 250 > innerHeight) p.style.top = Math.max(8, b.top - 4 - Math.min(240, 44 * L.length + 12)) + 'px';
+  document.body.appendChild(p);
+  $$('#spPick .spo').forEach(function (bt) { bt.onmousedown = function (e) { e.preventDefault(); td.textContent = bt.dataset.v; spPickClose(); td.blur(); }; });
+}
+function spSave(td, d) {
+  var i = +td.dataset.i, c = +td.dataset.c, j = c, nv = (td.textContent || '').replace(/\u00a0/g, ' ').trim(), ov = td.dataset.o;
+  if (nv === String(ov).trim()) return;
+  td.classList.add('sv');
+  call('appSpecPut', S.pin, S.sp, d.tab, d.rr[i], d.cc[j], nv).then(function (x) {
+    var v = x && x.v != null ? x.v : nv; d.rows[i][c] = v; td.dataset.o = v; td.textContent = v; td.classList.remove('sv');
+    try { var k0 = S.sp + '|'; if (S.SC[k0] && S.SC[k0].tab === d.tab) localStorage.setItem('d4:spc:' + S.sp, JSON.stringify(S.SC[k0])); } catch (e) {}
+    toast('저장했어요', 1200);
+  }).catch(function (e) { td.classList.remove('sv'); td.textContent = ov; toast('저장하지 못했어요: ' + errMsg(e), 3200); });
+}
 function bindSpecOne(o, d) {
-  $$('#main .spgtb td').forEach(function (c) { c.onclick = function () { c.classList.toggle('open'); }; });
+  if ($('#spEd')) $('#spEd').onclick = function () { S.spEd = !S.spEd; spPickClose(); renderSpecOne(); };
+  if (d && S.spEd) $$('#main .spgtb td.pke').forEach(function (td) {
+    td.onfocus = function () { spPickOpen(td, d); };
+    td.oninput = function () { spPickOpen(td, d); };
+    td.onblur = function () { setTimeout(spPickClose, 120); spSave(td, d); };
+    td.onkeydown = function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); td.blur(); } if (e.key === 'Escape') { td.textContent = td.dataset.o; td.blur(); } };
+  });
+  else $$('#main .spgtb td').forEach(function (c) { c.onclick = function () { c.classList.toggle('open'); }; });
   if ($('#spIh')) $('#spIh').onclick = function (e) { if (e.target.closest('.spgo2')) return; S.spOpen = !S.spOpen; renderSpecOne(); };
   $('#spBack').onclick = function () { S.sp = ''; ls.set('d4:sp', ''); S.view = 'pj'; window.scrollTo(0, 0); render(); };
   $$('#spT button').forEach(function (b) { b.onclick = function () { S.st = b.dataset.t; renderSpecOne(); }; });
