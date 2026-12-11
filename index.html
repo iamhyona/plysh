@@ -2807,7 +2807,7 @@ html:not([data-mrok]) [data-sp="report"], html:not([data-mrok]) [data-ng="mrep"]
 @media (min-width:1024px) { #main .hm2.hdt .hrt > .pjtb.pjin { display:contents; } #main .hm2.hdt .hrt .pjin .cvk { margin-right:auto; } #main .hm2.hdt .hrt .pjin .pmd { order:1; } #main .hm2.hdt .hrt > .fbtn { order:2; } #main .hm2.hdt .hrt > .hwr { order:3; } }
 
 #tqX:focus { outline:none; box-shadow:none; } #tqX::placeholder { color:#c5cbd3; }
-.tqhelp { list-style:none; margin:16px 2px 18px; padding:0; display:flex; flex-direction:column; gap:8px; } .tqhelp li { position:relative; padding-left:12px; font-size:12.5px; line-height:1.5; color:var(--mute); } .tqhelp li::before { content:''; position:absolute; left:0; top:.62em; width:3px; height:3px; border-radius:50%; background:#b0b8c1; }
+.tqhelp { list-style:none; margin:16px 2px 18px; padding:0; display:flex; flex-direction:column; gap:4px; } .tqhelp li { position:relative; padding-left:12px; font-size:12.5px; line-height:1.4; color:var(--mute); } .tqhelp li::before { content:''; position:absolute; left:0; top:.62em; width:3px; height:3px; border-radius:50%; background:#b0b8c1; }
 
 .tqj select, .tqj input { height:46px; outline:none; box-shadow:none; -webkit-appearance:none; appearance:none; } .tqj select { padding-right:40px; background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238b95a1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center; } .tqj select:focus, .tqj input:focus, .bs select:focus, .bs input:focus, .bs textarea:focus { outline:none; box-shadow:none; }
 
@@ -3144,7 +3144,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm528';
+var APP_VER = '20261211hm529';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -9503,6 +9503,7 @@ $('#tqImg').onchange = function () {
   var f = this.files && this.files[0]; this.value = ''; if (!f) return;
   var b = $('#tqPic'); b.classList.add('busy');
   wlShrink(f).then(function (b64) { return call('appWlOcr', S.pin, b64); })
+    .then(function (t) { return tqKo(String(t || '')); })
     .then(function (t) { t = String(t || '').split(/\r?\n/).map(function (l) { return l.replace(/^[\s\u2610\u2611\u2612\u25a1\u25a0o0O]{0,2}(?=\S)/, function (m) { return /[\u2610\u2611\u2612\u25a1\u25a0]/.test(m) ? '' : m; }).trim(); }).filter(Boolean).join('\n'); if (!t) return toast('사진에서 글자를 못 읽었어요');
       var x = $('#tqX'); x.value = (x.value.trim() ? x.value.trim() + '\n' : '') + t; tqDraw(); toast('읽은 글을 확인하고 고쳐 주세요'); })
     .catch(function (e) { toast(errMsg(e)); }).then(function () { b.classList.remove('busy'); });
@@ -9514,6 +9515,23 @@ $('#tqS').onclick = function () {
   bgSave(call('appTodoAdd', S.pin, arr).then(function (res) { if (!tdMerge(res)) return load(); })
     .catch(function (e) { S.D.todo = S.D.todo.filter(function (x) { return tmps.indexOf(x) < 0; }); render(); throw e; }), '할 일 ' + arr.length + '개');
 };
+// 중국어·일본어는 한국어로 번역, 영어·한글은 그대로 (아티스트·프로젝트명 보호)
+function tqKo(text) {
+  var CJK = /[\u3040-\u30ff\u31f0-\u31ff\u3400-\u4dbf\u4e00-\u9fff]+/g, HG = /[\uac00-\ud7a3]/;
+  function tr(q) {
+    return fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=ko&dt=t&q=' + encodeURIComponent(q))
+      .then(function (r) { return r.json(); })
+      .then(function (j) { return (j[0] || []).map(function (x) { return x[0]; }).join('').trim() || q; })
+      .catch(function () { return q; });
+  }
+  return Promise.all(text.split(/\r?\n/).map(function (l) {
+    if (!CJK.test(l)) { CJK.lastIndex = 0; return l; }
+    CJK.lastIndex = 0;
+    if (!HG.test(l)) return tr(l);
+    var runs = l.match(CJK) || [];
+    return Promise.all(runs.map(tr)).then(function (ts) { var i = 0; return l.replace(CJK, function () { return ts[i++]; }); });
+  })).then(function (a) { return a.join('\n'); });
+}
 function wlShrink(file) {
   return new Promise(function (ok, no) {
     var img = new Image(), u = URL.createObjectURL(file);
