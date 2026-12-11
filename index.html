@@ -3129,7 +3129,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm518';
+var APP_VER = '20261211hm519';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -5554,7 +5554,7 @@ function puCard() {
   if (!me && !S.wlMeDone && ls.get('d4:who')) return '<div class="wsc wck"><h3>출퇴근</h3><p class="wckq">로그인한 계정을 확인하는 중이에요…</p></div>';
   if (!me || (S.puPick && !auto)) return '<div class="wsc wck"><h3>출퇴근</h3><p class="wckq">' + (ls.get('d4:who') ? '로그인한 계정이 아직 팀원 이름과 연결되지 않았어요. 이름을 한 번 고르면 이 기기에서 기억해요.' : '누구의 근태를 기록할까요? 한 번만 고르면 이 기기에서 기억해요.') + '</p><div class="wckpk">' + T.map(function (n) { return '<button type="button" data-pume="' + esc(n) + '" class="' + (n === me ? 'on' : '') + '" style="--pc:' + dcol(n) + '">' + esc(n) + '</button>'; }).join('') + '</div></div>';
   var st = wlNow(me), r = st.r || {}, e = st.e, nm = nowMin(), k = st.k;
-  var since = function (t) { var a = wlMin(t); if (a == null) return ''; var m = Math.max(0, st.nm - a); return m < 1 ? '방금' : m < 60 ? m + '분째' : wlHk(m) + '째'; };
+  var since = function (t) { var a = wlMin(t); if (a == null) return ''; var m = Math.max(0, st.nm - a); return m < 1 ? '방금' : m < 60 ? m + '분' : wlHk(m); };
   var hm0 = (/재택/.test(String(r.m || '')) ? ' (재택)' : '') + (st.d !== TODAY ? ' (어제 출근)' : '');
   var line = k === 'on' ? '근무 중' + hm0 + ' · ' + since(r.i) : k === 'ex' ? '외근 중' + (e.t ? ' · ' + esc(e.t) : '') + ' · ' + since(e.a) : k === 'hol' ? '오늘은 휴무예요' : k === 'off' ? '퇴근 · 오늘 ' + wlHk((wlDay(st.d, me) || {}).m || 0) + ' 근무' : '아직 출근 기록이 없어요';
   var nx = k === 'no' ? 'i' : k === 'ex' ? 'x' : k === 'on' ? 'o' : '';
