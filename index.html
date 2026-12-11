@@ -2753,16 +2753,19 @@ html:not([data-mrok]) [data-sp="report"], html:not([data-mrok]) [data-ng="mrep"]
 .wsmh { display:flex; align-items:center; gap:8px; margin-bottom:12px; } .wsmh b { font-size:18px; font-weight:800; min-width:84px; text-align:center; } .wsmh button { height:32px; min-width:32px; border:0; border-radius:16px; background:#f2f4f6; color:#191f28; display:flex; align-items:center; justify-content:center; } .wsmh .wmt { margin-left:auto; padding:0 14px; font-size:13px; font-weight:700; }
 .wpm { background:#fff; border-radius:20px; padding:20px; margin-bottom:12px; }
 .wpl { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; align-items:center; }
-.wpw, .wpg { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); }
-.wpw div { font-size:12px; font-weight:700; color:#111; padding:0 0 8px 6px; } .wpw div.we { color:#bdbdbd; }
-.wpg { border-top:1px solid #e5e8eb; border-left:1px solid #e5e8eb; }
-.wpc { border-right:1px solid #e5e8eb; border-bottom:1px solid #e5e8eb; padding:6px 5px 7px; min-height:92px; min-width:0; display:flex; flex-direction:column; gap:3px; }
-.wpc.out { background:#fafbfc; } .wpc.out .wpd { opacity:.45; } .wpc.td { background:#f5f8ff; }
-.wpd { font-size:12px; font-weight:800; color:#111; padding:0 2px 3px; display:flex; gap:5px; align-items:baseline; } .wpd.re { color:#dc2626; } .wpd small { font-size:10px; font-weight:700; }
-.wk { display:block; font-size:12px; line-height:1.4; font-weight:700; border-radius:6px; padding:3px 6px; overflow-wrap:anywhere; word-break:keep-all; }
-.wk.dz { background:#e8f0fe; color:#1a56db; } .wk.rt { background:#e6f4ea; color:#158040; } .wk.ag { background:#eeeff1; color:#111; } .wk.dl { background:#fce8f3; color:#d6247a; } .wk.of { background:#fdecec; color:#dc2626; }
-.wpl .wk { padding:4px 10px; border-radius:14px; }
-@media (max-width:640px) { .wpm { padding:14px 10px; } .wpc { padding:4px 2px 5px; min-height:70px; } .wk { font-size:10px; padding:2px 3px; border-radius:4px; } .wpd { font-size:10px; } .wpd small { display:none; } .wpl .wk { font-size:11px; padding:3px 8px; } }
+.wch { display:block; font-size:12px; line-height:1.4; font-weight:700; border-radius:6px; padding:3px 6px; overflow-wrap:anywhere; word-break:keep-all; }
+.wch.dz { background:#e8f0fe; color:#1a56db; } .wch.rt { background:#e6f4ea; color:#158040; } .wch.ag { background:#eeeff1; color:#111; } .wch.dl { background:#fce8f3; color:#d6247a; } .wch.of { background:#fdecec; color:#dc2626; }
+.wpl .wch { padding:4px 10px; border-radius:14px; }
+.wpm .mcal { padding:0 !important; margin:0; border-radius:0 !important; }
+.wxg > .wxc { border-top:1px solid #f2f4f6; padding:3px 3px 5px; min-height:84px; min-width:0; display:flex; flex-direction:column; gap:3px; cursor:pointer; }
+.wxg > .wxc.out { opacity:.45; } .wxg > .wxc.td { background:#f5f8ff; } .wxg > .wxc.mvon { background:#eef4ff; }
+.wxg .dn { font-size:12px; font-weight:700; color:var(--sub); padding:1px 3px; display:flex; align-items:center; gap:3px; } .wxg .wxc.re .dn { color:var(--red); } .wxg .wxc.td .dn b { background:#191f28; color:#fff; border-radius:9px; padding:0 6px; }
+.wxg .dn small { font-size:9px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.wxg .wch { cursor:grab; touch-action:manipulation; } .wxg .wch.mvsrc { opacity:.35; }
+.wxg .wf { min-height:21px; }
+@media (min-width:760px) { .wxg > .wxc { min-height:110px; padding:6px 5px 8px; } .wxg .dn { font-size:14px; padding:2px 4px 4px; } }
+@media (max-width:640px) { .wpm { padding:14px 10px; } .wch { font-size:10px; padding:2px 3px; border-radius:4px; } .wxg .wf { min-height:17px; } .wxg .dn small { display:none; } .wpl .wch { font-size:11px; padding:3px 8px; } }
+.hmc .wk > .dh > b { width:auto !important; min-width:22px; padding:0 6px; }
 .pkxs { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 16px; } .pkxs button { height:36px; padding:0 16px; border:0; border-radius:18px; background:#f2f4f6; color:#191f28; font-size:13px; font-weight:700; white-space:nowrap; } .pkxs button:disabled { color:#8b95a1; }
 .pkxi { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 20px; margin-bottom:18px; } .pkxi > div { background:#f2f4f6; border-radius:14px; padding:14px 16px; min-width:0; }
 .pkxi span, .pkxn span { display:block; font-size:12px; font-weight:700; color:#8b95a1; margin-bottom:6px; } .pkxi b { display:block; font-size:15px; line-height:1.5; font-weight:700; color:#191f28; overflow-wrap:anywhere; } .pkxi i { font-style:normal; color:#b0b8c1; font-weight:600; }
@@ -3058,6 +3061,7 @@ function F(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad
 function addD(s, n) { var d = P(s); d.setDate(d.getDate() + n); return F(d); }
 function sunOf(s) { var d = P(s); d.setDate(d.getDate() - d.getDay()); return F(d); }
 function dDiff(a, b) { return Math.round((P(b) - P(a)) / 864e5); }
+function mdn(d) { return (+d.slice(5, 7)) + '/' + (+d.slice(8, 10)); }   // 2026-12-11 실장님: 모든 전체 달력 날짜는 월/일 (1/1, 12/1)
 function md(s) { var d = P(s); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; }
 // 날짜 표기 (루틴과 동일): 26.10.05 + 연한 작은 요일 / 좁은 곳은 26.10.05(월)
 function dot(s) { return s.slice(2).replace(/-/g, '.'); }
@@ -3097,7 +3101,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm502';
+var APP_VER = '20261211hm503';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4288,16 +4292,24 @@ function wsMonthCal(w) {
   S.wsMo = b;
   var y = +b.slice(0, 4), m = +b.slice(5, 7), first = b + '-01', last = F(new Date(y, m, 0)), st = sunOf(first), en = addD(sunOf(last), 6);
   var by = {}; E.forEach(function (e) { (by[e.d] = by[e.d] || []).push(e); });
-  var cls = function (k) { return WKS.filter(function (x) { return x[0] === k; })[0][1]; };
+  var KN = WKS.map(function (x) { return x[0]; }), cls = function (k) { return WKS[KN.indexOf(k)][1]; };
   var h = '<div class="wpm"><div class="wsmh"><button type="button" data-wm="-1" aria-label="이전 달">' + navIc('back') + '</button><b>' + y + '.' + (m < 10 ? '0' : '') + m + '</b><button type="button" data-wm="1" aria-label="다음 달" style="transform:scaleX(-1)">' + navIc('back') + '</button><button type="button" class="wmt" data-wm="0">오늘</button></div>' +
-    '<div class="wpl">' + WKS.map(function (x) { return '<span class="wk ' + x[1] + '">' + x[0] + ' 일정</span>'; }).join('') + '</div>' +
-    '<div class="wpw">' + ['일', '월', '화', '수', '목', '금', '토'].map(function (x, i) { return '<div' + (i === 0 || i === 6 ? ' class="we"' : '') + '>' + x + '</div>'; }).join('') + '</div><div class="wpg">';
-  for (var d = st; d <= en; d = addD(d, 1)) {
-    var L = (by[d] || []).slice().sort(function (a, c) { return WKS.map(function (x) { return x[0]; }).indexOf(wsKind(a)) - WKS.map(function (x) { return x[0]; }).indexOf(wsKind(c)) || (a.s || 0) - (c.s || 0); }), wk = P(d).getDay(), hl = hol(d);
-    h += '<div class="wpc' + (d === TODAY ? ' td' : '') + (d.slice(0, 7) !== b ? ' out' : '') + '"><div class="wpd' + (wk === 0 || wk === 6 || hl ? ' re' : '') + '">' + d.slice(5, 7) + '/' + d.slice(8) + (hl ? '<small>' + esc(hl) + '</small>' : '') + '</div>' +
-      L.map(function (e) { return '<div class="wk ' + cls(wsKind(e)) + '">' + esc(e.t) + '</div>'; }).join('') + '</div>';
+    '<div class="wpl">' + WKS.map(function (x) { return '<span class="wch ' + x[1] + '">' + x[0] + ' 일정</span>'; }).join('') + '</div>' +
+    '<div class="mcal"><div class="wd">' + WEN.map(function (x) { return '<div>' + x + '</div>'; }).join('') + '</div><div class="grid wxg" style="display:grid">';
+  // 2026-12-11 실장님: 구글 시트처럼 종류별 행 위치 고정 (디자인 첫 행, 리터칭 둘째 행…) — 한 주 안에서 종류별 최대 개수만큼 칸 확보
+  for (var ws0 = st; ws0 <= en; ws0 = addD(ws0, 7)) {
+    var cnt = {}; KN.forEach(function (k) { cnt[k] = 0; });
+    for (var i = 0; i < 7; i++) { var dd0 = addD(ws0, i), c0 = {}; (by[dd0] || []).forEach(function (e) { var k = wsKind(e); c0[k] = (c0[k] || 0) + 1; }); KN.forEach(function (k) { if ((c0[k] || 0) > cnt[k]) cnt[k] = c0[k]; }); }
+    for (var j = 0; j < 7; j++) {
+      var d = addD(ws0, j), wk = P(d).getDay(), hl = hol(d), L = (by[d] || []).slice().sort(function (a, c) { return (a.s || 0) - (c.s || 0); }), body = '';
+      KN.forEach(function (k) {
+        var Lk = L.filter(function (e) { return wsKind(e) === k; });
+        for (var n = 0; n < cnt[k]; n++) { var e = Lk[n]; body += e ? '<div class="wch ' + cls(k) + '" data-mv="' + esc(e.id) + '" data-wev="' + esc(e.id) + '">' + esc(e.t) + '</div>' : '<div class="wf"></div>'; }
+      });
+      h += '<div class="wxc' + (d === TODAY ? ' td' : '') + (d.slice(0, 7) !== b ? ' out' : '') + (wk === 0 || wk === 6 || hl ? ' re' : '') + '" data-d="' + d + '"><span class="dn"><b>' + mdn(d) + '</b>' + (hl ? '<small>' + esc(hl) + '</small>' : '') + '</span>' + body + '</div>';
+    }
   }
-  return h + '</div></div>';
+  return h + '</div></div></div>';
 }
 // 2026-12-11 실장님: 팩샷정보 = [4팀]시즌그리팅 품목명 시트의 정보(아티스트명·표기명·타이틀명·바코드·무게·품목·유의사항) + 엑셀·구글시트·DOCX·PDF 저장
 function pkxFind(w) {
@@ -4579,6 +4591,8 @@ function renderWs() {
   $$('#main [data-pkx]').forEach(function (b) { b.onclick = function () { pkxSave(b); }; });
   if ($('#wsAll')) $('#wsAll').onclick = function () { if (w.fid) openProj(w.fid); };
   if ($('#pkCopy')) $('#pkCopy').onclick = function () { var t = pkText(pkList(sd), sd.info && sd.info[0] && sd.info[0][0] ? sd.info[0][0].t : '', !pkIsSet(w, sd)); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast('팩샷 텍스트를 복사했어요'); }, function () { prompt('복사해서 쓰세요', t); }); };
+  $$('#main .wxg [data-wev]').forEach(function (c) { c.onclick = function (ev) { ev.stopPropagation(); if (window._mvClick && Date.now() - window._mvClick < 400) return; if (S.ws) ED = { lastF: S.ws.fid }; openEdit(c.dataset.wev); }; });
+  $$('#main .wxg > .wxc').forEach(function (c) { c.onclick = function () { if (window._mvClick && Date.now() - window._mvClick < 400) return; if (!S.ws || !S.ws.fid) return toast('이 프로젝트에 연결된 제작일정 시트가 없어요'); ED = { lastF: S.ws.fid }; openEdit(null, c.dataset.d); }; });
   $$('#main [data-wm]').forEach(function (b) { b.onclick = function () { var v = +b.dataset.wm, y = +S.wsMo.slice(0, 4), m = +S.wsMo.slice(5, 7); if (!v) S.wsMo = TODAY.slice(0, 7); else { var t = new Date(y, m - 1 + v, 1); S.wsMo = t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2); } renderWs(); }; });
   if ($('#wsPast')) $('#wsPast').onclick = function () { S.wsPast = !S.wsPast; renderWs(); };
   $$('#main [data-ev]').forEach(function (b) { b.onclick = function () { if (w.fid) openProj(w.fid); }; });
@@ -5368,7 +5382,7 @@ function homeCal() {
     var WE = L.filter(function (e) { return e.d >= days[0] && e.d <= days[6]; }), lanes = [];
     WE.forEach(function (e) { if (lanes.indexOf(e.f) < 0) lanes.push(e.f); });
     lanes.sort(function (p, q) { return (RK[p] || '') < (RK[q] || '') ? -1 : 1; });
-    h += '<div class="wk" style="--n:' + lanes.length + '">' + days.map(function (d) { var hl = hol(d); return '<button type="button" class="dh ' + cls(d) + '" data-hcd="' + d + '"><b>' + P(d).getDate() + '</b>' + (hl ? '<small>' + esc(hl) + '</small>' : '') + '</button>'; }).join('');
+    h += '<div class="wk" style="--n:' + lanes.length + '">' + days.map(function (d) { var hl = hol(d); return '<button type="button" class="dh ' + cls(d) + '" data-hcd="' + d + '"><b>' + mdn(d) + '</b>' + (hl ? '<small>' + esc(hl) + '</small>' : '') + '</button>'; }).join('');
     // 2026-11-27 실장님: 같은 일정이 날마다 반복돼 중복처럼 보임 → 같은 날 같은 제목은 하나만, 전날과 이어지는 같은 제목은 글자 없이 색 띠로 이어 붙임
     lanes.forEach(function (fid) {
       var prev = [], named = false;
@@ -6268,7 +6282,7 @@ function renderMonthTeam() {
     else { var gp = {}; l.forEach(function (r) { if (!gp[r.p]) { gp[r.p] = { n: 0, k: 0 }; } gp[r.p].n++; if (r.s === '완료') gp[r.p].k++; });
       bars = team().filter(function (n) { return gp[n]; }).map(function (n) { return '<span class="ev' + (gp[n].k === gp[n].n ? ' fin' : '') + '"><i></i>' + esc(dshort(n)) + ' ' + gp[n].k + '/' + gp[n].n + '</span>'; }); }
     h += '<button data-d="' + d + '" class="' + (d.slice(0, 7) !== mo ? 'out ' : '') + (d === TODAY ? 'td ' : '') + (hl ? 'hol ' : '') + (w === 0 ? 'sun ' : w === 6 ? 'sat ' : '') + (bars.length ? 'has ' : '') + (S.sel === d ? 'sel' : '') + '">' +
-      '<span class="dn"><b>' + P(d).getDate() + '</b>' + (hl ? '<small>' + esc(hl) + '</small>' : '') + '</span>' +
+      '<span class="dn"><b>' + mdn(d) + '</b>' + (hl ? '<small>' + esc(hl) + '</small>' : '') + '</span>' +
       bars.slice(0, bars.length > max ? max - 1 : max).join('') + (bars.length > max ? '<span class="evm">+' + (bars.length - max + 1) + '</span>' : '') + '</button>';
   }
   h += '</div></div>';
@@ -6298,7 +6312,7 @@ function calWeeksHtml(a, b) {   // a, b = 일요일 (b 주까지)
     var l0 = onDay(d, L), l = [], w = P(d).getDay(), hl = hol(d), dd = P(d).getDate();
     lanes.forEach(function (f) { var x = l0.filter(function (e) { return e.f === f; }); l = l.concat(x); for (var i = x.length; i < lmax[f]; i++) l.push(null); });
     h += '<button data-d="' + d + '" class="' + (d === TODAY ? 'td ' : '') + (d < TODAY ? 'pa ' : '') + (d.slice(0, 7) !== S.y + '-' + pad(S.m) ? 'om ' : '') + (hl ? 'hol ' : '') + (w === 0 ? 'sun ' : w === 6 ? 'sat ' : '') + (l0.length ? 'has ' : '') + (S.sel === d ? 'sel' : '') + '">' +
-      '<span class="dn"><b>' + (dd === 1 ? (+d.slice(5, 7)) + '.' + dd : dd) + '</b>' + (hl ? '<small>' + esc(hl) + '</small>' : '') + '</span>' +
+      '<span class="dn"><b>' + mdn(d) + '</b>' + (hl ? '<small>' + esc(hl) + '</small>' : '') + '</span>' +
       l.map(function (e) { if (!e) return '<span class="ev evx" aria-hidden="true">&nbsp;</span>'; return '<span class="ev' + (e.k === '데드라인' || e.k === '공식' ? ' dl' : '') + (e.k === '소속사' ? ' ag' : '') + '" data-mv="' + esc(e.id) + '" style="--c:' + e.file.color + '"><i style="background:' + e.file.color + '"></i>' + (e.file.type === 'proj' ? '<b class="ea">' + esc(e.file.short) + '</b>' : '') + esc(e.t) + '</span>'; }).join('') + '</button>';
   }
   return h;
@@ -6849,7 +6863,7 @@ function renderTeam() {
         bars = bars.map(function (j) { return '<span class="ev' + (gj[j].k === gj[j].n ? ' fin' : '') + '"><i style="background:' + pinfo(j).color + '"></i>' + esc(j.split(/\s+/)[0]) + '</span>'; }); }
       else { var gp = {}; l2.forEach(function (r) { if (!gp[r.p]) gp[r.p] = { n: 0, k: 0 }; gp[r.p].n++; if (r.s === '완료') gp[r.p].k++; });
         bars = team().filter(function (n) { return gp[n]; }).map(function (n) { return '<span class="ev' + (gp[n].k === gp[n].n ? ' fin' : '') + '"><i></i>' + esc(dshort(n)) + ' ' + gp[n].k + '/' + gp[n].n + '</span>'; }); }
-      h += '<button data-go="' + d2 + '" class="' + (d2.slice(0, 7) !== mo ? 'out ' : '') + (d2 === TODAY ? 'td ' : '') + (hl2 ? 'hol ' : '') + (w2 === 0 ? 'sun ' : w2 === 6 ? 'sat ' : '') + (bars.length ? 'has ' : '') + '"><span class="dn"><b>' + P(d2).getDate() + '</b>' + (hl2 ? '<small>' + esc(hl2) + '</small>' : '') + '</span>' +
+      h += '<button data-go="' + d2 + '" class="' + (d2.slice(0, 7) !== mo ? 'out ' : '') + (d2 === TODAY ? 'td ' : '') + (hl2 ? 'hol ' : '') + (w2 === 0 ? 'sun ' : w2 === 6 ? 'sat ' : '') + (bars.length ? 'has ' : '') + '"><span class="dn"><b>' + mdn(d2) + '</b>' + (hl2 ? '<small>' + esc(hl2) + '</small>' : '') + '</span>' +
         bars.slice(0, bars.length > 4 ? 3 : 4).join('') + (bars.length > 4 ? '<span class="evm">+' + (bars.length - 3) + '</span>' : '') + '</button>';
     }
     h += '</div></div>';
@@ -8174,7 +8188,7 @@ function renderWl() {
   for (var d = start; d <= end; d = addD(d, 1)) {
     var L = wlRows(function (r) { return r.d === d && (!wp || r.p === wp) && wlOdd(r); }).sort(function (a, b) { return T.indexOf(a.p) - T.indexOf(b.p); }), w = P(d).getDay(), hl = hol(d);
     h += '<button data-wd="' + d + '" class="' + (d.slice(0, 7) !== first.slice(0, 7) ? 'out ' : '') + (d === TODAY ? 'td ' : '') + (hl ? 'hol ' : '') + (w === 0 ? 'sun ' : w === 6 ? 'sat ' : '') + '">' +
-      '<span class="dn"><b>' + P(d).getDate() + '</b>' + (hl ? '<small>' + esc(hl) + '</small>' : '') + '</span>' +
+      '<span class="dn"><b>' + mdn(d) + '</b>' + (hl ? '<small>' + esc(hl) + '</small>' : '') + '</span>' +
       (L.length ? '<span class="wlbars">' + L.map(function (r) { return '<i class="' + (r.fd ? 'fd ' : '') + (r.tx ? 'tx' : '') + '" style="background:' + dcol(r.p) + '" title="' + esc(r.p) + '"></i>'; }).join('') + '</span>' : '') +
       (L.length ? '<span class="wlev">' + (wp ? L : T.map(function (n) { return L.filter(function (r) { return r.p === n; })[0] || { p: n, emp: 1 }; })).map(function (r) { if (r.emp) return '<span class="emp"></span>'; var tg = (r.fd ? '<small title="야근식사"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M18 21V3c-2.5 1.5-3.5 4.5-3.5 8H18"/></svg></small>' : '') + (r.tx ? '<small title="야근택시"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 16.5V13l2-5.5h13l2 5.5v3.5zM6 16.5v2.5M18 16.5v2.5M3.5 13h17M9.5 4.5h5"/></svg></small>' : ''), sh = function (t) { return String(t || '').replace(/^0(?=\d:)/, ''); }; return '<span style="--pc:' + dcol(r.p) + '" title="' + esc(r.p) + ' ' + esc(r.i || '') + (r.o ? '–' + esc(hmOut(r.i, r.o)) : '') + (r.fd ? ' · 야근식사' : '') + (r.tx ? ' · 야근택시' : '') + '">' + (wp ? '' : '<b>' + (String(r.p).length === 3 ? '<i class="sn">' + esc(r.p.charAt(0)) + '</i>' + esc(r.p.slice(1)) : esc(r.p)) + '</b>') + tg + '<em>' + sh(r.i) + (r.o ? '–' + sh(hmOut(r.i, r.o)) : r.i ? ' 출근' : '') + '</em></span>'; }).join('') + '</span>' : '') +
       ''      + '</button>';
