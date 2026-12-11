@@ -3149,7 +3149,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm531';
+var APP_VER = '20261211hm532';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -9531,7 +9531,7 @@ $('#tqX').oninput = tqDraw;
 $('#tqImg').onchange = function () {
   var f = this.files && this.files[0]; this.value = ''; if (!f) return;
   var b = $('#tqPic'); b.classList.add('busy');
-  wlShrink(f).then(function (b64) { return call('appWlOcr', S.pin, b64); })
+  wlShrink(f).then(function (b64) { return call('appPlanOcr', S.pin, b64); })
     .then(function (t) { return tqKo(String(t || '')); })
     .then(function (t) { t = String(t || '').split(/\r?\n/).map(function (l) { return l.replace(/^[\s\u2610\u2611\u2612\u25a1\u25a0o0O]{0,2}(?=\S)/, function (m) { return /[\u2610\u2611\u2612\u25a1\u25a0]/.test(m) ? '' : m; }).trim(); }).filter(Boolean).join('\n'); if (!t) return toast('사진에서 글자를 못 읽었어요');
       var x = $('#tqX'); x.value = (x.value.trim() ? x.value.trim() + '\n' : '') + t; tqDraw(); toast('읽은 글을 확인하고 고쳐 주세요'); })
