@@ -3083,7 +3083,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm498';
+var APP_VER = '20261211hm499';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -5287,6 +5287,12 @@ function renderStart() {
 // 2026-11-27 실장님: 일정이 많아도 다 보이게(칸이 세로로 늘어남) · 프로젝트 줄은 발매(릴리즈)일 순서로 고정
 // 주마다 그 주에 일정이 있는 프로젝트를 한 줄씩(발매일 빠른 순) 깔아서, 같은 프로젝트는 일주일 내내 같은 높이에 보임
 var PSN_RX = /연차|반차|반반차|휴무|휴가|병원|대휴|조퇴|외출|병가|경조|예비군|민방위|건강검진|오프|OFF/i;
+// 2026-12-11 실장님: 프로젝트 목록 정렬용 발매일 = '발매' 일정 중 가장 늦은 날(없으면 공개·오픈 중 가장 늦은 날, 그것도 없으면 마지막 일정일). 일정이 없으면 ''
+function pjRelEnd(f) {
+  var E = S.D.events.filter(function (e) { return e.f === f.id; }); if (!E.length) return '';
+  var last = function (rx) { var L = E.filter(function (e) { return rx.test(e.t); }).map(function (e) { return e.d; }).sort(); return L.length ? L[L.length - 1] : ''; };
+  return last(/발매|릴리즈|출시/) || last(/판매\s*(시작|오픈)|공개|오픈/) || E.map(function (e) { return e.d; }).sort().pop();
+}
 function pjRel(f) {
   var E = S.D.events.filter(function (e) { return e.f === f.id; }), r = E.filter(function (e) { return /발매|릴리즈|출시|판매\s*(시작|오픈)|공개|오픈/.test(e.t); })[0];
   return r ? r.d : f.to || (E.length ? E[E.length - 1].d : '9999');
@@ -7590,7 +7596,7 @@ function renderPj() {
   var F = L.filter(function (o) { if (S.ga && o.artist !== S.ga) return false; if (S.gy && o.year !== S.gy) return false; return !q || (o.artist + o.title + (o.g ? o.g.f.name : '') + (o.sp ? o.sp.name : '')).toLowerCase().replace(/\s+/g, '').indexOf(q) >= 0; });
   F.sort(function (a, b) {
     // 2026-12-11 실장님: 발매일이 제일 먼 프로젝트부터 (발매일 없으면 맨 아래). 되돌리기 = 다음 일정 가까운 순(x<y?-1)
-    var x = a.g ? pjRel(a.g.f) : '', y = b.g ? pjRel(b.g.f) : ''; if (x === '9999') x = ''; if (y === '9999') y = '';
+    var x = a.g ? pjRelEnd(a.g.f) : '', y = b.g ? pjRelEnd(b.g.f) : '';
     return x < y ? 1 : x > y ? -1 : (b.year || '').localeCompare(a.year || '') || a.title.localeCompare(b.title, 'ko');
   });
   // 2026-11-20 실장님: 체크하면 완료된 프로젝트로 (이 기기에 저장)
