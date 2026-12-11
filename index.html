@@ -3028,7 +3028,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm473';
+var APP_VER = '20261211hm474';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -5264,7 +5264,7 @@ function puPop(kind) {
   el.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><b>' + L + ' 완료</b><span>' + (kind === 'h' ? '오늘을 휴무로 기록했어요' : hms + ' ' + L + ' 기록이 저장되었어요') + '</span>';
   el.className = 'on'; clearTimeout(puPop.h); puPop.h = setTimeout(function () { el.className = ''; }, 2500);
 }
-function puSave(kind, place) {
+function puSave(kind, place, geo) {
   var me = hmMe(); if (!me) return;
   var st = wlNow(me), r = st.r || {}, t = wlHm(st.nm % 1440), e = st.e || { a: '', b: '', t: '' };
   var o = { d: st.d, p: me, i: r.i || '', o: r.o || '', ot: false, fd: !!r.fd, dn: +r.dn || 0, rs: r.rs || '', ex: !!r.ex, exn: r.exn || '', tx: !!r.tx, fare: +r.fare || 0, m: r.m || '' };
@@ -5276,6 +5276,12 @@ function puSave(kind, place) {
   if (kind === 'o') { o.o = hmOut(o.i || '', st.d !== TODAY ? pad(Math.floor(st.nm / 60)) + ':' + pad(st.nm % 60) : t); if (!o.i) o.i = '09:00'; }
   if (kind === 'x') { o.ex = true; o.exn = t + '~' + (place ? ' ' + place : ''); }   // 2026-11-30 실장님: 외근은 팀에 알리는 용도 — 출퇴근 시간은 건드리지 않음
   if (kind === 'b') { o.ex = true; o.exn = (e.a || t) + '–' + t + (e.t ? ' ' + e.t : ''); }
+  if (kind === 'i' && geo) {   // 2026-12-11 실장님: 출근은 위치 인증(회사 도착 · 자택=재택) — 서버가 확인한 뒤에만 기록되고 화면에 반영
+    o.geo = geo;
+    call('appWlSet', S.pin, o).then(function (res) { S.D.wl = res.wl || S.D.wl; S.wt = {}; saveCache(); render(); puPop('i'); })
+      .catch(function (er) { toast(String(er && er.message || er).replace(/^Error:\s*/, '') || '출근을 기록하지 못했어요'); });
+    return;
+  }
   var old = wlOpt(o); render(); puPop(kind);
   bgSave(call('appWlSet', S.pin, o).then(function (res) { S.D.wl = res.wl || S.D.wl; S.wt = {}; saveCache(); render(); })
     .catch(function (er) { S.D.wl = old; render(); throw er; }), { i: '출근', x: '외근', b: '복귀', o: '퇴근', h: '휴무' }[kind] + (kind === 'h' ? '' : ' ' + t.replace(/^0/, '')));
@@ -5291,6 +5297,14 @@ function bindPu() {
     if (k === 'x') { var ex = $('#puEx'); ex.hidden = !ex.hidden; if (!ex.hidden) $('#puExT').focus(); return; }
     // 2026-11-27 실장님: 이미 찍힌 출근·복귀·퇴근을 다시 누르면 '기록 고치기' 창이 바로 열림 (덮어쓰지 않음)
     if (b.classList.contains('done') && k !== 'x') { var me = hmMe(); if (me) openWl(wlNow(me).d, me); return; }
+    if (k === 'i') {   // 2026-12-11 실장님: 출근 누르면 위치(GPS) 확인 — 회사에 도착해야 출근, 자택이면 재택, 그 밖은 출근 안 됨
+      if (!navigator.geolocation) { toast('이 기기에서는 위치를 확인할 수 없어요'); return; }
+      toast('위치를 확인하고 있어요');
+      navigator.geolocation.getCurrentPosition(function (pos) { puSave('i', '', { lat: pos.coords.latitude, lng: pos.coords.longitude, acc: Math.round(pos.coords.accuracy || 0) }); },
+        function (er) { toast(er && er.code === 1 ? '위치 권한을 허용해야 출근할 수 있어요' : '위치를 확인하지 못했어요. 잠시 뒤 다시 눌러 주세요'); },
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 20000 });
+      return;
+    }
     puSave(k);
   }; });
   if ($('#puExGo')) { $('#puExGo').onclick = function () { puSave('x', $('#puExT').value.trim()); }; $('#puExT').onkeydown = function (ev) { if (ev.key === 'Enter') $('#puExGo').click(); }; }
