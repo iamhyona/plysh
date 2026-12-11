@@ -3028,7 +3028,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm477';
+var APP_VER = '20261211hm478';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -3679,7 +3679,7 @@ if (CR) TOOLS.push({ g: '기록', i: [['memo', '메모', '할 일과 메모 · �
   // 2026-11-29 실장님: 핏치(PITCH) 주요 기능을 코발트룸 안에서 — 같은 서버·같은 시트라 어디서 고쳐도 그대로 동기화
   { g: '핏치', i: [['dash', '프로젝트', '입금 · 지급 상태 · 작업내역서'], ['taxbill', '기록하기', '매출 · 매입 · 통장 기록'], ['pf', '자금', '법인 통장 입출금 · 월별'], ['invoice', '인보이스', '청구서 만들기'], ['tx', '원천세신고', '원천징수 · 세무 자료'], ['sch', '일정', '핏치 일정'], ['reg', '등록정보', '작업자 · 거래처 등록'], ['rates-bill', '단가', '청구 단가표']].map(function (x) { return { k: 'cr-pt-' + x[0], t: x[1], s: x[2], f: '/pitch-master/', pv: x[0], cr: 'pitch' }; }) },
   { g: '날씨', i: [{ k: 'cr-weather', t: '날씨', s: '지금 날씨 · 시간별 · 미세먼지 · 자외선', f: 'https://iamhyona.github.io/study/weather/', cr: 'weather', hid: 1 }] });   // 2026-11-29 실장님: 날씨 화면도 코발트룸 메뉴에
-if (STUDY) TOOLS.push({ g: '코딩도우미', i: UI_CATS.map(function (c) { return { k: 'ui-' + c[0], t: c[1], s: c[2], f: 'tools/ui/', pv: c[0] }; }) });
+TOOLS.push({ g: '코딩도우미', i: UI_CATS.map(function (c) { return { k: 'ui-' + c[0], t: c[1], s: c[2], f: 'tools/ui/', pv: c[0] }; }) });
 var TOOL_OLD = { proof: 'doc', label: 'formly', calc: 'cut', die: 'cut' }; // 예전 저장값 → 새 메뉴
 var TOOL_LIST = []; TOOLS.forEach(function (gr) { gr.i.forEach(function (x) { TOOL_LIST.push(x); }); });
 var TOOL_SHORT = { wo: '작업지시서 양식', doc: '지류 사양서', formly: '상품 정보 라벨', filename: '파일명', spine: '책등', cut: '종이연수·칼선', impose: '터잡기', unit: '단위 환산', opp: 'OPP 봉투 찾기', pack: '포장재 찾기', mark: '분리배출 마크', review: 'PREFLIGHT', gcheck: '작업지시서 검수기', checklist: '체크리스트', items: '지류 품목', pt: '팬톤', ref: '용어사전', logo: '로고', fonts: '폰트' };
@@ -4071,7 +4071,7 @@ var SPACES = [
   { k: 'report', t: '월간리포트', d: '팀 활동 · 업무 · 근태를 한 달 단위 그래프로', home: 'mrep', ic: 'chart', g: [] },
 ];
 // 2026-11-28 실장님: 공부방은 공부·참고 메뉴만 (지류 · MD · 디자인 · 코딩도우미, 폴더·파일명 생성기, 명칭, 용어·견본, 프로그램 기본 셋팅, 디자인 실무)
-if (STUDY) {
+{   // 2026-12-11 실장님: 도우미 메뉴(코딩도우미 · 용어·견본 · 명칭)는 PLYSH · 코발트룸 · 공부방 모두 똑같이
   SPACES.splice(SPACES.map(function (s) { return s.k; }).indexOf('fnm'), 0, { k: 'cdm', t: '코딩도우미', d: 'UI · UX 용어를 움직여 보며 익히기 · AI에게 정확한 이름으로 시키기', home: 'space:cdm', ic: 'code', g: [{ g: '코딩도우미', i: UI_CATS.map(function (c) { return { k: 'ui-' + c[0], t: c[1], tool: 1 }; }) }] });
   // 2026-11-28 실장님: 디자인 실무 하위를 도우미로 나눔 — PLYSH · 공부방 둘 다 SPACES의 gx 묶음(gxHtml)으로 처리
   // 2026-11-29 실장님: 명칭 · 용어·견본 하위를 지류 · MD · 디자인도우미로 옮기고 두 대메뉴는 없앰
@@ -4082,6 +4082,7 @@ if (STUDY) {
     ['ppm', 'mdm', 'dsm'].forEach(function (k) { if (SP[k] && SP[k].d) SP[k].d += ' · 용어·견본' + (k === 'dsm' ? '' : ' · 명칭'); });
     if (SP.dsm) SP.dsm.rg = [{ g: '용어·견본', gk: 'dsm|용어', i: pick(gl, ['ref:디자인']) }];
   })();
+  if (STUDY) {
   var STK = CR ? ['calm', 'ppm', 'mdm', 'dsm', 'cdm', 'fnm'] : ['ppm', 'mdm', 'dsm', 'cdm', 'fnm'];   // 2026-11-29 실장님: 코발트룸 메뉴에 PLYSH 투두리스트 (기록 · 가계부 다음)
   SPACES = SPACES.filter(function (s) { return STK.indexOf(s.k) >= 0; });
   if (CR) {
@@ -4110,7 +4111,9 @@ if (STUDY) {
     SPACES.push({ k: 'lnk', t: '링크 모음', d: '업무 · 생활 · 게임 앱 바로가기', home: 'crln', ic: 'link', g: [] });
     (function () { var K = function () { return SPACES.map(function (x) { return x.k; }); }, ai = K().indexOf('arcm'); if (ai < 0) return; var a = SPACES.splice(ai, 1)[0]; SPACES.splice(K().indexOf('locm') + 1, 0, a); })();   // 디깅 아카이브 = 동선 다음
   }
-} else SPACES.forEach(function (s) { if (s.k === 'name' || s.k === 'gloss') s.hid = 1; }); // 2026-11-29 실장님: PLYSH 메뉴에서 명칭 · 용어·견본 없앰 (공부방에만). 화면 · 파일은 그대로
+  }
+}
+if (!STUDY) SPACES.forEach(function (s) { if (s.k === 'name' || s.k === 'gloss') s.hid = 1; }); // 2026-11-29 실장님: PLYSH 메뉴에서 명칭 · 용어·견본 없앰 (공부방에만). 화면 · 파일은 그대로
 function studyOk(k) { // 공부방에서 회사 업무 화면(근태 · 프로젝트 · 캘린더 · 할 일 · 퀵 · 지출 · 연락망 · 리포트 · 전산실 · 행정실)은 열지 않음
   if (!STUDY) return true; k = String(k || '');
   if (CR && /^(cal|sched|month|todo|space:calm)$/.test(k)) return true;   // 2026-11-29 실장님: 코발트룸은 PLYSH 투두리스트를 같이 씀
@@ -5636,7 +5639,7 @@ if (CR) setInterval(crShTick, 500);
 // 2026-11-30 실장님: 지류 · MD · 디자인 · 코딩도우미 · 폴더·파일명 생성기를 '작업도우미' 대메뉴 하나로 묶음 (코발트룸)
 var WK_KEYS = ['ppm', 'mdm', 'dsm', 'cdm', 'fnm'];
 function crWkGroup(root, mob) {
-  if (!CR || !root) return; var homes = {}; SPACES.forEach(function (sp) { if (WK_KEYS.indexOf(sp.k) >= 0) homes[sp.home] = 1; });
+  if (!root) return; var homes = {}; SPACES.forEach(function (sp) { if (WK_KEYS.indexOf(sp.k) >= 0) homes[sp.home] = 1; });
   var inWk = WK_KEYS.indexOf(spOf()) >= 0 && S.view !== 'start', op = !!SOPEN.wkh || inWk;
   if (!mob) {
     var bs = $$('.ss', root).filter(function (b) { return homes[b.dataset.ng]; }); if (!bs.length) return;
