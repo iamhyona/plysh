@@ -589,8 +589,10 @@ textarea.dx { width:100%; border:0; background:var(--chip); border-radius:14px; 
 .spinfo.open .spcv { transform:rotate(-135deg); margin:4px 4px 0; }
 .spinfo.open dl { margin-top:12px; }
 .spgo { display:block; margin:14px 0 6px; text-align:center; background:var(--txt); color:#fff; border-radius:12px; padding:12px; font-size:14px; font-weight:700; text-decoration:none; }
-.spgt { padding:0; overflow:hidden; } .spgw { overflow-x:auto; } .spgtb { border-collapse:collapse; table-layout:fixed; font-size:12.5px; } .spgtb th { position:sticky; top:0; background:#f2f4f6; color:#4e5968; font-weight:700; font-size:12px; text-align:left; padding:9px 10px; white-space:nowrap; border-bottom:1px solid #191f28; }
-.spgtb td { padding:8px 10px; vertical-align:top; line-height:1.45; word-break:keep-all; overflow-wrap:anywhere; color:#191f28; border-bottom:1px solid #e5e8eb; } .spgtb tr.zb td:not(.gl) { background:#f9fafb; } .spgtb tr.gtop td { border-top:1px solid #191f28; } .spgtb td.gl { font-weight:700; background:#fff; border-right:1px solid #e5e8eb; } .spgtb .cl { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; } .spgtb td.open .cl { white-space:normal; } .spgtb td.nm { font-weight:700; }
+.spgt { padding:8px 16px 16px; overflow:hidden; } .spgw { overflow-x:auto; } .spgtb { border-collapse:collapse; table-layout:fixed; font-size:13px; } .spgtb th { text-align:left; font-size:12px; font-weight:700; color:#8b95a1; padding:10px 12px; white-space:nowrap; border-bottom:1px solid #e5e8eb; }
+.spgtb td { padding:11px 12px; color:#191f28; border-bottom:1px solid #f2f4f6; vertical-align:middle; } .spgtb .cl { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; } .spgtb td.open .cl { white-space:normal; } .spgtb td.no { color:#8b95a1; font-weight:600; } .spgtb td.nm { font-weight:700; }
+.spgtb tr.gb td { padding:22px 12px 8px; border-bottom:0; } .spgtb tr.gb.g0 span { font-size:16px; font-weight:800; } .spgtb tr.gb.g1 td { padding:14px 12px 4px; } .spgtb tr.gb.g1 span { font-size:13px; font-weight:700; color:#4e5968; background:#f2f4f6; border-radius:8px; padding:4px 10px; }
+.spgtb tr.gb td span { display:inline-block; white-space:nowrap; position:sticky; left:12px; }
 .spgh { display:flex; align-items:baseline; gap:8px; padding-bottom:10px; }
 .spgh .no { flex:none; font-size:13px; font-weight:800; color:var(--faint); }
 .spgh b { font-size:16px; font-weight:800; }
@@ -3154,7 +3156,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm543';
+var APP_VER = '20261211hm544';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -3400,27 +3402,18 @@ function renderSpecOne() {
     (S.spOpen && inf.kv.length ? '<dl>' + inf.kv.map(function (p) { if (p[0] === '\u0000') return '<hr class="spsep">'; return p[0] ? '<dt>' + esc(p[0]) + '</dt><dd>' + esc(p[1]) + '</dd>' : '<dd class="w">' + esc(p[1]) + '</dd>'; }).join('') + '</dl>' : '') +
     '</div>';
   if (!d.head.length) { M.innerHTML = h + '<div class="empty2">표 머리글(번호)을 찾지 못했어요. 시트에서 확인해 주세요</div>'; bindSpecOne(o, d); return; }
-  // 2026-12-11 실장님: 사양서 미리보기 = 시트(GD 사양서)와 같은 표 양식. 대분류·소분류는 칸 합침, 대분류 사이 검정선, 행 사이 가는 선, 한 칸씩 줄무늬
-  var f = specFields(d), nc = d.head.length, lead = Math.max(0, Math.min(f.iNo, f.nm >= 0 ? f.nm : f.iNo)), R = d.rows, sp = [], i0, c0;
-  for (c0 = 0; c0 < nc; c0++) sp.push(R.map(function () { return 1; }));
-  for (c0 = 0; c0 < Math.max(lead, 1) && c0 < f.iNo; c0++) {
-    for (i0 = 0; i0 < R.length; i0++) {
-      if (sp[c0][i0] === 0) continue;
-      var n0 = 1; while (i0 + n0 < R.length && sp[c0][i0 + n0] !== 0 && R[i0 + n0][c0] === R[i0][c0] && (c0 === 0 || sp[c0 - 1][i0 + n0] === 0) && R[i0 + n0].slice(0, c0).every(function (v, k) { return v === R[i0][k]; })) { sp[c0][i0 + n0] = 0; n0++; }
-      sp[c0][i0] = n0;
-    }
-  }
-  var th = '<thead><tr>' + d.head.map(function (x, c) { return '<th class="c' + c + (c < f.iNo ? ' gl' : '') + '">' + esc(x) + '</th>'; }).join('') + '</tr></thead>', body = '';
-  R.forEach(function (r, ri) {
-    var top = sp[0] && sp[0][ri] > 0 && ri > 0, cl = (top ? 'gtop ' : '') + (ri % 2 ? 'zb' : '');
-    body += '<tr' + (cl.trim() ? ' class="' + cl.trim() + '"' : '') + '>' + r.map(function (v, c) {
-      if (c < f.iNo && sp[c][ri] === 0) return '';
-      return '<td class="c' + c + (c < f.iNo ? ' gl' : '') + (c === f.nm ? ' nm' : '') + '"' + (c < f.iNo && sp[c][ri] > 1 ? ' rowspan="' + sp[c][ri] + '"' : '') + '>' + '<div class="cl">' + esc(specVal(v)).replace(/\n+/g, ' ') + '</div></td>';
-    }).join('') + '</tr>';
+  // 2026-12-11 실장님: 사양서 미리보기 = GD 사양서 구성(대분류 > 소분류 > 번호·세부 품목 · 항목 열)을 그대로, 모양은 엑셀 격자 말고 깔끔하게. 한 줄 표시 + 가로 스크롤
+  var f = specFields(d), R = d.rows, gl = d.head.map(function (_, c) { return c; }).filter(function (c) { return c < f.iNo; }), cols = d.head.map(function (_, c) { return c; }).filter(function (c) { return c >= f.iNo; });
+  var wd = cols.map(function (c) { if (c === f.iNo) return 56; var m = 0; R.forEach(function (r) { var l = String(r[c] || '').replace(/\n+/g, ' ').length; if (l > m) m = l; }); return Math.round(Math.max(String(d.head[c]).length * 13 + 26, 76, Math.min(m * 7.2 + 28, 520))); }), tw = wd.reduce(function (a, b) { return a + b; }, 0);
+  var body = '', pv = [], nc = cols.length;
+  R.forEach(function (r) {
+    gl.forEach(function (c, k) {
+      var v = String(r[c] || '').replace(/\n+/g, ' ').trim(); if (!v || pv[k] === v) return; pv[k] = v; for (var q = k + 1; q < gl.length; q++) pv[q] = null;
+      body += '<tr class="gb g' + k + '"><td colspan="' + nc + '"><span>' + esc(v) + '</span></td></tr>';
+    });
+    body += '<tr>' + cols.map(function (c) { return '<td class="' + (c === f.iNo ? 'no' : c === f.nm ? 'nm' : '') + '"><div class="cl">' + esc(specVal(r[c])).replace(/\n+/g, ' ') + '</div></td>'; }).join('') + '</tr>';
   });
-  var wd = d.head.map(function (x, c) { if (c === f.iNo) return 56; var m = 0; R.forEach(function (r) { var l = String(r[c] || '').replace(/\n+/g, ' ').length; if (l > m) m = l; }); var hw = String(x).length * 13 + 26; return Math.round(Math.max(c < f.iNo ? 100 : 76, hw, Math.min(m * 7.2 + 24, 520))); }), tw = wd.reduce(function (a, b) { return a + b; }, 0);
-  var cg = '<colgroup>' + wd.map(function (x) { return '<col style="width:' + x + 'px">'; }).join('') + '</colgroup>';
-  h += '<div class="bd spgt"><div class="spgw"><table class="spgtb" style="width:' + tw + 'px">' + cg + th + '<tbody>' + body + '</tbody></table></div></div>';
+  h += '<div class="bd spgt"><div class="spgw"><table class="spgtb" style="width:' + tw + 'px"><colgroup>' + wd.map(function (x) { return '<col style="width:' + x + 'px">'; }).join('') + '</colgroup><thead><tr>' + cols.map(function (c) { return '<th>' + esc(d.head[c]) + '</th>'; }).join('') + '</tr></thead><tbody>' + body + '</tbody></table></div></div>';
   M.innerHTML = h; bindSpecOne(o, d);
 }
 function bindSpecOne(o, d) {
