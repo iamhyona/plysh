@@ -3151,7 +3151,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm534';
+var APP_VER = '20261211hm535';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4428,7 +4428,7 @@ function pkxFromSpec(w, sd) {
   return { spec: 1, artist: tk[0] || '', label: tk.length > 2 ? tk.slice(1, -1).join(' ') : '', title: tk.length > 1 ? tk[tk.length - 1] : '', barcode: '', weight: '', note: '',
     items: L.map(function (o, i) { return { no: String(i + 1), ko: String(o.ko || '').split('\n')[0], en: pkEn(o.ko), size: pkSize(o.size) || '', comp: pkCnt(o.qty) || '', mat: md || o.mat ? String(o.mat || '') : '' }; }) };
 }
-var PK_CG = '<colgroup><col style="width:5%"><col style="width:22%"><col style="width:15%"><col style="width:18%"><col style="width:18%"><col style="width:22%"></colgroup>', IC_PEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM14 6l4 4"/></svg>', IC_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+var PK_CG = '<colgroup><col style="width:12%"><col style="width:19%"><col style="width:14%"><col style="width:17%"><col style="width:17%"><col style="width:21%"></colgroup>', IC_PEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM14 6l4 4"/></svg>', IC_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 // 팩샷정보 수정값은 일정완료 탭(appEvDone)에 '팩샷수정|날짜|프로젝트|키=값'으로 저장 → 팀 모두에게 보임
 function pkOv(n) { var r = {}; ((S.D && S.D.evDone) || []).forEach(function (x) { if (x.indexOf('팩샷수정|') !== 0) return; var p = x.split('|'); if (p[2] !== n) return; var it = p.slice(3).join('|'), e = it.indexOf('='); if (e > 0) r[it.slice(0, e)] = { v: it.slice(e + 1), d: p[1], it: it }; }); return r; }
 function pkOvSet(n, key, val) {
@@ -4466,7 +4466,7 @@ function pkxCard(w, sd) {
     if (ed) return '<td' + at + (ml ? ' data-ml="1"' : '') + ' class="pke" contenteditable="plaintext-only" spellcheck="false">' + esc(v) + '</td>';
     return '<td' + at + (v ? ' data-cp="1"' : '') + '>' + (v ? br(v) : '<i>없음</i>') + '</td>';
   };
-  var row = function (l1, k1, o1, l2, k2, o2) { return '<tr><th colspan="2">' + l1 + '</th>' + cell(k1, o1, k1 === 'lg' ? 1 : 0, 2) + (l2 ? '<th>' + l2 + '</th>' + cell(k2, o2, k2 === 'lg' ? 1 : 0) : '<th class="e"></th><td class="e"></td>') + '</tr>'; };
+  var row = function (l1, k1, o1, l2, k2, o2) { return '<tr><th>' + l1 + '</th>' + cell(k1, o1, k1 === 'lg' ? 1 : 0, 3) + (l2 ? '<th>' + l2 + '</th>' + cell(k2, o2, k2 === 'lg' ? 1 : 0) : '<th class="e"></th><td class="e"></td>') + '</tr>'; };
   return '<div class="wsc pkx' + (ed ? ' pked' : '') + '"><h3>팩샷정보<span class="pkha"><button type="button" class="pkcp" id="pkEd" aria-label="팩샷정보 수정">' + (ed ? IC_OK + '수정 완료' : IC_PEN + '수정') + '</button>' + (S.pkSd && S.pkSd.rows ? '<button type="button" class="pkcp" id="pkTx" aria-label="팩샷 텍스트 미리보기">' + IC_TXT + '팩샷 텍스트</button>' : '') + '</span></h3>' +
     (t.spec ? '' : '<div class="pkxs">' + [['xlsx', '엑셀'], ['sheet', '구글 시트'], ['docx', 'DOCX'], ['pdf', 'PDF']].map(function (f) { return '<button type="button" data-pkx="' + f[0] + '">' + f[1] + '으로 저장</button>'; }).join('') + '</div>') +
     '<div class="pkxt pkxb"><table>' + PK_CG + '<tbody>' + row('아티스트명', 'a', t.artist, '발매일', 'r', rel ? dot(rel) : '') + row('프로젝트 표기명', 'l', t.label, '프로젝트 타이틀명', 't', t.title) + row('소속사', 'ag', '', '리걸', 'lg', t.legal || '') + row('유통사', 'ds', '', '판매가격', 'pr', '') + row('제작업체', 'mk', '', '무게', 'g', t.weight) + row('바코드', 'b', t.barcode, '', 'x0', '') + '</tbody></table></div>' +
