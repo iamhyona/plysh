@@ -3161,7 +3161,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm556';
+var APP_VER = '20261211hm557';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -3418,7 +3418,6 @@ function renderSpecOne() {
       var v = String(r[c] || '').replace(/\n+/g, ' ').trim(); if (!v || pv[k] === v) return; pv[k] = v; for (var q = k + 1; q < gl.length; q++) pv[q] = null;
       body += '<tr class="gb g' + k + '"><td colspan="' + nc + '"><span>' + esc(v) + '</span></td></tr>' + (k === 0 ? hdr : '');
     });
-    var nt = spNote(r, cols); if (nt) { body += '<tr class="nt"><td colspan="' + nc + '"><div class="ntx">' + esc(nt) + '</div></td></tr>'; return; }
     body += '<tr data-i="' + ri + '"' + ((S.spSel || {})[S.sp + '|' + d.tab + '|' + ri] ? ' class="sel"' : '') + '>' + cols.map(function (c, ci) {
       var raw = specVal(r[c]), cls = c === f.iNo ? 'no' : c === f.nm ? 'nm' : '';
       if (ed && d.rr && c !== f.iNo) return '<td class="pke ' + cls + '" contenteditable="plaintext-only" spellcheck="false" data-i="' + ri + '" data-c="' + c + '" data-o="' + esc(String(r[c] || '')) + '">' + esc(String(r[c] || '')) + '</td>';
