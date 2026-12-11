@@ -2806,6 +2806,9 @@ html:not([data-mrok]) [data-sp="report"], html:not([data-mrok]) [data-ng="mrep"]
 
 /* 2026-12-11 실장님: PC 캘린더 머리 오른쪽 = 프로젝트 필터 · 주말 접기 · 일정 추가가 붙어 있게 */
 @media (min-width:1024px) { #main .hm2.hdt .hrt > .pjtb.pjin { display:contents; } #main .hm2.hdt .hrt .pjin .cvk { margin-right:auto; } #main .hm2.hdt .hrt .pjin .pmd { order:1; } #main .hm2.hdt .hrt > .fbtn { order:2; } #main .hm2.hdt .hrt > .hwr { order:3; } }
+
+#tqX:focus { outline:none; box-shadow:none; } #tqX::placeholder { color:#c5cbd3; }
+.tqhelp { list-style:none; margin:16px 2px 18px; padding:0; display:flex; flex-direction:column; gap:8px; } .tqhelp li { position:relative; padding-left:12px; font-size:12.5px; line-height:1.5; color:var(--mute); } .tqhelp li::before { content:''; position:absolute; left:0; top:.62em; width:3px; height:3px; border-radius:50%; background:#b0b8c1; }
 </style>
 </head>
 <body>
@@ -2901,8 +2904,8 @@ html:not([data-mrok]) [data-sp="report"], html:not([data-mrok]) [data-ng="mrep"]
 <div class="bs" id="tq">
   <h3 id="tqH">할 일 추가</h3>
   <div class="tqj" id="tqJw"></div>
-  <textarea id="tqX" rows="7" placeholder="줄마다 할 일 하나씩 적거나 그대로 붙여 넣으세요&#10;&#10;프로젝트를 안 골랐다면 이렇게 써도 알아서 나눠요&#10;크래비티 2027 시즌그리팅&#10;박 샘플 확인&#10;내지 2차 수정&#10;예나 팩샷 정리"></textarea>
-  <p class="srcinfo">줄바꿈마다 할 일 하나로 나눠요. 프로젝트를 고르지 않으면 프로젝트 이름만 있는 줄이나 글 속 아티스트 이름으로 찾아요. 앞의 '-', '1.' 같은 표시는 빼고 저장해요.</p>
+  <textarea id="tqX" rows="7" placeholder="줄마다 할 일 하나씩 적거나 그대로 붙여 넣으세요&#10;&#10;프로젝트를 안 골랐다면 이렇게 써도 알아서 나눠요&#10;[크래비티] 2027 시즌그리팅&#10;박 샘플 확인&#10;내지 2차 수정&#10;[예나] 팩샷 정리"></textarea>
+  <ul class="tqhelp"><li>줄바꿈마다 할 일 하나로 나눠요</li><li>프로젝트를 고르지 않으면 [아티스트] 프로젝트명 줄 아래 할 일을 그 프로젝트로 묶어요</li><li>글 속 아티스트 이름으로도 찾아요</li><li>앞의 '-', '1.' 같은 표시는 빼고 저장해요</li></ul>
   <label class="bkpic" id="tqPic"><input type="file" id="tqImg" accept="image/*" hidden>플래너 사진으로 읽기</label>
   <div id="tqPv"></div>
   <div class="acts"><button class="save" id="tqS" disabled>추가</button></div>
@@ -3129,7 +3132,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm519';
+var APP_VER = '20261211hm520';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
