@@ -3070,7 +3070,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm495';
+var APP_VER = '20261211hm496';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -7556,8 +7556,9 @@ function renderPj() {
   var q = S.gq.trim().toLowerCase().replace(/\s+/g, '');
   var F = L.filter(function (o) { if (S.ga && o.artist !== S.ga) return false; if (S.gy && o.year !== S.gy) return false; return !q || (o.artist + o.title + (o.g ? o.g.f.name : '') + (o.sp ? o.sp.name : '')).toLowerCase().replace(/\s+/g, '').indexOf(q) >= 0; });
   F.sort(function (a, b) {
-    var x = a.g ? (a.g.next ? a.g.next.d : '9998') : '9999', y = b.g ? (b.g.next ? b.g.next.d : '9998') : '9999';
-    return x < y ? -1 : x > y ? 1 : (b.year || '').localeCompare(a.year || '') || a.title.localeCompare(b.title, 'ko');
+    // 2026-12-11 실장님: 발매일이 제일 먼 프로젝트부터 (발매일 없으면 맨 아래). 되돌리기 = 다음 일정 가까운 순(x<y?-1)
+    var x = a.g ? pjRel(a.g.f) : '', y = b.g ? pjRel(b.g.f) : ''; if (x === '9999') x = ''; if (y === '9999') y = '';
+    return x < y ? 1 : x > y ? -1 : (b.year || '').localeCompare(a.year || '') || a.title.localeCompare(b.title, 'ko');
   });
   // 2026-11-20 실장님: 체크하면 완료된 프로젝트로 (이 기기에 저장)
   // 예전에 이 기기에만 저장한 완료 표시는 한 번만 시트로 옮김
