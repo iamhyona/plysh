@@ -589,8 +589,8 @@ textarea.dx { width:100%; border:0; background:var(--chip); border-radius:14px; 
 .spinfo.open .spcv { transform:rotate(-135deg); margin:4px 4px 0; }
 .spinfo.open dl { margin-top:12px; }
 .spgo { display:block; margin:14px 0 6px; text-align:center; background:var(--txt); color:#fff; border-radius:12px; padding:12px; font-size:14px; font-weight:700; text-decoration:none; }
-.spgt { padding:0; overflow:hidden; } .spgw { overflow-x:auto; } .spgtb { border-collapse:collapse; min-width:1600px; width:100%; font-size:13px; } .spgtb th { position:sticky; top:0; background:#f2f4f6; color:#4e5968; font-weight:700; font-size:12px; text-align:left; padding:10px 12px; white-space:nowrap; border-bottom:1px solid #191f28; }
-.spgtb td { padding:10px 12px; vertical-align:top; line-height:1.5; color:#191f28; border-bottom:1px solid #e5e8eb; min-width:70px; } .spgtb tr.zb td:not(.gl) { background:#f9fafb; } .spgtb tr.gtop td { border-top:1px solid #191f28; } .spgtb td.gl { font-weight:700; background:#fff; border-right:1px solid #e5e8eb; white-space:nowrap; } .spgtb td.nm { font-weight:700; min-width:170px; } .spgtb td:last-child { min-width:260px; }
+.spgt { padding:0; overflow:hidden; } .spgw { overflow-x:auto; } .spgtb { border-collapse:collapse; table-layout:fixed; font-size:12.5px; } .spgtb th { position:sticky; top:0; background:#f2f4f6; color:#4e5968; font-weight:700; font-size:12px; text-align:left; padding:9px 10px; white-space:nowrap; border-bottom:1px solid #191f28; }
+.spgtb td { padding:8px 10px; vertical-align:top; line-height:1.45; word-break:keep-all; overflow-wrap:anywhere; color:#191f28; border-bottom:1px solid #e5e8eb; } .spgtb tr.zb td:not(.gl) { background:#f9fafb; } .spgtb tr.gtop td { border-top:1px solid #191f28; } .spgtb td.gl { font-weight:700; background:#fff; border-right:1px solid #e5e8eb; } .spgtb td.nm { font-weight:700; }
 .spgh { display:flex; align-items:baseline; gap:8px; padding-bottom:10px; }
 .spgh .no { flex:none; font-size:13px; font-weight:800; color:var(--faint); }
 .spgh b { font-size:16px; font-weight:800; }
@@ -2816,8 +2816,9 @@ html:not([data-mrok]) [data-sp="report"], html:not([data-mrok]) [data-ng="mrep"]
 #pktB { background:var(--bg); border-radius:12px; padding:16px; font-size:14px; line-height:1.7; color:var(--txt); white-space:pre-wrap; overflow-wrap:anywhere; max-height:52vh; overflow:auto; margin:0 0 16px; }
 
 .pkxt table { table-layout:fixed; } .pkxb { margin-bottom:46px; } .pkxl { margin-bottom:18px; } .pkxb th, .pkxl th { color:#8b95a1; font-size:12px; font-weight:700; white-space:nowrap; padding:11px 10px; } .pkxb td, .pkxl td { font-weight:700; color:#191f28; } .pkxb i { font-style:normal; color:#b0b8c1; font-weight:600; } .pkxt td { word-break:keep-all; overflow-wrap:anywhere; }
-.pkx [data-cp] { cursor:pointer; } .pkx [data-cp]:hover { background:#f2f4f6; } .pkha { margin-left:auto; display:inline-flex; gap:16px; } .pkha .pkcp { margin-left:0; }
-.pked td.pke { background:#f7f8fa; outline:none; cursor:text; min-height:20px; } .pked td.pke:focus { background:#eef1f4; } .pked td.pke:empty::before { content:'입력'; color:#c5cbd3; font-weight:600; }
+.pkx [data-cp] { cursor:pointer; } .pkx [data-cp]:hover { background:#f2f4f6; } .pkha { margin-left:auto; display:inline-flex; gap:16px; } .pkbf { display:flex; gap:8px; flex-wrap:wrap; align-items:center; } .pkbf .pkup { display:inline-flex; align-items:center; gap:6px; height:36px; padding:0 14px; border-radius:10px; background:#f2f4f6; color:#191f28; font-size:13px; font-weight:700; white-space:nowrap; cursor:pointer; border:0; } .pkbf .pkup svg { width:16px; height:16px; } .pkbf .pkup:active { background:#e5e8eb; } .pkbf .pkup.ld { opacity:.5; pointer-events:none; }
+.pkha .pkcp { margin-left:0; }
+.pked table { border-collapse:separate; border-spacing:0 8px; } .pked th, .pked td { border-bottom:0 !important; } .pked td.pke { background:#f2f4f6; border-radius:12px; padding:13px 14px; outline:none; cursor:text; min-height:20px; box-shadow:inset 0 0 0 1.5px transparent; } .pked td.pke:focus { background:#fff; box-shadow:inset 0 0 0 1.5px #4e5968; } .pked td.pke + th, .pked td.pke + td { } .pked .pkxt table td:first-child { padding-left:14px; } .pked td.pke:empty::before { content:'입력'; color:#c5cbd3; font-weight:600; }
 @media (max-width:640px) { .pkxt table { min-width:720px; } }
 
 .pkha .pkcp { height:36px; padding:0 14px; border-radius:10px; background:#f2f4f6; color:#191f28; font-size:13px; font-weight:700; gap:6px; white-space:nowrap; } .pkha .pkcp svg { width:16px; height:16px; } .pkha .pkcp:active { background:#e5e8eb; } .pked .pkha #pkEd { background:#191f28; color:#fff; }
@@ -3153,7 +3154,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm538';
+var APP_VER = '20261211hm540';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -3417,7 +3418,9 @@ function renderSpecOne() {
       return '<td class="c' + c + (c < f.iNo ? ' gl' : '') + (c === f.nm ? ' nm' : '') + '"' + (c < f.iNo && sp[c][ri] > 1 ? ' rowspan="' + sp[c][ri] + '"' : '') + '>' + esc(specVal(v)).replace(/\n/g, '<br>') + '</td>';
     }).join('') + '</tr>';
   });
-  h += '<div class="bd spgt"><div class="spgw"><table class="spgtb">' + th + '<tbody>' + body + '</tbody></table></div></div>';
+  var wd = d.head.map(function (x, c) { return c < f.iNo ? (c === 0 ? 120 : 96) : c === f.iNo ? 52 : c === f.nm ? 210 : /수량|페이지|쪽/.test(x) ? 84 : /판형|사이즈/.test(x) ? 150 : /용지/.test(x) ? 170 : /인쇄/.test(x) ? 180 : /기타|전달/.test(x) ? 300 : 150; }), tw = wd.reduce(function (a, b) { return a + b; }, 0);
+  var cg = '<colgroup>' + wd.map(function (x) { return '<col style="width:' + x + 'px">'; }).join('') + '</colgroup>';
+  h += '<div class="bd spgt"><div class="spgw"><table class="spgtb" style="width:' + tw + 'px">' + cg + th + '<tbody>' + body + '</tbody></table></div></div>';
   M.innerHTML = h; bindSpecOne(o, d);
 }
 function bindSpecOne(o, d) {
@@ -4429,6 +4432,7 @@ function pkxFromSpec(w, sd) {
   return { spec: 1, artist: tk[0] || '', label: tk.length > 2 ? tk.slice(1, -1).join(' ') : '', title: tk.length > 1 ? tk[tk.length - 1] : '', barcode: '', weight: '', note: '',
     items: L.map(function (o, i) { return { no: String(i + 1), ko: String(o.ko || '').split('\n')[0], en: pkEn(o.ko), size: pkSize(o.size) || '', comp: pkCnt(o.qty) || '', mat: md || o.mat ? String(o.mat || '') : '' }; }) };
 }
+var IC_UP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>', IC_DN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg>';
 var PK_CG = '<colgroup><col style="width:12%"><col style="width:19%"><col style="width:14%"><col style="width:17%"><col style="width:17%"><col style="width:21%"></colgroup>', IC_PEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM14 6l4 4"/></svg>', IC_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 // 팩샷정보 수정값은 일정완료 탭(appEvDone)에 '팩샷수정|날짜|프로젝트|키=값'으로 저장 → 팀 모두에게 보임
 function pkOv(n) { var r = {}; ((S.D && S.D.evDone) || []).forEach(function (x) { if (x.indexOf('팩샷수정|') !== 0) return; var p = x.split('|'); if (p[2] !== n) return; var it = p.slice(3).join('|'), e = it.indexOf('='); if (e > 0) r[it.slice(0, e)] = { v: it.slice(e + 1), d: p[1], it: it }; }); return r; }
@@ -4470,7 +4474,7 @@ function pkxCard(w, sd) {
   var row = function (l1, k1, o1, l2, k2, o2) { return '<tr><th>' + l1 + '</th>' + cell(k1, o1, k1 === 'lg' ? 1 : 0, 3) + (l2 ? '<th>' + l2 + '</th>' + cell(k2, o2, k2 === 'lg' ? 1 : 0) : '<th class="e"></th><td class="e"></td>') + '</tr>'; };
   return '<div class="wsc pkx' + (ed ? ' pked' : '') + '"><h3>팩샷정보<span class="pkha"><button type="button" class="pkcp" id="pkEd" aria-label="팩샷정보 수정">' + (ed ? IC_OK + '수정 완료' : IC_PEN + '수정') + '</button>' + (S.pkSd && S.pkSd.rows ? '<button type="button" class="pkcp" id="pkTx" aria-label="팩샷 텍스트 미리보기">' + IC_TXT + '팩샷 텍스트</button>' : '') + '</span></h3>' +
     (t.spec ? '' : '<div class="pkxs">' + [['xlsx', '엑셀'], ['sheet', '구글 시트'], ['docx', 'DOCX'], ['pdf', 'PDF']].map(function (f) { return '<button type="button" data-pkx="' + f[0] + '">' + f[1] + '으로 저장</button>'; }).join('') + '</div>') +
-    '<div class="pkxt pkxb"><table>' + PK_CG + '<tbody>' + row('아티스트명', 'a', t.artist, '발매일', 'r', rel ? dot(rel) : '') + row('프로젝트 표기명', 'l', t.label, '판매가격', 'pr', '') + row('프로젝트 타이틀명', 't', t.title, '바코드', 'b', t.barcode) + row('소속사', 'ag', '', '무게', 'g', t.weight) + row('리갈', 'lg', t.legal || '', '제작업체', 'mk', '') + row('유통사', 'ds', '', '', 'x0', '') + '</tbody></table></div>' +
+    '<div class="pkxt pkxb"><table>' + PK_CG + '<tbody>' + row('아티스트명', 'a', t.artist, '발매일', 'r', rel ? dot(rel) : '') + row('프로젝트 표기명', 'l', t.label, '판매가격', 'pr', '') + row('프로젝트 타이틀명', 't', t.title, '바코드', 'b', t.barcode) + row('소속사', 'ag', '', '무게', 'g', t.weight) + row('리갈', 'lg', t.legal || '', '제작업체', 'mk', '') + '<tr><th>유통사</th>' + cell('ds', '', 0, 3) + '<th>바코드 파일</th><td class="pkbfc"><div class="pkbf"><label class="pkup" id="pkBfL"><input type="file" id="pkBf" accept=".eps,.ai,.pdf,.png,.jpg,.jpeg,.svg" hidden>' + IC_UP + '업로드</label>' + (ov.bf ? '<button type="button" class="pkup" id="pkBfDl" title="' + esc(ov.bf.v.split('~')[1] || '') + '">' + IC_DN + esc((ov.bf.v.split('~')[1] || '다운로드').slice(0, 22)) + '</button>' : '') + '</div></td></tr>' + '</tbody></table></div>' +
     '<div class="pkxt"><table>' + PK_CG + '<thead><tr><th>번호</th><th>국문 상품명</th><th>영문 상품명</th><th>사이즈</th><th>구성</th><th>소재</th></tr></thead><tbody>' +
     t.items.map(function (i, n) { var c = function (f, v, ml) { return cell('i' + n + f, v, ml); }; return '<tr><td>' + esc(i.no) + '</td>' + c('k', i.ko) + c('e', i.en) + c('s', i.size) + c('c', i.comp) + c('m', i.mat, 1) + '</tr>'; }).join('') + '</tbody></table></div>' +
     (t.note ? '<div class="pkxn"><span>유의사항</span><p>' + br(t.note) + '</p></div>' : '') + '</div>' +
@@ -4735,6 +4739,21 @@ function renderWs() {
   bindGo($('#main'));
   $$('#main [data-wt]').forEach(function (b) { b.onclick = function () { wsTab(b.dataset.wt); }; });
   $$('#main [data-pkx]').forEach(function (b) { b.onclick = function () { pkxSave(b); }; });
+  if ($('#pkBf')) $('#pkBf').onchange = function () {
+    var fl = this.files && this.files[0]; if (!fl) return; var L = $('#pkBfL'); L.classList.add('ld'); toast('바코드 파일 올리는 중…');
+    fl.arrayBuffer().then(function (buf) {
+      var u8 = new Uint8Array(buf), bin = '', i; for (i = 0; i < u8.length; i += 8192) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 8192));
+      var num = '', tx = /\.(eps|svg|ai)$/i.test(fl.name) ? bin : '', m = tx.match(/\(?(\d{13})\)?/) || tx.match(/(\d)\s?(\d{6})\s?(\d{6})(?!\d)/); if (m) num = m.slice(1).join('');
+      return call('appPkBcPut', S.pin, { fn: fl.name, mime: fl.type || 'application/octet-stream', b64: btoa(bin), skip: num ? 1 : 0 }).then(function (r) {
+        var n = S.ws.name; num = num || (r && r.num) || '';
+        return pkOvSet(n, 'bf', r.id + '~' + fl.name).then(function () { return num ? pkOvSet(n, 'b', num) : 0; }).then(function () { toast(num ? '올렸어요 · 바코드 ' + num : '올렸어요 · 번호는 못 읽었어요'); renderWs(); });
+      });
+    }).catch(function (e) { L.classList.remove('ld'); toast(errMsg(e)); });
+  };
+  if ($('#pkBfDl')) $('#pkBfDl').onclick = function () {
+    var b = this, ov = pkOv(S.ws.name).bf; if (!ov) return; b.classList.add('ld');
+    call('appPkBcGet', S.pin, ov.v.split('~')[0]).then(function (r) { var bytes = atob(r.b64), u = new Uint8Array(bytes.length), i; for (i = 0; i < bytes.length; i++) u[i] = bytes.charCodeAt(i); var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([u], { type: r.mime })); a.download = r.name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000); b.classList.remove('ld'); }).catch(function (e) { b.classList.remove('ld'); toast(errMsg(e)); });
+  };
   if ($('#pkEd')) $('#pkEd').onclick = function () { S.pkEd = !S.pkEd; renderWs(); };
   $$('#main .pkx td.pke').forEach(function (c) {
     c.onkeydown = function (ev) { if (ev.key === 'Enter' && !c.dataset.ml) { ev.preventDefault(); c.blur(); } };
