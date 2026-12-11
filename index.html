@@ -3083,7 +3083,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm499';
+var APP_VER = '20261211hm500';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4264,7 +4264,8 @@ function wsDir(w) { try { return w ? nasOf(wsObj(w)) : null; } catch (e) { retur
 document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('#drvBtn, #crDvB'); if (!a || !S.ws || !inWs()) return; var n = wsDir(S.ws); if (!n) return; e.preventDefault(); e.stopPropagation(); window.open(n.u, '_blank'); }, true);
 function wsBarPaint() { var el = document.getElementById('nws'); if (!el || !S.ws || !inWs()) return; el.innerHTML = wsBar(); bindGo(el); $$('[data-wt]', el).forEach(function (b) { b.onclick = function () { wsTab(b.dataset.wt); }; }); $$('[data-wdir]', el).forEach(function (b) { b.onclick = function () { wsDirGo(S.ws); }; }); }
 function wsDirGo(w) { var n = wsDir(w); if (n) window.open(n.u, '_blank'); else openNas(wsObj(w)); }
-function wsEvents() { var w = S.ws; return w && w.fid ? S.D.events.filter(function (e) { return e.f === w.fid; }) : []; }
+function wsLink(w) { if (!w || w.fid || !w.sp) return; try { var m = pjMerged().filter(function (o) { return o.sp && o.sp.id === w.sp && o.g; })[0]; if (m) { w.fid = m.g.f.id; w.url = m.g.f.url; w.artist = w.artist || m.artist; w.title = w.title || m.title; } } catch (e) {} }   // 2026-12-11 사양서로 열린 프로젝트에 제작일정 시트 연결
+function wsEvents() { var w = S.ws; wsLink(w); return w && w.fid ? S.D.events.filter(function (e) { return e.f === w.fid; }) : []; }
 // 2026-12-11 실장님: 프로젝트 캘린더 탭 = 제작일정 시트처럼 월 달력 + 디자인·리터칭·소속사·데드라인·공식 일정을 종류별 색으로 전부 (시트 색 그대로)
 var WKS = [['디자인', 'dz'], ['리터칭', 'rt'], ['소속사', 'ag'], ['데드라인', 'dl'], ['공식', 'of']];
 function wsKind(e) { var k = e.k; return WKS.some(function (x) { return x[0] === k; }) ? k : (/리터칭|보정/.test(e.t) ? '리터칭' : bkKind(e.t)); }
@@ -7551,6 +7552,14 @@ function pjMerged() {
     [true, false].some(function (sameY) { return P.some(function (s, i) { if (!used[i] && tk && pjTk(s.artist + ' ' + s.title) === tk && (!sameY || s.year === g.year)) { si = i; return true; } }); });
     if (si >= 0) used[si] = 1;
     out.push({ artist: g.artist, title: g.title, year: (si >= 0 ? P[si].year : '') || g.year || '', g: g, sp: si >= 0 ? P[si] : null });
+  });
+  // 2026-12-11 실장님: 제작일정 시트 이름과 사양서 이름이 달라도(미니10집 NOCTURNE ↔ 10thMiniAlbum NOCTURNE) 같은 아티스트 + 겹치는 고유 단어(NOCTURNE)가 있으면 한 프로젝트로 묶음
+  var stop = /album|mini|single|season|greeting|제작일정|사양서|시즌그리팅|앨범|미니|싱글|정규/;
+  var tok = function (t) { return String(t || '').toLowerCase().split(/[^a-z0-9가-힣]+/).filter(function (x) { return x.length >= 4 && !stop.test(x) && !/^\d/.test(x); }); };
+  out.forEach(function (o) {
+    if (o.sp || !o.g) return; var a = tok(o.title);
+    if (!a.length) return;
+    P.some(function (s, i) { if (used[i] || String(s.artist).trim() !== String(o.artist).trim()) return false; var b = tok(s.title); if (!a.some(function (x) { return b.indexOf(x) >= 0; })) return false; used[i] = 1; o.sp = s; o.year = s.year || o.year; return true; });
   });
   P.forEach(function (s, i) { if (!used[i]) out.push({ artist: s.artist, title: s.title, year: s.year || '', g: null, sp: s }); });
   return out;
