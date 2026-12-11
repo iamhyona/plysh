@@ -3126,7 +3126,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm514';
+var APP_VER = '20261211hm515';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4394,14 +4394,20 @@ function pkxFind(w) {
 }
 function pkxLoad() {
   if (S.pki !== undefined) return; S.pki = null;
-  call('appPkInfo', S.pin).then(function (r) { S.pki = r || []; if (S.view === 'ws' && wsSub(S.ws) === 'pk') renderWs(); }).catch(function (x) { S.pki = []; toast(errMsg(x)); });
+  call('appPkInfo', S.pin).then(function (r) { S.pki = r || []; if (S.view === 'ws' && wsSub(S.ws) === 'pk') renderWs(); }).catch(function (x) { S.pki = []; toast(errMsg(x)); try { if (S.view === 'ws' && wsSub(S.ws) === 'pk') renderWs(); } catch (e) {} });
 }
-function pkxCard(w) {
-  var t = pkxFind(w); if (!t) return '';
+function pkxFromSpec(w, sd) {
+  var L = pkList(sd); if (!L.length) return null;
+  var tk = String(w.name || '').split(/\s+/).filter(Boolean), md = !pkIsSet(w, sd);
+  return { spec: 1, artist: tk[0] || '', label: tk.length > 2 ? tk.slice(1, -1).join(' ') : '', title: tk.length > 1 ? tk[tk.length - 1] : '', barcode: '', weight: '', note: '',
+    items: L.map(function (o, i) { return { no: String(i + 1), ko: String(o.ko || '').split('\n')[0], en: pkEn(o.ko), size: pkSize(o.size) || '', comp: pkCnt(o.qty) || '', mat: md || o.mat ? String(o.mat || '') : '' }; }) };
+}
+function pkxCard(w, sd) {
+  var t = pkxFind(w) || pkxFromSpec(w, sd); if (!t) return '';
   var hasMat = t.items.some(function (i) { return i.mat; }), br = function (x) { return esc(x || '').replace(/\n/g, '<br>'); };
   var info = [['아티스트명', t.artist], ['프로젝트 표기명', t.label], ['프로젝트 타이틀명', t.title], ['바코드', t.barcode], ['무게', t.weight]];
   return '<div class="wsc pkx"><h3>팩샷정보</h3>' +
-    '<div class="pkxs">' + [['xlsx', '엑셀'], ['sheet', '구글 시트'], ['docx', 'DOCX'], ['pdf', 'PDF']].map(function (f) { return '<button type="button" data-pkx="' + f[0] + '">' + f[1] + '으로 저장</button>'; }).join('') + '</div>' +
+    (t.spec ? '' : '<div class="pkxs">' + [['xlsx', '엑셀'], ['sheet', '구글 시트'], ['docx', 'DOCX'], ['pdf', 'PDF']].map(function (f) { return '<button type="button" data-pkx="' + f[0] + '">' + f[1] + '으로 저장</button>'; }).join('') + '</div>') +
     '<div class="pkxi">' + info.map(function (r) { return '<div><span>' + r[0] + '</span><b>' + (r[1] ? br(r[1]) : '<i>없음</i>') + '</b></div>'; }).join('') + '</div>' +
     '<div class="pkxt"><table><thead><tr><th>번호</th><th>국문 상품명</th><th>영문 상품명</th><th>사이즈</th><th>구성</th>' + (hasMat ? '<th>소재</th>' : '') + '</tr></thead><tbody>' +
     t.items.map(function (i) { return '<tr><td>' + esc(i.no) + '</td><td>' + esc(i.ko) + '</td><td>' + esc(i.en) + '</td><td>' + esc(i.size) + '</td><td>' + esc(i.comp) + '</td>' + (hasMat ? '<td>' + br(i.mat) + '</td>' : '') + '</tr>'; }).join('') + '</tbody></table></div>' +
@@ -4657,7 +4663,7 @@ function renderWs() {
   var sub = wsSub(w);
   if (sub === 'cal') h = '<div class="wsg pddash pdone"><div class="pdcol">' + wsMonthCal(w) + '</div></div>';
   else if (sub === 'fb') h = '<div class="wsg pddash pdone"><div class="pdcol">' + fbCard(w) + '</div></div>';
-  else if (sub === 'pk') { pkxLoad(); var pkx = pkxCard(w); h = '<div class="wsg pddash pdone"><div class="pdcol">' + (S.pki === null ? '<div class="wsc"><div class="emp">팩샷정보를 불러오는 중이에요</div></div>' : '') + pkx + (pkc || (pkx ? '' : '<div class="wsc"><h3>팩샷정보</h3><div class="emp">사양서 품목이 있으면 영문명 · 사이즈 · 구성이 여기에 모여요</div></div>')) + '</div></div>'; }
+  else if (sub === 'pk') { pkxLoad(); var pkx = pkxCard(w, sd); h = '<div class="wsg pddash pdone"><div class="pdcol">' + (S.pki === null && /시즌그리팅/.test(String((w.name || '') + (w.title || ''))) ? '<div class="wsc"><div class="emp">팩샷정보를 불러오는 중이에요</div></div>' : '') + pkx + (pkc || (pkx ? '' : '<div class="wsc"><h3>팩샷정보</h3><div class="emp">사양서 품목이 있으면 영문명 · 사이즈 · 구성이 여기에 모여요</div></div>')) + '</div></div>'; }
   else h += '<div class="wsg pddash"><div class="pdcol">' + ck + '</div><div class="pdcol">' + tdc + '</div></div>';
   $('#main').innerHTML = h;
   bindGo($('#main'));
@@ -4673,7 +4679,7 @@ function renderWs() {
   $$('#main [data-wcx]').forEach(function (b) { b.onclick = function () { var it = b.dataset.wcx, a = it.slice(1); [it].concat(WSTG.map(function (g) { return it + '::' + g; })).forEach(function (kk) { if (DN[kk]) wckSet(WCK_N, w.name, kk, DN[kk], false); }); wckSet(WCK_A, w.name, a, AD[a], false); renderWs(); }; });
   fbBind(w);
   if ($('#wcAll')) { var wkeys = all.slice(); $('#wcAll').onclick = function () { wckBulk(w.name, wkeys, DN, true); }; $('#wcNone').onclick = function () { wckBulk(w.name, wkeys, DN, false); }; }
-  $('#wcAdd').onsubmit = function (ev) { ev.preventDefault(); var v = $('#wcIn').value.replace(/\|/g, '/').trim(); if (!v) return; if (AD[v] || G.some(function (g) { return g.it.some(function (x) { return x.k === v; }); })) { toast('이미 있는 항목이에요'); return; } wckSet(WCK_A, w.name, v, TODAY, true); renderWs(); setTimeout(function () { var i = $('#wcIn'); if (i) i.focus(); }, 0); };
+  if ($('#wcAdd')) $('#wcAdd').onsubmit = function (ev) { ev.preventDefault(); var v = $('#wcIn').value.replace(/\|/g, '/').trim(); if (!v) return; if (AD[v] || G.some(function (g) { return g.it.some(function (x) { return x.k === v; }); })) { toast('이미 있는 항목이에요'); return; } wckSet(WCK_A, w.name, v, TODAY, true); renderWs(); setTimeout(function () { var i = $('#wcIn'); if (i) i.focus(); }, 0); };
   if (w.sp && !sd && !renderWs.busy) { renderWs.busy = 1; call('appSpec', S.pin, w.sp, '').then(function (x) { S.SC[w.sp + '|'] = x; S.SC[w.sp + '|' + x.tab] = x; }).catch(function (e) { S.SC[w.sp + '|'] = { head: [], rows: [], tabs: [] }; toast(errMsg(e)); }).then(function () { renderWs.busy = 0; if (S.view === 'ws' && S.ws === w) renderWs(); }); }
 }
 
