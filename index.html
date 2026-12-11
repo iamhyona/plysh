@@ -1343,6 +1343,7 @@ html[data-nav="t"] #nsub.has { display:flex; }
 .pdcol { display:grid; gap:12px; min-width:0; }
 .pddash .wsc h3 { font-size:16px; font-weight:700; margin:0 0 12px; min-height:24px; }
 .pddash .wsc h3 em { font-style:normal; font-size:13px; font-weight:700; color:var(--sub); }
+.pdcl h3 { justify-content:flex-start; gap:10px; flex-wrap:wrap; } .pdcl h3 .pdbulk { margin-left:auto; display:flex; gap:8px; } .pdcl h3 .pdbulk button { height:32px; padding:0 14px; border-radius:8px; background:var(--chip); color:var(--sub); font-size:12.5px; font-weight:700; white-space:nowrap; }
 .pddash .wsr { min-height:44px; font-size:14px; }
 .pddash .wsr .dd { width:52px; font-size:13px; }
 .pddash .wsr .dn { flex:none; font-size:12.5px; font-weight:700; color:var(--mute); }
@@ -3028,7 +3029,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm478';
+var APP_VER = '20261211hm479';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4242,6 +4243,16 @@ function wckSpec(d) {
 }
 // 2026-11-29 실장님: 품목마다 샘플 1차 · 샘플 2차 · 샘플 확정 · 본작업 체크
 var WSTG = ['샘플 1차', '샘플 2차', '샘플 확정', '본작업'];
+// 2026-12-11 실장님: 디자인 체크리스트 전체 체크 · 전체 해제 — 화면에는 바로 반영, 서버에는 4개씩 나눠 저장
+function wckBulk(name, keys, DN, on) {
+  var ks = []; keys.forEach(function (k) { WSTG.forEach(function (g) { var kk = k + '::' + g; if (on ? !DN[kk] : DN[kk]) ks.push([kk, on ? TODAY : DN[kk]]); }); });
+  if (!ks.length) { toast(on ? '이미 모두 체크돼 있어요' : '체크된 항목이 없어요'); return; }
+  var L = S.D.evDone || (S.D.evDone = []);
+  ks.forEach(function (x) { var k = WCK_N + '|' + x[1] + '|' + name + '|' + x[0], i = L.indexOf(k); if (on && i < 0) L.push(k); if (!on && i >= 0) L.splice(i, 1); });
+  renderWs(); toast((on ? '전체 체크' : '전체 해제') + ' 저장 중이에요 (' + ks.length + '건)', 6000);
+  var fail = 0, q = ks.slice(), run = function () { var x = q.shift(); if (!x) return Promise.resolve(); return call('appEvDone', S.pin, { n: WCK_N, d: x[1], t: name + '|' + x[0], done: on }).catch(function () { fail++; }).then(run); };
+  Promise.all([run(), run(), run(), run()]).then(function () { saveCache(); toast(fail ? fail + '건을 저장하지 못했어요. 다시 눌러 주세요' : (on ? '전체 체크를 저장했어요' : '전체 해제를 저장했어요')); });
+}
 function wckFin(DN, k) { return !!DN[k + '::' + WSTG[3]]; }
 // 2026-11-29 실장님: 표 형태 — 한 줄에 '품목 세부' 이름, 위 머리에 단계, 행에는 체크박스만
 function wckRow(k, t, s, DN, x, g) {
@@ -4340,7 +4351,7 @@ function renderWs() {
     '<div class="wsc"><small>다음 일정</small><b' + (dd === 0 ? ' class="red"' : '') + '>' + (nx ? (dd === 0 ? '오늘' : 'D-' + dd) : '-') + '</b><span>' + (nx ? esc(nx.t) : '남은 일정 없음') + '</span></div>' +
     '<div class="wsc"><small>남은 할 일</small><b>' + tdLeft + '<i>건</i></b><span>' + (Td.length ? '전체 ' + Td.length + '건' : '할 일 없음') + '</span></div></div>';
   // 디자인 체크리스트
-  var ck = '<div class="wsc pdcl"><h3>디자인 체크리스트' + (all.length ? '<em>' + pc + '%</em>' : '') + '</h3>';
+  var ck = '<div class="wsc pdcl"><h3>디자인 체크리스트' + (all.length ? '<em>' + pc + '%</em><span class="pdbulk"><button type="button" id="wcAll">전체 체크</button><button type="button" id="wcNone">전체 해제</button></span>' : '') + '</h3>';
   if (w.sp && !sd) ck += '<div class="emp">사양서 품목을 불러오는 중…</div>';
   else if (!w.sp && !adds.length) ck += '<div class="pddem"><p>사양서가 아직 없어요. 사양서를 쓰면 품목이 체크리스트로 들어와요.</p><button type="button" class="pdbtn" data-wt="spec">사양서 작성하기</button></div>';
   else if (w.sp && !G.length && !adds.length) ck += '<div class="emp">사양서에 품목이 없어요</div>';
@@ -4371,6 +4382,7 @@ function renderWs() {
   $$('#main [data-ev]').forEach(function (b) { b.onclick = function () { if (w.fid) openProj(w.fid); }; });
   $$('#main [data-wck]').forEach(function (b) { b.onclick = function () { var it = b.dataset.wck, on = !DN[it]; wckSet(WCK_N, w.name, it, on ? TODAY : DN[it], on); renderWs(); }; });
   $$('#main [data-wcx]').forEach(function (b) { b.onclick = function () { var it = b.dataset.wcx, a = it.slice(1); [it].concat(WSTG.map(function (g) { return it + '::' + g; })).forEach(function (kk) { if (DN[kk]) wckSet(WCK_N, w.name, kk, DN[kk], false); }); wckSet(WCK_A, w.name, a, AD[a], false); renderWs(); }; });
+  if ($('#wcAll')) { var wkeys = all.slice(); $('#wcAll').onclick = function () { wckBulk(w.name, wkeys, DN, true); }; $('#wcNone').onclick = function () { wckBulk(w.name, wkeys, DN, false); }; }
   $('#wcAdd').onsubmit = function (ev) { ev.preventDefault(); var v = $('#wcIn').value.replace(/\|/g, '/').trim(); if (!v) return; if (AD[v] || G.some(function (g) { return g.it.some(function (x) { return x.k === v; }); })) { toast('이미 있는 항목이에요'); return; } wckSet(WCK_A, w.name, v, TODAY, true); renderWs(); setTimeout(function () { var i = $('#wcIn'); if (i) i.focus(); }, 0); };
   if (w.sp && !sd && !renderWs.busy) { renderWs.busy = 1; call('appSpec', S.pin, w.sp, '').then(function (x) { S.SC[w.sp + '|'] = x; S.SC[w.sp + '|' + x.tab] = x; }).catch(function (e) { S.SC[w.sp + '|'] = { head: [], rows: [], tabs: [] }; toast(errMsg(e)); }).then(function () { renderWs.busy = 0; if (S.view === 'ws' && S.ws === w) renderWs(); }); }
 }
