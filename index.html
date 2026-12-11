@@ -2770,6 +2770,9 @@ html:not([data-mrok]) [data-sp="report"], html:not([data-mrok]) [data-ng="mrep"]
 .pkxt { overflow-x:auto; margin-bottom:18px; } .pkxt table { width:100%; border-collapse:collapse; font-size:14px; } .pkxt th { text-align:left; font-size:12px; font-weight:700; color:#8b95a1; padding:8px 10px; border-bottom:1px solid #e5e8eb; white-space:nowrap; } .pkxt td { padding:11px 10px; border-bottom:1px solid #f2f4f6; vertical-align:top; line-height:1.5; } .pkxt td:first-child { color:#8b95a1; width:44px; } .pkxt td:nth-child(3) { font-weight:700; }
 .pkxn p { margin:0; font-size:13px; line-height:1.7; color:#4e5968; }
 @media (max-width:640px) { .pkxi { grid-template-columns:1fr; } .pkxt table { font-size:13px; } }
+.wlerr { margin:8px 2px 0; font-size:13px; line-height:1.5; font-weight:600; color:#f04452; }
+@keyframes wlshake { 0%,100% { transform:translateX(0); } 18% { transform:translateX(-7px); } 36% { transform:translateX(6px); } 54% { transform:translateX(-5px); } 72% { transform:translateX(3px); } }
+.wlshake { animation:wlshake .42s ease; } #wlRI { background:#eceef1; }
 </style>
 </head>
 <body>
@@ -2973,8 +2976,12 @@ html:not([data-mrok]) [data-sp="report"], html:not([data-mrok]) [data-ng="mrep"]
   <div class="wlform" id="wlForm">
   <div class="fl" style="margin-top:0" id="wlFT"></div>
     <div class="frow" style="margin-top:12px"><div class="f"><label>날짜</label><input id="wlD" type="date"></div></div>
-    <div class="frow" style="margin-top:12px"><div class="f"><label>출근</label><input id="wlI" type="text" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="09:00"></div><div class="f"><label>퇴근</label><input id="wlO" type="text" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="18:00"></div><div class="f"><label>저녁식사</label><select id="wlDn" style="width:100%;height:46px;border:0;border-radius:12px;background:var(--chip);padding:0 10px;font-size:16px;-webkit-appearance:none;appearance:none"><option value="0">없음</option><option value="30">30분</option><option value="60">1시간</option><option value="90">1시간 30분</option></select></div></div>
-    <p class="srcinfo" style="margin-top:6px">시각은 0900 · 18:30 처럼 직접 적어요. 자정 넘긴 퇴근은 24:00 · 25:30 처럼 적어 주세요. 저녁식사 시간은 실 근무시간에서 빠져요.</p>
+    <div class="frow" style="margin-top:12px"><div class="f"><label>실제 출근시각</label><input id="wlI" type="text" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="09:00"></div><div class="f"><label>실제 퇴근시각</label><input id="wlAO" type="text" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="18:00"></div></div>
+    <div class="frow" style="margin-top:12px"><div class="f"><label>기록 출근시각 <small style="font-weight:500">· 자동</small></label><input id="wlRI" type="text" readonly tabindex="-1" placeholder="30분 단위로 자동" style="color:var(--sub)"></div><div class="f"><label>기록 퇴근시각</label><input id="wlO" type="text" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="18:00"></div></div>
+    <p class="wlerr" id="wlEo" hidden>실제 퇴근시각을 적었어요. 기록 퇴근시각을 확인해 주세요. 근무표에는 기록 시각으로 저장돼요.</p>
+    <div class="frow" style="margin-top:12px"><div class="f" id="wlDnF"><label>저녁식사 시간</label><select id="wlDn" style="width:100%;height:46px;border:0;border-radius:12px;background:var(--chip);padding:0 10px;font-size:16px;-webkit-appearance:none;appearance:none"><option value="0">없음</option><option value="30">30분</option><option value="60">1시간</option><option value="90">1시간 30분</option></select></div></div>
+    <p class="wlerr" id="wlEf" hidden></p>
+    <p class="srcinfo" style="margin-top:6px">시각은 0900 · 18:30 처럼 직접 적어요. 자정 넘긴 퇴근은 24:00 · 25:30 처럼 적어 주세요. 실제 출근시각을 적으면 기록 출근시각은 30분 단위로 자동 반영돼요. 저녁식사 시간은 실 근무시간에서 빠져요.</p>
     <div class="frow" style="margin-top:12px"><div class="f"><label>야근 사유 <small style="font-weight:500">· 근무표 날짜 칸 댓글과 연동</small></label><textarea id="wlRs" rows="3" maxlength="500" style="width:100%;border:0;background:var(--chip);border-radius:12px;padding:12px;font-size:15px;line-height:1.5;outline:0;resize:none" placeholder="예) 크래비티 2027 SG 아웃박스 키비주얼 시안"></textarea></div></div>
     <div class="fl">체크</div><div class="wlck" id="wlK"></div>
     <div class="frow wlex" style="margin-top:12px;display:none"><div class="f"><label>외근 내용</label><input id="wlEx" maxlength="80" placeholder="예) 인쇄 감리 · 파주"></div></div>
@@ -3090,7 +3097,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm501';
+var APP_VER = '20261211hm502';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -8464,7 +8471,7 @@ function wlLoad() {
   WLS.r = r || null; WLS.k = {}; WLK.forEach(function (k) { WLS.k[k[0]] = !!(r && r[k[0]]); });
   // 2026-11-27: 재택 = WORK LOG 메모(m)에 '재택' (자동 기록과 같은 방식)
   var rm = String(r && r.m || ''); WLS.k.hm = /재택/.test(rm); WLS.m0 = rm.replace(/\s*·?\s*재택/, '').replace(/^\s*·\s*/, '');
-  $('#wlD').value = WLS.d; $('#wlI').value = r ? r.i : ''; $('#wlO').value = r ? r.o : ''; $('#wlEx').value = r ? r.exn : ''; $('#wlFare').value = r && r.fare ? r.fare : ''; $('#wlM').value = r ? WLS.m0 : ''; WLS.dn = r ? +r.dn || 0 : 0; $('#wlRs').value = r ? r.rs || '' : '';
+  $('#wlD').value = WLS.d; $('#wlI').value = r ? (r.ai || r.i) : ''; $('#wlRI').value = r ? r.i : ''; $('#wlAO').value = r ? (r.ao || r.o) : ''; $('#wlO').value = r ? r.o : ''; $('#wlEo').hidden = true; $('#wlEf').hidden = true; WLS.oTouch = false; $('#wlEx').value = r ? r.exn : ''; $('#wlFare').value = r && r.fare ? r.fare : ''; $('#wlM').value = r ? WLS.m0 : ''; WLS.dn = r ? +r.dn || 0 : 0; $('#wlRs').value = r ? r.rs || '' : '';
   $('#wlDel').style.display = r ? '' : 'none';
   wlDraw();
 }
@@ -8477,7 +8484,7 @@ function wlDraw() {
   $$('#wlP2 button').forEach(function (b) { b.onclick = function () { WLS.p = b.dataset.n; WLS.d = $('#wlD').value || WLS.d; wlLoad(); }; });
   $('#wlK').innerHTML = WLK.map(function (k) { return '<button data-k="' + k[0] + '" class="' + (WLS.k[k[0]] ? 'on' : '') + '"><i></i>' + k[1] + '</button>'; }).join('');
   $('#wl .wlfd').style.display = WLS.k.fd ? '' : 'none';
-  $$('#wlK button').forEach(function (b) { b.onclick = function () { WLS.k[b.dataset.k] = !WLS.k[b.dataset.k]; wlDraw(); }; });
+  $$('#wlK button').forEach(function (b) { b.onclick = function () { WLS.k[b.dataset.k] = !WLS.k[b.dataset.k]; wlDraw(); wlMealChk(true); }; });
   $('#wlDn').value = String(+WLS.dn || 0); if ($('#wlDn').value === '') { $('#wlDn').insertAdjacentHTML('beforeend', '<option value="' + WLS.dn + '">' + WLS.dn + '분</option>'); $('#wlDn').value = String(WLS.dn); }
   $('#wl .wlex').style.display = WLS.k.ex ? '' : 'none';
   $('#wl .wltx').style.display = WLS.k.tx ? '' : 'none';
@@ -8489,13 +8496,28 @@ function wlDraw() {
   }).join('');
   $$('[data-wo]').forEach(function (b) { b.onclick = function () { WLS.p = b.dataset.wo; wlLoad(); }; });
 }
-['#wlI', '#wlO'].forEach(function (k) { $(k).onblur = function () { var v = hmN(this.value); if (k === '#wlO') v = hmOut(hmN($('#wlI').value), v); this.value = v; }; });
-$('#wlDn').onchange = function () { WLS.dn = +this.value || 0; };
+// 2026-12-11 실장님: 실제 출근시각 → 기록 출근시각(30분 단위) 자동 / 실제 퇴근시각 → 기록 퇴근시각 확인 안내
+function wlHalfC(hm) { var m = /^(\d{1,2}):(\d{2})$/.exec(String(hm || '')); if (!m) return hm || ''; var t = +m[1] * 60 + +m[2], r = t % 30, v = r <= 10 ? t - r : t - r + 30; return pad(Math.floor(v / 60)) + ':' + pad(v % 60); }
+function wlShake(el) { if (!el) return; el.classList.remove('wlshake'); void el.offsetWidth; el.classList.add('wlshake'); }
+function wlMealChk(shake) {
+  var fd = !!WLS.k.fd, dn = +WLS.dn || 0, msg = '', tg = null;
+  if (fd && !dn) { msg = '야근식사를 체크했어요. 저녁식사 시간도 입력해 주세요.'; tg = $('#wlDnF'); }
+  else if (!fd && dn) { msg = '저녁식사 시간을 입력했어요. 야근식사도 체크해 주세요.'; tg = $('#wlK'); }
+  var e = $('#wlEf'); e.hidden = !msg; e.textContent = msg; if (msg && shake) wlShake(tg); return !msg;
+}
+$('#wlI').onblur = function () { this.value = hmN(this.value); $('#wlRI').value = wlHalfC(this.value); };
+$('#wlI').oninput = function () { var v = hmN(this.value); if (v && /^\d{1,2}:?\d{2}$/.test(this.value.trim())) $('#wlRI').value = wlHalfC(v); };
+$('#wlAO').onblur = function () { var v = hmOut(hmN($('#wlI').value), hmN(this.value)); this.value = v; if (v && (!WLS.oTouch || !$('#wlO').value)) { $('#wlO').value = v; } $('#wlEo').hidden = !v; };
+$('#wlO').onfocus = function () { WLS.oTouch = true; $('#wlEo').hidden = true; };
+$('#wlO').onblur = function () { this.value = hmOut(hmN($('#wlI').value), hmN(this.value)); };
+$('#wlDn').onchange = function () { WLS.dn = +this.value || 0; wlMealChk(true); };
 $('#wlD').onchange = function () { if (this.value) { WLS.d = this.value; wlLoad(); } };
 $('#wlS').onclick = function () {
   if (!WLS.p) return toast('디자이너를 골라 주세요');
   var d = $('#wlD').value; if (!d) return toast('날짜를 골라 주세요');
-  var o = { d: d, p: WLS.p, i: hmN($('#wlI').value), o: hmOut(hmN($('#wlI').value), hmN($('#wlO').value)), ot: false, fd: !!WLS.k.fd, dn: +WLS.dn || 0, rs: $('#wlRs').value.trim(), ex: WLS.k.ex, exn: WLS.k.ex ? $('#wlEx').value.trim() : '', tx: WLS.k.tx, fare: WLS.k.tx ? +String($('#wlFare').value).replace(/[^\d]/g, '') || 0 : 0, m: (function () { var a = WLS.k.fd ? $('#wlM').value.trim() : ''; return WLS.k.hm ? (a ? a + ' · 재택' : '재택') : a; })() };
+  if (!wlMealChk(true)) return toast('야근식사 정보를 입력해 주세요');
+  var ai = hmN($('#wlI').value), ao = hmOut(ai, hmN($('#wlAO').value)), ro = hmOut(ai, hmN($('#wlO').value)) || ao;
+  var o = { d: d, p: WLS.p, i: ai, o: ro, ao: ao && ao !== ro ? ao : '', ot: false, fd: !!WLS.k.fd, dn: +WLS.dn || 0, rs: $('#wlRs').value.trim(), ex: WLS.k.ex, exn: WLS.k.ex ? $('#wlEx').value.trim() : '', tx: WLS.k.tx, fare: WLS.k.tx ? +String($('#wlFare').value).replace(/[^\d]/g, '') || 0 : 0, m: (function () { var a = WLS.k.fd ? $('#wlM').value.trim() : ''; return WLS.k.hm ? (a ? a + ' · 재택' : '재택') : a; })() };
   // 2026-11-27 실장님: 저장이 오래 걸려 멈춘 것 같음 → 바로 닫고 화면에 먼저 반영, 시트 저장은 뒤에서 (저장 중 안내 띠 + 창 닫기 경고)
   var old = wlOpt(o); closeBs(); render();
   bgSave(call('appWlSet', S.pin, o).then(function (res) { S.D.wl = wlFix(res.wl) || S.D.wl; S.wt = {}; saveCache(); render(); })
