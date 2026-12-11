@@ -1409,6 +1409,7 @@ button.ck::before, button.pgk::before { content:""; position:absolute; inset:-10
 .fbpv span b { font-weight:600; max-width:160px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .fbpv span button { border:0; background:none; color:var(--mute); padding:0 0 0 4px; font:inherit; cursor:pointer; height:auto; }
 .fbact svg { width:16px; height:16px; flex:none; } .fbpv button svg { width:12px; height:12px; }
+.pdone { grid-template-columns:minmax(0,1fr) !important; }
 .fbl { display:grid; gap:0; }
 .fbi { padding:14px 0; border-top:1px solid var(--line); display:grid; gap:8px; }
 .fbi:first-child { border-top:0; }
@@ -3060,7 +3061,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm489';
+var APP_VER = '20261211hm490';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4225,9 +4226,12 @@ function wsOpen(o) {
   palRec({ y: 'p', t: w.name, w: w });
   navClose(); S.ws = w; S.view = 'ws'; window.scrollTo(0, 0); render();
 }
+function wsSub(w) { return S.wsSub && w && S.wsSub.n === w.name ? S.wsSub.t : ''; }
 function wsTab(t) {
   var w = S.ws; if (!w) return;
-  if (t === 'ws') { S.view = 'ws'; window.scrollTo(0, 0); return render(); }
+  if (t === 'pk' || t === 'fb') { S.wsSub = { n: w.name, t: t }; S.view = 'ws'; window.scrollTo(0, 0); return render(); }
+  S.wsSub = null;
+  if (t === 'ws') { S.wsSub = null; S.view = 'ws'; window.scrollTo(0, 0); return render(); }
   if (t === 'spec') { if (w.sp) { S.sp = w.sp; S.st = ''; S.view = 'spec'; window.scrollTo(0, 0); return render(); } return openTool('doc'); }
   openTool(t);
 }
@@ -4242,9 +4246,9 @@ function wsEvents() { var w = S.ws; return w && w.fid ? S.D.events.filter(functi
 function wsBar() {
   var w = S.ws, c = navCur(), E = wsEvents(), nx = E.filter(function (e) { return e.d >= TODAY; })[0];
   var dd = nx ? Math.round((P(nx.d) - P(TODAY)) / 864e5) : null;
-  var tab = S.view === 'ws' ? 'ws' : (S.view === 'spec' || c === 'doc') ? 'spec' : c === 'review' ? 'review' : '';
+  var tab = S.view === 'ws' ? (wsSub(w) || 'ws') : (S.view === 'spec' || c === 'doc') ? 'spec' : c === 'review' ? 'review' : '';
   // 2026-11-29 실장님: 대시보드 · 사양서(없으면 '사양서 작성하기') · 검수기만
-  var T = [['ws', '대시보드'], ['spec', w.sp ? '사양서' : '사양서 작성하기'], ['review', '인쇄파일 검수기']];
+  var T = [['ws', '대시보드'], ['pk', '팩샷 텍스트'], ['fb', '소속사 피드백'], ['spec', w.sp ? '사양서' : '사양서 작성하기'], ['review', '인쇄파일 검수기']];
   return '<div class="wh"><button type="button" class="wb" data-ng="pj" aria-label="프로젝트 목록">' + navIc('back') + '</button><div class="wt"><b>' + wsName(w.name).replace(/^<b>|<\/b>$/g, '') + '</b><small>' +
     (nx ? '다음 · ' + esc(nx.t) + ' ' + dot(nx.d) + ' <em>' + (dd === 0 ? '오늘' : 'D-' + dd) + '</em>' : '남은 일정 없음') + ' · 일정 ' + E.length + '건</small></div>' +
     '<div class="wl">' + (w.url ? '<a href="' + esc(w.url) + '" target="_blank" rel="noopener">' + navIc('sheet') + '<span>일정 시트</span></a>' : '') + '<button type="button" data-wdir="1" aria-label="프로젝트 폴더">' + navIc('proj') + '<span>' + (wsDir(w) ? '폴더' : '폴더 지정') + '</span></button></div></div>' +
@@ -4476,7 +4480,10 @@ function renderWs() {
   var tdc = '<div class="wsc"><h3>할 일<button type="button" data-ng="todo">할 일 전체</button></h3>' +
     (Td.length ? Td.slice(0, 12).map(function (x) { return '<div class="wsr' + (x.c ? ' done' : '') + '"><span class="ck"></span><span class="tx">' + esc(x.t) + '</span><span class="dd" style="text-align:right">' + esc(dshort(x.p || '')) + '</span></div>'; }).join('') : '<div class="emp">이 프로젝트 할 일이 없어요</div>') + '</div>';
   var pkc = sd ? pkCard(w, sd) : '';
-  h += '<div class="wsg pddash"><div class="pdcol">' + ck + pkc + fbCard(w) + '</div><div class="pdcol">' + sc + tdc + '</div></div>';
+  var sub = wsSub(w);
+  if (sub === 'fb') h = '<div class="wsg pddash pdone"><div class="pdcol">' + fbCard(w) + '</div></div>';
+  else if (sub === 'pk') h = '<div class="wsg pddash pdone"><div class="pdcol">' + (pkc || '<div class="wsc"><h3>팩샷 텍스트</h3><div class="emp">사양서 품목이 있으면 영문명 · 사이즈 · 구성이 여기에 모여요</div></div>') + '</div></div>';
+  else h += '<div class="wsg pddash"><div class="pdcol">' + ck + '</div><div class="pdcol">' + sc + tdc + '</div></div>';
   $('#main').innerHTML = h;
   bindGo($('#main'));
   $$('#main [data-wt]').forEach(function (b) { b.onclick = function () { wsTab(b.dataset.wt); }; });
