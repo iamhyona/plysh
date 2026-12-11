@@ -339,12 +339,93 @@ h3{font-size:18px;margin-top:24px}
 .meta{font-size:13px}
 .kc{padding:16px 16px}.kc b{font-size:24px}
 }
+
+/* 2026-12-11 실장님 시안(Overtime_PC · Overtime_Mobile) 레이아웃: 초과근무 기준 전 영역 */
+header.ov{border-bottom:0;padding-bottom:24px}
+header.ov .eyebrow{font-size:15px;font-weight:700;letter-spacing:-.01em;text-transform:none;color:#8b95a1}
+header.ov .meta b{color:#4e5968;font-weight:700}
+section.ov{display:block;padding-block:0;margin-top:96px;border-bottom:0}
+section.ov.first{margin-top:24px}
+[data-toc] section.ov>*{margin-left:0 !important}
+section.ov h2{display:block;font-size:30px;line-height:1.35;font-weight:800;letter-spacing:-.05em;color:#191f28;margin:0}
+section.ov h2 .n{display:block;font-size:14px;line-height:1.4;font-weight:800;letter-spacing:.08em;color:#8b95a1;margin-bottom:12px}
+section.ov h2 .n::before{content:"SECTION "}
+section.ov>h2+*{margin-top:28px !important}
+section.ov p{font-size:17.5px;line-height:1.8;letter-spacing:-.025em;color:#4e5968;max-width:none;margin-top:20px}
+section.ov p b,section.ov .ovl b,section.ov .warn b{color:#191f28;font-weight:700}
+section.ov>h2+p{margin-top:20px !important}
+section.ov p.ovn{font-size:14px;line-height:1.65;letter-spacing:-.015em;color:#8b95a1}
+section.ov .ovk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.ovc{background:#f2f4f6;border-radius:20px;padding:28px;min-width:0}
+.ovc small{display:block;font-size:15px;line-height:1.5;font-weight:700;letter-spacing:-.02em;color:#8b95a1}
+.ovc b{display:block;margin-top:12px;font-size:44px;line-height:1.15;font-weight:800;letter-spacing:-.055em;color:#191f28;white-space:nowrap}
+.ovc span{display:block;margin-top:14px;font-size:14px;line-height:1.6;letter-spacing:-.02em;color:#4e5968}
+.ovs{counter-reset:ovs;border-bottom:1px solid #e5e8eb}
+.ovs>div{display:grid;grid-template-columns:64px minmax(0,1fr);padding:28px 0;border-top:1px solid #e5e8eb}
+.ovs>div::before{counter-increment:ovs;content:counter(ovs,decimal-leading-zero);grid-row:1 / 3;font-size:14px;line-height:1.6;font-weight:800;letter-spacing:.04em;color:#8b95a1;font-variant-numeric:tabular-nums;padding-top:4px}
+.ovs>div>b{grid-column:2;font-size:20px;line-height:1.5;font-weight:800;letter-spacing:-.04em;color:#191f28}
+.ovs>div>span{grid-column:2;margin-top:6px;font-size:16.5px;line-height:1.75;letter-spacing:-.025em;color:#4e5968}
+.ovcmp{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:32px}
+section.ov>p+.ovcmp{margin-top:32px}
+.ovcmp>div{display:block;border:1.5px solid #e5e8eb;border-radius:20px;padding:32px;background:#fff}
+.ovcmp .tag{display:block;font-size:14px;line-height:1.4;font-weight:800;letter-spacing:.04em;color:#191f28}
+.ovcmp .ng .tag{color:#f04452}
+.ovcmp .ex{display:block;margin-top:10px;font-size:20px;line-height:1.5;font-weight:800;letter-spacing:-.04em;color:#191f28}
+.ovcmp .why{display:block;margin-top:10px;font-size:16px;line-height:1.75;letter-spacing:-.025em;color:#4e5968}
+section.ov .tbl table{width:100%;border-collapse:collapse;border-top:2px solid #191f28;font-size:17.5px}
+section.ov .tbl.hd table{border-top:0}
+section.ov .tbl th{padding:0 0 12px;font-size:14px;font-weight:800;letter-spacing:.02em;color:#8b95a1;border-bottom:2px solid #191f28;text-align:left}
+section.ov .tbl td{padding:20px 0;border-bottom:1px solid #e5e8eb;font-size:17.5px;line-height:1.7;letter-spacing:-.03em;color:#4e5968;word-break:keep-all}
+section.ov .tbl td:first-child{width:220px;font-weight:700;color:#191f28;white-space:normal}
+section.ov .tbl td b{color:#191f28;font-weight:700}
+section.ov .tbl{margin-top:0}
+section.ov .calcs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:28px}
+section.ov .calc{background:#f2f4f6;border:0;border-radius:20px;padding:32px;gap:0}
+section.ov .calc .ct{font-size:14px;line-height:1.4;font-weight:800;letter-spacing:.04em;color:#8b95a1;margin-bottom:10px}
+section.ov .calc .r{display:flex;justify-content:space-between;gap:12px;padding:8px 0;font-size:16.5px;line-height:1.6;letter-spacing:-.025em;color:#4e5968}
+section.ov .calc .r span:last-child{color:#191f28;font-weight:700;white-space:nowrap}
+section.ov .calc .r.t{margin-top:10px;padding:14px 0 0;border-top:1px solid #d1d6db;align-items:baseline;font-size:16.5px;font-weight:700;color:#191f28}
+section.ov .calc .r.t span:last-child{font-size:32px;line-height:1.2;font-weight:800;letter-spacing:-.05em;color:#191f28}
+.ovb{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:32px}
+.ovb>div{border:1.5px solid #e5e8eb;border-radius:20px;padding:32px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.ovb small{display:block;font-size:14px;font-weight:700;letter-spacing:-.02em;color:#8b95a1}
+.ovb b{display:block;margin-top:6px;font-size:34px;line-height:1.2;font-weight:800;letter-spacing:-.05em;color:#191f28}
+.ovb>div>span{font-size:16.5px;font-weight:600;letter-spacing:-.03em;color:#4e5968;white-space:nowrap}
+.ovr{border-top:2px solid #191f28}
+.ovr>div{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px;padding:26px 0;border-bottom:1px solid #e5e8eb}
+.ovr small{font-size:16.5px;line-height:1.6;font-weight:800;letter-spacing:-.03em;color:#8b95a1}
+.ovr b{display:block;font-size:20px;line-height:1.5;font-weight:800;letter-spacing:-.04em;color:#191f28}
+.ovr span{display:block;margin-top:6px;font-size:16px;line-height:1.75;letter-spacing:-.025em;color:#4e5968}
+.ovl{border-top:2px solid #191f28}
+.ovl>div{padding:18px 0;border-bottom:1px solid #e5e8eb;font-size:17.5px;line-height:1.65;font-weight:600;letter-spacing:-.03em;color:#191f28}
+section.ov .warn{border:0;background:#f2f4f6;border-radius:20px;padding:28px 32px;font-size:17.5px;line-height:1.75;letter-spacing:-.025em;color:#4e5968}
+section.ov .warn b:first-child{color:#f04452}
+section.ov .golinks{padding-top:0;margin-top:24px}
+@media (max-width:640px){
+section.ov{margin-top:64px}
+section.ov h2{font-size:24px}
+section.ov p{font-size:16px;line-height:1.75}
+section.ov .ovk{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ovc{padding:18px}.ovc small{font-size:13px}.ovc b{font-size:24px;margin-top:8px}.ovc span{font-size:13px;margin-top:8px}
+.ovs>div{grid-template-columns:40px minmax(0,1fr);padding:22px 0}
+.ovs>div>b{font-size:17.5px}.ovs>div>span{font-size:15px}
+.ovcmp,.ovb,section.ov .calcs{grid-template-columns:1fr}
+.ovcmp>div,.ovb>div,section.ov .calc{padding:22px}
+.ovcmp .ex{font-size:18px}.ovcmp .why{font-size:15px}
+.ovb b{font-size:28px}
+.ovr>div{grid-template-columns:1fr;gap:4px}
+section.ov .tbl td{font-size:15.5px;padding:16px 0}
+section.ov .tbl td:first-child{width:36%;max-width:none;min-width:0}
+.ovl>div{font-size:16px}
+section.ov .warn{padding:22px;font-size:16px}
+section.ov .calc .r.t span:last-child{font-size:26px}
+}
 </style>
 <link rel="stylesheet" href="toc.css?v=20261129a">
 </head>
 <body>
 <div class="wrap" data-toc id="root"><a class="back" href="./"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg> 가이드 목록</a></div>
-<script src="gdata.js?v=20261211b"></script>
+<script src="gdata.js?v=20261211c"></script>
 <script>
 (function(){var id=(location.search.match(/[?&]id=([\w-]+)/)||[])[1],g=window.GD&&GD[id],r=document.getElementById('root');
 if(!g){r.insertAdjacentHTML('beforeend','<p>가이드를 찾을 수 없음.</p>');return}
