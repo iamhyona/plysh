@@ -3028,7 +3028,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm476';
+var APP_VER = '20261211hm477';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -3046,7 +3046,7 @@ window.addEventListener('focus', checkUpdate);
 setInterval(function () { if (!document.hidden) checkUpdate(); }, 300000);
 checkUpdate();
 function errMsg(e) { return (e && e.message ? e.message : String(e)).replace(/^(Exception|Error):\s*/, '').replace(/^(LOGIN|WAIT):\s*/, ''); }
-function toast(t) { var el = $('#toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(function () { el.style.display = 'none'; }, 2200); }
+function toast(t, ms) { var el = $('#toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(function () { el.style.display = 'none'; }, ms || 2200); }
 
 /* ───── 일정 끌어 옮기기 (2026-11-27 실장님): 모든 달력에서 일정을 다른 날짜로 끌면 제작일정 시트 날짜 칸만 바뀜, 되돌리기 ───── */
 var MV = null;
@@ -5278,7 +5278,7 @@ function puSave(kind, place, geo) {
   if (kind === 'b') { o.ex = true; o.exn = (e.a || t) + '–' + t + (e.t ? ' ' + e.t : ''); }
   if (kind === 'i' && geo) {   // 2026-12-11 실장님: 출근은 위치 인증(회사 도착 · 자택=재택) — 서버가 확인한 뒤에만 기록되고 화면에 반영
     o.geo = geo;
-    call('appWlSet', S.pin, o).then(function (res) { S.D.wl = res.wl || S.D.wl; S.wt = {}; saveCache(); render(); puPop('i'); })
+    call('appWlSet', S.pin, o).then(function (res) { S.D.wl = res.wl || S.D.wl; S.wt = {}; saveCache(); render(); puPop('i'); toast('출근을 기록했어요'); })
       .catch(function (er) { toast(String(er && er.message || er).replace(/^Error:\s*/, '') || '출근을 기록하지 못했어요'); });
     return;
   }
@@ -5299,8 +5299,8 @@ function bindPu() {
     if (b.classList.contains('done') && k !== 'x') { var me = hmMe(); if (me) openWl(wlNow(me).d, me); return; }
     if (k === 'i') {   // 2026-12-11 실장님: 출근 누르면 위치(GPS) 확인 — 회사에 도착해야 출근, 자택이면 재택, 그 밖은 출근 안 됨
       if (!navigator.geolocation) { toast('이 기기에서는 위치를 확인할 수 없어요'); return; }
-      toast('위치를 확인하고 있어요');
-      navigator.geolocation.getCurrentPosition(function (pos) { puSave('i', '', { lat: pos.coords.latitude, lng: pos.coords.longitude, acc: Math.round(pos.coords.accuracy || 0) }); },
+      toast('위치를 인식하고 있어요. 확인되면 기록을 저장하고, 화면에는 30초쯤 뒤에 반영돼요. 잠시 기다려 주세요', 9000);   // 2026-12-11 실장님: 안내 문장을 한꺼번에
+      navigator.geolocation.getCurrentPosition(function (pos) { toast('위치를 확인했어요. 기록을 저장하는 중이에요. 반영은 30초 뒤에 확인해 주세요', 9000); puSave('i', '', { lat: pos.coords.latitude, lng: pos.coords.longitude, acc: Math.round(pos.coords.accuracy || 0) }); },
         function (er) { toast(er && er.code === 1 ? '위치 권한을 허용해야 출근할 수 있어요' : '위치를 확인하지 못했어요. 잠시 뒤 다시 눌러 주세요'); },
         { enableHighAccuracy: true, timeout: 12000, maximumAge: 20000 });
       return;
