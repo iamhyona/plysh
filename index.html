@@ -2750,6 +2750,7 @@ html:not([data-mrok]) [data-sp="report"], html:not([data-mrok]) [data-ng="mrep"]
   html.cr .crw > .crb.crb.cmo { grid-column:span 8 !important; grid-row:span 2; } html.cr .crw > .crb.crb.csp, html.cr .crw > .crb.crb.cpt { grid-column:span 4 !important; }
 }
 .cwoT{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:4px 0 10px}.cwoT>div{padding:0 8px;min-width:0}.cwoT>div:first-child{padding-left:0}.cwoT>div+div{box-shadow:inset 1px 0 0 rgba(255,255,255,.08)}.cwoT small{display:block;font-size:12px;color:#8b95a1;font-weight:600}.cwoT b{font-size:clamp(14px,1.5vw,18px);font-weight:800;white-space:nowrap;display:block;overflow:hidden;text-overflow:ellipsis}.cwoT b em{font-style:normal;font-size:12px;font-weight:600;color:#8b95a1;margin-left:2px}
+.wsmh { display:flex; align-items:center; gap:8px; margin-bottom:12px; } .wsmh b { font-size:18px; font-weight:800; min-width:84px; text-align:center; } .wsmh button { height:32px; min-width:32px; border:0; border-radius:16px; background:#f2f4f6; color:#191f28; display:flex; align-items:center; justify-content:center; } .wsmh .wmt { margin-left:auto; padding:0 14px; font-size:13px; font-weight:700; }
 </style>
 </head>
 <body>
@@ -3070,7 +3071,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm496';
+var APP_VER = '20261211hm497';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4252,6 +4253,21 @@ document.addEventListener('click', function (e) { var a = e.target.closest && e.
 function wsBarPaint() { var el = document.getElementById('nws'); if (!el || !S.ws || !inWs()) return; el.innerHTML = wsBar(); bindGo(el); $$('[data-wt]', el).forEach(function (b) { b.onclick = function () { wsTab(b.dataset.wt); }; }); $$('[data-wdir]', el).forEach(function (b) { b.onclick = function () { wsDirGo(S.ws); }; }); }
 function wsDirGo(w) { var n = wsDir(w); if (n) window.open(n.u, '_blank'); else openNas(wsObj(w)); }
 function wsEvents() { var w = S.ws; return w && w.fid ? S.D.events.filter(function (e) { return e.f === w.fid; }) : []; }
+// 2026-12-11 실장님: 프로젝트 캘린더 탭 = 그 프로젝트 일정만 월 달력으로
+function wsMonthCal(w) {
+  var E = wsEvents(), b = S.wsMo || (function () { var nx = E.filter(function (e) { return e.d >= TODAY; })[0]; return (nx ? nx.d : TODAY).slice(0, 7); })();
+  S.wsMo = b;
+  var y = +b.slice(0, 4), m = +b.slice(5, 7), first = b + '-01', last = F(new Date(y, m, 0)), st = sunOf(first), en = addD(sunOf(last), 6);
+  var by = {}; E.forEach(function (e) { (by[e.d] = by[e.d] || []).push(e); });
+  var h = '<div class="mcal pgm"><div class="wsmh"><button type="button" data-wm="-1" aria-label="이전 달">' + navIc('back') + '</button><b>' + y + '.' + (m < 10 ? '0' : '') + m + '</b><button type="button" data-wm="1" aria-label="다음 달" style="transform:scaleX(-1)">' + navIc('back') + '</button><button type="button" class="wmt" data-wm="0">오늘</button></div>' +
+    '<div class="wd">' + ['일', '월', '화', '수', '목', '금', '토'].map(function (x) { return '<div>' + x + '</div>'; }).join('') + '</div><div class="grid">';
+  for (var d = st; d <= en; d = addD(d, 1)) {
+    var L = by[d] || [], wk = P(d).getDay(), hl = hol(d), c = ['', wk === 0 ? 'sun' : wk === 6 ? 'sat' : '', hl ? 'hol' : '', d === TODAY ? 'td' : '', d.slice(0, 7) !== b ? 'out' : ''].join(' ').replace(/\s+/g, ' ').trim();
+    h += '<button type="button" class="' + c + '"><span class="dn"><b>' + (+d.slice(8)) + '</b>' + (hl ? '<small>' + esc(hl) + '</small>' : '') + '</span>' +
+      L.slice(0, 4).map(function (e) { return '<span class="ev' + (bkKind(e.t) === '데드라인' ? ' dl' : '') + '"><i></i>' + esc(e.t) + '</span>'; }).join('') + (L.length > 4 ? '<span class="evm">+' + (L.length - 4) + '</span>' : '') + '</button>';
+  }
+  return h + '</div></div>';
+}
 function wsBar() {
   var w = S.ws, c = navCur(), E = wsEvents(), nx = E.filter(function (e) { return e.d >= TODAY; })[0];
   var dd = nx ? Math.round((P(nx.d) - P(TODAY)) / 864e5) : null;
@@ -4490,7 +4506,7 @@ function renderWs() {
     (Td.length ? Td.slice(0, 12).map(function (x) { return '<div class="wsr' + (x.c ? ' done' : '') + '"><span class="ck"></span><span class="tx">' + esc(x.t) + '</span><span class="dd" style="text-align:right">' + esc(dshort(x.p || '')) + '</span></div>'; }).join('') : '<div class="emp">이 프로젝트 할 일이 없어요</div>') + '</div>';
   var pkc = sd ? pkCard(w, sd) : '';
   var sub = wsSub(w);
-  if (sub === 'cal') h = '<div class="wsg pddash pdone"><div class="pdcol">' + sc + '</div></div>';
+  if (sub === 'cal') h = '<div class="wsg pddash pdone"><div class="pdcol">' + wsMonthCal(w) + '</div></div>';
   else if (sub === 'fb') h = '<div class="wsg pddash pdone"><div class="pdcol">' + fbCard(w) + '</div></div>';
   else if (sub === 'pk') h = '<div class="wsg pddash pdone"><div class="pdcol">' + (pkc || '<div class="wsc"><h3>팩샷 텍스트</h3><div class="emp">사양서 품목이 있으면 영문명 · 사이즈 · 구성이 여기에 모여요</div></div>') + '</div></div>';
   else h += '<div class="wsg pddash"><div class="pdcol">' + ck + '</div><div class="pdcol">' + tdc + '</div></div>';
@@ -4499,6 +4515,7 @@ function renderWs() {
   $$('#main [data-wt]').forEach(function (b) { b.onclick = function () { wsTab(b.dataset.wt); }; });
   if ($('#wsAll')) $('#wsAll').onclick = function () { if (w.fid) openProj(w.fid); };
   if ($('#pkCopy')) $('#pkCopy').onclick = function () { var t = pkText(pkList(sd), sd.info && sd.info[0] && sd.info[0][0] ? sd.info[0][0].t : '', !pkIsSet(w, sd)); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast('팩샷 텍스트를 복사했어요'); }, function () { prompt('복사해서 쓰세요', t); }); };
+  $$('#main [data-wm]').forEach(function (b) { b.onclick = function () { var v = +b.dataset.wm, y = +S.wsMo.slice(0, 4), m = +S.wsMo.slice(5, 7); if (!v) S.wsMo = TODAY.slice(0, 7); else { var t = new Date(y, m - 1 + v, 1); S.wsMo = t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2); } renderWs(); }; });
   if ($('#wsPast')) $('#wsPast').onclick = function () { S.wsPast = !S.wsPast; renderWs(); };
   $$('#main [data-ev]').forEach(function (b) { b.onclick = function () { if (w.fid) openProj(w.fid); }; });
   $$('#main [data-wck]').forEach(function (b) { b.onclick = function () { var it = b.dataset.wck, on = !DN[it]; wckSet(WCK_N, w.name, it, on ? TODAY : DN[it], on); renderWs(); }; });
