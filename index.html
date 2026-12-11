@@ -3029,7 +3029,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm480';
+var APP_VER = '20261211hm481';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -3123,7 +3123,7 @@ function setData(d) {
     act.sort(function (a, b) { return nx[a.id] < nx[b.id] ? -1 : nx[a.id] > nx[b.id] ? 1 : a.name < b.name ? -1 : 1; });
     act.concat(rest).forEach(function (f, i) { f.color = PJCOL[i % PJCOL.length]; }); })();
   d.events.sort(function (a, b) { return a.d === b.d ? (a.file.type === b.file.type ? (a.s - b.s) : (a.file.type === 'proj' ? -1 : 1)) : (a.d < b.d ? -1 : 1); });
-  d.todo = d.todo || []; if (window.TD_PEND) d.todo.forEach(function (x) { if (x.id in TD_PEND) x.c = TD_PEND[x.id]; }); d.wl = d.wl || []; d.rep = (d.rep || []).sort(function (a, b) { return a.d === b.d ? rid(a.r) - rid(b.r) : (a.d < b.d ? -1 : 1); }); d.alias = d.alias || {};
+  d.todo = d.todo || []; if (window.TD_PEND) d.todo.forEach(function (x) { if (x.id in TD_PEND) x.c = TD_PEND[x.id]; }); d.wl = wlFix(d.wl) || []; d.rep = (d.rep || []).sort(function (a, b) { return a.d === b.d ? rid(a.r) - rid(b.r) : (a.d < b.d ? -1 : 1); }); d.alias = d.alias || {};
   d.FM = FM; S.D = d;
 }
 function load() {
@@ -5294,12 +5294,12 @@ function puSave(kind, place, geo) {
   if (kind === 'b') { o.ex = true; o.exn = (e.a || t) + '–' + t + (e.t ? ' ' + e.t : ''); }
   if (kind === 'i' && geo) {   // 2026-12-11 실장님: 출근은 위치 인증(회사 도착 · 자택=재택) — 서버가 확인한 뒤에만 기록되고 화면에 반영
     o.geo = geo;
-    call('appWlSet', S.pin, o).then(function (res) { S.D.wl = res.wl || S.D.wl; S.wt = {}; saveCache(); render(); puPop('i'); toast('출근을 기록했어요'); })
+    call('appWlSet', S.pin, o).then(function (res) { S.D.wl = wlFix(res.wl) || S.D.wl; S.wt = {}; saveCache(); render(); puPop('i'); toast('출근을 기록했어요'); })
       .catch(function (er) { toast(String(er && er.message || er).replace(/^Error:\s*/, '') || '출근을 기록하지 못했어요'); });
     return;
   }
   var old = wlOpt(o); render(); puPop(kind);
-  bgSave(call('appWlSet', S.pin, o).then(function (res) { S.D.wl = res.wl || S.D.wl; S.wt = {}; saveCache(); render(); })
+  bgSave(call('appWlSet', S.pin, o).then(function (res) { S.D.wl = wlFix(res.wl) || S.D.wl; S.wt = {}; saveCache(); render(); })
     .catch(function (er) { S.D.wl = old; render(); throw er; }), { i: '출근', x: '외근', b: '복귀', o: '퇴근', h: '휴무' }[kind] + (kind === 'h' ? '' : ' ' + t.replace(/^0/, '')));
 }
 function bindPu() {
@@ -6536,6 +6536,8 @@ function team() {
   var i = out.indexOf('변경연'); if (i >= 0) { out.splice(i, 1); out.push('변경연'); }
   return out;
 }
+// 2026-12-11 실장님: 출근시각은 30분 단위로 교정된 값(ai)을 화면에 표시, 실제 시각은 ri에 보관
+function wlFix(a) { if (a) a.forEach(function (x) { if (x.ai && x.ai !== x.i) { x.ri = x.i; x.i = x.ai; } }); return a; }
 function teamX() { return team().filter(function (n) { return n !== '변경연'; }); }   // 2026-12-11 실장님: 근태 · 투두리스트에서는 변경연 뺌 (다른 화면은 그대로)
 function pname(n) { // '혜선' → '이혜선'
   n = String(n || '').trim(); var t = team();
@@ -8285,12 +8287,12 @@ $('#wlS').onclick = function () {
   var o = { d: d, p: WLS.p, i: hmN($('#wlI').value), o: hmOut(hmN($('#wlI').value), hmN($('#wlO').value)), ot: false, fd: !!WLS.k.fd, dn: +WLS.dn || 0, rs: $('#wlRs').value.trim(), ex: WLS.k.ex, exn: WLS.k.ex ? $('#wlEx').value.trim() : '', tx: WLS.k.tx, fare: WLS.k.tx ? +String($('#wlFare').value).replace(/[^\d]/g, '') || 0 : 0, m: (function () { var a = WLS.k.fd ? $('#wlM').value.trim() : ''; return WLS.k.hm ? (a ? a + ' · 재택' : '재택') : a; })() };
   // 2026-11-27 실장님: 저장이 오래 걸려 멈춘 것 같음 → 바로 닫고 화면에 먼저 반영, 시트 저장은 뒤에서 (저장 중 안내 띠 + 창 닫기 경고)
   var old = wlOpt(o); closeBs(); render();
-  bgSave(call('appWlSet', S.pin, o).then(function (res) { S.D.wl = res.wl || S.D.wl; S.wt = {}; saveCache(); render(); })
+  bgSave(call('appWlSet', S.pin, o).then(function (res) { S.D.wl = wlFix(res.wl) || S.D.wl; S.wt = {}; saveCache(); render(); })
     .catch(function (e) { S.D.wl = old; render(); throw e; }), '근태');
 };
 sure($('#wlDel'), function () {
   var b = $('#wlDel'); b.classList.add('busy');
-  call('appWlSet', S.pin, { d: WLS.d, p: WLS.p, del: true }).then(function (res) { S.D.wl = res.wl || S.D.wl; saveCache(); closeBs(); toast('삭제했어요'); render(); })
+  call('appWlSet', S.pin, { d: WLS.d, p: WLS.p, del: true }).then(function (res) { S.D.wl = wlFix(res.wl) || S.D.wl; saveCache(); closeBs(); toast('삭제했어요'); render(); })
     .catch(function (e) { toast(errMsg(e)); }).then(function () { b.classList.remove('busy'); });
 });
 
@@ -8967,8 +8969,8 @@ $('#wlxS').onclick = function () {
   if (!pick.length) return toast('저장할 기록을 골라 주세요');
   var b = $('#wlxS'); b.classList.add('busy'); var res = null;
   pick.reduce(function (p, x) { return p.then(function () { var o = Object.assign({}, x); delete o.old; o.ot = false; return call('appWlSet', S.pin, o).then(function (r) { res = r; }); }); }, Promise.resolve())
-    .then(function () { if (res) S.D.wl = res.wl || S.D.wl; saveCache(); closeBs(); toast(pick.length + '건 저장했어요'); render(); })
-    .catch(function (e) { if (res) S.D.wl = res.wl || S.D.wl; toast(errMsg(e)); }).then(function () { b.classList.remove('busy'); });
+    .then(function () { if (res) S.D.wl = wlFix(res.wl) || S.D.wl; saveCache(); closeBs(); toast(pick.length + '건 저장했어요'); render(); })
+    .catch(function (e) { if (res) S.D.wl = wlFix(res.wl) || S.D.wl; toast(errMsg(e)); }).then(function () { b.classList.remove('busy'); });
 };
 // 카톡 캡처 → 서버(구글 드라이브 OCR)에서 글자 읽기
 $('#wlxImg').onchange = function () {
@@ -9189,7 +9191,7 @@ $('#wl1S').onclick = function () {
   if (!WL1.p) return toast('디자이너를 골라 주세요');
   var x = wl1Parse(); if (!x) return toast('출근·퇴근이나 야식·택시를 적어 주세요');
   delete x.old; var b = $('#wl1S'); b.classList.add('busy');
-  call('appWlSet', S.pin, x).then(function (res) { S.D.wl = res.wl || S.D.wl; saveCache(); closeBs(); toast('저장했어요'); render(); })
+  call('appWlSet', S.pin, x).then(function (res) { S.D.wl = wlFix(res.wl) || S.D.wl; saveCache(); closeBs(); toast('저장했어요'); render(); })
     .catch(function (e) { toast(errMsg(e)); }).then(function () { b.classList.remove('busy'); });
 };
 
