@@ -2817,6 +2817,8 @@ html:not([data-mrok]) [data-sp="report"], html:not([data-mrok]) [data-ng="mrep"]
 .pkx [data-cp] { cursor:pointer; } .pkx [data-cp]:hover { background:#f2f4f6; } .pkha { margin-left:auto; display:inline-flex; gap:16px; } .pkha .pkcp { margin-left:0; }
 .pked td.pke { background:#f7f8fa; outline:none; cursor:text; min-height:20px; } .pked td.pke:focus { background:#eef1f4; } .pked td.pke:empty::before { content:'입력'; color:#c5cbd3; font-weight:600; }
 @media (max-width:640px) { .pkxt table { min-width:720px; } }
+
+.pkha .pkcp { height:36px; padding:0 14px; border-radius:10px; background:#f2f4f6; color:#191f28; font-size:13px; font-weight:700; gap:6px; white-space:nowrap; } .pkha .pkcp svg { width:16px; height:16px; } .pkha .pkcp:active { background:#e5e8eb; } .pked .pkha #pkEd { background:#191f28; color:#fff; }
 </style>
 </head>
 <body>
@@ -2923,7 +2925,7 @@ html:not([data-mrok]) [data-sp="report"], html:not([data-mrok]) [data-ng="mrep"]
 <div class="bs" id="pkt">
   <h3>팩샷 텍스트</h3>
   <div id="pktB"></div>
-  <div class="acts"><button class="save" id="pktC">복사</button></div>
+  <div class="acts"><button class="save" id="pktC">전체 복사</button></div>
 </div>
 
 <!-- 새 프로젝트 -->
@@ -3147,7 +3149,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm530';
+var APP_VER = '20261211hm531';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
