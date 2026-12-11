@@ -2790,6 +2790,12 @@ html:not([data-mrok]) [data-sp="report"], html:not([data-mrok]) [data-ng="mrep"]
 .wtb { position:relative; height:10px; border-radius:5px; background:#f2f4f6; } .wtb i { position:absolute; left:0; top:0; bottom:0; border-radius:5px; } .wtb s { position:absolute; top:-3px; bottom:-3px; width:0; border-left:1px dashed #b0b8c1; }
 .wtv { font-size:13px; font-weight:700; text-align:right; font-variant-numeric:tabular-nums; } .wtv.ov { color:#f04452; }
 .wtl { position:relative; height:16px; margin:0 46px 0 52px; } .wtl span { position:absolute; transform:translateX(-50%); font-size:10.5px; font-weight:600; color:var(--mute); }
+
+.wei { width:100%; box-sizing:border-box; border:0; background:#fff; color:#191f28; font:inherit; font-weight:700; outline:1.5px solid #4e5968; border-radius:4px; padding:1px 3px; }
+.wxg .wf { border-radius:6px; } .wxg .wf:hover { background:#f7f8fa; }
+.wsmh .wmt2 { margin-left:0 !important; }
+.wadd { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 14px; } .wadd select, .wadd input { height:40px; border:0; border-radius:12px; background:#f2f4f6; padding:0 12px; font:inherit; font-size:14px; color:#191f28; } .wadd input[type=text] { flex:1 1 200px; min-width:0; } .wadd button { height:40px; padding:0 18px; border:0; border-radius:12px; background:#191f28; color:#fff; font-size:14px; font-weight:700; }
+#wsCm { position:fixed; z-index:9999; background:#fff; border:1px solid #e5e8eb; border-radius:12px; padding:4px; } #wsCm button { height:36px; padding:0 18px; border:0; background:none; font-size:14px; font-weight:700; color:#f04452; border-radius:8px; } #wsCm button:hover { background:#fdecec; }
 </style>
 </head>
 <body>
@@ -3112,7 +3118,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm506';
+var APP_VER = '20261211hm507';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4298,24 +4304,73 @@ function wsEvents() { var w = S.ws; wsLink(w); return w && w.fid ? S.D.events.fi
 // 2026-12-11 실장님: 프로젝트 캘린더 탭 = 제작일정 시트처럼 월 달력 + 디자인·리터칭·소속사·데드라인·공식 일정을 종류별 색으로 전부 (시트 색 그대로)
 var WKS = [['디자인', 'dz'], ['리터칭', 'rt'], ['소속사', 'ag'], ['데드라인', 'dl'], ['공식', 'of']];
 function wsKind(e) { var k = e.k; return WKS.some(function (x) { return x[0] === k; }) ? k : (/리터칭|보정/.test(e.t) ? '리터칭' : bkKind(e.t)); }
+function wsAddBar(b) {
+  var d0 = TODAY.slice(0, 7) === b ? TODAY : b + '-01';
+  return '<div class="wadd"><select id="waK">' + WKS.map(function (x) { return '<option>' + x[0] + '</option>'; }).join('') + '</select><input type="date" id="waD" value="' + d0 + '"><input type="text" id="waT" maxlength="120" placeholder="일정 내용"><button type="button" id="waS">저장</button></div>';
+}
+function wsRun(p, msg) { return p.then(function () { toast(msg); return load(); }).catch(function (er) { toast(errMsg(er)); render(); }); }
+function wsInput(host, val, done) {
+  var inp = document.createElement('input'); inp.className = 'wei'; inp.value = val || ''; inp.maxLength = 120; host.innerHTML = ''; host.appendChild(inp); inp.focus(); inp.select();
+  var fin = false, end = function (ok) { if (fin) return; fin = true; done(ok ? inp.value.trim() : null); };
+  inp.onkeydown = function (ev) { ev.stopPropagation(); if (ev.key === 'Enter') { ev.preventDefault(); end(true); } else if (ev.key === 'Escape') { ev.preventDefault(); end(false); } };
+  inp.onblur = function () { end(true); }; inp.onclick = inp.ondblclick = inp.onpointerdown = function (ev) { ev.stopPropagation(); };
+}
+function wsCm(x, y, fn) {
+  var m = $('#wsCm'); if (m) m.remove(); m = document.createElement('div'); m.id = 'wsCm'; m.innerHTML = '<button type="button">삭제</button>'; document.body.appendChild(m);
+  m.style.left = Math.min(x, innerWidth - 110) + 'px'; m.style.top = Math.min(y, innerHeight - 56) + 'px';
+  m.firstChild.onclick = function () { m.remove(); fn(); };
+  setTimeout(function () { document.addEventListener('pointerdown', function cl(ev) { if (!m.contains(ev.target)) { m.remove(); } document.removeEventListener('pointerdown', cl, true); }, true); }, 0);
+}
+function wsBindCal() {
+  var f = S.ws && S.ws.fid, evOf = function (id) { return S.D.events.filter(function (x) { return String(x.id) === String(id); })[0]; };
+  $$('#main .wxg .wch[data-wev]').forEach(function (c) {
+    c.onclick = function (ev) {
+      ev.stopPropagation(); if (window._mvClick && Date.now() - window._mvClick < 400 || c.querySelector('input')) return;
+      var e = evOf(c.dataset.wev); if (!e) return; c.removeAttribute('data-mv');
+      wsInput(c, e.t, function (v) {
+        c.setAttribute('data-mv', e.id); if (v === null || !v || v === e.t) { c.textContent = e.t; return; }
+        c.textContent = v; wsRun(call('appEdit', S.pin, { id: e.id, old: e.t, f: e.f, d: e.d, k: e.k, t: v, moved: false }), '시트에 저장했어요');
+      });
+    };
+    c.oncontextmenu = function (ev) { ev.preventDefault(); var e = evOf(c.dataset.wev); if (e) wsCm(ev.clientX, ev.clientY, function () { wsRun(call('appEdit', S.pin, { id: e.id, old: e.t, t: '' }), '삭제했어요'); }); };
+  });
+  $$('#main .wxg > .wxc').forEach(function (cell) {
+    cell.ondblclick = function (ev) {
+      if (ev.target.closest('.wch') || cell.querySelector('input')) return; if (!f) return toast('이 프로젝트에 연결된 제작일정 시트가 없어요');
+      var at = ev.target.closest('.wf') || null, k = at ? at.dataset.k : '디자인', host = at;
+      if (!host) { host = document.createElement('div'); host.className = 'wf'; cell.appendChild(host); }
+      wsInput(host, '', function (v) {
+        if (!v) { if (at) host.innerHTML = ''; else host.remove(); return; }
+        host.textContent = v; wsRun(call('appAdd', S.pin, { f: f, d: cell.dataset.d, k: k, t: v }), '시트에 추가했어요');
+      });
+    };
+  });
+  var ab = $('#main [data-wadd]'); if (ab) ab.onclick = function () { S.wsAdd = !S.wsAdd; renderWs(); };
+  var sv = $('#waS'); if (sv) sv.onclick = function () {
+    var t = $('#waT').value.trim(), d = $('#waD').value, k = $('#waK').value; if (!f) return toast('이 프로젝트에 연결된 제작일정 시트가 없어요'); if (!d) return toast('날짜를 선택해 주세요'); if (!t) return toast('내용을 적어 주세요');
+    S.wsAdd = false; wsRun(call('appAdd', S.pin, { f: f, d: d, k: k, t: t }), '시트에 추가했어요');
+  };
+  if ($('#waT')) $('#waT').onkeydown = function (ev) { if (ev.key === 'Enter') $('#waS').click(); };
+}
 function wsMonthCal(w) {
   var E = wsEvents(), b = S.wsMo || (function () { var nx = E.filter(function (e) { return e.d >= TODAY; })[0]; return (nx ? nx.d : TODAY).slice(0, 7); })();
   S.wsMo = b;
   var y = +b.slice(0, 4), m = +b.slice(5, 7), first = b + '-01', last = F(new Date(y, m, 0)), st = sunOf(first), en = addD(sunOf(last), 6);
   var by = {}; E.forEach(function (e) { (by[e.d] = by[e.d] || []).push(e); });
   var KN = WKS.map(function (x) { return x[0]; }), cls = function (k) { return WKS[KN.indexOf(k)][1]; };
-  var h = '<div class="wpm"><div class="wsmh"><button type="button" data-wm="-1" aria-label="이전 달">' + navIc('back') + '</button><b>' + y + '.' + (m < 10 ? '0' : '') + m + '</b><button type="button" data-wm="1" aria-label="다음 달" style="transform:scaleX(-1)">' + navIc('back') + '</button><button type="button" class="wmt" data-wm="0">오늘</button></div>' +
+  var h = '<div class="wpm"><div class="wsmh"><button type="button" data-wm="-1" aria-label="이전 달">' + navIc('back') + '</button><b>' + y + '.' + (m < 10 ? '0' : '') + m + '</b><button type="button" data-wm="1" aria-label="다음 달" style="transform:scaleX(-1)">' + navIc('back') + '</button><button type="button" class="wmt" data-wadd>' + (S.wsAdd ? '닫기' : '일정 추가') + '</button><button type="button" class="wmt wmt2" data-wm="0">오늘</button></div>' + (S.wsAdd ? wsAddBar(b) : '') +
     '<div class="wpl">' + WKS.map(function (x) { return '<span class="wch ' + x[1] + '">' + x[0] + ' 일정</span>'; }).join('') + '</div>' +
     '<div class="mcal"><div class="wd">' + WEN.map(function (x) { return '<div>' + x + '</div>'; }).join('') + '</div><div class="grid wxg" style="display:grid">';
   // 2026-12-11 실장님: 구글 시트처럼 종류별 행 위치 고정 (디자인 첫 행, 리터칭 둘째 행…) — 한 주 안에서 종류별 최대 개수만큼 칸 확보
   for (var ws0 = st; ws0 <= en; ws0 = addD(ws0, 7)) {
     var cnt = {}; KN.forEach(function (k) { cnt[k] = 0; });
     for (var i = 0; i < 7; i++) { var dd0 = addD(ws0, i), c0 = {}; (by[dd0] || []).forEach(function (e) { var k = wsKind(e); c0[k] = (c0[k] || 0) + 1; }); KN.forEach(function (k) { if ((c0[k] || 0) > cnt[k]) cnt[k] = c0[k]; }); }
+    KN.forEach(function (k) { if (cnt[k] < 1) cnt[k] = 1; });
     for (var j = 0; j < 7; j++) {
       var d = addD(ws0, j), wk = P(d).getDay(), hl = hol(d), L = (by[d] || []).slice().sort(function (a, c) { return (a.s || 0) - (c.s || 0); }), body = '';
       KN.forEach(function (k) {
         var Lk = L.filter(function (e) { return wsKind(e) === k; });
-        for (var n = 0; n < cnt[k]; n++) { var e = Lk[n]; body += e ? '<div class="wch ' + cls(k) + '" data-mv="' + esc(e.id) + '" data-wev="' + esc(e.id) + '">' + esc(e.t) + '</div>' : '<div class="wf"></div>'; }
+        for (var n = 0; n < cnt[k]; n++) { var e = Lk[n]; body += e ? '<div class="wch ' + cls(k) + '" data-k="' + k + '" data-mv="' + esc(e.id) + '" data-wev="' + esc(e.id) + '">' + esc(e.t) + '</div>' : '<div class="wf" data-k="' + k + '"></div>'; }
       });
       h += '<div class="wxc' + (d === TODAY ? ' td' : '') + (d.slice(0, 7) !== b ? ' out' : '') + (wk === 0 || wk === 6 || hl ? ' re' : '') + '" data-d="' + d + '"><span class="dn"><b>' + mdn(d) + '</b>' + (hl ? '<small>' + esc(hl) + '</small>' : '') + '</span>' + body + '</div>';
     }
@@ -4602,8 +4657,7 @@ function renderWs() {
   $$('#main [data-pkx]').forEach(function (b) { b.onclick = function () { pkxSave(b); }; });
   if ($('#wsAll')) $('#wsAll').onclick = function () { if (w.fid) openProj(w.fid); };
   if ($('#pkCopy')) $('#pkCopy').onclick = function () { var t = pkText(pkList(sd), sd.info && sd.info[0] && sd.info[0][0] ? sd.info[0][0].t : '', !pkIsSet(w, sd)); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast('팩샷 텍스트를 복사했어요'); }, function () { prompt('복사해서 쓰세요', t); }); };
-  $$('#main .wxg [data-wev]').forEach(function (c) { c.onclick = function (ev) { ev.stopPropagation(); if (window._mvClick && Date.now() - window._mvClick < 400) return; if (S.ws) ED = { lastF: S.ws.fid }; openEdit(c.dataset.wev); }; });
-  $$('#main .wxg > .wxc').forEach(function (c) { c.onclick = function () { if (window._mvClick && Date.now() - window._mvClick < 400) return; if (!S.ws || !S.ws.fid) return toast('이 프로젝트에 연결된 제작일정 시트가 없어요'); ED = { lastF: S.ws.fid }; openEdit(null, c.dataset.d); }; });
+  wsBindCal();
   $$('#main [data-wm]').forEach(function (b) { b.onclick = function () { var v = +b.dataset.wm, y = +S.wsMo.slice(0, 4), m = +S.wsMo.slice(5, 7); if (!v) S.wsMo = TODAY.slice(0, 7); else { var t = new Date(y, m - 1 + v, 1); S.wsMo = t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2); } renderWs(); }; });
   if ($('#wsPast')) $('#wsPast').onclick = function () { S.wsPast = !S.wsPast; renderWs(); };
   $$('#main [data-ev]').forEach(function (b) { b.onclick = function () { if (w.fid) openProj(w.fid); }; });
@@ -7634,7 +7688,7 @@ function pjMerged() {
   out.forEach(function (o) {
     if (o.sp || !o.g) return; var a = tok(o.title);
     if (!a.length) return;
-    P.some(function (s, i) { if (used[i] || String(s.artist).trim() !== String(o.artist).trim()) return false; var b = tok(s.title); if (!a.some(function (x) { return b.indexOf(x) >= 0; })) return false; used[i] = 1; o.sp = s; o.year = s.year || o.year; return true; });
+    P.some(function (s, i) { if (used[i] || !(String(s.artist).trim() === String(o.artist).trim() || (!String(o.artist).trim() && String(s.artist).trim() && String(o.title).indexOf(String(s.artist).trim()) >= 0))) return false; var b = tok(s.title); if (!a.some(function (x) { return b.indexOf(x) >= 0; })) return false; used[i] = 1; o.sp = s; o.year = s.year || o.year; return true; });
   });
   P.forEach(function (s, i) { if (!used[i]) out.push({ artist: s.artist, title: s.title, year: s.year || '', g: null, sp: s }); });
   return out;
