@@ -3151,7 +3151,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm535';
+var APP_VER = '20261211hm536';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4469,7 +4469,7 @@ function pkxCard(w, sd) {
   var row = function (l1, k1, o1, l2, k2, o2) { return '<tr><th>' + l1 + '</th>' + cell(k1, o1, k1 === 'lg' ? 1 : 0, 3) + (l2 ? '<th>' + l2 + '</th>' + cell(k2, o2, k2 === 'lg' ? 1 : 0) : '<th class="e"></th><td class="e"></td>') + '</tr>'; };
   return '<div class="wsc pkx' + (ed ? ' pked' : '') + '"><h3>팩샷정보<span class="pkha"><button type="button" class="pkcp" id="pkEd" aria-label="팩샷정보 수정">' + (ed ? IC_OK + '수정 완료' : IC_PEN + '수정') + '</button>' + (S.pkSd && S.pkSd.rows ? '<button type="button" class="pkcp" id="pkTx" aria-label="팩샷 텍스트 미리보기">' + IC_TXT + '팩샷 텍스트</button>' : '') + '</span></h3>' +
     (t.spec ? '' : '<div class="pkxs">' + [['xlsx', '엑셀'], ['sheet', '구글 시트'], ['docx', 'DOCX'], ['pdf', 'PDF']].map(function (f) { return '<button type="button" data-pkx="' + f[0] + '">' + f[1] + '으로 저장</button>'; }).join('') + '</div>') +
-    '<div class="pkxt pkxb"><table>' + PK_CG + '<tbody>' + row('아티스트명', 'a', t.artist, '발매일', 'r', rel ? dot(rel) : '') + row('프로젝트 표기명', 'l', t.label, '프로젝트 타이틀명', 't', t.title) + row('소속사', 'ag', '', '리걸', 'lg', t.legal || '') + row('유통사', 'ds', '', '판매가격', 'pr', '') + row('제작업체', 'mk', '', '무게', 'g', t.weight) + row('바코드', 'b', t.barcode, '', 'x0', '') + '</tbody></table></div>' +
+    '<div class="pkxt pkxb"><table>' + PK_CG + '<tbody>' + row('아티스트명', 'a', t.artist, '발매일', 'r', rel ? dot(rel) : '') + row('프로젝트 표기명', 'l', t.label, '판매가격', 'pr', '') + row('프로젝트 타이틀명', 't', t.title, '바코드', 'b', t.barcode) + row('소속사', 'ag', '', '무게', 'g', t.weight) + row('리갈', 'lg', t.legal || '', '제작업체', 'mk', '') + row('유통사', 'ds', '', '', 'x0', '') + '</tbody></table></div>' +
     '<div class="pkxt"><table>' + PK_CG + '<thead><tr><th>번호</th><th>국문 상품명</th><th>영문 상품명</th><th>사이즈</th><th>구성</th><th>소재</th></tr></thead><tbody>' +
     t.items.map(function (i, n) { var c = function (f, v, ml) { return cell('i' + n + f, v, ml); }; return '<tr><td>' + esc(i.no) + '</td>' + c('k', i.ko) + c('e', i.en) + c('s', i.size) + c('c', i.comp) + c('m', i.mat, 1) + '</tr>'; }).join('') + '</tbody></table></div>' +
     pkLogoBlock(t, ov) +
