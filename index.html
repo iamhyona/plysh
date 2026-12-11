@@ -595,7 +595,7 @@ textarea.dx { width:100%; border:0; background:var(--chip); border-radius:14px; 
 .spgtb tr.gb td span { display:inline-block; white-space:nowrap; position:sticky; left:12px; }
 .pkxw { overflow-x:auto; } .pkxw .pkxt { overflow:visible; } .pkxw table { min-width:880px; width:100%; } .pkx .pkxt th, .pkx .pkxt td { white-space:nowrap; word-break:keep-all; overflow:visible; text-overflow:clip; overflow-wrap:normal; } .pkxb th, .pkxl th { white-space:nowrap !important; } .pkx .pkxt tr > :first-child { position:sticky; left:0; background:#fff; z-index:1; } .pked .pkxt tr > :first-child { background:#fff; }
 .spgtb tbody tr { background:#fff; } .spgtb tr.sel { background:#edf4ff; } .spgtb tr.sel td { border-bottom-color:#dbe8fb; } .spgtb tr:not(.gb) > td:nth-child(1), .spgtb tr:not(.gb) > td:nth-child(2) { position:sticky; background:inherit; z-index:2; } .spgtb tr:not(.gb) > td:nth-child(1) { left:0; } .spgtb tr:not(.gb) > td:nth-child(2) { left:48px; } .spgtb tr.sel td.nm, .spgtb tr.sel td.no { color:#191f28; } .spe .spgtb tr:not(.gb) > td.pke:nth-child(1), .spe .spgtb tr:not(.gb) > td.pke:nth-child(2) { background:#f2f4f6; }
-.spgtb tr.spHd > td { position:sticky; top:0; background:#fff; z-index:3; } .spgtb tr.spHd > td:nth-child(1) { left:0; z-index:5; } .spgtb tr.spHd > td:nth-child(2) { left:48px; z-index:5; } .spgtb tr.spHd > td { box-shadow:0 1px 0 #e5e8eb; } .phd .spdone { flex:none; width:auto; height:40px; padding:0 18px; border:0; border-radius:20px; background:#191f28; color:#fff; font-size:14px; font-weight:700; white-space:nowrap; display:inline-flex; align-items:center; } .ssep { height:1px; background:rgba(128,128,128,.22); margin:10px 14px; } .spgtb tr.spHd td { padding:8px 12px; font-size:12px; font-weight:700; color:#8b95a1; white-space:nowrap; border-bottom:1px solid #e5e8eb; }
+.spgtb tr.spHd > td { position:sticky; top:0; background:#fff; z-index:3; } .spgtb tr.spHd > td:nth-child(1) { left:0; z-index:5; } .spgtb tr.spHd > td:nth-child(2) { left:48px; z-index:5; } .spgtb tr.spHd > td { box-shadow:0 1px 0 #e5e8eb; } .phd .spdone { flex:none; width:auto; height:40px; padding:0 18px; border:0; border-radius:20px; background:#191f28; color:#fff; font-size:14px; font-weight:700; white-space:nowrap; display:inline-flex; align-items:center; } .spgtb tr.nt td { padding:12px 12px 4px; border-bottom:0; } .spgtb .ntx { position:sticky; left:12px; width:min(560px, 70vw); white-space:pre-wrap; word-break:keep-all; font-size:12.5px; line-height:1.6; color:#4e5968; } .ssep { height:1px; background:rgba(128,128,128,.22); margin:10px 14px; } .spgtb tr.spHd td { padding:8px 12px; font-size:12px; font-weight:700; color:#8b95a1; white-space:nowrap; border-bottom:1px solid #e5e8eb; }
 .spe .spgtb { border-collapse:separate; border-spacing:0 4px; } .spe .spgtb td.pke { background:#f2f4f6; border:0 solid transparent; border-left-width:2px; border-right-width:2px; background-clip:padding-box; border-radius:10px; padding:8px 10px; white-space:pre-wrap; word-break:keep-all; outline:none; cursor:text; min-height:20px; } .spe .spgtb td.pke:focus { background:#fff; box-shadow:inset 0 0 0 1.5px #4e5968; } .spe .spgtb td.pke.sv { opacity:.5; } .spe .spgtb tr.spHd td, .spe .spgtb tr.gb td { border-bottom:0; } .spe .spgtb td.no { padding-left:12px; }
 #spPick .spo { display:block; width:100%; text-align:left; padding:0 12px; min-height:36px; border:0; background:transparent; border-radius:10px; font-size:13px; font-weight:600; color:#191f28; white-space:normal; word-break:keep-all; line-height:1.4; } #spPick .spo:hover, #spPick .spo.on { background:#f2f4f6; }
 .spgh { display:flex; align-items:baseline; gap:8px; padding-bottom:10px; }
@@ -3161,7 +3161,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm555';
+var APP_VER = '20261211hm556';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -3409,7 +3409,7 @@ function renderSpecOne() {
   if (!d.head.length) { M.innerHTML = h + '<div class="empty2">표 머리글(번호)을 찾지 못했어요. 시트에서 확인해 주세요</div>'; bindSpecOne(o, d); return; }
   // 2026-12-11 실장님: 사양서 미리보기 = GD 사양서 구성(대분류 > 소분류 > 번호·세부 품목 · 항목 열)을 그대로, 모양은 엑셀 격자 말고 깔끔하게. 한 줄 표시 + 가로 스크롤
   var f = specFields(d), R = d.rows, gl = d.head.map(function (_, c) { return c; }).filter(function (c) { return c < f.iNo; }), cols = d.head.map(function (_, c) { return c; }).filter(function (c) { return c >= f.iNo; });
-  var wd = cols.map(function (c) { if (c === f.iNo) return 48; var m = 0; R.forEach(function (r) { var l = String(r[c] || '').replace(/\n+/g, ' ').length; if (l > m) m = l; }); return Math.round(Math.max(String(d.head[c]).length * 12 + 22, 64, Math.min(m * 6.6 + 24, 320))); }), tw = wd.reduce(function (a, b) { return a + b; }, 0);
+  var wd = cols.map(function (c) { if (c === f.iNo) return 48; var m = 0; R.forEach(function (r) { if (spNote(r, cols)) return; var l = String(r[c] || '').replace(/\n+/g, ' ').length; if (l > m) m = l; }); return Math.round(Math.max(String(d.head[c]).length * 12 + 22, 64, Math.min(m * 6.6 + 24, 320))); }), tw = wd.reduce(function (a, b) { return a + b; }, 0);
   var body = '', pv = [], nc = cols.length, ed = !!S.spEd;
   var hdr = '<tr class="spHd">' + cols.map(function (c) { return '<td>' + esc(d.head[c]) + '</td>'; }).join('') + '</tr>';
   if (!gl.length) body += hdr;
@@ -3418,6 +3418,7 @@ function renderSpecOne() {
       var v = String(r[c] || '').replace(/\n+/g, ' ').trim(); if (!v || pv[k] === v) return; pv[k] = v; for (var q = k + 1; q < gl.length; q++) pv[q] = null;
       body += '<tr class="gb g' + k + '"><td colspan="' + nc + '"><span>' + esc(v) + '</span></td></tr>' + (k === 0 ? hdr : '');
     });
+    var nt = spNote(r, cols); if (nt) { body += '<tr class="nt"><td colspan="' + nc + '"><div class="ntx">' + esc(nt) + '</div></td></tr>'; return; }
     body += '<tr data-i="' + ri + '"' + ((S.spSel || {})[S.sp + '|' + d.tab + '|' + ri] ? ' class="sel"' : '') + '>' + cols.map(function (c, ci) {
       var raw = specVal(r[c]), cls = c === f.iNo ? 'no' : c === f.nm ? 'nm' : '';
       if (ed && d.rr && c !== f.iNo) return '<td class="pke ' + cls + '" contenteditable="plaintext-only" spellcheck="false" data-i="' + ri + '" data-c="' + c + '" data-o="' + esc(String(r[c] || '')) + '">' + esc(String(r[c] || '')) + '</td>';
@@ -3427,6 +3428,8 @@ function renderSpecOne() {
   h += '<div class="bd spgt' + (ed ? ' spe' : '') + '"><div class="spgw"><table class="spgtb" style="width:' + tw + 'px"><colgroup>' + wd.map(function (x) { return '<col style="width:' + x + 'px">'; }).join('') + '</colgroup><tbody>' + body + '</tbody></table></div></div>';
   M.innerHTML = h; bindSpecOne(o, d);
 }
+// 병합된 안내문 행(같은 긴 글이 여러 칸에 반복) → 한 칸으로
+function spNote(r, cols) { var cnt = {}, best = ''; cols.forEach(function (c) { var v = String(r[c] || '').trim(); if (v.length > 40) { cnt[v] = (cnt[v] || 0) + 1; if (cnt[v] >= 3) best = v; } }); return best; }
 function spOpts(d, c) {
   var o = (d.dv && d.dv[d.head.indexOf(d.head[c])] || []).slice(), seen = {}; o.forEach(function (x) { seen[x] = 1; });
   d.rows.forEach(function (r) { var v = String(r[c] || '').trim(); if (v && v.length <= 60 && !seen[v] && !/^\d+(-\d+)*$/.test(v)) { seen[v] = 1; o.push(v); } });
