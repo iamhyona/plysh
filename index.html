@@ -2809,6 +2809,8 @@ html:not([data-mrok]) [data-sp="report"], html:not([data-mrok]) [data-ng="mrep"]
 
 #tqX:focus { outline:none; box-shadow:none; } #tqX::placeholder { color:#c5cbd3; }
 .tqhelp { list-style:none; margin:16px 2px 18px; padding:0; display:flex; flex-direction:column; gap:8px; } .tqhelp li { position:relative; padding-left:12px; font-size:12.5px; line-height:1.5; color:var(--mute); } .tqhelp li::before { content:''; position:absolute; left:0; top:.62em; width:3px; height:3px; border-radius:50%; background:#b0b8c1; }
+
+.tqj select, .tqj input { height:46px; outline:none; box-shadow:none; -webkit-appearance:none; appearance:none; } .tqj select { padding-right:40px; background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238b95a1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center; } .tqj select:focus, .tqj input:focus, .bs select:focus, .bs input:focus, .bs textarea:focus { outline:none; box-shadow:none; }
 </style>
 </head>
 <body>
@@ -3132,7 +3134,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm520';
+var APP_VER = '20261211hm521';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
