@@ -2819,6 +2819,8 @@ html:not([data-mrok]) [data-sp="report"], html:not([data-mrok]) [data-ng="mrep"]
 @media (max-width:640px) { .pkxt table { min-width:720px; } }
 
 .pkha .pkcp { height:36px; padding:0 14px; border-radius:10px; background:#f2f4f6; color:#191f28; font-size:13px; font-weight:700; gap:6px; white-space:nowrap; } .pkha .pkcp svg { width:16px; height:16px; } .pkha .pkcp:active { background:#e5e8eb; } .pked .pkha #pkEd { background:#191f28; color:#fff; }
+
+.pkxb th.e, .pkxb td.e { border-bottom-color:transparent; } .pklg { margin:6px 0 18px; } .pklg h4 { margin:0 0 6px; font-size:14px; font-weight:800; color:#191f28; } .pklr { display:flex; gap:16px; align-items:center; padding:10px; border-bottom:1px solid #f2f4f6; min-height:56px; } .pklr > b { flex:0 0 96px; font-size:12px; color:#8b95a1; font-weight:700; } .pklr > div { display:flex; flex-wrap:wrap; gap:8px; } .pklr a { display:inline-flex; align-items:center; gap:8px; height:36px; padding:0 14px; border-radius:10px; background:#f2f4f6; color:#191f28; font-size:13px; font-weight:700; text-decoration:none; white-space:nowrap; } .pklr a em { font-style:normal; font-size:11px; color:#8b95a1; } .pklr a:active { background:#e5e8eb; } .pklr span { font-size:13px; color:#b0b8c1; }
 </style>
 </head>
 <body>
@@ -3149,7 +3151,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm532';
+var APP_VER = '20261211hm533';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4435,6 +4437,25 @@ function pkOvSet(n, key, val) {
   if (val !== null) { var it = key + '=' + val; L.push('팩샷수정|' + TODAY + '|' + n + '|' + it); p = p.then(function () { return call('appEvDone', S.pin, { n: '팩샷수정', d: TODAY, t: n + '|' + it, done: true }); }); }
   return p.then(function () { saveCache(); });
 }
+// 팩샷정보 로고: logo/logos.json(LOGO 메뉴와 같은 목록)에서 아티스트·소속사·유통사·제작업체(FSC)를 이름으로 찾아 .ai 바로 받기
+function pkLogos() {
+  if (S.lgList) return S.lgList;
+  if (!pkLogos.b) { pkLogos.b = 1; fetch('logo/logos.json?t=' + Date.now()).then(function (r) { return r.json(); }).then(function (d) { S.lgList = d; }).catch(function () { S.lgList = []; }).then(function () { if (S.view === 'ws' && S.ws) renderWs(); }); }
+  return null;
+}
+function pkLogoBlock(t, ov) {
+  var L = pkLogos(), g = function (k, o) { return ov[k] ? ov[k].v : (o || ''); }; if (!L) return '';
+  var nz = function (x) { return String(x || '').toLowerCase().replace(/[\s_\-·()]+/g, ''); };
+  var by = function (cat, txt) { var q = nz(txt); if (q.length < 2) return []; return L.filter(function (x) { return x.c === cat && nz(x.n + x.b + (x.k || '')).indexOf(q) >= 0; }); };
+  var art = by('artist', g('a', t.artist)), ag = by('agency', g('ag')), ds = by('distributor', g('ds'));
+  var mk = g('mk'), fsc = [];
+  if (nz(mk).length >= 2) { var toks = String(mk).split(/[\s,/]+/).filter(function (v) { return nz(v).length >= 2; }); fsc = L.filter(function (x) { return x.c === 'print' && /FSC/.test(x.n) && toks.some(function (v) { return nz(x.k).indexOf(nz(v)) >= 0; }); }); }
+  var sw = L.filter(function (x) { return x.n === 'Soundwave'; }), soy = L.filter(function (x) { return /^SoyInk/.test(x.n); });
+  var G = [['아티스트', art, '아티스트명으로 찾았어요'], ['소속사', ag, '소속사를 입력하면 로고가 나와요'], ['사운드웨이브', sw], ['유통사', ds, '유통사를 입력하면 로고가 나와요'], ['FSC', fsc, '제작업체(다보·타라·투데이·예인)를 입력하면 그 인쇄소 FSC 로고가 나와요'], ['소이잉크', soy]];
+  return '<div class="pklg"><h4>로고 다운로드</h4>' + G.map(function (r) {
+    return '<div class="pklr"><b>' + r[0] + '</b><div>' + (r[1].length ? r[1].map(function (x) { return '<a href="' + esc(x.f) + '" download="' + esc(x.f.split('/').pop()) + '">' + esc(x.n) + '<em>AI</em></a>'; }).join('') : '<span>' + esc(r[2] || '') + '</span>') + '</div></div>';
+  }).join('') + '</div>';
+}
 function pkxCard(w, sd) {
   var t = pkxFind(w) || pkxFromSpec(w, sd); if (!t) return '';
   var ed = !!S.pkEd, ov = pkOv(w.name), br = function (x) { return esc(x || '').replace(/\n/g, '<br>'); };
@@ -4445,13 +4466,13 @@ function pkxCard(w, sd) {
     if (ed) return '<td' + at + (ml ? ' data-ml="1"' : '') + ' class="pke" contenteditable="plaintext-only" spellcheck="false">' + esc(v) + '</td>';
     return '<td' + at + (v ? ' data-cp="1"' : '') + '>' + (v ? br(v) : '<i>없음</i>') + '</td>';
   };
-  var row = function (l1, k1, o1, l2, k2, o2) { return '<tr><th colspan="2">' + l1 + '</th>' + cell(k1, o1, 0, 2) + '<th>' + l2 + '</th>' + cell(k2, o2, 0) + '</tr>'; };
+  var row = function (l1, k1, o1, l2, k2, o2) { return '<tr><th colspan="2">' + l1 + '</th>' + cell(k1, o1, k1 === 'lg' ? 1 : 0, 2) + (l2 ? '<th>' + l2 + '</th>' + cell(k2, o2, k2 === 'lg' ? 1 : 0) : '<th class="e"></th><td class="e"></td>') + '</tr>'; };
   return '<div class="wsc pkx' + (ed ? ' pked' : '') + '"><h3>팩샷정보<span class="pkha"><button type="button" class="pkcp" id="pkEd" aria-label="팩샷정보 수정">' + (ed ? IC_OK + '수정 완료' : IC_PEN + '수정') + '</button>' + (S.pkSd && S.pkSd.rows ? '<button type="button" class="pkcp" id="pkTx" aria-label="팩샷 텍스트 미리보기">' + IC_TXT + '팩샷 텍스트</button>' : '') + '</span></h3>' +
     (t.spec ? '' : '<div class="pkxs">' + [['xlsx', '엑셀'], ['sheet', '구글 시트'], ['docx', 'DOCX'], ['pdf', 'PDF']].map(function (f) { return '<button type="button" data-pkx="' + f[0] + '">' + f[1] + '으로 저장</button>'; }).join('') + '</div>') +
-    '<div class="pkxt pkxb"><table>' + PK_CG + '<tbody>' + row('아티스트명', 'a', t.artist, '발매일', 'r', rel ? dot(rel) : '') + row('프로젝트 표기명', 'l', t.label, '프로젝트 타이틀명', 't', t.title) + row('바코드', 'b', t.barcode, '무게', 'g', t.weight) + '</tbody></table></div>' +
+    '<div class="pkxt pkxb"><table>' + PK_CG + '<tbody>' + row('아티스트명', 'a', t.artist, '발매일', 'r', rel ? dot(rel) : '') + row('프로젝트 표기명', 'l', t.label, '프로젝트 타이틀명', 't', t.title) + row('소속사', 'ag', '', '리걸', 'lg', t.legal || '') + row('유통사', 'ds', '', '판매가격', 'pr', '') + row('제작업체', 'mk', '', '무게', 'g', t.weight) + row('바코드', 'b', t.barcode, '', 'x0', '') + '</tbody></table></div>' +
     '<div class="pkxt"><table>' + PK_CG + '<thead><tr><th>번호</th><th>국문 상품명</th><th>영문 상품명</th><th>사이즈</th><th>구성</th><th>소재</th></tr></thead><tbody>' +
     t.items.map(function (i, n) { var c = function (f, v, ml) { return cell('i' + n + f, v, ml); }; return '<tr><td>' + esc(i.no) + '</td>' + c('k', i.ko) + c('e', i.en) + c('s', i.size) + c('c', i.comp) + c('m', i.mat, 1) + '</tr>'; }).join('') + '</tbody></table></div>' +
-    '<div class="pkxt pkxl"><table>' + PK_CG + '<tbody><tr><th colspan="2">리걸</th>' + cell('lg', t.legal || '', 1, 4) + '</tr></tbody></table></div>' +
+    pkLogoBlock(t, ov) +
     (t.note ? '<div class="pkxn"><span>유의사항</span><p>' + br(t.note) + '</p></div>' : '') + '</div>';
 }
 function pkxSave(btn) {
@@ -4717,7 +4738,7 @@ function renderWs() {
     c.onkeydown = function (ev) { if (ev.key === 'Enter' && !c.dataset.ml) { ev.preventDefault(); c.blur(); } };
     c.onblur = function () {
       var v = c.innerText.replace(/\u00a0/g, ' ').replace(/\n+$/, '').trim(), o = c.dataset.o || '', cur = pkOv(S.ws.name)[c.dataset.k], was = cur ? cur.v : o; if (v === was) return;
-      pkOvSet(S.ws.name, c.dataset.k, v === o ? null : v).then(function () { toast('저장했어요'); }).catch(function (e) { toast(errMsg(e)); });
+      pkOvSet(S.ws.name, c.dataset.k, v === o ? null : v).then(function () { toast('저장했어요'); if (/^(a|ag|ds|mk)$/.test(c.dataset.k)) renderWs(); }).catch(function (e) { toast(errMsg(e)); });
     };
   });
   $$('#main .pkx [data-cp]').forEach(function (c) { c.onclick = function () { var t = c.innerText.replace(/\n+/g, '\n').trim(); if (!t) return; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast('복사했어요 · ' + (t.length > 24 ? t.slice(0, 24) + '…' : t)); }, function () { prompt('복사해서 쓰세요', t); }); }; });
