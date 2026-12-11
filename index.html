@@ -2326,6 +2326,7 @@ html[data-nav] #cvSeg { display:none !important; }
 .ctos { display:none; margin-bottom:12px; }
 .ctos select { width:100%; height:40px; border:0; border-radius:10px; background:#fff; padding:0 12px; font:inherit; font-size:14px; font-weight:600; color:var(--txt); }
 @media (max-width:1099px) { .ctw { grid-template-columns:minmax(0,1fr); } .ctt { display:none; } .ctos { display:block; } }
+/* 월별 달력 (PLYSH) */ .mcal.pgm .grid { max-height:none !important; overflow:visible !important; } .mcal.pgm .grid > button.om { opacity:.35; }
 @media (min-width:1100px) { .srow > #ctK { display:none; } .ctw > .ctt { margin-top:32px; } } /* 조직도 카드 윗선 = 첫 연락처 카드 윗선 */ /* 2026-12-11 실장님: PC는 폴더 트리가 있어 회사 칩 생략 */
 
 /* PC 홈: 날짜 · 날씨를 맨 위 경로 줄로 (hm258) */
@@ -3059,7 +3060,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm487';
+var APP_VER = '20261211hm489';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -3153,7 +3154,7 @@ function setData(d) {
     act.sort(function (a, b) { return nx[a.id] < nx[b.id] ? -1 : nx[a.id] > nx[b.id] ? 1 : a.name < b.name ? -1 : 1; });
     act.concat(rest).forEach(function (f, i) { f.color = PJCOL[i % PJCOL.length]; }); })();
   d.events.sort(function (a, b) { return a.d === b.d ? (a.file.type === b.file.type ? (a.s - b.s) : (a.file.type === 'proj' ? -1 : 1)) : (a.d < b.d ? -1 : 1); });
-  d.todo = d.todo || []; if (window.TD_PEND) d.todo.forEach(function (x) { if (x.id in TD_PEND) x.c = TD_PEND[x.id]; }); d.wl = wlFix(d.wl) || []; d.rep = (d.rep || []).sort(function (a, b) { return a.d === b.d ? rid(a.r) - rid(b.r) : (a.d < b.d ? -1 : 1); }); d.alias = d.alias || {};
+  d.todo = (d.todo || []).filter(function (x) { return !(x.k === '데일리' && /이월/.test(x.m || '')); });   /* 2026-12-11 실장님: 자동 이월본은 숨김 (오늘 작성한 것만, 지난 미완료는 '불러오기' 버튼) */ if (window.TD_PEND) d.todo.forEach(function (x) { if (x.id in TD_PEND) x.c = TD_PEND[x.id]; }); d.wl = wlFix(d.wl) || []; d.rep = (d.rep || []).sort(function (a, b) { return a.d === b.d ? rid(a.r) - rid(b.r) : (a.d < b.d ? -1 : 1); }); d.alias = d.alias || {};
   d.FM = FM; S.D = d;
 }
 function load() {
@@ -6192,7 +6193,7 @@ function calWeeksHtml(a, b) {   // a, b = 일요일 (b 주까지)
     }
     var l0 = onDay(d, L), l = [], w = P(d).getDay(), hl = hol(d), dd = P(d).getDate();
     lanes.forEach(function (f) { var x = l0.filter(function (e) { return e.f === f; }); l = l.concat(x); for (var i = x.length; i < lmax[f]; i++) l.push(null); });
-    h += '<button data-d="' + d + '" class="' + (d === TODAY ? 'td ' : '') + (d < TODAY ? 'pa ' : '') + (CR && d.slice(0, 7) !== S.y + '-' + pad(S.m) ? 'om ' : '') + (hl ? 'hol ' : '') + (w === 0 ? 'sun ' : w === 6 ? 'sat ' : '') + (l0.length ? 'has ' : '') + (S.sel === d ? 'sel' : '') + '">' +
+    h += '<button data-d="' + d + '" class="' + (d === TODAY ? 'td ' : '') + (d < TODAY ? 'pa ' : '') + (d.slice(0, 7) !== S.y + '-' + pad(S.m) ? 'om ' : '') + (hl ? 'hol ' : '') + (w === 0 ? 'sun ' : w === 6 ? 'sat ' : '') + (l0.length ? 'has ' : '') + (S.sel === d ? 'sel' : '') + '">' +
       '<span class="dn"><b>' + (dd === 1 ? (+d.slice(5, 7)) + '.' + dd : dd) + '</b>' + (hl ? '<small>' + esc(hl) + '</small>' : '') + '</span>' +
       l.map(function (e) { if (!e) return '<span class="ev evx" aria-hidden="true">&nbsp;</span>'; return '<span class="ev' + (e.k === '데드라인' || e.k === '공식' ? ' dl' : '') + (e.k === '소속사' ? ' ag' : '') + '" data-mv="' + esc(e.id) + '" style="--c:' + e.file.color + '"><i style="background:' + e.file.color + '"></i>' + (e.file.type === 'proj' ? '<b class="ea">' + esc(e.file.short) + '</b>' : '') + esc(e.t) + '</span>'; }).join('') + '</button>';
   }
@@ -6226,9 +6227,10 @@ function calGoInit() { var g = $('.mcal .grid'); if (!g) return; if (g.closest('
 function renderMonth() {
   if (S.mm === 'team') return renderMonthTeam();
   var R = calRange(), y = S.y, m = S.m;
-  if (CR) { var f0 = y + '-' + pad(m) + '-01'; R = [sunOf(f0), sunOf(F(new Date(y, m, 0)))]; }   // 2026-11-30 실장님: 코발트룸 달력은 한 달씩 넘김
+  { var f0 = y + '-' + pad(m) + '-01'; R = [sunOf(f0), sunOf(F(new Date(y, m, 0)))]; }   // 2026-12-11 실장님: 달력은 세로 스크롤 대신 월별로 넘겨 보기 (PLYSH도 코발트룸처럼)
+   // 2026-11-30 실장님: 코발트룸 달력은 한 달씩 넘김
   var h = calHead(y, m) + '<div class="pjtb">' + cvKSeg() + filterBar() + '</div>';
-  h += '<div class="mcal' + (CR ? ' crmon' + (crCz() ? ' cz' : '') + (crTds().indexOf('team') < 0 ? ' noteam' : '') : ' calinf') + foldCls() + '"><div class="wd">' + WEN.map(function (w) { return '<div>' + w + '</div>'; }).join('') + '</div><div class="grid">';
+  h += '<div class="mcal' + ' crmon' + (CR ? (crCz() ? ' cz' : '') + (crTds().indexOf('team') < 0 ? ' noteam' : '') : ' pgm') + foldCls() + '"><div class="wd">' + WEN.map(function (w) { return '<div>' + w + '</div>'; }).join('') + '</div><div class="grid">';
   h += calWeeksHtml(R[0], R[1]);
   h += '</div></div>';
   var first = y + '-' + pad(m) + '-01', last = F(new Date(y, m, 0)), folded = false, end = last, tw = sunOf(TODAY), cur = TODAY.slice(0, 7) === first.slice(0, 7), L = pvis();
@@ -6251,10 +6253,10 @@ function renderMonth() {
     : (wks.length ? '' : '<div class="day"><div class="empty2">이 달 일정이 없어요</div></div>');
   $('#main').innerHTML = h; bindFilter(); bindItems(); bindSeg(); bindFoldDay();
   var calTo = function (y2, m2) { var k = y2 + '-' + pad(m2) + '-01', sun = sunOf(k); if (sun < k) sun = addD(sun, 7);   /* 연.월 = 맨 위 줄 일요일의 달 → 그 달 첫 일요일 줄로 */ S.calTop = sun; var g = $('.mcal .grid'); if (!calGoWeek(g, sun, 1)) { calRange(); render(); } };
-  if (CR) calTo = function (y2, m2) { S.y = y2; S.m = m2; render(); };
+  calTo = function (y2, m2) { S.y = y2; S.m = m2; render(); };
   $('#nP').onclick = function () { var m2 = S.m - 1, y2 = S.y; if (m2 < 1) { m2 = 12; y2--; } calTo(y2, m2); };
   $('#nN').onclick = function () { var m2 = S.m + 1, y2 = S.y; if (m2 > 12) { m2 = 1; y2++; } calTo(y2, m2); };
-  if ($('#nT') && CR) $('#nT').onclick = function () { calTo(+TODAY.slice(0, 4), +TODAY.slice(5, 7)); };
+  if ($('#nT')) $('#nT').onclick = function () { calTo(+TODAY.slice(0, 4), +TODAY.slice(5, 7)); };
   else if ($('#nT')) $('#nT').onclick = function () { var sun = addD(sunOf(TODAY), -7); S.calTop = sun; var g = $('.mcal .grid'); if (!calGoWeek(g, sun, 1)) { calRange(); render(); } goTodayEl('.mcal .grid > button.td'); };
   if ($('#cTD')) $('#cTD').onchange = function () { var v = String(this.value || ''); if (/^\d{4}-\d\d/.test(v)) calTo(+v.slice(0, 4), +v.slice(5, 7)); };
   bindFold();
@@ -7251,7 +7253,7 @@ function tdItem(x, opt) {
   return '<div class="rpi' + (x.c ? ' done' : '') + (tdImp(x) ? ' imp' : '') + (x.tmp ? ' tmp' : '') + '" data-tdrow="' + esc(x.id) + '">' +
     '<button class="ck" data-tdck="' + esc(x.id) + '"' + (x.p ? ' style="--ckc:' + dcol(x.p) + '"' : '') + ' aria-label="완료">' + CKSVG + '</button>' +
     '<button class="rpt" data-tdx="' + esc(x.id) + '">' + who + '<span class="tx' + (pj ? ' tx2' : '') + '">' + pj + (tdImp(x) ? '<em class="star">' + IC_STAR + '</em>' : '') + esc(x.t) + '</span>' +
-    (tdWait(x) ? '<span class="wt">대기</span>' : '') + (x.c && x.ct ? '<span class="tdct">' + tdCt(x.ct) + '</span>' : '') + '</button>' +
+    (tdWait(x) ? '<span class="wt">대기</span>' : '') + (x.c && x.ct ? '<span class="tdct">' + tdCt(x.ct) + '</span>' : '') + (x.w ? '<span class="tdct tdw">작성 ' + tdCt(x.w) + '</span>' : '') + '</button>' +
     (opt.drag && !x.tmp ? '<span class="tdgrip" data-tdo="' + esc(tdoKey(x)) + '" aria-label="끌어서 순서 바꾸기 · 눌러서 수정·삭제" title="끌어서 순서 바꾸기 · 눌러서 수정·삭제"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>' : '') + '</div>';
 }
 // 완료 시각 표시: 2026-10-28 14:05 → 26.10.28(수) 14:05 (2026-10-28)
