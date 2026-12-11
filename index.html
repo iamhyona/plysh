@@ -3122,7 +3122,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm510';
+var APP_VER = '20261211hm511';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -5410,7 +5410,7 @@ function renderStart() {
   var recCard = '<div class="wsc wrec"><h3>최근 프로젝트<button type="button" data-ng="pj">전체</button></h3><div class="wpc">' + R.slice(0, 8).map(function (r, i) { return '<button type="button" data-wr="' + i + '">' + esc(String(r.name).split(' ')[0]) + '<small>' + esc(String(r.name).split(' ').slice(1).join(' ')) + '</small></button>'; }).join('') + '</div></div>';
   wlMeInit();
   var h = '<div class="wday">' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + wk + '요일<small class="wwx">' + wxHtml() + '</small></div>' +
-    '<div class="wdg"><div class="wcol wdl">' + puCard() + teamNowCard() + dlCard.replace('<div class="wsc">', '<div class="wsc wdlc">') + toolsCard + '</div>'   /* 2026-11-30 실장님: 자주 쓰는 도구 ↔ 오늘 팀 자리 바꿈 */ + homeCal() + tdCard + recCard + myWeekCard() + ntHtml() + '</div>';
+    '<div class="wdg"><div class="wcol wdl">' + puCard() + teamNowCard() + dlCard.replace('<div class="wsc">', '<div class="wsc wdlc">') + myWeekCard() + toolsCard + '</div>'   /* 2026-11-30 실장님: 자주 쓰는 도구 ↔ 오늘 팀 자리 바꿈 */ + homeCal() + tdCard + recCard + ntHtml() + '</div>';
   $('#main').innerHTML = h; bindGo($('#main')); bindNt(); bindPu(); bindHomeCal(); bindFilter(); if ($('#qtSet')) $('#qtSet').onclick = openQts;
   $$('#main [data-wgd]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); var a = b.dataset.wgd.split('|'); openWl(a[0], a[1]); }; });
   $$('[data-hcd]').forEach(function (b) { b.onclick = function () { openHomeDay(b.dataset.hcd); }; });
