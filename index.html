@@ -590,7 +590,7 @@ textarea.dx { width:100%; border:0; background:var(--chip); border-radius:14px; 
 .spinfo.open dl { margin-top:12px; }
 .spgo { display:block; margin:14px 0 6px; text-align:center; background:var(--txt); color:#fff; border-radius:12px; padding:12px; font-size:14px; font-weight:700; text-decoration:none; }
 .spgt { padding:0; overflow:hidden; } .spgw { overflow-x:auto; } .spgtb { border-collapse:collapse; table-layout:fixed; font-size:12.5px; } .spgtb th { position:sticky; top:0; background:#f2f4f6; color:#4e5968; font-weight:700; font-size:12px; text-align:left; padding:9px 10px; white-space:nowrap; border-bottom:1px solid #191f28; }
-.spgtb td { padding:8px 10px; vertical-align:top; line-height:1.45; word-break:keep-all; overflow-wrap:anywhere; color:#191f28; border-bottom:1px solid #e5e8eb; } .spgtb tr.zb td:not(.gl) { background:#f9fafb; } .spgtb tr.gtop td { border-top:1px solid #191f28; } .spgtb td.gl { font-weight:700; background:#fff; border-right:1px solid #e5e8eb; } .spgtb td.nm { font-weight:700; }
+.spgtb td { padding:8px 10px; vertical-align:top; line-height:1.45; word-break:keep-all; overflow-wrap:anywhere; color:#191f28; border-bottom:1px solid #e5e8eb; } .spgtb tr.zb td:not(.gl) { background:#f9fafb; } .spgtb tr.gtop td { border-top:1px solid #191f28; } .spgtb td.gl { font-weight:700; background:#fff; border-right:1px solid #e5e8eb; } .spgtb .cl { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; cursor:pointer; } .spgtb td.open .cl { -webkit-line-clamp:unset; } .spgtb td.nm { font-weight:700; }
 .spgh { display:flex; align-items:baseline; gap:8px; padding-bottom:10px; }
 .spgh .no { flex:none; font-size:13px; font-weight:800; color:var(--faint); }
 .spgh b { font-size:16px; font-weight:800; }
@@ -3154,7 +3154,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm541';
+var APP_VER = '20261211hm542';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -3415,15 +3415,16 @@ function renderSpecOne() {
     var top = sp[0] && sp[0][ri] > 0 && ri > 0, cl = (top ? 'gtop ' : '') + (ri % 2 ? 'zb' : '');
     body += '<tr' + (cl.trim() ? ' class="' + cl.trim() + '"' : '') + '>' + r.map(function (v, c) {
       if (c < f.iNo && sp[c][ri] === 0) return '';
-      return '<td class="c' + c + (c < f.iNo ? ' gl' : '') + (c === f.nm ? ' nm' : '') + '"' + (c < f.iNo && sp[c][ri] > 1 ? ' rowspan="' + sp[c][ri] + '"' : '') + '>' + esc(specVal(v)).replace(/\n/g, '<br>') + '</td>';
+      return '<td class="c' + c + (c < f.iNo ? ' gl' : '') + (c === f.nm ? ' nm' : '') + '"' + (c < f.iNo && sp[c][ri] > 1 ? ' rowspan="' + sp[c][ri] + '"' : '') + '>' + '<div class="cl">' + esc(specVal(v)).replace(/\n/g, '<br>') + '</div></td>';
     }).join('') + '</tr>';
   });
-  var wd = d.head.map(function (x, c) { return c < f.iNo ? (c === 0 ? 120 : 96) : c === f.iNo ? 52 : c === f.nm ? 210 : /수량|페이지|쪽/.test(x) ? 84 : /판형|사이즈/.test(x) ? 150 : /용지/.test(x) ? 170 : /인쇄/.test(x) ? 180 : /기타|전달/.test(x) ? 300 : 150; }), tw = wd.reduce(function (a, b) { return a + b; }, 0);
+  var wd = d.head.map(function (x, c) { if (c === f.iNo) return 56; var m = 0; R.forEach(function (r) { String(r[c] || '').split('\n').forEach(function (l) { if (l.length > m) m = l.length; }); }); var hw = String(x).length * 13 + 26; return Math.round(Math.max(c < f.iNo ? 100 : 76, hw, Math.min(m * 7.4 + 22, c === f.nm ? 230 : 280))); }), tw = wd.reduce(function (a, b) { return a + b; }, 0);
   var cg = '<colgroup>' + wd.map(function (x) { return '<col style="width:' + x + 'px">'; }).join('') + '</colgroup>';
   h += '<div class="bd spgt"><div class="spgw"><table class="spgtb" style="width:' + tw + 'px">' + cg + th + '<tbody>' + body + '</tbody></table></div></div>';
   M.innerHTML = h; bindSpecOne(o, d);
 }
 function bindSpecOne(o, d) {
+  $$('#main .spgtb td').forEach(function (c) { c.onclick = function () { c.classList.toggle('open'); }; });
   if ($('#spIh')) $('#spIh').onclick = function (e) { if (e.target.closest('.spgo2')) return; S.spOpen = !S.spOpen; renderSpecOne(); };
   $('#spBack').onclick = function () { S.sp = ''; ls.set('d4:sp', ''); S.view = 'pj'; window.scrollTo(0, 0); render(); };
   $$('#spT button').forEach(function (b) { b.onclick = function () { S.st = b.dataset.t; renderSpecOne(); }; });
