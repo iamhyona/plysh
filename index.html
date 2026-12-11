@@ -3030,7 +3030,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm482';
+var APP_VER = '20261211hm483';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -6537,8 +6537,7 @@ function team() {
   var i = out.indexOf('변경연'); if (i >= 0) { out.splice(i, 1); out.push('변경연'); }
   return out;
 }
-// 2026-12-11 실장님: 출근시각은 30분 단위로 교정된 값(ai)을 화면에 표시, 실제 시각은 ri에 보관
-function wlFix(a) { if (a) a.forEach(function (x) { if (x.ai && x.ai !== x.i) { x.ri = x.i; x.i = x.ai; } }); return a; }
+function wlFix(a) { return a; } // 2026-12-11 실장님: 시트=30분 교정값, 플리쉬 화면=실제 출근시각 (화면 교정은 취소)
 function teamX() { return team().filter(function (n) { return n !== '변경연'; }); }   // 2026-12-11 실장님: 근태 · 투두리스트에서는 변경연 뺌 (다른 화면은 그대로)
 function pname(n) { // '혜선' → '이혜선'
   n = String(n || '').trim(); var t = team();
