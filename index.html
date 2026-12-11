@@ -3028,7 +3028,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm475';
+var APP_VER = '20261211hm476';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -8546,7 +8546,8 @@ function renderCt() {
   if (k && ctCos().indexOf(k) < 0) k = '';
   var h = '<div class="srow"><label class="qkq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="ctQ" type="search" placeholder="이름 · 팀 · 메일 · 전화 검색" value="' + esc(S.ctq) + '" autocomplete="off"></label>';
   h += '<div class="tabs2" id="ctM"><button data-m="team" class="' + (cm === 'team' ? 'on' : '') + '">우리팀</button><button data-m="all" class="' + (cm === 'all' ? 'on' : '') + '">전사직원</button></div>';
-  if (cm === 'all') h += '<div class="tabs2" id="ctK"><button data-k="" class="' + (k ? '' : 'on') + '">전체</button>' + ctCos().map(function (x) { return '<button data-k="' + esc(x) + '" class="' + (k === x ? 'on' : '') + '">' + esc(x) + '</button>'; }).join('') + '</div></div>';
+  if (cm === 'all') h += '<div class="tabs2" id="ctK"><button data-k="" class="' + (k ? '' : 'on') + '">전체</button>' + ctCos().map(function (x) { return '<button data-k="' + esc(x) + '" class="' + (k === x ? 'on' : '') + '">' + esc(x) + '</button>'; }).join('') + '</div>';
+  h += '</div>';   // 2026-12-11: 검색줄(.srow)을 우리팀에서도 닫음 (예전엔 전사직원일 때만 닫혀 카드가 검색줄 안에 들어갔음)
   h += cm === 'team' ? '<div class="ctw ctw1"><div class="ctm"><div id="ctL"></div></div></div>' : '<div class="ctw"><div class="ctm"><div class="ctos" id="ctOs"></div><div id="ctL"></div></div><aside class="ctt" id="ctT"></aside></div>';
   $('#main').innerHTML = h;
   if (cm === 'all') ctTree(); ctList();
