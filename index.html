@@ -2900,6 +2900,7 @@ html:not([data-mrok]) [data-sp="report"], html:not([data-mrok]) [data-ng="mrep"]
   <div class="tqj" id="tqJw"></div>
   <textarea id="tqX" rows="7" placeholder="줄마다 할 일 하나씩 적거나 그대로 붙여 넣으세요&#10;&#10;프로젝트를 안 골랐다면 이렇게 써도 알아서 나눠요&#10;크래비티 2027 시즌그리팅&#10;박 샘플 확인&#10;내지 2차 수정&#10;예나 팩샷 정리"></textarea>
   <p class="srcinfo">줄바꿈마다 할 일 하나로 나눠요. 프로젝트를 고르지 않으면 프로젝트 이름만 있는 줄이나 글 속 아티스트 이름으로 찾아요. 앞의 '-', '1.' 같은 표시는 빼고 저장해요.</p>
+  <label class="bkpic" id="tqPic"><input type="file" id="tqImg" accept="image/*" hidden>플래너 사진으로 읽기</label>
   <div id="tqPv"></div>
   <div class="acts"><button class="save" id="tqS" disabled>추가</button></div>
 </div>
@@ -3125,7 +3126,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm513';
+var APP_VER = '20261211hm514';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -9467,6 +9468,15 @@ function tqDraw() {
   $('#tqS').disabled = !R.length; $('#tqS').textContent = R.length ? R.length + '개 추가' : '추가';
 }
 $('#tqX').oninput = tqDraw;
+// 2026-12-11 실장님: 손글씨 플래너 사진 → 글 읽기 → 아래 미리보기에서 확인 후 추가
+$('#tqImg').onchange = function () {
+  var f = this.files && this.files[0]; this.value = ''; if (!f) return;
+  var b = $('#tqPic'); b.classList.add('busy');
+  wlShrink(f).then(function (b64) { return call('appWlOcr', S.pin, b64); })
+    .then(function (t) { t = String(t || '').split(/\r?\n/).map(function (l) { return l.replace(/^[\s\u2610\u2611\u2612\u25a1\u25a0o0O]{0,2}(?=\S)/, function (m) { return /[\u2610\u2611\u2612\u25a1\u25a0]/.test(m) ? '' : m; }).trim(); }).filter(Boolean).join('\n'); if (!t) return toast('사진에서 글자를 못 읽었어요');
+      var x = $('#tqX'); x.value = (x.value.trim() ? x.value.trim() + '\n' : '') + t; tqDraw(); toast('읽은 글을 확인하고 고쳐 주세요'); })
+    .catch(function (e) { toast(errMsg(e)); }).then(function () { b.classList.remove('busy'); });
+};
 $('#tqS').onclick = function () {
   var R = tqParse($('#tqX').value); if (!R.length) return;
   var arr = R.map(function (r) { return { d: TQ.d, k: '데일리', p: TQ.p, j: r.j, t: r.t, c: false, m: '' }; }), tmps = arr.map(function (o, i) { return Object.assign({ id: 'tmp|' + Date.now() + i, tmp: 1 }, o); });
