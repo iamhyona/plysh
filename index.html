@@ -2818,7 +2818,7 @@ html:not([data-mrok]) [data-sp="report"], html:not([data-mrok]) [data-ng="mrep"]
 #pktB { background:var(--bg); border-radius:12px; padding:16px; font-size:14px; line-height:1.7; color:var(--txt); white-space:pre-wrap; overflow-wrap:anywhere; max-height:52vh; overflow:auto; margin:0 0 16px; }
 
 .pkxt table { table-layout:fixed; } .pkxb { margin-bottom:46px; } .pkxl { margin-bottom:18px; } .pkxb th, .pkxl th { color:#8b95a1; font-size:12px; font-weight:700; white-space:normal; word-break:keep-all; line-height:1.3; vertical-align:middle; padding:11px 10px; } .pkxb td, .pkxl td { font-weight:700; color:#191f28; } .pkxb i { font-style:normal; color:#b0b8c1; font-weight:600; } .pkxt td { word-break:keep-all; overflow-wrap:anywhere; }
-.pkx [data-cp] { cursor:pointer; } .pkx [data-cp]:hover { background:#f2f4f6; } .pkha { margin-left:auto; display:inline-flex; gap:16px; } .pkbf { display:flex; gap:8px; flex-wrap:wrap; align-items:center; } .pkbf .pkup { display:inline-flex; align-items:center; gap:6px; height:36px; padding:0 14px; border-radius:10px; background:#f2f4f6; color:#191f28; font-size:13px; font-weight:700; white-space:nowrap; cursor:pointer; border:0; } .pkbf .pkup svg { width:16px; height:16px; } .pkbf .pkup:active { background:#e5e8eb; } .pkbf .pkup.ld { opacity:.5; pointer-events:none; }
+.pkx [data-cp] { cursor:pointer; } .pkx [data-cp]:hover { background:#f2f4f6; } .pkha { margin-left:auto; display:inline-flex; gap:16px; } .pkbf { display:flex; gap:8px; flex-wrap:wrap; align-items:center; } .pkxb td { vertical-align:middle; } .pkxb td.pkbfc { padding-top:6px; padding-bottom:6px; } .pkbf .pkup { display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 14px; border-radius:10px; background:#f2f4f6; color:#191f28; font-size:13px; font-weight:700; white-space:nowrap; cursor:pointer; border:0; } .pkbf .pkup svg { width:16px; height:16px; } .pkbf .pkup:active { background:#e5e8eb; } .pkbf .pkup.ld { opacity:.5; pointer-events:none; }
 .pkha .pkcp { margin-left:0; }
 .pked table { border-collapse:separate; border-spacing:0 8px; } .pked th, .pked td { border-bottom:0 !important; } .pked td.pke { background:#f2f4f6; border-radius:12px; padding:13px 14px; outline:none; cursor:text; min-height:20px; box-shadow:inset 0 0 0 1.5px transparent; } .pked td.pke:focus { background:#fff; box-shadow:inset 0 0 0 1.5px #4e5968; } .pked td.pke + th, .pked td.pke + td { } .pked .pkxt table td:first-child { padding-left:14px; } .pked td.pke:empty::before { content:'입력'; color:#c5cbd3; font-weight:600; }
 @media (max-width:640px) { .pkxt table { min-width:720px; } }
@@ -3156,7 +3156,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm544';
+var APP_VER = '20261211hm545';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
