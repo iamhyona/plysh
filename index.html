@@ -3151,7 +3151,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm536';
+var APP_VER = '20261211hm537';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4452,7 +4452,7 @@ function pkLogoBlock(t, ov) {
   if (nz(mk).length >= 2) { var toks = String(mk).split(/[\s,/]+/).filter(function (v) { return nz(v).length >= 2; }); fsc = L.filter(function (x) { return x.c === 'print' && /FSC/.test(x.n) && toks.some(function (v) { return nz(x.k).indexOf(nz(v)) >= 0; }); }); }
   var sw = L.filter(function (x) { return x.n === 'Soundwave'; }), soy = L.filter(function (x) { return /^SoyInk/.test(x.n); });
   var G = [['아티스트', art, '아티스트명으로 찾았어요'], ['소속사', ag, '소속사를 입력하면 로고가 나와요'], ['사운드웨이브', sw], ['유통사', ds, '유통사를 입력하면 로고가 나와요'], ['FSC', fsc, '제작업체(다보·타라·투데이·예인)를 입력하면 그 인쇄소 FSC 로고가 나와요'], ['소이잉크', soy]];
-  return '<div class="pklg"><h4>로고 다운로드</h4>' + G.map(function (r) {
+  return '<div class="pklg"><h3>로고 다운로드</h3>' + G.map(function (r) {
     return '<div class="pklr"><b>' + r[0] + '</b><div>' + (r[1].length ? r[1].map(function (x) { return '<a href="' + esc(x.f) + '" download="' + esc(x.f.split('/').pop()) + '">' + esc(x.n) + '<em>AI</em></a>'; }).join('') : '<span>' + esc(r[2] || '') + '</span>') + '</div></div>';
   }).join('') + '</div>';
 }
@@ -4472,8 +4472,8 @@ function pkxCard(w, sd) {
     '<div class="pkxt pkxb"><table>' + PK_CG + '<tbody>' + row('아티스트명', 'a', t.artist, '발매일', 'r', rel ? dot(rel) : '') + row('프로젝트 표기명', 'l', t.label, '판매가격', 'pr', '') + row('프로젝트 타이틀명', 't', t.title, '바코드', 'b', t.barcode) + row('소속사', 'ag', '', '무게', 'g', t.weight) + row('리갈', 'lg', t.legal || '', '제작업체', 'mk', '') + row('유통사', 'ds', '', '', 'x0', '') + '</tbody></table></div>' +
     '<div class="pkxt"><table>' + PK_CG + '<thead><tr><th>번호</th><th>국문 상품명</th><th>영문 상품명</th><th>사이즈</th><th>구성</th><th>소재</th></tr></thead><tbody>' +
     t.items.map(function (i, n) { var c = function (f, v, ml) { return cell('i' + n + f, v, ml); }; return '<tr><td>' + esc(i.no) + '</td>' + c('k', i.ko) + c('e', i.en) + c('s', i.size) + c('c', i.comp) + c('m', i.mat, 1) + '</tr>'; }).join('') + '</tbody></table></div>' +
-    pkLogoBlock(t, ov) +
-    (t.note ? '<div class="pkxn"><span>유의사항</span><p>' + br(t.note) + '</p></div>' : '') + '</div>';
+    (t.note ? '<div class="pkxn"><span>유의사항</span><p>' + br(t.note) + '</p></div>' : '') + '</div>' +
+    '<div class="wsc pkx pklc">' + pkLogoBlock(t, ov) + '</div>';
 }
 function pkxSave(btn) {
   var w = S.ws, t = w && pkxFind(w); if (!t || btn.disabled) return; var f = btn.dataset.pkx, old = btn.textContent;
