@@ -3161,7 +3161,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm554';
+var APP_VER = '20261211hm555';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -3409,7 +3409,7 @@ function renderSpecOne() {
   if (!d.head.length) { M.innerHTML = h + '<div class="empty2">표 머리글(번호)을 찾지 못했어요. 시트에서 확인해 주세요</div>'; bindSpecOne(o, d); return; }
   // 2026-12-11 실장님: 사양서 미리보기 = GD 사양서 구성(대분류 > 소분류 > 번호·세부 품목 · 항목 열)을 그대로, 모양은 엑셀 격자 말고 깔끔하게. 한 줄 표시 + 가로 스크롤
   var f = specFields(d), R = d.rows, gl = d.head.map(function (_, c) { return c; }).filter(function (c) { return c < f.iNo; }), cols = d.head.map(function (_, c) { return c; }).filter(function (c) { return c >= f.iNo; });
-  var wd = cols.map(function (c) { if (c === f.iNo) return 48; var m = 0; R.forEach(function (r) { var l = String(r[c] || '').replace(/\n+/g, ' ').length; if (l > m) m = l; }); return Math.round(Math.max(String(d.head[c]).length * 12 + 22, 64, Math.min(m * 6.6 + 24, 440))); }), tw = wd.reduce(function (a, b) { return a + b; }, 0);
+  var wd = cols.map(function (c) { if (c === f.iNo) return 48; var m = 0; R.forEach(function (r) { var l = String(r[c] || '').replace(/\n+/g, ' ').length; if (l > m) m = l; }); return Math.round(Math.max(String(d.head[c]).length * 12 + 22, 64, Math.min(m * 6.6 + 24, 320))); }), tw = wd.reduce(function (a, b) { return a + b; }, 0);
   var body = '', pv = [], nc = cols.length, ed = !!S.spEd;
   var hdr = '<tr class="spHd">' + cols.map(function (c) { return '<td>' + esc(d.head[c]) + '</td>'; }).join('') + '</tr>';
   if (!gl.length) body += hdr;
