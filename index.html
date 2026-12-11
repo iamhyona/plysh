@@ -593,6 +593,8 @@ textarea.dx { width:100%; border:0; background:var(--chip); border-radius:14px; 
 .spgtb td { padding:11px 12px; color:#191f28; border-bottom:1px solid #f2f4f6; vertical-align:middle; } .spgtb .cl { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; } .spgtb td.open .cl { white-space:normal; } .spgtb td.no { color:#8b95a1; font-weight:600; } .spgtb td.nm { font-weight:700; }
 .spgtb tr.gb td { padding:22px 12px 8px; border-bottom:0; } .spgtb tr.gb.g0 span { font-size:16px; font-weight:800; } .spgtb tr.gb.g1 td { padding:14px 12px 4px; } .spgtb tr.gb.g1 span { font-size:13px; font-weight:700; color:#4e5968; background:#f2f4f6; border-radius:8px; padding:4px 10px; }
 .spgtb tr.gb td span { display:inline-block; white-space:nowrap; position:sticky; left:12px; }
+.pkxw { overflow-x:auto; } .pkxw .pkxt { overflow:visible; } .pkxw table { min-width:880px; } .pkx .pkxt th, .pkx .pkxt td { white-space:nowrap; word-break:keep-all; overflow:hidden; text-overflow:ellipsis; } .pkx .pkxt tr > :first-child { position:sticky; left:0; background:#fff; z-index:1; } .pked .pkxt tr > :first-child { background:#fff; }
+.spgtb tbody tr { background:#fff; } .spgtb tr.sel { background:#edf4ff; } .spgtb tr.sel td { border-bottom-color:#dbe8fb; } .spgtb tr:not(.gb) > td:nth-child(1), .spgtb tr:not(.gb) > td:nth-child(2) { position:sticky; background:inherit; z-index:2; } .spgtb tr:not(.gb) > td:nth-child(1) { left:0; } .spgtb tr:not(.gb) > td:nth-child(2) { left:48px; } .spgtb tr.sel td.nm, .spgtb tr.sel td.no { color:#191f28; } .spe .spgtb tr:not(.gb) > td.pke:nth-child(1), .spe .spgtb tr:not(.gb) > td.pke:nth-child(2) { background:#f2f4f6; }
 .ssep { height:1px; background:rgba(128,128,128,.22); margin:10px 14px; } .spgtb tr.spHd td { padding:8px 12px; font-size:12px; font-weight:700; color:#8b95a1; white-space:nowrap; border-bottom:1px solid #e5e8eb; }
 .spe .spgtb { border-collapse:separate; border-spacing:0 6px; } .spe .spgtb td.pke { background:#f2f4f6; border:0 solid transparent; border-left-width:4px; border-right-width:4px; background-clip:padding-box; border-radius:12px; padding:9px 10px; white-space:pre-wrap; word-break:keep-all; outline:none; cursor:text; min-height:20px; } .spe .spgtb td.pke:focus { background:#fff; box-shadow:inset 0 0 0 1.5px #4e5968; } .spe .spgtb td.pke.sv { opacity:.5; } .spe .spgtb tr.spHd td, .spe .spgtb tr.gb td { border-bottom:0; } .spe .spgtb td.no { padding-left:12px; }
 #spPick .spo { display:block; width:100%; text-align:left; padding:0 12px; min-height:36px; border:0; background:transparent; border-radius:10px; font-size:13px; font-weight:600; color:#191f28; white-space:normal; word-break:keep-all; line-height:1.4; } #spPick .spo:hover, #spPick .spo.on { background:#f2f4f6; }
@@ -3159,7 +3161,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm551';
+var APP_VER = '20261211hm552';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -3416,7 +3418,7 @@ function renderSpecOne() {
       var v = String(r[c] || '').replace(/\n+/g, ' ').trim(); if (!v || pv[k] === v) return; pv[k] = v; for (var q = k + 1; q < gl.length; q++) pv[q] = null;
       body += '<tr class="gb g' + k + '"><td colspan="' + nc + '"><span>' + esc(v) + '</span></td></tr>' + (k === 0 ? hdr : '');
     });
-    body += '<tr>' + cols.map(function (c, ci) {
+    body += '<tr data-i="' + ri + '"' + ((S.spSel || {})[S.sp + '|' + d.tab + '|' + ri] ? ' class="sel"' : '') + '>' + cols.map(function (c, ci) {
       var raw = specVal(r[c]), cls = c === f.iNo ? 'no' : c === f.nm ? 'nm' : '';
       if (ed && d.rr && c !== f.iNo) return '<td class="pke ' + cls + '" contenteditable="plaintext-only" spellcheck="false" data-i="' + ri + '" data-c="' + c + '" data-o="' + esc(String(r[c] || '')) + '">' + esc(String(r[c] || '')) + '</td>';
       return '<td class="' + cls + '"><div class="cl">' + esc(raw).replace(/\n+/g, ' ') + '</div></td>';
@@ -3460,7 +3462,7 @@ function bindSpecOne(o, d) {
     td.onblur = function () { setTimeout(spPickClose, 120); spSave(td, d); };
     td.onkeydown = function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); td.blur(); } if (e.key === 'Escape') { td.textContent = td.dataset.o; td.blur(); } };
   });
-  else $$('#main .spgtb td').forEach(function (c) { c.onclick = function () { c.classList.toggle('open'); }; });
+  else $$('#main .spgtb td').forEach(function (c) { c.onclick = function () { c.classList.toggle('open'); var tr = c.parentNode; if (tr && tr.dataset && tr.dataset.i != null && d) { var k = S.sp + '|' + d.tab + '|' + tr.dataset.i; S.spSel = S.spSel || {}; if (S.spSel[k]) delete S.spSel[k]; else S.spSel[k] = 1; tr.classList.toggle('sel', !!S.spSel[k]); } }; });
   if ($('#spIh')) $('#spIh').onclick = function (e) { if (e.target.closest('.spgo2')) return; S.spOpen = !S.spOpen; renderSpecOne(); };
   $('#spBack').onclick = function () { S.sp = ''; ls.set('d4:sp', ''); S.view = 'pj'; window.scrollTo(0, 0); render(); };
   $$('#spT button').forEach(function (b) { b.onclick = function () { S.st = b.dataset.t; renderSpecOne(); }; });
@@ -4480,7 +4482,7 @@ function pkxFromSpec(w, sd) {
     items: L.map(function (o, i) { return { no: String(i + 1), ko: String(o.ko || '').split('\n')[0], en: pkEn(o.ko), size: pkSize(o.size) || '', comp: pkCnt(o.qty) || '', mat: md || o.mat ? String(o.mat || '') : '' }; }) };
 }
 var IC_UPL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>', IC_DNL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg>';
-var PK_CG = '<colgroup><col style="width:104px"><col style="width:24%"><col style="width:16%"><col style="width:16%"><col style="width:17%"><col></colgroup>', IC_PEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM14 6l4 4"/></svg>', IC_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+var PK_CG = '<colgroup><col style="width:132px"><col style="width:24%"><col style="width:16%"><col style="width:16%"><col style="width:17%"><col></colgroup>', IC_PEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM14 6l4 4"/></svg>', IC_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 // 팩샷정보 수정값은 일정완료 탭(appEvDone)에 '팩샷수정|날짜|프로젝트|키=값'으로 저장 → 팀 모두에게 보임
 function pkOv(n) { var r = {}; ((S.D && S.D.evDone) || []).forEach(function (x) { if (x.indexOf('팩샷수정|') !== 0) return; var p = x.split('|'); if (p[2] !== n) return; var it = p.slice(3).join('|'), e = it.indexOf('='); if (e > 0) r[it.slice(0, e)] = { v: it.slice(e + 1), d: p[1], it: it }; }); return r; }
 function pkOvSet(n, key, val) {
@@ -4521,9 +4523,9 @@ function pkxCard(w, sd) {
   var row = function (l1, k1, o1, l2, k2, o2) { return '<tr><th>' + l1 + '</th>' + cell(k1, o1, k1 === 'lg' ? 1 : 0, 3) + (l2 ? '<th>' + l2 + '</th>' + cell(k2, o2, k2 === 'lg' ? 1 : 0) : '<th class="e"></th><td class="e"></td>') + '</tr>'; };
   return '<div class="wsc pkx' + (ed ? ' pked' : '') + '"><h3>팩샷정보<span class="pkha"><button type="button" class="pkcp" id="pkEd" aria-label="팩샷정보 수정">' + (ed ? IC_OK + '수정 완료' : IC_PEN + '수정') + '</button>' + (S.pkSd && S.pkSd.rows ? '<button type="button" class="pkcp" id="pkTx" aria-label="팩샷 텍스트 미리보기">' + IC_TXT + '팩샷 텍스트</button>' : '') + '</span></h3>' +
     (t.spec ? '' : '<div class="pkxs">' + [['xlsx', '엑셀'], ['sheet', '구글 시트'], ['docx', 'DOCX'], ['pdf', 'PDF']].map(function (f) { return '<button type="button" data-pkx="' + f[0] + '">' + f[1] + '으로 저장</button>'; }).join('') + '</div>') +
-    '<div class="pkxt pkxb"><table>' + PK_CG + '<tbody>' + row('아티스트명', 'a', t.artist, '발매일', 'r', rel ? dot(rel) : '') + row('프로젝트 표기명', 'l', t.label, '판매가격', 'pr', '') + row('프로젝트 타이틀명', 't', t.title, '바코드', 'b', t.barcode) + row('소속사', 'ag', '', '무게', 'g', t.weight) + row('리갈', 'lg', t.legal || '', '제작업체', 'mk', '') + '<tr><th>유통사</th>' + cell('ds', '', 0, 3) + '<th>바코드 파일</th><td class="pkbfc"><div class="pkbf"><label class="pkup" id="pkBfL"><input type="file" id="pkBf" accept=".eps,.ai,.pdf,.png,.jpg,.jpeg,.svg" hidden>' + IC_UPL + '업로드</label>' + (ov.bf ? '<button type="button" class="pkup" id="pkBfDl" title="' + esc(ov.bf.v.split('~')[1] || '') + '">' + IC_DNL + esc((ov.bf.v.split('~')[1] || '다운로드').slice(0, 22)) + '</button>' : '') + '</div></td></tr>' + '</tbody></table></div>' +
+    '<div class="pkxw"><div class="pkxt pkxb"><table>' + PK_CG + '<tbody>' + row('아티스트명', 'a', t.artist, '발매일', 'r', rel ? dot(rel) : '') + row('프로젝트 표기명', 'l', t.label, '판매가격', 'pr', '') + row('프로젝트 타이틀명', 't', t.title, '바코드', 'b', t.barcode) + row('소속사', 'ag', '', '무게', 'g', t.weight) + row('리갈', 'lg', t.legal || '', '제작업체', 'mk', '') + '<tr><th>유통사</th>' + cell('ds', '', 0, 3) + '<th>바코드 파일</th><td class="pkbfc"><div class="pkbf"><label class="pkup" id="pkBfL"><input type="file" id="pkBf" accept=".eps,.ai,.pdf,.png,.jpg,.jpeg,.svg" hidden>' + IC_UPL + '업로드</label>' + (ov.bf ? '<button type="button" class="pkup" id="pkBfDl" title="' + esc(ov.bf.v.split('~')[1] || '') + '">' + IC_DNL + esc((ov.bf.v.split('~')[1] || '다운로드').slice(0, 22)) + '</button>' : '') + '</div></td></tr>' + '</tbody></table></div>' +
     '<div class="pkxt"><table>' + PK_CG + '<thead><tr><th>번호</th><th>국문 상품명</th><th>영문 상품명</th><th>사이즈</th><th>구성</th><th>소재</th></tr></thead><tbody>' +
-    t.items.map(function (i, n) { var c = function (f, v, ml) { return cell('i' + n + f, v, ml); }; return '<tr><td>' + esc(i.no) + '</td>' + c('k', i.ko) + c('e', i.en) + c('s', i.size) + c('c', i.comp) + c('m', i.mat, 1) + '</tr>'; }).join('') + '</tbody></table></div>' +
+    t.items.map(function (i, n) { var c = function (f, v, ml) { return cell('i' + n + f, v, ml); }; return '<tr><td>' + esc(i.no) + '</td>' + c('k', i.ko) + c('e', i.en) + c('s', i.size) + c('c', i.comp) + c('m', i.mat, 1) + '</tr>'; }).join('') + '</tbody></table></div></div>' +
     (t.note ? '<div class="pkxn"><span>유의사항</span><p>' + br(t.note) + '</p></div>' : '') + '</div>' +
     '<div class="wsc pkx pklc">' + pkLogoBlock(t, ov) + '</div>';
 }
