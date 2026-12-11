@@ -3133,7 +3133,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm524';
+var APP_VER = '20261211hm525';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4518,7 +4518,7 @@ function pkIsSet(w, sd) { var t = [w && w.name, sd && sd.info && sd.info[0] && s
 function pkList(sd) {
   if (!sd || !sd.head || !sd.head.length) return [];
   var H = sd.head, ix = function (re) { for (var i = 0; i < H.length; i++) if (re.test(H[i])) return i; return -1; };
-  var iNo = ix(/^번호$/), iCat = ix(/^대분류$/), iMid = ix(/^소분류$/), iItem = ix(/^품목$/), iSub = ix(/^세부 ?품목$/), iSize = ix(/판형|크기|사이즈/), iQty = ix(/^수량$|^구성$|장수|종수/), iMat = ix(/용지|종이|소재|원단/);
+  var iNo = ix(/^번호$/), iCat = ix(/^대분류$/), iMid = ix(/^소분류$/), iItem = ix(/^품목$/), iSub = ix(/^세부 ?품목$/), iSize = ix(/판형|크기|사이즈/), iQty = (function () { var q = ix(/^수량$|^구성$|장수|종수/); return q >= 0 ? q : ix(/증정|총 ?제작/); })(), iMat = ix(/용지|종이|소재|원단/);
   var my = iSub >= 0 && iItem < 0;   // MySelf 양식
   var R = sd.rows.map(function (r) { return { no: specVal(r[iNo]), cat: specVal(r[iCat]), mid: iMid >= 0 ? specVal(r[iMid]) : '', nm: specVal(r[my ? iSub : iItem]), size: iSize >= 0 ? specVal(r[iSize]) : '', qty: iQty >= 0 ? specVal(r[iQty]) : '', mat: iMat >= 0 ? specVal(r[iMat]) : '' }; }).filter(function (x) { return x.no || x.nm; });
   var out = [], byBase = {}, push0 = out.push;
