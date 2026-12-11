@@ -589,6 +589,8 @@ textarea.dx { width:100%; border:0; background:var(--chip); border-radius:14px; 
 .spinfo.open .spcv { transform:rotate(-135deg); margin:4px 4px 0; }
 .spinfo.open dl { margin-top:12px; }
 .spgo { display:block; margin:14px 0 6px; text-align:center; background:var(--txt); color:#fff; border-radius:12px; padding:12px; font-size:14px; font-weight:700; text-decoration:none; }
+.spgt { padding:0; overflow:hidden; } .spgw { overflow-x:auto; } .spgtb { border-collapse:collapse; min-width:1600px; width:100%; font-size:13px; } .spgtb th { position:sticky; top:0; background:#f2f4f6; color:#4e5968; font-weight:700; font-size:12px; text-align:left; padding:10px 12px; white-space:nowrap; border-bottom:1px solid #191f28; }
+.spgtb td { padding:10px 12px; vertical-align:top; line-height:1.5; color:#191f28; border-bottom:1px solid #e5e8eb; min-width:70px; } .spgtb tr.zb td:not(.gl) { background:#f9fafb; } .spgtb tr.gtop td { border-top:1px solid #191f28; } .spgtb td.gl { font-weight:700; background:#fff; border-right:1px solid #e5e8eb; white-space:nowrap; } .spgtb td.nm { font-weight:700; min-width:170px; } .spgtb td:last-child { min-width:260px; }
 .spgh { display:flex; align-items:baseline; gap:8px; padding-bottom:10px; }
 .spgh .no { flex:none; font-size:13px; font-weight:800; color:var(--faint); }
 .spgh b { font-size:16px; font-weight:800; }
@@ -3151,7 +3153,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm537';
+var APP_VER = '20261211hm538';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -3397,26 +3399,25 @@ function renderSpecOne() {
     (S.spOpen && inf.kv.length ? '<dl>' + inf.kv.map(function (p) { if (p[0] === '\u0000') return '<hr class="spsep">'; return p[0] ? '<dt>' + esc(p[0]) + '</dt><dd>' + esc(p[1]) + '</dd>' : '<dd class="w">' + esc(p[1]) + '</dd>'; }).join('') + '</dl>' : '') +
     '</div>';
   if (!d.head.length) { M.innerHTML = h + '<div class="empty2">표 머리글(번호)을 찾지 못했어요. 시트에서 확인해 주세요</div>'; bindSpecOne(o, d); return; }
-  var f = specFields(d), groups = [], cur = null;
-  d.rows.forEach(function (r) {
-    var gk = r[f.iNo] + '|' + (f.gName >= 0 ? r[f.gName] : '');
-    if (!cur || cur.k !== gk) { cur = { k: gk, no: r[f.iNo], name: f.gName >= 0 ? r[f.gName] : '', rows: [] }; groups.push(cur); }
-    cur.rows.push(r);
+  // 2026-12-11 실장님: 사양서 미리보기 = 시트(GD 사양서)와 같은 표 양식. 대분류·소분류는 칸 합침, 대분류 사이 검정선, 행 사이 가는 선, 한 칸씩 줄무늬
+  var f = specFields(d), nc = d.head.length, lead = Math.max(0, Math.min(f.iNo, f.nm >= 0 ? f.nm : f.iNo)), R = d.rows, sp = [], i0, c0;
+  for (c0 = 0; c0 < nc; c0++) sp.push(R.map(function () { return 1; }));
+  for (c0 = 0; c0 < Math.max(lead, 1) && c0 < f.iNo; c0++) {
+    for (i0 = 0; i0 < R.length; i0++) {
+      if (sp[c0][i0] === 0) continue;
+      var n0 = 1; while (i0 + n0 < R.length && sp[c0][i0 + n0] !== 0 && R[i0 + n0][c0] === R[i0][c0] && (c0 === 0 || sp[c0 - 1][i0 + n0] === 0) && R[i0 + n0].slice(0, c0).every(function (v, k) { return v === R[i0][k]; })) { sp[c0][i0 + n0] = 0; n0++; }
+      sp[c0][i0] = n0;
+    }
+  }
+  var th = '<thead><tr>' + d.head.map(function (x, c) { return '<th class="c' + c + (c < f.iNo ? ' gl' : '') + '">' + esc(x) + '</th>'; }).join('') + '</tr></thead>', body = '';
+  R.forEach(function (r, ri) {
+    var top = sp[0] && sp[0][ri] > 0 && ri > 0, cl = (top ? 'gtop ' : '') + (ri % 2 ? 'zb' : '');
+    body += '<tr' + (cl.trim() ? ' class="' + cl.trim() + '"' : '') + '>' + r.map(function (v, c) {
+      if (c < f.iNo && sp[c][ri] === 0) return '';
+      return '<td class="c' + c + (c < f.iNo ? ' gl' : '') + (c === f.nm ? ' nm' : '') + '"' + (c < f.iNo && sp[c][ri] > 1 ? ' rowspan="' + sp[c][ri] + '"' : '') + '>' + esc(specVal(v)).replace(/\n/g, '<br>') + '</td>';
+    }).join('') + '</tr>';
   });
-  var skip = [f.iNo, f.gName, f.nm, f.iCode];
-  groups.forEach(function (g) {
-    var cols = d.head.map(function (_, i) { return i; }).filter(function (i) { return skip.indexOf(i) < 0; });
-    var common = g.rows.length > 1 ? cols.filter(function (i) { return g.rows.every(function (r) { return r[i] === g.rows[0][i]; }) && specVal(g.rows[0][i]); }) : [];
-    h += '<div class="bd spg"><div class="spgh"><span class="no">' + esc(g.no) + '</span><b>' + esc(g.name) + '</b></div>';
-    g.rows.forEach(function (r) {
-      var fs = cols.filter(function (i) { return common.indexOf(i) < 0 && specVal(r[i]) && i !== f.iSet; });
-      h += '<div class="spr"><div class="sprh"><b>' + esc(f.nm >= 0 ? r[f.nm] : '') + '</b>' + (f.iCode >= 0 && specVal(r[f.iCode]) ? '<small>' + esc(r[f.iCode]) + '</small>' : '') +
-        (f.iSet >= 0 && specVal(r[f.iSet]) && common.indexOf(f.iSet) < 0 ? '<em>' + (/^\d+$/.test(r[f.iSet]) ? '구성 ' : '') + esc(r[f.iSet]) + '</em>' : '') + '</div>' +
-        (fs.length ? '<dl>' + fs.map(function (i) { return '<dt>' + esc(d.head[i]) + '</dt><dd>' + esc(specVal(r[i])) + '</dd>'; }).join('') + '</dl>' : '') + '</div>';
-    });
-    if (common.length) h += '<div class="spr spc"><dl>' + common.map(function (i) { return '<dt>' + esc(d.head[i]) + '</dt><dd>' + esc(specVal(g.rows[0][i])) + '</dd>'; }).join('') + '</dl></div>';
-    h += '</div>';
-  });
+  h += '<div class="bd spgt"><div class="spgw"><table class="spgtb">' + th + '<tbody>' + body + '</tbody></table></div></div>';
   M.innerHTML = h; bindSpecOne(o, d);
 }
 function bindSpecOne(o, d) {
