@@ -2335,6 +2335,7 @@ html[data-nav] #cvSeg { display:none !important; }
 .ctos { display:none; margin-bottom:12px; }
 .ctos select { width:100%; height:40px; border:0; border-radius:10px; background:#fff; padding:0 12px; font:inherit; font-size:14px; font-weight:600; color:var(--txt); }
 @media (max-width:1099px) { .ctw { grid-template-columns:minmax(0,1fr); } .ctt { display:none; } .ctos { display:block; } }
+@media (min-width:1280px) { #main.ctdOn .ctdL > .mcal.pgm { height:auto !important; display:block; } #main.ctdOn .ctdL > .mcal.pgm > .grid { overflow:visible !important; max-height:none !important; } }
 /* 월별 달력 (PLYSH) */ .mcal.pgm .grid { max-height:none !important; overflow:visible !important; } .mcal.pgm .grid > button.om { opacity:.35; }
 @media (min-width:1100px) { .srow > #ctK { display:none; } .ctw > .ctt { margin-top:32px; } } /* 조직도 카드 윗선 = 첫 연락처 카드 윗선 */ /* 2026-12-11 실장님: PC는 폴더 트리가 있어 회사 칩 생략 */
 
@@ -3069,7 +3070,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm491';
+var APP_VER = '20261211hm492';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
