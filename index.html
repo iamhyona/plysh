@@ -3151,7 +3151,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm533';
+var APP_VER = '20261211hm534';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4691,6 +4691,7 @@ function renderWs() {
   nasLoad(); pdLoad();
   var E = wsEvents(), k = pnorm(w.name), Td = tdRows(function (x) { return x.k === '데일리' && x.j && (pnorm(x.j) === k || k.indexOf(pnorm(x.j)) > -1); }).sort(function (a, b) { return (a.c ? 1 : 0) - (b.c ? 1 : 0) || String(a.p || '').localeCompare(String(b.p || '')); });
   var up = E.filter(function (e) { return e.d >= TODAY; }), past = E.filter(function (e) { return e.d < TODAY; }), nx = up[0];
+  if (w.sp && !S.SC[w.sp + '|']) { try { var spc = JSON.parse(localStorage.getItem('d4:spc:' + w.sp) || 'null'); if (spc && spc.rows) S.SC[w.sp + '|'] = spc; } catch (e) { } }   // 2026-12-11 실장님: 매번 불러오느라 느림 → 저장해 둔 사양서를 먼저 보여주고 뒤에서 새로 받음
   var sd = w.sp ? S.SC[w.sp + '|'] : null, G = wckSpec(sd), DN = wckMap(WCK_N, w.name), AD = wckMap(WCK_A, w.name), adds = Object.keys(AD);
   var all = []; G.forEach(function (g) { g.it.forEach(function (x) { all.push(x.k); }); }); adds.forEach(function (a) { all.push('+' + a); });
   var nd = all.filter(function (x) { return wckFin(DN, x); }).length, ns = 0; all.forEach(function (x) { WSTG.forEach(function (g) { if (DN[x + '::' + g]) ns++; }); });
@@ -4700,7 +4701,7 @@ function renderWs() {
   // 위 요약 3칸
   var h = '<div class="pdsum">' +
     '<div class="wsc"><small>디자인 진행</small><b>' + (all.length ? nd + '<i>/' + all.length + '</i>' : '-') + '</b><div class="pdpb"><i style="width:' + pc + '%"></i></div></div>' +
-    '<div class="wsc"><small>다음 일정</small><b' + (dd === 0 ? ' class="red"' : '') + '>' + (nx ? (dd === 0 ? '오늘' : 'D-' + dd) : '-') + '</b><span>' + (nx ? esc(nx.t) : '남은 일정 없음') + '</span></div>' +
+    '<div class="wsc"><small>다음 일정</small><b' + (dd === 0 ? ' class="red"' : '') + '>' + (nx ? (dd === 0 ? '오늘' : 'D-' + dd) : '-') + '</b><span>' + (nx ? esc(nx.t) + ' · ' + dot(nx.d) : '남은 일정 없음') + '</span><span>일정 ' + wsEvents().length + '건</span></div>' +
     '<div class="wsc"><small>남은 할 일</small><b>' + tdLeft + '<i>건</i></b><span>' + (Td.length ? '전체 ' + Td.length + '건' : '할 일 없음') + '</span></div></div>';
   // 디자인 체크리스트
   var ck = '<div class="wsc pdcl"><h3>디자인 체크리스트' + (all.length ? '<em>' + pc + '%</em><span class="pdbulk"><button type="button" id="wcAll">전체 체크</button><button type="button" id="wcNone">전체 해제</button></span>' : '') + '</h3>';
@@ -4754,7 +4755,7 @@ function renderWs() {
   fbBind(w);
   if ($('#wcAll')) { var wkeys = all.slice(); $('#wcAll').onclick = function () { wckBulk(w.name, wkeys, DN, true); }; $('#wcNone').onclick = function () { wckBulk(w.name, wkeys, DN, false); }; }
   if ($('#wcAdd')) $('#wcAdd').onsubmit = function (ev) { ev.preventDefault(); var v = $('#wcIn').value.replace(/\|/g, '/').trim(); if (!v) return; if (AD[v] || G.some(function (g) { return g.it.some(function (x) { return x.k === v; }); })) { toast('이미 있는 항목이에요'); return; } wckSet(WCK_A, w.name, v, TODAY, true); renderWs(); setTimeout(function () { var i = $('#wcIn'); if (i) i.focus(); }, 0); };
-  if (w.sp && !sd && !renderWs.busy) { renderWs.busy = 1; call('appSpec', S.pin, w.sp, '').then(function (x) { S.SC[w.sp + '|'] = x; S.SC[w.sp + '|' + x.tab] = x; }).catch(function (e) { S.SC[w.sp + '|'] = { head: [], rows: [], tabs: [] }; toast(errMsg(e)); }).then(function () { renderWs.busy = 0; if (S.view === 'ws' && S.ws === w) renderWs(); }); }
+  if (w.sp && !renderWs.busy && !(S.spFr = S.spFr || {})[w.sp]) { S.spFr[w.sp] = 1; renderWs.busy = 1; call('appSpec', S.pin, w.sp, '').then(function (x) { S.SC[w.sp + '|'] = x; S.SC[w.sp + '|' + x.tab] = x; try { localStorage.setItem('d4:spc:' + w.sp, JSON.stringify(x)); } catch (e) { } }).catch(function (e) { if (!S.SC[w.sp + '|']) { S.SC[w.sp + '|'] = { head: [], rows: [], tabs: [] }; toast(errMsg(e)); } }).then(function () { renderWs.busy = 0; if (S.view === 'ws' && S.ws === w) renderWs(); }); }
 }
 
 /* ── 오늘 (첫 화면) ── */
