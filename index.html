@@ -2770,7 +2770,6 @@ html:not([data-mrok]) [data-sp="report"], html:not([data-mrok]) [data-ng="mrep"]
 .pkxs { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 16px; } .pkxs button { height:36px; padding:0 16px; border:0; border-radius:18px; background:#f2f4f6; color:#191f28; font-size:13px; font-weight:700; white-space:nowrap; } .pkxs button:disabled { color:#8b95a1; }
 .pkxi { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 20px; margin-bottom:18px; } .pkxi > div { background:#f2f4f6; border-radius:14px; padding:14px 16px; min-width:0; }
 .pkxi span, .pkxn span { display:block; font-size:12px; font-weight:700; color:#8b95a1; margin-bottom:6px; } .pkxi b { display:block; font-size:15px; line-height:1.5; font-weight:700; color:#191f28; overflow-wrap:anywhere; } .pkxi i { font-style:normal; color:#b0b8c1; font-weight:600; }
-.pkxi > div:nth-child(2) { grid-column:1 / -1; }
 .pkxt { overflow-x:auto; margin-bottom:18px; } .pkxt table { width:100%; border-collapse:collapse; font-size:14px; } .pkxt th { text-align:left; font-size:12px; font-weight:700; color:#8b95a1; padding:8px 10px; border-bottom:1px solid #e5e8eb; white-space:nowrap; } .pkxt td { padding:11px 10px; border-bottom:1px solid #f2f4f6; vertical-align:top; line-height:1.5; } .pkxt td:first-child { color:#8b95a1; width:44px; } .pkxt td:nth-child(3) { font-weight:700; }
 .pkxn p { margin:0; font-size:13px; line-height:1.7; color:#4e5968; }
 @media (max-width:640px) { .pkxi { grid-template-columns:1fr; } .pkxt table { font-size:13px; } }
@@ -3134,7 +3133,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm523';
+var APP_VER = '20261211hm524';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4413,7 +4412,8 @@ function pkxFromSpec(w, sd) {
 function pkxCard(w, sd) {
   var t = pkxFind(w) || pkxFromSpec(w, sd); if (!t) return '';
   var hasMat = t.items.some(function (i) { return i.mat; }), br = function (x) { return esc(x || '').replace(/\n/g, '<br>'); };
-  var info = [['아티스트명', t.artist], ['프로젝트 표기명', t.label], ['프로젝트 타이틀명', t.title], ['바코드', t.barcode], ['무게', t.weight]];
+  var rel = (function () { var E0 = wsEvents().filter(function (e) { return /발매|릴리즈|공개일|출시|오픈/.test(e.t) && !/(컴백|티저|프리|예약)/.test(e.t); }).sort(function (a, c) { return a.d < c.d ? -1 : 1; }); return E0.length ? E0[0].d : ''; })();
+  var info = [['아티스트명', t.artist], ['발매일', rel ? dot(rel) : ''], ['프로젝트 표기명', t.label], ['프로젝트 타이틀명', t.title], ['바코드', t.barcode], ['무게', t.weight]];
   return '<div class="wsc pkx"><h3>팩샷정보</h3>' +
     (t.spec ? '' : '<div class="pkxs">' + [['xlsx', '엑셀'], ['sheet', '구글 시트'], ['docx', 'DOCX'], ['pdf', 'PDF']].map(function (f) { return '<button type="button" data-pkx="' + f[0] + '">' + f[1] + '으로 저장</button>'; }).join('') + '</div>') +
     '<div class="pkxi">' + info.map(function (r) { return '<div><span>' + r[0] + '</span><b>' + (r[1] ? br(r[1]) : '<i>없음</i>') + '</b></div>'; }).join('') + '</div>' +
