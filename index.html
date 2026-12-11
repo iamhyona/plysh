@@ -3028,7 +3028,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm474';
+var APP_VER = '20261211hm475';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -5224,7 +5224,7 @@ function wlNow(n) {
   return { k: k, r: r, e: e, d: D, nm: nm, plan: plan };
 }
 function puCard() {
-  var me = hmMe(), T = team(), auto = !!wlMe();
+  var me = hmMe(), T = teamX(), auto = !!wlMe();
   if (!me && !S.wlMeDone && ls.get('d4:who')) return '<div class="wsc wck"><h3>출퇴근</h3><p class="wckq">로그인한 계정을 확인하는 중이에요…</p></div>';
   if (!me || (S.puPick && !auto)) return '<div class="wsc wck"><h3>출퇴근</h3><p class="wckq">' + (ls.get('d4:who') ? '로그인한 계정이 아직 팀원 이름과 연결되지 않았어요. 이름을 한 번 고르면 이 기기에서 기억해요.' : '누구의 근태를 기록할까요? 한 번만 고르면 이 기기에서 기억해요.') + '</p><div class="wckpk">' + T.map(function (n) { return '<button type="button" data-pume="' + esc(n) + '" class="' + (n === me ? 'on' : '') + '" style="--pc:' + dcol(n) + '">' + esc(n) + '</button>'; }).join('') + '</div></div>';
   var st = wlNow(me), r = st.r || {}, e = st.e, nm = nowMin(), k = st.k;
@@ -5313,7 +5313,7 @@ function bindPu() {
 // 오늘 팀: 근무 중 · 외근 · 퇴근 · 기록 전
 function teamNowCard() {
   // 2026-11-27 실장님: 한 칸 목록 · 이름은 검정 · 이름 앞 동그라미로 상태 (근무 중 초록 · 외근 파랑 · 기록 전 테두리 · 퇴근 회색+흐리게), 줄 자리는 팀 순서로 고정
-  var T = team(), C = { on: 0, ex: 0, off: 0, no: 0 }, LB = { on: '근무 중', ex: '외근', off: '퇴근', no: '기록 전' };
+  var T = teamX(), C = { on: 0, ex: 0, off: 0, no: 0 }, LB = { on: '근무 중', ex: '외근', off: '퇴근', no: '기록 전' };
   var rows = T.map(function (n) {
     var st = wlNow(n), r = st.r || {}, k = st.k; C[k]++;
     var sub = k === 'on' ? r.i.replace(/^0/, '') + (/재택/.test(String(r.m || '')) ? ' 재택' : ' 출근') : k === 'ex' ? (st.e.t ? esc(st.e.t) + ' · ' : '') + st.e.a + '~' : k === 'off' ? String(r.i || '').replace(/^0/, '') + '–' + hmOut(r.i, r.o).replace(/^0/, '') : '기록 전';
@@ -5354,7 +5354,7 @@ function wtLoad(ymK, v) {
   return WT;
 }
 function wtCard() {
-  var WT = wtLoad(TODAY.slice(0, 7), 'start'), T = team();
+  var WT = wtLoad(TODAY.slice(0, 7), 'start'), T = teamX();
   var hm = function (n) { n = +n || 0; return Math.floor(n / 60) + '<small>시간</small>' + (n % 60 ? ' ' + (n % 60) + '<small>분</small>' : ''); };
   var body;
   if (!WT) body = '<div class="emp">근무표 불러오는 중…</div>';
@@ -6520,6 +6520,7 @@ function team() {
   var i = out.indexOf('변경연'); if (i >= 0) { out.splice(i, 1); out.push('변경연'); }
   return out;
 }
+function teamX() { return team().filter(function (n) { return n !== '변경연'; }); }   // 2026-12-11 실장님: 근태 · 투두리스트에서는 변경연 뺌 (다른 화면은 그대로)
 function pname(n) { // '혜선' → '이혜선'
   n = String(n || '').trim(); var t = team();
   if (t.indexOf(n) >= 0) return n;
@@ -6951,7 +6952,7 @@ function tdCount(L) { var n = L.filter(function (x) { return x.c; }).length; ret
 // CALENDAR = 달력 + 프로젝트(예전 TODO)
 // 2026-11-27 실장님: 캘린더 + 할 일 한 화면 — 달력을 보면서 할 일 쓰기. PC = 오른쪽 패널, 모바일 = 달력 아래. 날짜를 누르면 그날 일정 · 할 일
 function ctdHtml() {
-  var d = S.ctd || TODAY, T = team(), me = hmMe(), hl = hol(d);
+  var d = S.ctd || TODAY, T = teamX(), me = hmMe(), hl = hol(d);
   var ev = onDay(d, pvis());
   var R = tdRows(function (x) { return x.k === '데일리' && x.d === d; });
   var TT = me && T.indexOf(me) >= 0 ? [me].concat(T.filter(function (n) { return n !== me; })) : T;
@@ -7173,7 +7174,7 @@ function renderTodo() {
   // 상단: 날짜(기본 오늘) + 기간(일·주·월·반년·한해·전체) + 이동 버튼 (2026-10-19)
   var p = S.tdp || ls.get('d4:tdp') || 'd'; if (['d', 'w', 'm', 'r'].indexOf(p) < 0) p = 'd'; S.tdp = p; S.tdd = S.tdd || TODAY;
   S.tdf = S.tdf || ls.get('d4:tdf') || addD(TODAY, -6); S.tdt = S.tdt || ls.get('d4:tdt') || TODAY;
-  var rg = p === 'r' ? [S.tdf <= S.tdt ? S.tdf : S.tdt, S.tdf <= S.tdt ? S.tdt : S.tdf] : dRange(p, S.tdd), one = p === 'd', T = team();
+  var rg = p === 'r' ? [S.tdf <= S.tdt ? S.tdf : S.tdt, S.tdf <= S.tdt ? S.tdt : S.tdf] : dRange(p, S.tdd), one = p === 'd', T = teamX();
   var tp = ls.get('d4:tp') || ''; if (tp && T.indexOf(tp) < 0) tp = '';
   // 2026-11-27 실장님: 디자이너를 누르면 기간과 상관없이 그 사람 할 일 전체가 보이게 (최근 날짜부터)
   var R = tp ? tdRows(function (x) { return x.k === '데일리' && x.p === tp; }) : tdRows(function (x) { return x.k === '데일리' && x.d >= rg[0] && x.d <= rg[1]; });
@@ -7316,7 +7317,7 @@ function openTd(id) {
   TE = { x: x, k: x.k, imp: tdImp(x), wait: tdWait(x), push: '' };
   $('#teT').textContent = memo ? '메모 고치기' : '할 일 고치기';
   $('#teD').value = x.d; $('#teX').value = x.t;
-  $('#teP').innerHTML = team().map(function (n) { return '<option' + (n === x.p ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('');
+  $('#teP').innerHTML = teamX().map(function (n) { return '<option' + (n === x.p ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('');
   $('#teJ').innerHTML = tdProjOpts(); $('#teJ').value = x.j || ''; if (x.j && $('#teJ').value !== x.j) { var jo = [].filter.call($('#teJ').options, function (o) { return o.value && pnorm(o.value) === pnorm(sgFix(x.j)); })[0]; if (jo) $('#teJ').value = jo.value; }
   if ($('#teJ').value !== (x.j || '')) { $('#teJ').insertAdjacentHTML('beforeend', '<option>' + esc(x.j) + '</option>'); $('#teJ').value = x.j; }
   $('#teM').value = String(x.m || '').replace(/\s*(대기|중요)\s*/g, ' ').trim();
@@ -7923,7 +7924,7 @@ function wlGraph(y, m, wp, T, WT) {
 function renderWl() {
   wlMeInit();
   S.wy = S.wy || +TODAY.slice(0, 4); S.wm = S.wm || +TODAY.slice(5, 7);
-  var y = S.wy, m = S.wm, first = y + '-' + pad(m) + '-01', last = F(new Date(y, m, 0)), start = sunOf(first), end = addD(sunOf(last), 6), T = team();
+  var y = S.wy, m = S.wm, first = y + '-' + pad(m) + '-01', last = F(new Date(y, m, 0)), start = sunOf(first), end = addD(sunOf(last), 6), T = teamX();
   var wp = ls.get('d4:wlp') || ''; if (wp && T.indexOf(wp) < 0) wp = '';
   var isCur = TODAY.slice(0, 7) === first.slice(0, 7);
   var h = '<div class="hm2"><label class="hmt">' + y + '.' + pad(m) + '<input type="month" class="dpk" id="wlMo" value="' + y + '-' + pad(m) + '"></label>' +
@@ -8241,7 +8242,7 @@ function wlLoad() {
 function wlDraw() {
   var me = hmMe(), boss = wlBoss();
   $('#wlP2').style.display = $('#wlP2').previousElementSibling.style.display = me && !boss ? 'none' : '';
-  $('#wlP2').innerHTML = (boss ? '<button data-n="" class="' + (WLS.p ? '' : 'on') + '">전체보기</button>' : '') + team().map(function (n) { return '<button data-n="' + esc(n) + '" class="' + (WLS.p === n ? 'on' : '') + '">' + esc(n) + '</button>'; }).join('');
+  $('#wlP2').innerHTML = (boss ? '<button data-n="" class="' + (WLS.p ? '' : 'on') + '">전체보기</button>' : '') + teamX().map(function (n) { return '<button data-n="' + esc(n) + '" class="' + (WLS.p === n ? 'on' : '') + '">' + esc(n) + '</button>'; }).join('');
   $('#wlForm').style.display = WLS.p ? '' : 'none'; $('#wlForm0').style.display = WLS.p ? 'none' : '';
   if (WLS.p) $('#wlFT').innerHTML = '<b style="color:' + dcol(WLS.p) + '">' + esc(WLS.p) + '</b> 기록 쓰기';
   $$('#wlP2 button').forEach(function (b) { b.onclick = function () { WLS.p = b.dataset.n; WLS.d = $('#wlD').value || WLS.d; wlLoad(); }; });
@@ -8251,7 +8252,7 @@ function wlDraw() {
   $('#wlDn').value = String(+WLS.dn || 0); if ($('#wlDn').value === '') { $('#wlDn').insertAdjacentHTML('beforeend', '<option value="' + WLS.dn + '">' + WLS.dn + '분</option>'); $('#wlDn').value = String(WLS.dn); }
   $('#wl .wlex').style.display = WLS.k.ex ? '' : 'none';
   $('#wl .wltx').style.display = WLS.k.tx ? '' : 'none';
-  var T = team(), names = WLS.p ? [WLS.p] : boss ? T : [];
+  var T = teamX(), names = WLS.p ? [WLS.p] : boss ? T : [];
   $('#wlDay').innerHTML = !names.length ? '' : '<div class="fl" style="margin-top:14px">' + dw(WLS.d) + ' 기록</div>' + names.map(function (n) {
     var x = wlRows(function (r) { return r.d === WLS.d && r.p === n; })[0];
     var line = x ? [x.i && x.o ? x.i + '–' + x.o : x.i || x.o, x.dn ? '저녁 ' + x.dn + '분' : ''].concat(wlTags(x)).filter(String).join(' · ') : '';
@@ -8847,7 +8848,7 @@ $('#qpGo').onclick = function () {
 };
 
 /* ───── WORK LOG 빠른 입력 (2026-10-19): 대충 쓴 글 · 카톡 캡처를 읽어서 기록으로 ───── */
-function wlNames() { return team().map(function (n) { return [n, n.length === 3 ? n.slice(1) : n]; }); }
+function wlNames() { return teamX().map(function (n) { return [n, n.length === 3 ? n.slice(1) : n]; }); }
 function wlWho(line) {
   var hit = '', at = 1e9;
   wlNames().forEach(function (x) { [x[0], x[1]].forEach(function (k) { var i = line.indexOf(k); if (i >= 0 && i < at) { at = i; hit = x[0]; } }); });
@@ -9157,7 +9158,7 @@ function wl1Parse() {
   var x = wlMergeOld(r); x.ot = false; return x;
 }
 function wl1Draw() {
-  $('#wl1P').innerHTML = team().map(function (n) { return '<button data-n="' + esc(n) + '" class="' + (WL1.p === n ? 'on' : '') + '">' + esc(n) + '</button>'; }).join('');
+  $('#wl1P').innerHTML = teamX().map(function (n) { return '<button data-n="' + esc(n) + '" class="' + (WL1.p === n ? 'on' : '') + '">' + esc(n) + '</button>'; }).join('');
   $$('#wl1P button').forEach(function (b) { b.onclick = function () { WL1.p = b.dataset.n; ls.set('d4:wl1p', WL1.p); var o = (S.D.wl || []).filter(function (x) { return x.d === ($('#wl1D').value || WL1.d) && x.p === WL1.p; })[0]; if (o && !$('#wl1T').value.trim()) $('#wl1T').value = wl1Text(o); wl1Draw(); }; });
   var x = wl1Parse();
   $('#wl1Pv').innerHTML = !WL1.p ? '디자이너를 골라 주세요' : !x ? '"출근"만 적으면 지금 시각으로 기록해요 · 예) 출근 / 퇴근 / 9:50 23:10 야식 혜선 이시 택시 23400' :
