@@ -2810,6 +2810,8 @@ html:not([data-mrok]) [data-sp="report"], html:not([data-mrok]) [data-ng="mrep"]
 .tqhelp { list-style:none; margin:16px 2px 18px; padding:0; display:flex; flex-direction:column; gap:8px; } .tqhelp li { position:relative; padding-left:12px; font-size:12.5px; line-height:1.5; color:var(--mute); } .tqhelp li::before { content:''; position:absolute; left:0; top:.62em; width:3px; height:3px; border-radius:50%; background:#b0b8c1; }
 
 .tqj select, .tqj input { height:46px; outline:none; box-shadow:none; -webkit-appearance:none; appearance:none; } .tqj select { padding-right:40px; background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238b95a1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center; } .tqj select:focus, .tqj input:focus, .bs select:focus, .bs input:focus, .bs textarea:focus { outline:none; box-shadow:none; }
+
+#pktB { background:var(--bg); border-radius:12px; padding:16px; font-size:14px; line-height:1.7; color:var(--txt); white-space:pre-wrap; overflow-wrap:anywhere; max-height:52vh; overflow:auto; margin:0 0 16px; }
 </style>
 </head>
 <body>
@@ -2910,6 +2912,13 @@ html:not([data-mrok]) [data-sp="report"], html:not([data-mrok]) [data-ng="mrep"]
   <label class="bkpic" id="tqPic"><input type="file" id="tqImg" accept="image/*" hidden>플래너 사진으로 읽기</label>
   <div id="tqPv"></div>
   <div class="acts"><button class="save" id="tqS" disabled>추가</button></div>
+</div>
+
+<!-- 팩샷 텍스트 미리보기 -->
+<div class="bs" id="pkt">
+  <h3>팩샷 텍스트</h3>
+  <div id="pktB"></div>
+  <div class="acts"><button class="save" id="pktC">복사</button></div>
 </div>
 
 <!-- 새 프로젝트 -->
@@ -3133,7 +3142,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261211hm525';
+var APP_VER = '20261211hm527';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4403,6 +4412,7 @@ function pkxLoad() {
   if (S.pki !== undefined) return; S.pki = null;
   call('appPkInfo', S.pin).then(function (r) { S.pki = r || []; if (S.view === 'ws' && wsSub(S.ws) === 'pk') renderWs(); }).catch(function (x) { S.pki = []; toast(errMsg(x)); try { if (S.view === 'ws' && wsSub(S.ws) === 'pk') renderWs(); } catch (e) {} });
 }
+var IC_TXT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>';
 function pkxFromSpec(w, sd) {
   var L = pkList(sd); if (!L.length) return null;
   var tk = String(w.name || '').split(/\s+/).filter(Boolean), md = !pkIsSet(w, sd);
@@ -4414,7 +4424,7 @@ function pkxCard(w, sd) {
   var hasMat = t.items.some(function (i) { return i.mat; }), br = function (x) { return esc(x || '').replace(/\n/g, '<br>'); };
   var rel = (function () { var E0 = wsEvents().filter(function (e) { return /발매|릴리즈|공개일|출시|오픈/.test(e.t) && !/(컴백|티저|프리|예약)/.test(e.t); }).sort(function (a, c) { return a.d < c.d ? -1 : 1; }); return E0.length ? E0[0].d : ''; })();
   var info = [['아티스트명', t.artist], ['발매일', rel ? dot(rel) : ''], ['프로젝트 표기명', t.label], ['프로젝트 타이틀명', t.title], ['바코드', t.barcode], ['무게', t.weight]];
-  return '<div class="wsc pkx"><h3>팩샷정보</h3>' +
+  return '<div class="wsc pkx"><h3>팩샷정보' + (S.pkSd && S.pkSd.rows ? '<button type="button" class="pkcp" id="pkTx" aria-label="팩샷 텍스트 미리보기">' + IC_TXT + '팩샷 텍스트</button>' : '') + '</h3>' +
     (t.spec ? '' : '<div class="pkxs">' + [['xlsx', '엑셀'], ['sheet', '구글 시트'], ['docx', 'DOCX'], ['pdf', 'PDF']].map(function (f) { return '<button type="button" data-pkx="' + f[0] + '">' + f[1] + '으로 저장</button>'; }).join('') + '</div>') +
     '<div class="pkxi">' + info.map(function (r) { return '<div><span>' + r[0] + '</span><b>' + (r[1] ? br(r[1]) : '<i>없음</i>') + '</b></div>'; }).join('') + '</div>' +
     '<div class="pkxt"><table><thead><tr><th>번호</th><th>국문 상품명</th><th>영문 상품명</th><th>사이즈</th><th>구성</th>' + (hasMat ? '<th>소재</th>' : '') + '</tr></thead><tbody>' +
@@ -4496,7 +4506,7 @@ var PK_EN = [[/달력\s*포스터|캘린더\s*포스터/, 'CALENDAR POSTER'], [/
   [/떡\s*메모지|메모지|메모\s*패드/, 'MEMO PAD'], [/노트/, 'NOTE'], [/룸\s*피규어/, 'ROOM FIGURE'], [/피규어/, 'FIGURE'], [/그립\s*톡/, 'GRIP TOK'], [/마그넷|자석/, 'MAGNET'], [/액자/, 'FRAME'], [/트레이딩\s*카드/, 'TRADING CARD'],
   [/브로슈어/, 'PHOTO BROCHURE'], [/증명\s*사진/, 'ID PHOTO'], [/핸드\s*타[올월]|타[올월]/, 'TOWEL'], [/명찰|네임\s*택/, 'NAME TAG'], [/포토\s*세트/, 'PHOTO SET'], [/인레이/, 'INLAY'], [/북클릿/, 'BOOKLET'], [/쥬얼\s*케이스|주얼\s*케이스/, 'JEWEL CASE'], [/디지\s*팩/, 'DIGIPACK'], [/내지/, 'INNER PAGES'], [/표지/, 'COVER'], [/머그/, 'MUG'], [/텀블러/, 'TUMBLER'], [/파우치/, 'POUCH'], [/에코\s*백/, 'ECO BAG'], [/티\s*셔츠/, 'T-SHIRT'], [/후드/, 'HOODIE'], [/담요|블랭킷/, 'BLANKET'], [/쿠션/, 'CUSHION'], [/슬로건/, 'SLOGAN'], [/꽃잎/, 'PETAL'],
   [/아웃\s*박스|집\s*박스/, 'OUT BOX'], [/박스/, 'BOX'], [/봉투/, 'ENVELOPE'], [/카드/, 'CARD']];
-var PK_SKIP = /골판지|내부지|내부\s*구성|구성품?\s*박스|^대지|원형\s*스티커|칼선|인서트|칸막이|싸개|합지|면지|가름끈|헤드밴드|^보드/;   // 포장재·부속은 팩샷에서 뺌
+var PK_SKIP = /완제품|입고|납품|골판지|내부지|내부\s*구성|구성품?\s*박스|^대지|원형\s*스티커|칼선|인서트|칸막이|싸개|합지|면지|가름끈|헤드밴드|^보드/;   // 포장재·부속은 팩샷에서 뺌
 function pkEn(t) { t = String(t || '').split('\n')[0].replace(/\([^)]*\)/g, '').replace(/^\s*\[[^\]]*\]\s*/, '').trim(); var ver = (t.match(/\s([A-Z])$/) || [])[1]; for (var i = 0; i < PK_EN.length; i++) if (PK_EN[i][0].test(t)) return PK_EN[i][1] + (/세트/.test(t) && !/SET$/.test(PK_EN[i][1]) ? ' SET' : '') + (ver ? ' (' + ver + ' ver.)' : ''); return t; }
 function pkKnown(t) { t = String(t || '').split('\n')[0]; return PK_EN.some(function (x) { return x[0].test(t); }); }
 function pkSize(v) {
@@ -4511,6 +4521,8 @@ function pkSize(v) {
 }
 function pkCnt(v) {
   v = String(v || '').replace(/\n/g, ' ').trim(); if (!v) return '';
+  var rm = v.match(/(\d+)\s*[종장]\s*\/\s*(\d+)\s*[종장]/); if (/랜덤/.test(v) && rm) return 'RANDOM ' + rm[1] + ' OUT OF ' + rm[2];
+  var rm2 = v.match(/(\d+)\s*종\s*중\s*$/); if (/랜덤/.test(v) && rm2) return 'RANDOM OUT OF ' + rm2[1];
   var m = v.match(/(\d+)\s*종\s*중\s*(\d+)?/); if (m || /랜덤/.test(v)) { var tot = m ? m[1] : (v.match(/(\d+)/) || [])[1], n = m && m[2] ? m[2] : 1; return tot ? 'RANDOM ' + n + ' OUT OF ' + tot : 'RANDOM'; }
   return v.replace(/(\d+)\s*종/g, '$1ea').replace(/(\d+)\s*세트/g, '$1set').replace(/(\d+)\s*(장|개|매|EA)/gi, '$1ea').replace(/\s+/g, ' ').trim();
 }
@@ -4667,17 +4679,18 @@ function renderWs() {
   // 할 일
   var tdc = '<div class="wsc"><h3>할 일<button type="button" data-ng="todo">할 일 전체</button></h3>' +
     (Td.length ? Td.slice(0, 12).map(function (x) { return '<div class="wsr' + (x.c ? ' done' : '') + '"><span class="ck"></span><span class="tx">' + esc(x.t) + '</span><span class="dd" style="text-align:right">' + esc(dshort(x.p || '')) + '</span></div>'; }).join('') : '<div class="emp">이 프로젝트 할 일이 없어요</div>') + '</div>';
-  var pkc = sd ? pkCard(w, sd) : '';
+  var pkc = '';
   var sub = wsSub(w);
   if (sub === 'cal') h = '<div class="wsg pddash pdone"><div class="pdcol">' + wsMonthCal(w) + '</div></div>';
   else if (sub === 'fb') h = '<div class="wsg pddash pdone"><div class="pdcol">' + fbCard(w) + '</div></div>';
-  else if (sub === 'pk') { pkxLoad(); var pkx = pkxCard(w, sd); h = '<div class="wsg pddash pdone"><div class="pdcol">' + (S.pki === null && /시즌그리팅/.test(String((w.name || '') + (w.title || ''))) ? '<div class="wsc"><div class="emp">팩샷정보를 불러오는 중이에요</div></div>' : '') + pkx + (pkc || (pkx ? '' : '<div class="wsc"><h3>팩샷정보</h3><div class="emp">사양서 품목이 있으면 영문명 · 사이즈 · 구성이 여기에 모여요</div></div>')) + '</div></div>'; }
+  else if (sub === 'pk') { pkxLoad(); S.pkSd = sd; var pkx = pkxCard(w, sd); h = '<div class="wsg pddash pdone"><div class="pdcol">' + (S.pki === null && /시즌그리팅/.test(String((w.name || '') + (w.title || ''))) ? '<div class="wsc"><div class="emp">팩샷정보를 불러오는 중이에요</div></div>' : '') + pkx + (pkc || (pkx ? '' : '<div class="wsc"><h3>팩샷정보</h3><div class="emp">사양서 품목이 있으면 영문명 · 사이즈 · 구성이 여기에 모여요</div></div>')) + '</div></div>'; }
   else h += '<div class="wsg pddash"><div class="pdcol">' + ck + '</div><div class="pdcol">' + tdc + '</div></div>';
   $('#main').innerHTML = h;
   bindGo($('#main'));
   $$('#main [data-wt]').forEach(function (b) { b.onclick = function () { wsTab(b.dataset.wt); }; });
   $$('#main [data-pkx]').forEach(function (b) { b.onclick = function () { pkxSave(b); }; });
   if ($('#wsAll')) $('#wsAll').onclick = function () { if (w.fid) openProj(w.fid); };
+  if ($('#pkTx')) $('#pkTx').onclick = function () { var t = pkText(pkList(sd), sd.info && sd.info[0] && sd.info[0][0] ? sd.info[0][0].t : '', !pkIsSet(w, sd)); $('#pktB').textContent = t; $('#pktC').onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast('팩샷 텍스트를 복사했어요'); }, function () { prompt('복사해서 쓰세요', t); }); }; openBs('#pkt'); };
   if ($('#pkCopy')) $('#pkCopy').onclick = function () { var t = pkText(pkList(sd), sd.info && sd.info[0] && sd.info[0][0] ? sd.info[0][0].t : '', !pkIsSet(w, sd)); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast('팩샷 텍스트를 복사했어요'); }, function () { prompt('복사해서 쓰세요', t); }); };
   wsBindCal();
   $$('#main [data-wm]').forEach(function (b) { b.onclick = function () { var v = +b.dataset.wm, y = +S.wsMo.slice(0, 4), m = +S.wsMo.slice(5, 7); if (!v) S.wsMo = TODAY.slice(0, 7); else { var t = new Date(y, m - 1 + v, 1); S.wsMo = t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2); } renderWs(); }; });
