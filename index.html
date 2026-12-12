@@ -27,10 +27,14 @@ button { cursor:pointer; }
 .mute { color:var(--mute); }
 .hide { display:none !important; }
 
+#wrNote { position:fixed; left:50%; bottom:calc(88px + env(safe-area-inset-bottom)); transform:translate(-50%, 12px); z-index:99999; max-width:calc(100vw - 32px); padding:12px 18px; border-radius:14px; background:#191f28; color:#fff; font-size:13px; font-weight:700; line-height:1.4; text-align:center; opacity:0; pointer-events:none; transition:opacity .15s, transform .15s; } #wrNote.on { opacity:1; transform:translate(-50%, 0); }
 /* 상단 */
 header { position:sticky; top:0; z-index:10; background:var(--bg); padding:calc(10px + env(safe-area-inset-top)) 16px 0; }
 .hd { display:flex; align-items:center; justify-content:space-between; height:44px; max-width:var(--fw); margin:0 auto; }
 .brand { border:0; background:none; padding:0; font-size:17px; font-weight:800; letter-spacing:.06em; }
+/* 2026-12-12 실장님: 모바일은 모든 페이지에 뒤로 가기 (홈에서는 숨김) */
+#mbBack { display:none; margin-right:8px; flex:none; } #mbBack + .brand { margin-right:auto; }
+@media (max-width:699px) { html[data-back] #mbBack { display:inline-flex; } }
 .mode { display:flex; max-width:560px; margin:8px auto 0; background:#e5e8eb; border-radius:12px; padding:3px; gap:2px; }
 .mode button { flex:1; border:0; background:none; border-radius:10px; padding:8px 0; font-size:12px; font-weight:800; letter-spacing:.06em; color:var(--mute); }
 .hd .mode { margin:0; flex:none; border-radius:11px; padding:3px; }
@@ -865,7 +869,7 @@ details.fday:not([open]) > summary { margin-bottom:0; }
 .qkp .nm small { display:block; color:var(--mute); font-size:12px; margin-top:2px; }
 .qkp .nm .tl { color:var(--sub); margin-left:6px; font-size:13px; }
 /* 2026-12-09 누르면 복사: 이름 · 전화번호 · 주소 */
-.qcp { cursor:copy; border-radius:6px; transition:background .15s; -webkit-tap-highlight-color:transparent; }
+.qcp { cursor:pointer; border-radius:6px; transition:background .15s; -webkit-tap-highlight-color:transparent; }
 button.qcp { border:0; background:none; font:inherit; color:inherit; padding:3px 5px; margin:-3px -5px; line-height:inherit; }
 button.qcp.tl { margin-left:1px; color:var(--sub); }
 .qkc .ad.qcp { display:block; padding:3px 6px; margin:1px -6px -3px; }
@@ -1160,6 +1164,13 @@ button.qcp.tl { margin-left:1px; color:var(--sub); }
 .pjr { gap:8px; } .pjic { display:flex; gap:6px; flex:none; }
 .pjb { width:34px; height:34px; border-radius:50%; background:var(--chip); color:var(--sub); display:inline-flex; align-items:center; justify-content:center; border:0; padding:0; -webkit-touch-callout:none; user-select:none; }
 .pjb svg { width:17px; height:17px; } .pjb.off { opacity:.3; }
+/* 2026-12-12 실장님: PC는 자리가 있으면 버튼에 이름, 모바일은 아이콘만 */
+.ibt { display:none; font-size:13px; font-weight:700; white-space:nowrap; }
+@media (min-width:1100px) { header .hr .ib { width:auto; padding:0 14px 0 12px; gap:6px; border-radius:18px; } header .hr .ib .ibt { display:inline; } }
+.pjt { display:none; font-size:12px; font-weight:700; white-space:nowrap; margin-left:5px; }
+.pjr { container-type:inline-size; }
+@container (min-width:560px) { .pjb { width:auto; border-radius:18px; padding:0 12px 0 10px; } .pjb .pjt { display:inline; } }
+
 .pjck.on { background:#191f28; color:#fff; } .pjr.dn .m { opacity:.55; }
 .pjdh { display:flex; align-items:center; gap:6px; width:100%; border:0; background:none; padding:20px 4px 10px; font-size:14px; font-weight:800; color:#191f28; cursor:pointer; font-family:inherit; } .pjdh small { font-size:13px; font-weight:600; color:#8b95a1; margin-right:auto; } .pjdh span { font-size:13px; font-weight:600; color:#4e5968; }
 .pmd { position:relative; margin:0 0 12px; } .pjtb { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:0 0 12px; } .pjtb .pmd { margin:0; } .pjtb .aseg { margin:0; } .cvk button { display:inline-flex; align-items:center; gap:5px; } .cvk svg { flex:none; }
@@ -1371,7 +1382,7 @@ html[data-nav="t"] #nsub.has { display:flex; }
 .pdck { display:grid; grid-template-columns:minmax(0, 1fr) repeat(4, 64px); align-items:center; min-height:44px; margin:0 -10px; padding:0 10px; border-radius:12px; background:linear-gradient(var(--line), var(--line)) 10px 0 / calc(100% - 20px) 1px no-repeat; }
 .pdck.pdhd { min-height:0; background:none; padding-bottom:6px; } .pdhd + .pdck { background:none; }
 .pdck.pdhd .tx, .pdhd .th { font-size:12.5px; font-weight:600; color:var(--mute); line-height:1.3; text-decoration:none !important; }
-.pdhd .th { text-align:center; } .pdhd .th br { display:none; }
+.pdhd .th { text-align:center; } .pdhd .pdsa { display:flex; flex-direction:column; align-items:center; gap:2px; width:100%; padding:2px 0; background:none; border:0; color:inherit; font:inherit; line-height:inherit; cursor:pointer; } .pdhd .pdsa em { font-style:normal; font-size:10.5px; font-weight:600; color:#b0b8c1; } @media (hover:hover) { .pdhd .pdsa:hover em { color:#4e5968; } } .pdhd .th br { display:none; }
 .pdck .tx { display:block; min-width:0; padding:11px 8px 11px 0; word-break:keep-all; font-size:14px; color:var(--txt); line-height:1.4; }
 .pdck .tx b { font-weight:700; margin-right:5px; }
 .pdck .tx small { font-size:12.5px; color:var(--mute); margin-left:5px; }
@@ -1952,6 +1963,7 @@ html.s3pc .gdl.has .gdtoc { display:none !important; } html.s3pc .gdl.has { grid
 #nsd .si.tgh.on, #nsd .si.tgh.op { background:none; color:var(--txt); font-weight:600; } #nsd .ss:hover, #nsd .si:hover, #nsd .si.tgh:hover { background:var(--bg); } .s3[hidden] { display:none !important; } .stg[hidden] { display:none !important; } .stg .s3 { padding-left:14px; margin:0 0 4px; } .stg .si3 { font-weight:500; } .stg .si3.on { font-weight:700; color:var(--txt); }
 #nsd .si small { margin-left:auto; font-size:11px; color:var(--faint); }
 #nsd .sg { font-size:12px; font-weight:700; color:var(--faint); padding:8px 12px 3px 40px; letter-spacing:.03em; }
+#nsd .ssep { display:block; height:1px; min-height:1px; background:rgba(128,128,128,.22); margin:10px 14px; } /* 2026-12-12 실장님: 모바일 서랍에서도 대메뉴 묶음 사이 구분선 */
 #nsd .tgh:not(.ss) > .cv { margin-right:12.5px; } /* 2026-11-27 실장님: 모든 꺾쇠를 대메뉴 꺾쇠와 같은 세로선에 */ #nsd .sx { padding-bottom:6px; } #nsd .sx[hidden] { display:none !important; } #nsd .ss .ssv { margin-left:auto; width:32px; height:32px; display:flex; align-items:center; justify-content:center; border-radius:8px; } #nsd .ss .ssv:hover { background:var(--line); } #nsd .ss .ssv .cv { margin:0; } #nsd .ss.op .ssv .cv { transform:rotate(-135deg); margin-top:4px; } 
 @media (max-width:1023px) {
   html[data-nav="w"] #nsub.has { display:flex; }
@@ -2859,13 +2871,14 @@ html:not([data-mrok]) [data-sp="report"], html:not([data-mrok]) [data-ng="mrep"]
 
 <header>
   <div class="hd">
+    <button class="ib" id="mbBack" type="button" aria-label="뒤로 가기" title="뒤로 가기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <button class="brand" id="brand">PLYSH</button>
     <div class="hr">
       <button class="ib" style="display:none" id="rpBtn" aria-label="업무보고"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg></button>
-      <button class="ib" style="display:none" id="dvBtn" aria-label="접속 승인" title="접속 승인"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg><em class="dvN"></em></button>
-      <button class="ib" style="display:none" id="ulBtn" aria-label="사용 기록" title="사용 기록"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></button>
-      <button class="ib" id="rfBtn" aria-label="동기화" title="시트와 동기화"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M16 3l4 4-4 4"/><path d="M20 17H4M8 13l-4 4 4 4"/></svg></button>
-      <a class="ib" id="drvBtn" href="https://drive.google.com/drive/folders/11nRHl1v00YxiSLaQyQy07cUN8hq8rbY8" target="_blank" rel="noopener" aria-label="구글 드라이브 폴더"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></a>
+      <button class="ib" style="display:none" id="dvBtn" aria-label="접속 승인" title="접속 승인"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg><em class="dvN"></em><span class="ibt">접속 승인</span></button>
+      <button class="ib" style="display:none" id="ulBtn" aria-label="사용 기록" title="사용 기록"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span class="ibt">사용 기록</span></button>
+      <button class="ib" id="rfBtn" aria-label="동기화" title="시트와 동기화"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M16 3l4 4-4 4"/><path d="M20 17H4M8 13l-4 4 4 4"/></svg><span class="ibt">동기화</span></button>
+      <a class="ib" id="drvBtn" href="https://drive.google.com/drive/folders/11nRHl1v00YxiSLaQyQy07cUN8hq8rbY8" target="_blank" rel="noopener" aria-label="구글 드라이브 폴더"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="ibt">드라이브</span></a>
       <button class="ib" style="display:none" id="setBtn" aria-label="시트"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M9 3v18"/></svg></button>
     </div>
   </div>
@@ -3162,9 +3175,20 @@ function call(fn) {
       .then(function (o) { if (o && o.ok && !('data' in o)) { var e = new Error('서버에 전달되지 않았어요. 다시 시도해 주세요'); e.retry = true; throw e; } return o; });
   }
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
-  return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
+  var wr = /(Put|Add|Del|Set|Save|Edit|Done|Update|Rename|Move|Create|Fix|Send|New|Appr|Off|Wt|Tidy)/.test(fn) && !/^app(Get|List)/.test(fn); if (wr) wrBusy(1);   /* 2026-12-12 실장님: 저장 중에는 나가지 말고 기다리라고 안내 */
+  return run(tries).then(function (o) { if (wr) wrBusy(-1); if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; }, function (e) { if (wr) wrBusy(-1); throw e; });
 }
-var APP_VER = '20261212hm563';
+var WRN = 0;
+function wrBusy(d) {
+  WRN = Math.max(0, WRN + d);
+  var el = document.getElementById('wrNote');
+  if (WRN > 0) {
+    if (!el) { el = document.createElement('div'); el.id = 'wrNote'; el.setAttribute('role', 'status'); el.textContent = '저장하는 중이에요. 이 화면을 나가지 말고 잠시만 기다려 주세요'; (document.body || document.documentElement).appendChild(el); }
+    el.classList.add('on');
+  } else if (el) { setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 600); }
+}
+window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
+var APP_VER = '20261212hm564';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -3721,7 +3745,7 @@ function rtKey() {
 function rtSync() {
   if (RT.wait) return; var k = rtKey(); if (!k) return; var h = '#' + encodeURIComponent(k);
   if (location.hash === h) return;
-  try { history[RT.pop || !location.hash ? 'replaceState' : 'pushState'](null, '', location.pathname + location.search + h); } catch (e) {}
+  try { if (!(RT.pop || !location.hash)) RT.dp = (RT.dp || 0) + 1; history[RT.pop || !location.hash ? 'replaceState' : 'pushState'](null, '', location.pathname + location.search + h); } catch (e) {}
 }
 window.addEventListener('popstate', function () { var k = decodeURIComponent((location.hash || '').slice(1)); if (!k || k === rtKey() || !S.D) return; RT.pop = 1; try { navGo(k); } catch (e) {} RT.pop = 0; });
 // 2026-11-27 실장님: 모바일도 모든 메뉴 맨 위(제목 위)에 홈과 같은 오늘 날짜 · 날씨
@@ -3733,8 +3757,10 @@ function mwdSync() {
   if (!on) return; // 2026-11-29: 프로젝트 상세는 프로젝트 머리가 제목 역할 → 날짜 줄 숨김
   var d = new Date(); e.innerHTML = '<div class="wday">' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + '일월화수목금토'.charAt(d.getDay()) + '요일<small class="wwx">' + wxHtml() + '</small></div>';
 }
+function mbBackSync() { var h = S.view === 'start' || !S.view; document.documentElement.toggleAttribute('data-back', !h); }
 function render() {
   if (!S.D) return;
+  try { mbBackSync(); } catch (e) {}
   // 2026-11-27 실장님: 새로고침하면 다른 화면(근태 작성 등)이 잠깐 보였다 바뀜 → 주소의 화면을 처음부터 바로 그림
   if (!RT.done) { RT.done = 1; var hk = decodeURIComponent((location.hash || '').slice(1)); if (hk && hk !== rtKey()) { RT.pop = 1; var ok = false; try { navGo(hk); ok = true; } catch (e) {} RT.pop = 0; if (ok) return; } }
   var keep = {}; $$('.tabs2[id]').forEach(function (t) { keep[t.id] = t.scrollLeft; });
@@ -4564,7 +4590,7 @@ function pkxCard(w, sd) {
   var row = function (l1, k1, o1, l2, k2, o2) { return '<tr><th>' + l1 + '</th>' + cell(k1, o1, k1 === 'lg' ? 1 : 0, 3) + (l2 ? '<th>' + l2 + '</th>' + cell(k2, o2, k2 === 'lg' ? 1 : 0) : '<th class="e"></th><td class="e"></td>') + '</tr>'; };
   return '<div class="wsc pkx' + (ed ? ' pked' : '') + '"><h3>팩샷정보<span class="pkha"><button type="button" class="pkcp" id="pkEd" aria-label="팩샷정보 수정">' + (ed ? IC_OK + '수정 완료' : IC_PEN + '수정') + '</button>' + (S.pkSd && S.pkSd.rows ? '<button type="button" class="pkcp" id="pkTx" aria-label="팩샷 텍스트 미리보기">' + IC_TXT + '팩샷 텍스트</button>' : '') + '</span></h3>' +
     (t.spec ? '' : '<div class="pkxs">' + [['xlsx', '엑셀'], ['sheet', '구글 시트'], ['docx', 'DOCX'], ['pdf', 'PDF']].map(function (f) { return '<button type="button" data-pkx="' + f[0] + '">' + f[1] + '으로 저장</button>'; }).join('') + '</div>') +
-    '<div class="pkxw"><div class="pkxt pkxb"><table>' + PK_CG + '<tbody>' + row('아티스트명', 'a', t.artist, '발매일', 'r', rel ? dot(rel) : '') + row('프로젝트 표기명', 'l', t.label, '판매가격', 'pr', '') + row('프로젝트 타이틀명', 't', t.title, '바코드', 'b', t.barcode) + row('소속사', 'ag', '', '무게', 'g', t.weight) + row('리갈', 'lg', t.legal || '', '제작업체', 'mk', '') + '<tr><th>유통사</th>' + cell('ds', '', 0, 3) + '<th>바코드 파일</th><td class="pkbfc"><div class="pkbf"><label class="pkup" id="pkBfL"><input type="file" id="pkBf" accept=".eps,.ai,.pdf,.png,.jpg,.jpeg,.svg" hidden>' + IC_UPL + '업로드</label>' + (ov.bf ? '<button type="button" class="pkup" id="pkBfDl" title="' + esc(ov.bf.v.split('~')[1] || '') + '">' + IC_DNL + esc((ov.bf.v.split('~')[1] || '다운로드').slice(0, 22)) + '</button>' : '') + '</div></td></tr>' + '</tbody></table></div>' +
+    '<div class="pkxw"><div class="pkxt pkxb"><table>' + PK_CG + '<tbody>' + row('아티스트명', 'a', t.artist, '발매일', 'r', rel ? dot(rel) : '') + row('프로젝트 표기명', 'l', t.label, '판매가격', 'pr', '') + row('프로젝트 타이틀명', 't', t.title, '바코드', 'b', t.barcode) + row('소속사', 'ag', '', '무게', 'g', t.weight) + '<tr><th class="e"></th><td class="e" colspan="3"></td><th>제작업체</th>' + cell('mk', '', 0) + '</tr>' + '<tr><th>리갈</th>' + cell('lg', t.legal || '', 1, 5) + '</tr>'   /* 2026-12-12 실장님: 리갈은 길어서 기본정보 맨 아래 한 줄로 */ + '<tr><th>유통사</th>' + cell('ds', '', 0, 3) + '<th>바코드 파일</th><td class="pkbfc"><div class="pkbf"><label class="pkup" id="pkBfL"><input type="file" id="pkBf" accept=".eps,.ai,.pdf,.png,.jpg,.jpeg,.svg" hidden>' + IC_UPL + '업로드</label>' + (ov.bf ? '<button type="button" class="pkup" id="pkBfDl" title="' + esc(ov.bf.v.split('~')[1] || '') + '">' + IC_DNL + esc((ov.bf.v.split('~')[1] || '다운로드').slice(0, 22)) + '</button>' : '') + '</div></td></tr>' + '</tbody></table></div>' +
     '<div class="pkxt"><table>' + PK_CG + '<thead><tr><th>번호</th><th>국문 상품명</th><th>영문 상품명</th><th>사이즈</th><th>구성</th><th>소재</th></tr></thead><tbody>' +
     t.items.map(function (i, n) { var c = function (f, v, ml) { return cell('i' + n + f, v, ml); }; return '<tr><td>' + esc(i.no) + '</td>' + c('k', i.ko) + c('e', i.en) + c('s', i.size) + c('c', i.comp) + c('m', i.mat, 1) + '</tr>'; }).join('') + '</tbody></table></div></div>' +
     (t.note ? '<div class="pkxn"><span>유의사항</span><p>' + br(t.note) + '</p></div>' : '') + '</div>' +
@@ -4616,8 +4642,8 @@ function wckSpec(d) {
 // 2026-11-29 실장님: 품목마다 샘플 1차 · 샘플 2차 · 샘플 확정 · 본작업 체크
 var WSTG = ['샘플 1차', '샘플 2차', '샘플 확정', '본작업'];
 // 2026-12-11 실장님: 디자인 체크리스트 전체 체크 · 전체 해제 — 화면에는 바로 반영, 서버에는 4개씩 나눠 저장
-function wckBulk(name, keys, DN, on) {
-  var ks = []; keys.forEach(function (k) { WSTG.forEach(function (g) { var kk = k + '::' + g; if (on ? !DN[kk] : DN[kk]) ks.push([kk, on ? TODAY : DN[kk]]); }); });
+function wckBulk(name, keys, DN, on, only) {   /* only = 특정 차수만 (샘플 1차 등), 없으면 전체 */
+  var ks = []; keys.forEach(function (k) { WSTG.forEach(function (g) { if (only && g !== only) return; var kk = k + '::' + g; if (on ? !DN[kk] : DN[kk]) ks.push([kk, on ? TODAY : DN[kk]]); }); });
   if (!ks.length) { toast(on ? '이미 모두 체크돼 있어요' : '체크된 항목이 없어요'); return; }
   var L = S.D.evDone || (S.D.evDone = []);
   ks.forEach(function (x) { var k = WCK_N + '|' + x[1] + '|' + name + '|' + x[0], i = L.indexOf(k); if (on && i < 0) L.push(k); if (!on && i >= 0) L.splice(i, 1); });
@@ -4803,7 +4829,7 @@ function renderWs() {
   else if (!w.sp && !adds.length) ck += '<div class="pddem"><p>사양서가 아직 없어요. 사양서를 쓰면 품목이 체크리스트로 들어와요.</p><button type="button" class="pdbtn" data-wt="spec">사양서 작성하기</button></div>';
   else if (w.sp && !G.length && !adds.length) ck += '<div class="emp">사양서에 품목이 없어요</div>';
   if (all.length) {
-    ck += '<div class="pdtb"><div class="pdck pdhd"><span class="tx">품목</span>' + WSTG.map(function (st) { var p = st.split(' '); return '<span class="th">' + (p.length > 1 ? p[0] + '<br> ' + p[1] : st) + '</span>'; }).join('') + '</div>';
+    ck += '<div class="pdtb"><div class="pdck pdhd"><span class="tx">품목</span>' + WSTG.map(function (st) { var p = st.split(' '), on = all.length && all.every(function (x) { return DN[x + '::' + st]; }); return '<span class="th"><button type="button" class="pdsa" data-wsa="' + esc(st) + '" title="' + esc(st) + (on ? ' 전체 해제' : ' 전체 선택') + '">' + (p.length > 1 ? p[0] + '<br> ' + p[1] : st) + '<em>' + (on ? '해제' : '선택') + '</em></button></span>'; }).join('') + '</div>';
     G.forEach(function (g) { g.it.forEach(function (x) { ck += wckRow(x.k, x.t, x.s, DN, 0, (!g.g || x.t === g.g || x.t.indexOf(g.g) >= 0 || /선방\s*입고/.test(g.g)) ? '' : g.g); }); });   // 2026-11-29 실장님: 선방입고 묶음 이름은 빼고 품목명만
     adds.forEach(function (a) { ck += wckRow('+' + a, a, '', DN, 1); });
     ck += '</div>';
@@ -4862,6 +4888,7 @@ function renderWs() {
   $$('#main [data-wck]').forEach(function (b) { b.onclick = function () { var it = b.dataset.wck, on = !DN[it]; wckSet(WCK_N, w.name, it, on ? TODAY : DN[it], on); renderWs(); }; });
   $$('#main [data-wcx]').forEach(function (b) { b.onclick = function () { var it = b.dataset.wcx, a = it.slice(1); [it].concat(WSTG.map(function (g) { return it + '::' + g; })).forEach(function (kk) { if (DN[kk]) wckSet(WCK_N, w.name, kk, DN[kk], false); }); wckSet(WCK_A, w.name, a, AD[a], false); renderWs(); }; });
   fbBind(w);
+  $$('.pdsa').forEach(function (b) { b.onclick = function () { var st = b.dataset.wsa, on = !all.every(function (x) { return DN[x + '::' + st]; }); wckBulk(w.name, all.slice(), DN, on, st); }; });   /* 2026-12-12 실장님: 전체 선택·해제는 차수마다 */
   if ($('#wcAll')) { var wkeys = all.slice(); $('#wcAll').onclick = function () { wckBulk(w.name, wkeys, DN, true); }; $('#wcNone').onclick = function () { wckBulk(w.name, wkeys, DN, false); }; }
   if ($('#wcAdd')) $('#wcAdd').onsubmit = function (ev) { ev.preventDefault(); var v = $('#wcIn').value.replace(/\|/g, '/').trim(); if (!v) return; if (AD[v] || G.some(function (g) { return g.it.some(function (x) { return x.k === v; }); })) { toast('이미 있는 항목이에요'); return; } wckSet(WCK_A, w.name, v, TODAY, true); renderWs(); setTimeout(function () { var i = $('#wcIn'); if (i) i.focus(); }, 0); };
   if (w.sp && !renderWs.busy && !(S.spFr = S.spFr || {})[w.sp]) { S.spFr[w.sp] = 1; renderWs.busy = 1; call('appSpec', S.pin, w.sp, '').then(function (x) { S.SC[w.sp + '|'] = x; S.SC[w.sp + '|' + x.tab] = x; try { localStorage.setItem('d4:spc:' + w.sp, JSON.stringify(x)); } catch (e) { } }).catch(function (e) { if (!S.SC[w.sp + '|']) { S.SC[w.sp + '|'] = { head: [], rows: [], tabs: [] }; toast(errMsg(e)); } }).then(function () { renderWs.busy = 0; if (S.view === 'ws' && S.ws === w) renderWs(); }); }
@@ -6380,6 +6407,7 @@ document.addEventListener('keydown', function (e) {
   if (e.key === 'Escape') navClose();
 });
 window.addEventListener('resize', function () { if (S.D) { navClose(); navSync(); } });
+$('#mbBack').onclick = function () { if (RT.dp > 0) { RT.dp--; history.back(); } else { try { navGo('start'); } catch (e) {} } };
 $('#rfBtn').onclick = function () { load().then(function () { toast('시트에서 새로 불러왔어요'); }); };
 
 // 2026-11-20 실장님: 프로젝트 칩 줄 → 여러 개 고르는 드롭다운 (안에 검색)
@@ -7957,10 +7985,10 @@ function renderPj() {
     var g = o.g, sp = o.sp, nx = g && g.next, nas = nasOf(o), dn = !!DN[pjDK(o)];
     var sub = g ? (nx ? dot(nx.d) + ' ' + esc(nx.t) : '남은 일정 없음') : '사양서만 있어요';
     return '<div class="spi gsi pjr' + (dn ? ' dn' : '') + '"><button class="m" data-pj="' + i + '">' + artHtml(o) + '<small style="margin:3px 0 0;font-weight:500">' + sub + '</small></button><div class="pjic">' +
-      '<button type="button" class="pjb pjck' + (dn ? ' on' : '') + '" data-pjck="' + i + '" aria-label="' + (dn ? '완료 취소' : '완료') + '" title="' + (dn ? '완료 취소' : '완료로 옮기기') + '">' + CKSVG + '</button>' +
-      (g ? '<button type="button" class="pjb" data-pjcal="' + i + '" aria-label="제작일정">' + IC_CAL + '</button>' : '<span class="pjb off">' + IC_CAL + '</span>') +
-      (sp && sp.id ? '<button type="button" class="pjb" data-pjsp="' + i + '" aria-label="사양서">' + IC_DOC + '</button>' : '<span class="pjb off">' + IC_DOC + '</span>') +
-      '<button class="pjb' + (nas ? '' : ' off') + '" data-nas="' + i + '" aria-label="프로젝트 Client 폴더">' + IC_DIR + '</button></div></div>';
+      '<button type="button" class="pjb pjck' + (dn ? ' on' : '') + '" data-pjck="' + i + '" aria-label="' + (dn ? '완료 취소' : '완료') + '" title="' + (dn ? '완료 취소' : '완료로 옮기기') + '">' + CKSVG + '<span class="pjt">' + (dn ? '완료 취소' : '완료') + '</span></button>' +
+      (g ? '<button type="button" class="pjb" data-pjcal="' + i + '" aria-label="제작일정">' + IC_CAL + '<span class="pjt">제작일정</span></button>' : '<span class="pjb off">' + IC_CAL + '<span class="pjt">제작일정</span></span>') +
+      (sp && sp.id ? '<button type="button" class="pjb" data-pjsp="' + i + '" aria-label="사양서">' + IC_DOC + '<span class="pjt">사양서</span></button>' : '<span class="pjb off">' + IC_DOC + '<span class="pjt">사양서</span></span>') +
+      '<button class="pjb' + (nas ? '' : ' off') + '" data-nas="' + i + '" aria-label="프로젝트 Client 폴더">' + IC_DIR + '<span class="pjt">폴더</span></button></div></div>';
   };
   h += '<div class="bd spl">' + (act.length ? act.map(function (o, i) { return row(o, i); }).join('') : '<div class="empty2">' + (S.SL ? (fin.length ? '진행 중인 프로젝트가 없어요' : '찾는 프로젝트가 없어요') : '불러오는 중…') + '</div>') + '</div>';
   if (fin.length) h += '<button type="button" class="pjdh" id="pjDh">완료된 프로젝트<small>' + fin.length + '</small><span>' + (S.pjDo ? '접기' : '펼치기') + '</span></button>' + (S.pjDo ? '<div class="bd spl pjfin">' + fin.map(function (o, i) { return row(o, act.length + i); }).join('') + '</div>' : '');
