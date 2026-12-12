@@ -3164,7 +3164,7 @@ function call(fn) {
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
-var APP_VER = '20261212hm562';
+var APP_VER = '20261212hm563';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -5715,6 +5715,13 @@ function openQts() { QTS = qtList().map(function (x) { return x.k; }); qtsDraw()
   $('#qtsS').onclick = function () { ls.set(qtKey(), JSON.stringify(QTS)); closeBs(); toast('자주 쓰는 도구를 저장했어요'); var y = window.scrollY; render(); window.scrollTo(0, y); };
   openBs('#qts'); }
 function hmMe() { var n = wlMe() || ls.get('d4:hme') || ''; return team().indexOf(n) >= 0 ? n : ''; }
+/* 2026-12-12 실장님: 투두리스트 순서 전용 — 메일이 목록에 없어도 구글 표시 이름(허희원 · 희원 허)이 팀원 이름이면 본인 카드를 맨 위로. 출퇴근·관리자 판정에는 쓰지 않음 */
+function hmMeSoft() {
+  var n = hmMe(); if (n) return n;
+  var g = String(ls.get('d4:who') || ''); g = g.indexOf(' · ') >= 0 ? g.split(' · ')[0].replace(/\s/g, '') : '';
+  if (g) team().forEach(function (t) { if (!n && (g.indexOf(t) >= 0 || g === t.slice(1) + t.charAt(0))) n = t; });
+  return n;
+}
 // '14:10~ 파주' → 외근 중 · '14:10–16:30 파주' → 다녀옴
 function exParse(s) { s = String(s || '').trim(); var m = s.match(/^(\d{1,2}:\d\d)\s*[~–-]\s*(\d{1,2}:\d\d)?\s*(.*)$/); return m ? { a: m[1], b: m[2] || '', t: m[3] || '' } : { a: '', b: '', t: s }; }
 // 오늘 상태: on 근무 중 · ex 외근 중 · off 퇴근 · no 기록 전 (새벽 6시 전 = 어제 기록 기준)
@@ -7462,7 +7469,7 @@ function tdCount(L) { var n = L.filter(function (x) { return x.c; }).length; ret
 // CALENDAR = 달력 + 프로젝트(예전 TODO)
 // 2026-11-27 실장님: 캘린더 + 할 일 한 화면 — 달력을 보면서 할 일 쓰기. PC = 오른쪽 패널, 모바일 = 달력 아래. 날짜를 누르면 그날 일정 · 할 일
 function ctdHtml() {
-  var d = S.ctd || TODAY, T = teamX(), me = hmMe(), hl = hol(d);
+  var d = S.ctd || TODAY, T = teamX(), me = hmMeSoft(), hl = hol(d);
   var ev = onDay(d, pvis());
   var R = tdRows(function (x) { return x.k === '데일리' && x.d === d; });
   var TT = me && T.indexOf(me) >= 0 ? [me].concat(T.filter(function (n) { return n !== me; })) : T;
@@ -7703,7 +7710,7 @@ function renderTodo() {
   var byDate = function (L) { return dates(L).map(function (d) { var c = tdCount(L.filter(function (x) { return x.d === d; })); return '<div class="tddh">' + mdw(d) + (d === TODAY ? ' · 오늘' : '') + (c ? '<small>' + c + '</small>' : '') + '</div>' + list(L.filter(function (x) { return x.d === d; })); }).join('') || '<div class="empty2">이 기간에 없어요</div>'; };
   // '오늘 N/M 완료' 줄은 없앰 (2026-10-20)
   // 2026-11-27 실장님: 전체 보기 = 내 할 일이 맨 앞, 나머지 사람은 옆으로 나란히 (가로 스크롤)
-  var me0 = hmMe(), TT = me0 && T.indexOf(me0) >= 0 ? [me0].concat(T.filter(function (n) { return n !== me0; })) : T;
+  var me0 = hmMeSoft(), TT = me0 && T.indexOf(me0) >= 0 ? [me0].concat(T.filter(function (n) { return n !== me0; })) : T;
   // 2026-11-27 실장님: 팀 공지는 위 큰 상자가 아니라 가로 카드 줄의 맨 왼쪽 카드 (공지 → 내 할 일 → 다른 사람)
   // 2026-11-27 23:45 실장님: 투두리스트에서 팀 공지 카드는 없앰 (내 할 일 → 다른 사람)
   if (!tp) h += '<div class="tdrow">';
