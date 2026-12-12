@@ -2556,6 +2556,7 @@ button:focus, button:focus-visible, a:focus-visible { outline:none !important; }
 @media (max-width:1023px) {
   #nfm .cols { gap:0 !important; padding-top:8px !important; }
   #nfm .col { border-top:0 !important; padding:0 !important; }
+  #nfm .col + .col { border-top:1px solid rgba(128,128,128,.24) !important; }
   #nfm .col > b { display:flex !important; align-items:center; gap:10px; font-size:17px !important; font-weight:700 !important; color:var(--txt) !important; padding:11px 0 !important; margin:0 !important; line-height:1.4; cursor:pointer; letter-spacing:-0.01em; }
   #nfm .col.c1 > b { font-size:17px !important; font-weight:700 !important; color:var(--txt) !important; padding:11px 0 !important; }
   #nfm .col > b .nvi { width:20px; height:20px; flex:none; color:var(--sub); }
@@ -3188,7 +3189,7 @@ function wrBusy(d) {
   } else if (el) { setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 600); }
 }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261212hm565';
+var APP_VER = '20261212hm566';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
