@@ -2722,6 +2722,7 @@ html:not([data-mrok]) [data-sp="report"], html:not([data-mrok]) [data-ng="mrep"]
 /* 2026-12-12 실장님: 투두리스트 — 날짜·필터는 상자 밖 머리 줄(달력 머리처럼), 사람 상자는 달력 상자와 같은 높이에서 시작 */
 @media (min-width:1280px) { #ctd .ctdtop { background:none; border-radius:0; padding:0; margin-bottom:12px; height:var(--ctdhd, auto); display:flex; flex-direction:column; justify-content:space-between; box-sizing:border-box; }
   #ctd .ctdtop .ctdh { margin:0; justify-content:flex-start; gap:8px; } #ctd .ctdtop .ctdh b { flex:none; font-size:18px; min-width:0; } #ctd .ctdtop .ctdn { background:#fff; }
+  #ctd .ctdtop .ctdh { height:28px; } #ctd .ctdtop .ctdn { width:28px; height:28px; padding:0; } #ctd .ctdtop .ctdst { height:36px; } #ctd .ctdtop .ctdst .ctdw { height:36px; }
   #ctd .ctdtop .ctdst { border-top:0; padding-top:0; margin:0; } #ctd .ctdtop .ctdst .ctdw { margin-left:auto; background-color:#fff; } }
 /* 2026-11-29 실장님: 너비를 줄여 할 일이 캘린더 아래로 내려가면 사람별 카드는 2열 */
 /* 2026-12-12 실장님: 투두리스트 — 할 일과 달력 자리 바꿈 (PC = 할 일 왼쪽 · 달력 오른쪽, 모바일 = 할 일 위 · 달력 아래) */
@@ -3196,7 +3197,7 @@ function wrBusy(d) {
   } else if (el) { setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 600); }
 }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261212hm574';
+var APP_VER = '20261212hm575';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -7619,6 +7620,13 @@ function ctdFit() {
   var off = Math.max(0, t.getBoundingClientRect().top - L.getBoundingClientRect().top);   // 2026-12-12: 달력 머리 높이만큼 할 일 머리(날짜·필터)로 쓰고, 사람 상자는 달력 상자와 같은 선에서 시작
   A.style.marginTop = '0px'; A.style.setProperty('--ctdhd', Math.max(60, off - 12) + 'px');
   A.style.height = (Math.max(60, off - 12) + 12 + t.offsetHeight) + 'px';
+  // 2026-12-12 실장님: 날짜 줄 = 달력 제목 줄, 필터 줄 = 달력 가로형·세로형 줄에 가운데 맞춤
+  var hm = $('.hm2', L), tp = $('.ctdtop', A);
+  if (hm && tp) { var a1 = $('.tod', hm) || $('.hmt', hm), b1 = $('.hrt', hm), h1 = $('.ctdh', tp), h2 = $('.ctdst', tp);
+    if (a1 && b1 && h1 && h2) { tp.style.justifyContent = 'flex-start'; h1.style.marginTop = h2.style.marginTop = '0px';
+      var T0 = tp.getBoundingClientRect().top, ra = a1.getBoundingClientRect(), rb = b1.getBoundingClientRect();
+      h1.style.marginTop = Math.max(0, ra.top + ra.height / 2 - T0 - h1.offsetHeight / 2) + 'px';
+      h2.style.marginTop = Math.max(0, rb.top + rb.height / 2 - h1.getBoundingClientRect().bottom - h2.offsetHeight / 2) + 'px'; } }
 }
 window.addEventListener('resize', function () { if ($('#main.ctdOn')) { ctdWeek(); ctdFit(); } });
 function renderCal() {
