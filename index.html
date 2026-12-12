@@ -34,7 +34,8 @@ header { position:sticky; top:0; z-index:10; background:var(--bg); padding:calc(
 .brand { border:0; background:none; padding:0; font-size:17px; font-weight:800; letter-spacing:.06em; }
 /* 2026-12-12 실장님: 모바일은 모든 페이지에 뒤로 가기 (홈에서는 숨김) */
 #mbBack { display:none; margin-right:8px; flex:none; } #mbBack + .brand { margin-right:auto; }
-@media (max-width:699px) { html[data-back] #mbBack { display:inline-flex; } html:not([data-back]) #rfBtn, html:not([data-back]) #drvBtn { display:none !important; } }
+@media (max-width:699px) { html[data-back] #mbBack { display:inline-flex; } }
+html:not([data-back]) #rfBtn, html:not([data-back]) #drvBtn { display:none !important; }   /* 2026-12-12 실장님: 홈에서는 동기화·드라이브 버튼 없음(PC·모바일 모두) */
 .mode { display:flex; max-width:560px; margin:8px auto 0; background:#e5e8eb; border-radius:12px; padding:3px; gap:2px; }
 .mode button { flex:1; border:0; background:none; border-radius:10px; padding:8px 0; font-size:12px; font-weight:800; letter-spacing:.06em; color:var(--mute); }
 .hd .mode { margin:0; flex:none; border-radius:11px; padding:3px; }
@@ -1166,10 +1167,10 @@ button.qcp.tl { margin-left:1px; color:var(--sub); }
 .pjb svg { width:17px; height:17px; } .pjb.off { opacity:.3; }
 /* 2026-12-12 실장님: PC는 자리가 있으면 버튼에 이름, 모바일은 아이콘만 */
 .ibt { display:none; font-size:13px; font-weight:700; white-space:nowrap; }
-@media (min-width:1100px) { header .hr { gap:8px; } header .hr .ib { width:auto; padding:0 14px 0 12px; gap:6px; border-radius:18px; } header .hr .ib .ibt { display:inline; } }
+@media (min-width:1100px) { header .hr { gap:8px; } header .hr .ib { width:auto; min-width:92px; height:36px; padding:0 16px; gap:0; border-radius:18px; justify-content:center; } header .hr .ib svg { display:none; } header .hr .ib .ibt { display:inline; } }   /* 2026-12-12 실장님: PC는 아이콘 없이 글자만, 칸 너비 같게 */
 .pjt { display:none; font-size:12px; font-weight:700; white-space:nowrap; margin-left:5px; }
 .pjr { container-type:inline-size; }
-@container (min-width:560px) { .pjic { gap:8px; } .pjb { width:auto; border-radius:18px; padding:0 12px 0 10px; } .pjb .pjt { display:inline; } }
+@container (min-width:560px) { .pjic { gap:8px; } .pjb { width:auto; min-width:88px; height:36px; border-radius:18px; padding:0 16px; } .pjb svg { display:none; } .pjb .pjt { display:inline; margin-left:0; } }   /* 2026-12-12 실장님: 글자만, 칸 너비 같게 */
 
 .pjck.on { background:#191f28; color:#fff; } .pjr.dn .m { opacity:.55; }
 .pjdh { display:flex; align-items:center; gap:6px; width:100%; border:0; background:none; padding:20px 4px 10px; font-size:14px; font-weight:800; color:#191f28; cursor:pointer; font-family:inherit; } .pjdh small { font-size:13px; font-weight:600; color:#8b95a1; margin-right:auto; } .pjdh span { font-size:13px; font-weight:600; color:#4e5968; }
@@ -2875,12 +2876,12 @@ html:not([data-mrok]) [data-sp="report"], html:not([data-mrok]) [data-ng="mrep"]
     <button class="ib" id="mbBack" type="button" aria-label="뒤로 가기" title="뒤로 가기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <button class="brand" id="brand">PLYSH</button>
     <div class="hr">
-      <button class="ib" style="display:none" id="rpBtn" aria-label="업무보고"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg></button>
+      <button class="ib" style="display:none" id="rpBtn" aria-label="업무보고"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg><span class="ibt">업무보고</span></button>
       <button class="ib" style="display:none" id="dvBtn" aria-label="접속 승인" title="접속 승인"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg><em class="dvN"></em><span class="ibt">접속 승인</span></button>
       <button class="ib" style="display:none" id="ulBtn" aria-label="사용 기록" title="사용 기록"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span class="ibt">사용 기록</span></button>
       <button class="ib" id="rfBtn" aria-label="동기화" title="시트와 동기화"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M16 3l4 4-4 4"/><path d="M20 17H4M8 13l-4 4 4 4"/></svg><span class="ibt">동기화</span></button>
       <a class="ib" id="drvBtn" href="https://drive.google.com/drive/folders/11nRHl1v00YxiSLaQyQy07cUN8hq8rbY8" target="_blank" rel="noopener" aria-label="구글 드라이브 폴더"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="ibt">드라이브</span></a>
-      <button class="ib" style="display:none" id="setBtn" aria-label="시트"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M9 3v18"/></svg></button>
+      <button class="ib" style="display:none" id="setBtn" aria-label="시트"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M9 3v18"/></svg><span class="ibt">시트</span></button>
     </div>
   </div>
   <nav id="nav">
@@ -3189,7 +3190,7 @@ function wrBusy(d) {
   } else if (el) { setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 600); }
 }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261212hm568';
+var APP_VER = '20261212hm569';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
