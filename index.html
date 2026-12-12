@@ -1170,7 +1170,7 @@ button.qcp.tl { margin-left:1px; color:var(--sub); }
 @media (min-width:1100px) { header .hr { gap:8px; } header .hr .ib { width:auto; min-width:92px; height:36px; padding:0 16px; gap:0; border-radius:18px; justify-content:center; } header .hr .ib svg { display:none; } header .hr .ib .ibt { display:inline; } }   /* 2026-12-12 실장님: PC는 아이콘 없이 글자만, 칸 너비 같게 */
 .pjt { display:none; font-size:12px; font-weight:700; white-space:nowrap; margin-left:5px; }
 .pjr { container-type:inline-size; }
-@container (min-width:560px) { .pjic { gap:8px; } .pjb { width:auto; min-width:88px; height:36px; border-radius:18px; padding:0 16px; } .pjb svg { display:none; } .pjb .pjt { display:inline; margin-left:0; } }   /* 2026-12-12 실장님: 글자만, 칸 너비 같게 */
+@container (min-width:560px) { .pjic { gap:8px; } .pjic .pjb { width:auto; min-width:88px; height:36px; border-radius:18px; padding:0 16px !important; } .pjic .pjb svg { display:none !important; } .pjic .pjb .pjt { display:inline; margin-left:0; } }   /* 2026-12-12 실장님: 글자만, 칸 너비 같게 */
 
 .pjck.on { background:#191f28; color:#fff; } .pjr.dn .m { opacity:.55; }
 .pjdh { display:flex; align-items:center; gap:6px; width:100%; border:0; background:none; padding:20px 4px 10px; font-size:14px; font-weight:800; color:#191f28; cursor:pointer; font-family:inherit; } .pjdh small { font-size:13px; font-weight:600; color:#8b95a1; margin-right:auto; } .pjdh span { font-size:13px; font-weight:600; color:#4e5968; }
@@ -3190,7 +3190,7 @@ function wrBusy(d) {
   } else if (el) { setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 600); }
 }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261212hm569';
+var APP_VER = '20261212hm570';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
