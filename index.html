@@ -35,7 +35,7 @@ header { position:sticky; top:0; z-index:10; background:var(--bg); padding:calc(
 /* 2026-12-12 실장님: 모바일은 모든 페이지에 뒤로 가기 (홈에서는 숨김) */
 #mbBack { display:none; margin-right:8px; flex:none; } #mbBack + .brand { margin-right:auto; }
 @media (max-width:699px) { html[data-back] #mbBack { display:inline-flex; } }
-html:not([data-back]) #rfBtn, html:not([data-back]) #drvBtn { display:none !important; }   /* 2026-12-12 실장님: 홈에서는 동기화·드라이브 버튼 없음(PC·모바일 모두) */
+#rfBtn, #drvBtn { display:none !important; }   /* 2026-12-12 실장님: 동기화·드라이브 이동 단추는 모든 화면에서 없앰 */   /* 2026-12-12 실장님: 홈에서는 동기화·드라이브 버튼 없음(PC·모바일 모두) */
 .mode { display:flex; max-width:560px; margin:8px auto 0; background:#e5e8eb; border-radius:12px; padding:3px; gap:2px; }
 .mode button { flex:1; border:0; background:none; border-radius:10px; padding:8px 0; font-size:12px; font-weight:800; letter-spacing:.06em; color:var(--mute); }
 .hd .mode { margin:0; flex:none; border-radius:11px; padding:3px; }
@@ -1381,12 +1381,13 @@ html[data-nav="t"] #nsub.has { display:flex; }
 .pddash .wsr .dn.td { color:#f04452; }
 .pddash .wsr.past .tx, .pddash .wsr.past .dd { color:var(--faint); }
 /* 2026-11-29 실장님: 디자인 체크리스트 = 표 (품목 · 세부 한 줄, 위 머리 샘플 1차 · 샘플 2차 · 샘플 확정 · 본작업, 행에는 체크박스만, 마우스 올린 행 연하게) */
-.pdck { display:grid; grid-template-columns:minmax(0, 1fr) repeat(4, 64px); align-items:center; min-height:44px; margin:0 -10px; padding:0 10px; border-radius:12px; background:linear-gradient(var(--line), var(--line)) 10px 0 / calc(100% - 20px) 1px no-repeat; }
+.pdck { display:grid; grid-template-columns:minmax(0, 1fr) repeat(4, 64px) 40px; align-items:center; min-height:44px; margin:0 -10px; padding:0 10px; border-radius:12px; background:linear-gradient(var(--line), var(--line)) 10px 0 / calc(100% - 20px) 1px no-repeat; }
 .pdck.pdhd { min-height:0; background:none; padding-bottom:6px; } .pdhd + .pdck { background:none; }
 .pdck.pdhd .tx, .pdhd .th { font-size:12.5px; font-weight:600; color:var(--mute); line-height:1.3; text-decoration:none !important; }
 .pdhd .th { text-align:center; } .pdhd .pdsa { display:flex; flex-direction:column; align-items:center; gap:2px; width:100%; padding:2px 0; background:none; border:0; color:inherit; font:inherit; line-height:inherit; cursor:pointer; } .pdhd .pdsa em { font-style:normal; font-size:10.5px; font-weight:600; color:#b0b8c1; } @media (hover:hover) { .pdhd .pdsa:hover em { color:#4e5968; } } .pdhd .th br { display:none; }
 .pdck .tx { display:block; min-width:0; padding:11px 8px 11px 0; word-break:keep-all; font-size:14px; color:var(--txt); line-height:1.4; }
 .pdck .tx b { font-weight:700; margin-right:5px; }
+.pdsr { justify-self:center; display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; padding:0; border:0; border-radius:50%; background:none; color:var(--faint, #b0b8c1); cursor:pointer; } .pdsr svg { width:18px; height:18px; display:block; } .pdsr.on { color:var(--txt); } @media (hover:hover) { .pdsr:hover { background:var(--chip, #f2f4f6); color:var(--txt); } }
 .pdck .tx small { font-size:12.5px; color:var(--mute); margin-left:5px; }
 .pdck .pjkx { display:inline-flex; vertical-align:middle; width:32px; height:32px; margin:-8px 0 -8px 0; }
 .pdck.done .tx { color:var(--faint); text-decoration:line-through; }
@@ -1394,7 +1395,7 @@ html[data-nav="t"] #nsub.has { display:flex; }
 .pdsb i { border-radius:5px; box-shadow:inset 0 0 0 1.5px #b0b8c1; background:#fff; display:flex; align-items:center; justify-content:center; color:transparent; }
 .pdsb.on i { background:#191f28; box-shadow:none; color:#fff; }
 @media (hover:hover) { .pdck:not(.pdhd):hover, .pdck:not(.pdhd):hover + .pdck:not(:hover) { background:#f2f4f6; } .pdck:not(.pdhd):hover + .pdck:not(:hover) { background:none; } .pdsb:not(.on):hover i { box-shadow:inset 0 0 0 1.5px #4e5968; } }
-@media (max-width:600px) { .pdck { grid-template-columns:minmax(0, 1fr) repeat(4, 44px); } .pdhd .th br { display:inline; } .pdhd .th { font-size:12px; } }
+@media (max-width:600px) { .pdck { grid-template-columns:minmax(0, 1fr) repeat(4, 44px) 36px; } .pdhd .th br { display:inline; } .pdhd .th { font-size:12px; } }
 /* 2026-11-29 실장님: 체크박스 크기 통일 = 할 일 체크박스(16px · 모서리 5 · 선 1.5px). 누르는 범위는 ::before로 넓게 유지 */
 .ck, .pgk, .cb, .pdsb i { width:16px !important; height:16px !important; min-width:16px; flex:0 0 16px !important; border-radius:5px !important; box-sizing:border-box; }
 .ck, .pgk, .cb { border-width:1.5px !important; position:relative; }
@@ -3195,7 +3196,7 @@ function wrBusy(d) {
   } else if (el) { setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 600); }
 }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261212hm573';
+var APP_VER = '20261212hm574';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4446,7 +4447,7 @@ function wsOpen(o) {
 function wsSub(w) { return S.wsSub && w && S.wsSub.n === w.name ? S.wsSub.t : ''; }
 function wsTab(t) {
   var w = S.ws; if (!w) return;
-  if (t === 'pk' || t === 'fb' || t === 'cal') { S.wsSub = { n: w.name, t: t }; S.view = 'ws'; window.scrollTo(0, 0); return render(); }
+  if (t === 'pk' || t === 'fb' || t === 'cal' || t === 'design') { S.wsSub = { n: w.name, t: t }; S.view = 'ws'; window.scrollTo(0, 0); return render(); }
   S.wsSub = null;
   if (t === 'ws') { S.wsSub = null; S.view = 'ws'; window.scrollTo(0, 0); return render(); }
   if (t === 'spec') { if (w.sp) { S.sp = w.sp; S.st = ''; S.view = 'spec'; window.scrollTo(0, 0); return render(); } return openTool('doc'); }
@@ -4619,7 +4620,7 @@ function wsBar() {
   var dd = nx ? Math.round((P(nx.d) - P(TODAY)) / 864e5) : null;
   var tab = S.view === 'ws' ? (wsSub(w) || 'ws') : (S.view === 'spec' || c === 'doc') ? 'spec' : c === 'review' ? 'review' : '';
   // 2026-11-29 실장님: 대시보드 · 사양서(없으면 '사양서 작성하기') · 검수기만
-  var T = [['ws', '대시보드'], ['cal', '캘린더'], ['spec', w.sp ? '사양서' : '사양서 작성하기'], ['fb', '피드백'], ['pk', '팩샷정보'], ['review', '검수기']];   // 2026-12-11 실장님 순서
+  var T = [['ws', '대시보드'], ['design', '디자인'], ['cal', '캘린더'], ['spec', w.sp ? '사양서' : '사양서 작성하기'], ['fb', '피드백'], ['pk', '팩샷정보'], ['review', '검수기']];   // 2026-12-11 실장님 순서
   return '<div class="wh"><button type="button" class="wb" data-ng="pj" aria-label="프로젝트 목록">' + navIc('back') + '</button><div class="wt"><b>' + wsName(w.name).replace(/^<b>|<\/b>$/g, '') + '</b></div>' +
     '<div class="wl">' + (w.url ? '<a href="' + esc(w.url) + '" target="_blank" rel="noopener">' + navIc('sheet') + '<span>일정 시트</span></a>' : '') + '<button type="button" data-wdir="1" aria-label="프로젝트 폴더">' + navIc('proj') + '<span>' + (wsDir(w) ? '폴더' : '폴더 지정') + '</span></button></div></div>' +
     '<div class="wtab">' + T.map(function (t) { return '<button type="button" data-wt="' + t[0] + '" class="' + (t[0] === tab ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div>';
@@ -4664,7 +4665,8 @@ function wckFin(DN, k) { return !!DN[k + '::' + WSTG[3]]; }
 function wckRow(k, t, s, DN, x, g) {
   return '<div class="pdck' + (wckFin(DN, k) ? ' done' : '') + '"><span class="tx">' + (g ? '<b>' + esc(g) + '</b>' : '') + esc(t) + (s ? '<small>' + esc(s) + '</small>' : '') +
     (x ? '<button type="button" class="pjkx" data-wcx="' + esc(k) + '" aria-label="항목 지우기">' + IC_X + '</button>' : '') + '</span>' +
-    WSTG.map(function (st) { var kk = k + '::' + st; return '<button type="button" class="pdsb' + (DN[kk] ? ' on' : '') + '" data-wck="' + esc(kk) + '" aria-label="' + esc(t + ' ' + st) + '" aria-pressed="' + (DN[kk] ? 'true' : 'false') + '"><i>' + CKSVG + '</i></button>'; }).join('') + '</div>';
+    WSTG.map(function (st) { var kk = k + '::' + st; return '<button type="button" class="pdsb' + (DN[kk] ? ' on' : '') + '" data-wck="' + esc(kk) + '" aria-label="' + esc(t + ' ' + st) + '" aria-pressed="' + (DN[kk] ? 'true' : 'false') + '"><i>' + CKSVG + '</i></button>'; }).join('') +
+    (function () { var on = WSTG.every(function (st) { return DN[k + '::' + st]; }); return '<button type="button" class="pdsr' + (on ? ' on' : '') + '" data-wcr="' + esc(k) + '" aria-label="' + esc(t) + (on ? ' 전체 해제' : ' 전체 선택') + '" title="' + (on ? '이 품목 전체 해제' : '이 품목 전체 선택') + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 7 2.5 2.5L10 5"/><path d="m3 17 2.5 2.5L10 15"/><path d="M14 7h7M14 17h7"/></svg></button>'; })() + '</div>';
 }
 /* 2026-12-02 실장님: 프로젝트 대시보드 팩샷 텍스트 — 사양서 품목별 영문명 · 사이즈 · 구성. 시즌그리팅·팬키트·앨범 같은 세트는 상품정보 없이, MD는 상품정보(소재)까지 */
 var IC_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
@@ -4832,12 +4834,12 @@ function renderWs() {
     '<div class="wsc"><small>다음 일정</small><b' + (dd === 0 ? ' class="red"' : '') + '>' + (nx ? (dd === 0 ? '오늘' : 'D-' + dd) : '-') + '</b><span>' + (nx ? esc(nx.t) + ' · ' + dot(nx.d) : '남은 일정 없음') + '</span><span>일정 ' + wsEvents().length + '건</span></div>' +
     '<div class="wsc"><small>남은 할 일</small><b>' + tdLeft + '<i>건</i></b><span>' + (Td.length ? '전체 ' + Td.length + '건' : '할 일 없음') + '</span></div></div>';
   // 디자인 체크리스트
-  var ck = '<div class="wsc pdcl"><h3>디자인 체크리스트' + (all.length ? '<em>' + pc + '%</em><span class="pdbulk"><button type="button" id="wcAll">전체 체크</button><button type="button" id="wcNone">전체 해제</button></span>' : '') + '</h3>';
+  var ck = '<div class="wsc pdcl"><h3>디자인 체크리스트' + (all.length ? '<em>' + pc + '%</em>' : '') + '</h3>';
   if (w.sp && !sd) ck += '<div class="emp">사양서 품목을 불러오는 중…</div>';
   else if (!w.sp && !adds.length) ck += '<div class="pddem"><p>사양서가 아직 없어요. 사양서를 쓰면 품목이 체크리스트로 들어와요.</p><button type="button" class="pdbtn" data-wt="spec">사양서 작성하기</button></div>';
   else if (w.sp && !G.length && !adds.length) ck += '<div class="emp">사양서에 품목이 없어요</div>';
   if (all.length) {
-    ck += '<div class="pdtb"><div class="pdck pdhd"><span class="tx">품목</span>' + WSTG.map(function (st) { var p = st.split(' '), on = all.length && all.every(function (x) { return DN[x + '::' + st]; }); return '<span class="th"><button type="button" class="pdsa" data-wsa="' + esc(st) + '" title="' + esc(st) + (on ? ' 전체 해제' : ' 전체 선택') + '">' + (p.length > 1 ? p[0] + '<br> ' + p[1] : st) + '<em>' + (on ? '해제' : '선택') + '</em></button></span>'; }).join('') + '</div>';
+    ck += '<div class="pdtb"><div class="pdck pdhd"><span class="tx">품목</span>' + WSTG.map(function (st) { var p = st.split(' '), on = all.length && all.every(function (x) { return DN[x + '::' + st]; }); return '<span class="th"><button type="button" class="pdsa" data-wsa="' + esc(st) + '" title="' + esc(st) + (on ? ' 전체 해제' : ' 전체 선택') + '">' + (p.length > 1 ? p[0] + '<br> ' + p[1] : st) + '<em>' + (on ? '해제' : '선택') + '</em></button></span>'; }).join('') + '<span class="th"></span></div>';
     G.forEach(function (g) { g.it.forEach(function (x) { ck += wckRow(x.k, x.t, x.s, DN, 0, (!g.g || x.t === g.g || x.t.indexOf(g.g) >= 0 || /선방\s*입고/.test(g.g)) ? '' : g.g); }); });   // 2026-11-29 실장님: 선방입고 묶음 이름은 빼고 품목명만
     adds.forEach(function (a) { ck += wckRow('+' + a, a, '', DN, 1); });
     ck += '</div>';
@@ -4857,7 +4859,8 @@ function renderWs() {
   if (sub === 'cal') h = '<div class="wsg pddash pdone"><div class="pdcol">' + wsMonthCal(w) + '</div></div>';
   else if (sub === 'fb') h = '<div class="wsg pddash pdone"><div class="pdcol">' + fbCard(w) + '</div></div>';
   else if (sub === 'pk') { pkxLoad(); S.pkSd = sd; var pkx = pkxCard(w, sd); h = '<div class="wsg pddash pdone"><div class="pdcol">' + (S.pki === null && /시즌그리팅/.test(String((w.name || '') + (w.title || ''))) ? '<div class="wsc"><div class="emp">팩샷정보를 불러오는 중이에요</div></div>' : '') + pkx + (pkc || (pkx ? '' : '<div class="wsc"><h3>팩샷정보</h3><div class="emp">사양서 품목이 있으면 영문명 · 사이즈 · 구성이 여기에 모여요</div></div>')) + '</div></div>'; }
-  else h += '<div class="wsg pddash"><div class="pdcol">' + ck + '</div><div class="pdcol">' + tdc + '</div></div>';
+  else if (sub === 'design') h = '<div class="wsg pddash pdone"><div class="pdcol">' + ck + '</div></div>';
+  else h = '<div class="wsg pddash pdone"><div class="pdcol"><div class="wsc"><div class="emp">대시보드는 정리 중이에요</div></div></div></div>';   // 2026-12-12 실장님: 대시보드는 비우고, 디자인 체크리스트는 '디자인' 탭으로
   $('#main').innerHTML = h;
   bindGo($('#main'));
   $$('#main [data-wt]').forEach(function (b) { b.onclick = function () { wsTab(b.dataset.wt); }; });
@@ -4905,6 +4908,7 @@ function renderWs() {
   $$('#main [data-wck]').forEach(function (b) { b.onclick = function () { var it = b.dataset.wck, on = !DN[it]; wckSet(WCK_N, w.name, it, on ? TODAY : DN[it], on); renderWs(); }; });
   $$('#main [data-wcx]').forEach(function (b) { b.onclick = function () { var it = b.dataset.wcx, a = it.slice(1); [it].concat(WSTG.map(function (g) { return it + '::' + g; })).forEach(function (kk) { if (DN[kk]) wckSet(WCK_N, w.name, kk, DN[kk], false); }); wckSet(WCK_A, w.name, a, AD[a], false); renderWs(); }; });
   fbBind(w);
+  $$('.pdsr').forEach(function (b) { b.onclick = function () { var k = b.dataset.wcr, on = !WSTG.every(function (st) { return DN[k + '::' + st]; }); wckBulk(w.name, [k], DN, on); }; });   /* 2026-12-12 실장님: 항목(행)마다 전체 선택·해제 */
   $$('.pdsa').forEach(function (b) { b.onclick = function () { var st = b.dataset.wsa, on = !all.every(function (x) { return DN[x + '::' + st]; }); wckBulk(w.name, all.slice(), DN, on, st); }; });   /* 2026-12-12 실장님: 전체 선택·해제는 차수마다 */
   if ($('#wcAll')) { var wkeys = all.slice(); $('#wcAll').onclick = function () { wckBulk(w.name, wkeys, DN, true); }; $('#wcNone').onclick = function () { wckBulk(w.name, wkeys, DN, false); }; }
   if ($('#wcAdd')) $('#wcAdd').onsubmit = function (ev) { ev.preventDefault(); var v = $('#wcIn').value.replace(/\|/g, '/').trim(); if (!v) return; if (AD[v] || G.some(function (g) { return g.it.some(function (x) { return x.k === v; }); })) { toast('이미 있는 항목이에요'); return; } wckSet(WCK_A, w.name, v, TODAY, true); renderWs(); setTimeout(function () { var i = $('#wcIn'); if (i) i.focus(); }, 0); };
@@ -5275,8 +5279,8 @@ function crToday() {
   });
   (pY === Y ? yr('hyuna', Y) : yr('hyuna', pY)).forEach(function (r) { if (r.m !== pm) return; if (r.type === '수입') pI += r.amt; else if (isE(r)) { pE += sv(r); var dd = +r.date.slice(8, 10); dayP[dd] = (dayP[dd] || 0) + sv(r); if (dd <= dN) pToDay += sv(r); } });
   spent.sort(function (a, b) { return String(b[1].time || '').localeCompare(String(a[1].time || '')); });
-  var pct = function (a, b) { if (!b) return ''; var p = Math.round((a - b) / b * 100); return '<span class="dl ' + (p > 0 ? 'up' : 'dn') + '">지난달 같은 날보다 ' + (p > 0 ? '▲ ' : '▼ ') + Math.abs(p) + '%</span>'; };
-  var pct2 = function (a, b) { if (!b) return ''; var p = Math.round((a - b) / b * 100); return '<span class="dl ' + (p > 0 ? 'dn' : 'up') + '">지난달보다 ' + (p > 0 ? '▲ ' : '▼ ') + Math.abs(p) + '%</span>'; };
+  var pct = function (a, b) { if (!b) return ''; var p = Math.round((a - b) / b * 100); return '<span class="dl ' + (p > 0 ? 'up' : 'dn') + '">지난달 같은 날보다 ' + (p > 0 ? '<svg class="dlar" viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M12 5l8 13H4z"/></svg> ' : '<svg class="dlar" viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M12 19L4 6h16z"/></svg> ') + Math.abs(p) + '%</span>'; };
+  var pct2 = function (a, b) { if (!b) return ''; var p = Math.round((a - b) / b * 100); return '<span class="dl ' + (p > 0 ? 'dn' : 'up') + '">지난달보다 ' + (p > 0 ? '<svg class="dlar" viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M12 5l8 13H4z"/></svg> ' : '<svg class="dlar" viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M12 19L4 6h16z"/></svg> ') + Math.abs(p) + '%</span>'; };
   var box = function (cls, t, go, gt, body) { return '<div class="crb ' + cls + '"><div class="crbt">' + t + (go ? '<button type="button" data-ng="' + go + '">' + gt + '</button>' : '') + '</div>' + body + '</div>'; };
   var ldg = !crJ('cr:memoD') && !crJ('memo:data');
   var h = '<div class="crw">' + (ldg || !any ? '<div class="crb crld"><div class="cre">' + (ldg ? '병원 · 인바디 · 운동 기록' : '') + (ldg && !any ? '과 ' : '') + (!any ? '가계부' : '') + '를 서버에서 받아 오고 있어요. 휴대폰에서 처음 열 때 10초쯤 걸리고, 다 받으면 아래 칸이 자동으로 채워져요</div></div>' : '') +
