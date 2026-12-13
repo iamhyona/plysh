@@ -45,9 +45,9 @@ function listA(n,cols){var ks=Object.keys(RS).filter(function(k){return RS[k]}).
  return ks.map(function(d){var r=REC[d],w=DOW[(+d+1)%7];return '<div class="rc"><div class="rh"><b>26.12.'+(d<10?'0'+d:d)+'</b><small>'+w+'</small><span class="ics">'+(r[2]?IT.meal:'')+(r[3]?IT.taxi:'')+'</span><em>'+TMR[d]+'</em></div>'+RS[d].split('\n').map(function(t){return '<p>'+t+'</p>'}).join('')+'</div>'}).join('')}
 function head(){return '<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><span class="t">2026.12</span><span class="mut">‹ ›</span><span style="flex:1"></span><span class="seg"><b class="on">달력</b><b>그래프</b></span></div>'}
 var TM={1:['09:30','17:50'],2:['09:30','20:30'],3:['09:00','18:00'],4:['10:00','20:30'],7:['09:00','19:42'],8:['10:00','18:00'],9:['10:00','21:30'],10:['09:00','18:30'],11:['09:30','21:42']};
-function calPC(){var h='<div class="pcal">'+'일월화수목금토'.split('').map(function(d){return '<i>'+d+'</i>'}).join('');
- for(var i=0;i<2;i++)h+='<div class="pd em"></div>';
- for(var d=1;d<=31;d++){var w=(d+1)%7,r=REC[d],t=TM[d],we=w%6==0;
+function calPC(){var h='<div class="pcal">'+'월화수목금토일'.split('').map(function(d){return '<i>'+d+'</i>'}).join('');
+ for(var i=0;i<1;i++)h+='<div class="pd em"></div>';
+ for(var d=1;d<=31;d++){var w=(d+1)%7,r=REC[d],t=TM[d],we=(w+6)%7>=5;
   h+='<div class="pd'+(d==13?' td':'')+(we?' we':'')+'"><b>'+d+'</b>'+(r&&t?'<span class="io">'+t[0]+' – '+t[1]+'</span><small class="'+(r[0]>10?'o':'')+'">'+(Math.floor(r[0])+'시간'+(r[0]%1?' '+Math.round((r[0]%1)*60)+'분':''))+'</small><span class="ics">'+(r[2]?IT.meal:'')+(r[3]?IT.taxi:'')+'</span>':'')+'</div>'}
  return h+'</div>'}
 function A(k){var pc=k=='pc';
