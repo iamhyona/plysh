@@ -47,7 +47,7 @@
     var left = h1 ? Math.round(h1.getBoundingClientRect().left) : 0, content = null;
     try {
       var d = f ? f.contentDocument : document, ox = f ? f.getBoundingClientRect().left : 0;
-      var first = [].slice.call(d.querySelectorAll('.card,.wrap>*,main>*,section,.tg,.dsl')).filter(function (e) { var b = e.getBoundingClientRect(); return b.width > 200 && b.height > 40; })[0];
+      var first = [].slice.call(d.querySelectorAll('.card,.wrap>*,main>*,section,.tg,.dsl')).filter(function (e) { var b = e.getBoundingClientRect(); return b.width > 200 && b.height > 40; }).sort(function (x, y) { return x.getBoundingClientRect().left - y.getBoundingClientRect().left; })[0];
       if (first) { var fb = first.getBoundingClientRect(); content = Math.round(ox + fb.left); if (Math.abs(content - left) > 2 && Math.abs(content - (left - 16)) > 2) row.issues.push('본문 왼쪽 ' + content + ' ≠ 제목 ' + left); }
       scan(d, ox, k).forEach(function (m) { row.issues.push(m); });
     } catch (e) { row.issues.push('내부 검사 불가'); }
