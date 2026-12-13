@@ -3284,7 +3284,7 @@ function wrBusy(d) {
   } else if (el) { setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 600); }
 }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261213hm627';
+var APP_VER = '20261213hm628';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -7744,7 +7744,7 @@ function ctdBar() {
   else if (!pc && bar) { var sp2 = bar.firstChild; if (hrt && sp2) while (sp2.firstChild) hrt.appendChild(sp2.firstChild); bar.remove(); bar = null; }
   if (bar && hrt) { bar.style.marginTop = '0px'; var pj = $('.pjtb', hrt) || hrt; var r = pj.getBoundingClientRect(), br = bar.getBoundingClientRect(); bar.style.marginTop = (r.top + r.height / 2 - (br.top + br.height / 2)) + 'px'; }
 }
-(function () { function tt(r) { try { (r.querySelectorAll ? r.querySelectorAll('[aria-label]:not([title])') : []).forEach(function (e) { var l = e.getAttribute('aria-label'); if (l && (e.textContent || '').trim() !== l) e.setAttribute('title', l); }); } catch (x) {} }
+(function () { function tt(r) { try { (r.querySelectorAll ? r.querySelectorAll('button[aria-label]:not([title]),a[aria-label]:not([title])') : []).forEach(function (e) { var l = e.getAttribute('aria-label'); if (l && (e.textContent || '').trim() !== l) e.setAttribute('title', l); }); } catch (x) {} }
   var q = 0; function go() { if (q) return; q = setTimeout(function () { q = 0; tt(document); }, 200); }
   try { new MutationObserver(go).observe(document.documentElement, { childList: true, subtree: true }); } catch (x) {} document.addEventListener('DOMContentLoaded', go); })();   // 2026-12-12 실장님: 아이콘 단추는 마우스를 올리면 역할이 보이게
 /* 2026-12-13 실장님: 아이콘 설명(툴팁)이 마우스를 올리면 바로 뜨게 — 브라우저 기본 title 지연 대신 즉시 표시 */
@@ -7752,9 +7752,11 @@ function ctdBar() {
   if (!window.matchMedia || !matchMedia('(hover:hover)').matches) return;
   var tip = null, cur = null;
   function el() { if (!tip) { tip = document.createElement('div'); tip.id = 'qtip'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip); } return tip; }
+  function tipOk(t) { var g = t.tagName; if (g !== 'BUTTON' && g !== 'A') return false; var r = t.getBoundingClientRect(); return r.width <= 120 && r.height <= 64; }
   function hide() { if (tip) tip.classList.remove('on'); if (cur) { if (cur.dataset.tip && !cur.getAttribute('title')) cur.setAttribute('title', cur.dataset.tip); cur = null; } }
   document.addEventListener('mouseover', function (e) {
     var t = e.target && e.target.closest ? e.target.closest('[title],[data-tip]') : null;
+    if (t && !tipOk(t)) t = null;   // 2026-12-13 실장님: 설명 상자는 아이콘만 있는 작은 단추에만 (iframe·nav·카드 같은 큰 영역 제외)
     if (t === cur) return; hide(); if (!t) return;
     var tx = t.getAttribute('title'); if (tx) { t.dataset.tip = tx; t.removeAttribute('title'); } tx = t.dataset.tip; if (!tx) return;
     cur = t; var d = el(); d.textContent = tx; d.classList.add('on');
