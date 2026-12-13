@@ -877,7 +877,7 @@ button.qcp.tl { margin-left:1px; color:var(--sub); }
 /* 2026-12-13 실장님: 복사 가능한 칸은 박스 대신 글자색으로 (퀵·팩샷·사양서 공통) */
 @media (hover:hover) { .qcp:hover { background:var(--chip); } .qcp:hover * { background:none; } }   /* 2026-12-13 실장님: 복사되는 글자는 사내연락망처럼 칸 음영 */
 .qcp:active, .qcp.done { background:var(--chip); } .qcp.done, .qcp.done * { color:#8b95a1 !important; }
-.qkc { cursor:pointer; } .qkc .qkp { cursor:default; }
+.qkc { cursor:pointer; } .qkc .qkp { cursor:default; } .qkc .ad.qcp, .qkc .qkm.qcp { width:fit-content; max-width:100%; }
 .qkpe { width:38px !important; height:38px !important; }
 .qkpe svg { width:17px; height:17px; }
 .qkpr { flex:none; width:38px; height:38px; border:0; border-radius:50%; background:var(--txt); color:#fff; display:inline-flex; align-items:center; justify-content:center; padding:0; }
@@ -1969,7 +1969,7 @@ html.s3pc .gdl.has .gdtoc { display:none !important; } html.s3pc .gdl.has { grid
 #nsd .si small { margin-left:auto; font-size:11px; color:var(--faint); }
 #nsd .sg { font-size:12px; font-weight:700; color:var(--faint); padding:8px 12px 3px 40px; letter-spacing:.03em; }
 #nsd .ssep { display:block; height:1px; min-height:1px; background:rgba(128,128,128,.22); margin:10px 14px; } /* 2026-12-12 실장님: 모바일 서랍에서도 대메뉴 묶음 사이 구분선 */
-#nsd .tgh:not(.ss) > .cv { margin-right:12.5px; } /* 2026-11-27 실장님: 모든 꺾쇠를 대메뉴 꺾쇠와 같은 세로선에 */ #nsd .sx { padding-bottom:6px; } #nsd .sx[hidden] { display:none !important; } #nsd .ss .ssv { margin-left:auto; width:32px; height:32px; display:flex; align-items:center; justify-content:center; border-radius:8px; } #nsd .ss .ssv:hover { background:var(--line); } #nsd .ss .ssv .cv { margin:0; } #nsd .ss.op .ssv .cv { transform:rotate(-135deg); margin-top:4px; } 
+#nsd .tgh:not(.ss) > .cv { margin-right:12.5px; } /* 2026-11-27 실장님: 모든 꺾쇠를 대메뉴 꺾쇠와 같은 세로선에 */ #nsd .sx { padding-bottom:6px; } #nsd .sx[hidden] { display:none !important; } #nsd .ss .ssv { margin-left:auto; width:32px; height:32px; display:flex; align-items:center; justify-content:center; border-radius:8px; } #nsd .ss .ssv .cv { margin:0; } #nsd .ss.op .ssv .cv { transform:rotate(-135deg); margin-top:4px; } 
 @media (max-width:1023px) {
   html[data-nav="w"] #nsub.has { display:flex; }
   html[data-nav="w"] #nhm { display:none !important; } /* 모바일: 전체 메뉴는 아래 탭바 "전체" 하나만 (2026-11-20 실장님) */
@@ -2850,7 +2850,7 @@ html:not([data-mrok]) [data-sp="report"], html:not([data-mrok]) [data-ng="mrep"]
 #pktB { background:var(--bg); border-radius:12px; padding:16px; font-size:14px; line-height:1.7; color:var(--txt); white-space:pre-wrap; overflow-wrap:anywhere; max-height:52vh; overflow:auto; margin:0 0 16px; }
 
 .pkxt table { table-layout:auto; } .pkxb { margin-bottom:46px; } .pkxl { margin-bottom:18px; } .pkxb th, .pkxl th { color:#8b95a1; font-size:12px; font-weight:700; white-space:normal; word-break:keep-all; line-height:1.3; vertical-align:middle; padding:11px 10px; } .pkxb td, .pkxl td { font-weight:700; color:#191f28; } .pkxb i { font-style:normal; color:#b0b8c1; font-weight:600; } .pkxt td { word-break:keep-all; overflow-wrap:anywhere; }
-.pkx [data-cp] { cursor:pointer; transition:color .12s; } @media (hover:hover) { .pkx [data-cp]:hover { background:var(--chip); } .pkx [data-cp]:hover * { background:none; } } .pkha { margin-left:auto; display:inline-flex; gap:16px; } .pkbf { display:flex; gap:8px; flex-wrap:wrap; align-items:center; } .pkxb td { vertical-align:middle; } .pkx .pkxt th, .pkx .pkxt td:not(.pke) { padding-top:8px; padding-bottom:8px; } .pkx .pkxt td.pkbfc { padding-top:3px; padding-bottom:3px; } .pkbf .pkup { display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 14px; border-radius:10px; background:#f2f4f6; color:#191f28; font-size:13px; font-weight:700; white-space:nowrap; cursor:pointer; border:0; } .pkbf .pkup svg { width:16px; height:16px; } .pkbf .pkup:active { background:#e5e8eb; } .pkbf .pkup.ld { opacity:.5; pointer-events:none; }
+.pkx [data-cp] { cursor:pointer; transition:color .12s; } @media (hover:hover) { .pkx [data-cp]:hover .cpt { background:var(--chip); border-radius:6px; padding:2px 5px; margin:-2px -5px; -webkit-box-decoration-break:clone; box-decoration-break:clone; } }   /* 글자 주변만 음영 */ .pkha { margin-left:auto; display:inline-flex; gap:16px; } .pkbf { display:flex; gap:8px; flex-wrap:wrap; align-items:center; } .pkxb td { vertical-align:middle; } .pkx .pkxt th, .pkx .pkxt td:not(.pke) { padding-top:8px; padding-bottom:8px; } .pkx .pkxt td.pkbfc { padding-top:3px; padding-bottom:3px; } .pkbf .pkup { display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 14px; border-radius:10px; background:#f2f4f6; color:#191f28; font-size:13px; font-weight:700; white-space:nowrap; cursor:pointer; border:0; } .pkbf .pkup svg { width:16px; height:16px; } .pkbf .pkup:active { background:#e5e8eb; } .pkbf .pkup.ld { opacity:.5; pointer-events:none; }
 .pkha .pkcp { margin-left:0; }
 .pked td.pke { outline:none; cursor:text; background-image:linear-gradient(to right,#c5cbd3 50%,transparent 0); background-size:6px 1px; background-repeat:repeat-x; background-position:0 calc(100% - 6px); background-clip:content-box; } .pked td.pke:hover { background-color:#f7f8fa; } .pked td.pke:focus { background-color:#f2f4f6; background-image:none; box-shadow:inset 0 -2px 0 #4e5968; } .pked td.pke:empty::before { content:'입력'; color:#c5cbd3; font-weight:600; }
 @media (max-width:640px) { .pkxt table { min-width:720px; } }
@@ -2883,7 +2883,7 @@ body:has(#wrNote.on) .toastw { bottom:calc(164px + env(safe-area-inset-bottom));
 
 /* 2026-12-13 실장님: 프로젝트 상세 머리도 다른 화면 제목 블록과 같은 구조 (제목 24px · 위 26 · 아래 24) */
 @media (min-width:1024px){
-  #nws{max-width:none;margin:0;padding:32px 0 16px;box-sizing:border-box}
+  #nws{max-width:calc(var(--fw) + 80px);margin:0 auto;padding:32px 40px 16px;box-sizing:border-box}   /* 2026-12-13 실장님: 넓은 화면에서도 제목·탭이 카드와 같은 좌우선(#npg와 같은 컨테이너) */
   #nws .wh{background:none;border-radius:0;padding:0;min-height:40px}
   #nws .wt b{font-size:24px;line-height:1.3;font-weight:800;letter-spacing:-.03em}
   #nws .wb{display:none}
@@ -2893,6 +2893,7 @@ body:has(#wrNote.on) .toastw { bottom:calc(164px + env(safe-area-inset-bottom));
 
 /* 2026-12-13 사양서 머리: 본문 왼쪽을 제목과 같은 선에 (4px 어긋남 제거) */
 .phd.spph{margin-left:0 !important;margin-right:0 !important}
+.bd.spl:has(> .pjr) { display:grid; gap:10px; background:none !important; padding:0 !important; border-radius:0; } .bd.spl:has(> .pjr) > .spi { background:#fff; border-radius:16px; padding:14px 16px; border-top:0; } @media (max-width:1023px) { .bd.spl:has(> .pjr) { grid-template-columns:minmax(0,1fr); } }   /* 2026-12-13 실장님: 모바일 프로젝트 목록도 검색창과 같은 좌우선 */
 </style>
 </head>
 <body>
@@ -3235,7 +3236,7 @@ function wrBusy(d) {
   } else if (el) { setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 600); }
 }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261213hm600';
+var APP_VER = '20261213hm601';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4637,7 +4638,7 @@ function pkxCard(w, sd) {
   var cell = function (key, orig, ml, cs) {
     var v = ov[key] ? ov[key].v : (orig || ''), at = ' data-k="' + key + '" data-o="' + esc(orig || '') + '"' + (cs ? ' colspan="' + cs + '"' : '');
     if (ed) return '<td' + at + (ml ? ' data-ml="1"' : '') + ' class="pke" contenteditable="plaintext-only" spellcheck="false">' + esc(v) + '</td>';
-    return '<td' + at + (v ? ' data-cp="1"' : '') + '>' + (v ? br(v) : '<i>없음</i>') + '</td>';
+    return '<td' + at + (v ? ' data-cp="1"' : '') + '>' + (v ? '<span class="cpt">' + br(v) + '</span>' : '<i>없음</i>') + '</td>';
   };
   var row = function (l1, k1, o1, l2, k2, o2) { return '<tr><th>' + l1 + '</th>' + cell(k1, o1, k1 === 'lg' ? 1 : 0, 3) + (l2 ? '<th>' + l2 + '</th>' + cell(k2, o2, k2 === 'lg' ? 1 : 0) : '<th class="e"></th><td class="e"></td>') + '</tr>'; };
   var bfh = (ov.bf && ov.bf.v ? ov.bf.v.split('|') : []).map(function (x, n) { var nm = x.split('~')[1] || ''; return '<button type="button" class="pkup pkBfDl" data-i="' + n + '" title="' + esc(nm) + '">' + IC_DNL + esc((nm || '다운로드').slice(0, 22)) + '</button>'; }).join('');
