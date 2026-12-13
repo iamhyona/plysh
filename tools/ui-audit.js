@@ -79,10 +79,25 @@
       if (first) { var fb = first.getBoundingClientRect(); content = Math.round(ox + fb.left); if (Math.abs(content - left) > 2 && Math.abs(content - (left - 16)) > 2) row.issues.push('본문 왼쪽 ' + content + ' ≠ 제목 ' + left); }
       scan(d, ox, k).forEach(function (m) { row.issues.push(m); });
     } catch (e) { row.issues.push('내부 검사 불가'); }
+    try {
+      var tt = row.title ? row.title.trim() : '';
+      if (tt) { var cnt = 0; document.querySelectorAll('#npg h1, #main h1, #main h2').forEach(function (e) { if (e.offsetParent && e.textContent.trim() === tt) cnt++; }); if (cnt > 1) row.dupTitle = cnt; }
+      var nx = h1 && h1.nextElementSibling; if (nx && nx.offsetParent && /^(P|DIV|SPAN)$/.test(nx.tagName) && nx.textContent.trim().length > 4 && !nx.querySelector('button,input,select') && nx.getBoundingClientRect().height < 60) row.sub = nx.textContent.trim().slice(0, 24);
+      var mw = document.querySelector('#main'); if (mw) row.right = Math.round(mw.getBoundingClientRect().right);
+    } catch (e) {}
     res.push(row);
   }
   var hs = {}; res.forEach(function (r) { if (r.h1) hs[r.h1] = (hs[r.h1] || 0) + 1; });
   if (Object.keys(hs).length > 1) { var main = Object.keys(hs).sort(function (x, y) { return hs[y] - hs[x]; })[0]; res.forEach(function (r) { if (r.h1 && r.h1 !== main) r.issues.push('제목 글자 ' + r.h1 + ' ≠ 기준 ' + main); }); }
+  /* 항목 1·2·4 (04번 문서): 제목 중복 · 제목 아래 설명 줄 · 본문 오른쪽 끝 폭 */
+  var rights = {};
+  res.forEach(function (r) { if (r.right) rights[r.right] = (rights[r.right] || 0) + 1; });
+  var mainR = Object.keys(rights).sort(function (x, y) { return rights[y] - rights[x]; })[0];
+  res.forEach(function (r) {
+    if (r.dupTitle) r.issues.push('같은 화면에 제목 글자 ' + r.dupTitle + '회 반복');
+    if (r.sub) r.issues.push('제목 아래 설명 줄: ' + r.sub);
+    if (r.right && mainR && Math.abs(r.right - mainR) > 2 && !/^(gcheck|doc|review)$/.test(r.k)) r.issues.push('본문 오른쪽 끝 ' + r.right + ' ≠ 기준 ' + mainR);
+  });
   var bad = res.filter(function (r) { return r.issues.length; });
   return { 검사: res.length + '개 화면', 문제있음: bad.length, 상세: bad.map(function (r) { return r.k + ' · ' + (r.title || '') + ' → ' + r.issues.join(' / '); }) };
 })();
