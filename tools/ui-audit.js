@@ -83,7 +83,7 @@
       var tt = row.title ? row.title.trim() : '';
       if (tt) { var cnt = 0; document.querySelectorAll('#npg h1, #main h1, #main h2').forEach(function (e) { if (e.offsetParent && e.textContent.trim() === tt) cnt++; }); if (cnt > 1) row.dupTitle = cnt; }
       var nx = h1 && h1.nextElementSibling; if (nx && nx.offsetParent && /^(P|DIV|SPAN)$/.test(nx.tagName) && nx.textContent.trim().length > 4 && !nx.querySelector('button,input,select') && nx.getBoundingClientRect().height < 60) row.sub = nx.textContent.trim().slice(0, 24);
-      var mw = document.querySelector('#main'); if (mw) row.right = Math.round(mw.getBoundingClientRect().right);
+      var mw = f || [].slice.call(document.querySelectorAll('#main,#rvWrap,#imWrap,#tkWrap')).filter(function (e) { return e.offsetParent && e.getBoundingClientRect().width > 300; })[0]; if (mw) row.right = Math.round(mw.getBoundingClientRect().right);
     } catch (e) {}
     res.push(row);
   }
