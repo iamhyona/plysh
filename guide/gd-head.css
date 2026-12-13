@@ -1,0 +1,16 @@
+/* 가이드 머리 공통 (2026-12-14 추가지시 07 K11): 어두운 상자 없이 제목 · 메타 줄 · 요약 문단, 아래는 흰 본문 상자. g.html · packshot.html · folder-file.html 공용 */
+body{background:#f2f4f6}
+.wrap{background:#fff;border-radius:0 0 20px 20px;padding:0 22px 40px;margin-top:0}
+@media (max-width:560px){.wrap{padding:0 16px 32px}}
+.wrap>header,.wrap>header.ov{display:flex;flex-direction:column;gap:0;background:#f2f4f6;border-radius:0;padding:8px 22px 0;margin:0 -22px 0;border:0}
+@media (max-width:560px){.wrap>header,.wrap>header.ov{padding:8px 16px 0;margin:0 -16px 0}}
+.wrap>header::after{content:"";order:4;display:block;height:20px;margin:22px -22px 0;background:#fff;border-radius:20px 20px 0 0}
+@media (max-width:560px){.wrap>header::after{margin:22px -16px 0}}
+.wrap>header+*{margin-top:8px}
+.wrap>header .eyebrow{display:none}
+.wrap>header h1{order:1;color:#191f28;font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.3}
+.wrap>header .meta{order:2;border:0;padding:8px 0 0;margin:0;gap:4px 14px;font-size:13px;color:#8b95a1}
+.wrap>header .meta b,.wrap>header.ov .meta b{color:#8b95a1;font-weight:600}
+.wrap>header .meta span.need b,.wrap>header.ov .meta span.need b{color:#ff7300;font-weight:700}
+.wrap>header .lede{order:3;color:#4e5968;font-size:16px;max-width:none;margin-top:18px}
+.wrap>header .lede b{color:#191f28}
