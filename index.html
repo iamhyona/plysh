@@ -2876,6 +2876,9 @@ body:has(#wrNote.on) .toastw { bottom:calc(164px + env(safe-area-inset-bottom));
   html.stk #npg .pgw,html.stk #npg .pga{bottom:auto;top:calc(50% - 20px)}
   html.stk #npg .pga{top:calc(50% - 18px)}
 }
+
+#npg.gdh{display:none}
+@media (min-width:1024px){ html.stk #npg.gdh{display:block} html.stk #npg.gdh .pga{display:none} }
 </style>
 </head>
 <body>
@@ -3218,7 +3221,7 @@ function wrBusy(d) {
   } else if (el) { setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 600); }
 }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261213hm591';
+var APP_VER = '20261213hm592';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -5980,7 +5983,7 @@ function renderGdoc() {
     try {
       var d = fr.contentDocument; d.documentElement.setAttribute('data-theme', 'light'); var bk = d.querySelector('.back'); if (bk) bk.style.display = 'none';
       embTidy(fr, GD_TIDY);
-      var ld = d.querySelector('header .lede'); S.gdLede = ld ? ld.textContent.trim() : ''; var pgx = $('#npg'); if (pgx) pgx.style.display = 'none';   /* 2026-12-13 실장님: 제목·설명은 어두운 헤더 카드 안에 */
+      var ld = d.querySelector('header .lede'); S.gdLede = ld ? ld.textContent.trim() : ''; var pgx = $('#npg'); if (pgx) pgx.style.display = '';   /* 2026-12-13 실장님: 제목·설명은 어두운 헤더 카드 안에 */
       var so = d.createElement('style'); so.textContent = 'html, body { overflow:hidden !important; scrollbar-width:none !important; }'; d.head.appendChild(so);
       var fit = function () { var h = Math.max(d.body ? d.body.scrollHeight : 0, d.documentElement.scrollHeight) + 4; if (Math.abs(fr.offsetHeight - h) > 2) fr.style.height = h + 'px'; }; fit(); fr.classList.add('rdy'); setTimeout(fit, 400); setTimeout(fit, 1200); if (window.ResizeObserver && d.body) new ResizeObserver(fit).observe(d.body); d.querySelectorAll('img').forEach(function (im) { im.addEventListener('load', fit); });
       setTimeout(function () { gdToc(fr); }, 80);
@@ -6358,7 +6361,7 @@ function pgInfo() {
 window.plMenu = function () { try { var i = pgInfo(); return i ? i.t : (S.view === 'start' ? '홈' : ''); } catch (e) { return ''; } }; // 사용 기록(plog.js)의 메뉴 이름
 function pgSync() {
   var e = navEl('npg', 'div', function (e) { $('#main').insertAdjacentElement('beforebegin', e); }), i = pgInfo();
-  e.classList.toggle('hide', !i); e.classList.toggle('subon', !!subHtml());
+  e.classList.toggle('hide', !i); e.classList.toggle('subon', !!subHtml()); e.classList.toggle('gdh', S.view === 'gdoc'); /* 가이드 문서: 머리 카드가 보일 땐 숨기고, 스크롤해서 가려지면 제목만 고정 */
   var a = null; try { var f = S.view === 'tk' && $('#tkWrap iframe:not(.hide)'), l = f && f.contentDocument && f.contentDocument.getElementById('lnk'); if (l && l.getAttribute('href')) a = l; } catch (x) {}
   if (!a && S.view === 'qk' && S.qk && S.qk.url) a = { href: S.qk.url, title: '연락처 시트 열기' }; // 퀵: 시트 열기는 머리 오른쪽 아이콘 (2026-11-20)
   if (!a && S.view === 'ct' && S.ct && S.ct.url) a = { href: S.ct.url, title: '사내연락망 시트 열기', ic: SHIC }; // 2026-11-27 사내연락망: 표 모양 아이콘 → 연락망 시트
