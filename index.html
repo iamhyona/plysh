@@ -2951,6 +2951,8 @@ body:has(#wrNote.on) .toastw { bottom:calc(164px + env(safe-area-inset-bottom));
 .ctdh .ctdn, .ctdh .ctdtd, .whc .hch .hnv button[aria-label], .whc .hch .hnv #hcT { height:36px; min-height:36px; }
 .ctdh .ctdn, .whc .hch .hnv button[aria-label] { width:36px; }
 .ctdh .ctdtd, .whc .hch .hnv #hcT { padding:0 14px !important; font-size:13px; }
+#main .hm2.hdt .hnv #nP, #main .hm2.hdt .hnv #nN { width:36px; height:36px; }
+#main .hm2.hdt .hnv #nT { height:36px; padding:0 14px; font-size:13px; }
 .tdqf .tdqc { flex:0 0 40px; width:40px; padding:0; font-size:0; gap:0; }
 .tdqf .tdqc svg { margin:0; }
 </style>
@@ -3298,7 +3300,7 @@ function wrBusy(d) {
   } else if (el) { setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 600); }
 }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261213hm637';
+var APP_VER = '20261213hm638';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
