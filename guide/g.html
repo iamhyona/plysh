@@ -461,8 +461,10 @@ section:not(.ov) .steps>div::before{grid-row:1 / 3;content:counter(s,decimal-lea
 section:not(.ov) .steps>div b{grid-column:2;font-size:20px;line-height:1.5;font-weight:800;letter-spacing:-.04em;color:#191f28}
 section:not(.ov) .steps>div .muted,section:not(.ov) .steps>div>span{grid-column:2;margin-top:6px;font-size:16.5px;line-height:1.75;letter-spacing:-.025em;color:#4e5968}
 /* 주의 = 빨강 */
-section:not(.ov) .warn{border:0;background:var(--red-bg);border-radius:20px;padding:28px 32px;font-size:17.5px;line-height:1.75;letter-spacing:-.025em;color:#4e5968}
-section:not(.ov) .warn b{color:var(--red)}
+/* 2026-12-13 실장님: 주의 = 초과근무 기준표처럼 회색 박스 + 굵게, '주의' 글자만 빨강 */
+section:not(.ov) .warn{border:0;background:#f2f4f6;border-radius:20px;padding:28px 32px;font-size:17.5px;line-height:1.75;letter-spacing:-.025em;color:#4e5968}
+section:not(.ov) .warn b{color:#191f28;font-weight:700}
+section:not(.ov) .warn b:first-child{color:var(--red)}
 /* 허용 / 금지 비교 */
 section:not(.ov) .cmp{gap:12px}
 section:not(.ov) .cmp>div{border:0;border-radius:20px;padding:32px;gap:0;background:#f2f4f6}
@@ -642,7 +644,7 @@ section:not(.ov) ul.rules li>span{display:inline}
 </head>
 <body>
 <div class="wrap" data-toc id="root"><a class="back" href="./"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg> 가이드 목록</a></div>
-<script src="gdata.js?v=20261213hm583"></script>
+<script src="gdata.js?v=20261213hm584"></script>
 <script>
 (function(){var id=(location.search.match(/[?&]id=([\w-]+)/)||[])[1],g=window.GD&&GD[id],r=document.getElementById('root');
 if(!g){r.insertAdjacentHTML('beforeend','<p>가이드를 찾을 수 없음.</p>');return}
