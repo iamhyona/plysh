@@ -2958,6 +2958,21 @@ body:has(#wrNote.on) .toastw { bottom:calc(164px + env(safe-area-inset-bottom));
 .tdqf .tdqc svg { margin:0; }
 @media (min-width:1024px) { .spf .sps { order:-1; } }   /* 2026-12-13 R-J1: 목록 도구줄 = 필터 → 검색(오른쪽 끝까지) */
 #main .hm2.hdt .hnv #wlPv, #main .hm2.hdt .hnv #wlNx { width:36px; height:36px; }   /* 2026-12-13 R-H10: 근태작성 머리 버튼 36 */
+
+/* 2026-12-14 실장님: 날짜 이동 단추 통일 — 날짜 글자 → ‹ › (글자 없는 작은 단추) → 오늘(검정). 모든 달력·날짜 머리 같은 모양·위치 */
+.wsmh { gap:10px; } .wsmh b { min-width:0; text-align:left; font-size:20px; }
+.wsmh .hnv { display:inline-flex; align-items:center; gap:0; margin-left:-2px; }
+.wsmh .hnv button, .wxn button, .lch span button:not(.tod), .shch span button:not(.tod) { width:28px; min-width:28px; height:28px; padding:0; border:0; border-radius:8px; background:none; color:var(--mute, #8b95a1); display:inline-flex; align-items:center; justify-content:center; }
+.wsmh .hnv button svg, .wxn button svg, .lch span button svg, .shch span button svg { width:16px; height:16px; }
+.wsmh .hnv button:hover, .lch span button:not(.tod):hover, .shch span button:not(.tod):hover { background:#fff; color:var(--txt); }
+.wsmh .hnv .tod, .lch span .tod, .shch span .tod { width:auto; min-width:0; height:28px; margin-left:6px; padding:0 11px; border:0; border-radius:8px; background:var(--txt); color:#fff; font-size:12px; font-weight:700; }
+.wsmh .wmt { margin-left:auto; height:34px; min-width:0; padding:0 16px; border-radius:8px; background:var(--txt) !important; color:#fff !important; font-size:13px; font-weight:700; }
+.wxn { justify-content:flex-start; gap:4px !important; } .wxn b { order:-1; min-width:0 !important; text-align:left !important; margin-right:6px; } .wxn button { background:none !important; width:28px !important; height:28px !important; border-radius:8px !important; }
+.lch, .shch { justify-content:flex-start; gap:10px; }
+
+/* 2026-12-14 실장님: 사양서 수정 · 구글 시트 열기 — PC에서는 아이콘 대신 글자 단추 (모바일은 아이콘) */
+.bt { display:none; }
+@media (min-width:1024px) { #spEd .bt, .spgo2 .bt { display:inline; font-size:13px; font-weight:700; white-space:nowrap; } #spEd:not(.spdone) svg, .spgo2 svg { display:none !important; } #spEd:not(.spdone), a.spgo2 { background:var(--chip, #f2f4f6); color:var(--sub, #4e5968); border:0; display:inline-flex !important; align-items:center; justify-content:center; width:auto !important; height:36px !important; padding:0 16px !important; border-radius:10px !important; line-height:1; } }
 </style>
 </head>
 <body>
@@ -3532,7 +3547,7 @@ function renderSpecOne() {
   var M = $('#main'), o = specList().filter(function (x) { return x.id === S.sp; })[0] || { id: S.sp, title: '사양서', artist: '', url: '' };
   var key = S.sp + '|' + (S.st || ''), d = S.SC[key];
   var link = function (gid) { return o.url ? o.url.replace(/[?#].*$/, '') + (gid != null ? '#gid=' + gid : '') : ''; };
-  var right = (S.spEd ? '<button id="spEd" class="spdone" aria-label="수정 완료">수정 완료</button>' : '<button id="spEd" aria-label="수정">' + IC_PEN + '</button>') + '<button id="spBack" aria-label="목록">' + IC_L + '</button>';
+  var right = (S.spEd ? '<button id="spEd" class="spdone" aria-label="수정 완료">수정 완료</button>' : '<button id="spEd" aria-label="수정">' + IC_PEN + '<span class="bt">수정</span></button>') + '<button id="spBack" aria-label="목록">' + IC_L + '</button>';
   var h = phd(esc(o.artist), esc(o.title), right).replace('class="phd"', 'class="phd spph"');
   if (!d) {
     M.innerHTML = h + '<div class="ld">사양서를 불러오는 중…</div>';
@@ -3545,7 +3560,7 @@ function renderSpecOne() {
   var inf = specInfo(d.info || []);
   var SHIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>';
   h += '<div class="bd spinfo' + (S.spOpen ? ' open' : '') + '"><div class="spih" id="spIh"><b class="spt">' + '기본 정보' + '</b>' +
-    '<a class="spgo2" href="' + esc(link(d.gid)) + '" target="_blank" rel="noopener" aria-label="구글 시트 열기">' + SHIC + '</a><i class="spcv"></i></div>' +
+    '<a class="spgo2" href="' + esc(link(d.gid)) + '" target="_blank" rel="noopener" aria-label="구글 시트 열기">' + SHIC + '<span class="bt">구글 시트 열기</span></a><i class="spcv"></i></div>' +
     (S.spOpen && inf.kv.length ? '<dl>' + inf.kv.map(function (p) { if (p[0] === '\u0000') return '<hr class="spsep">'; return p[0] ? '<dt>' + esc(p[0]) + '</dt><dd>' + esc(p[1]) + '</dd>' : '<dd class="w">' + esc(p[1]) + '</dd>'; }).join('') + '</dl>' : '') +
     '</div>';
   if (!d.head.length) { M.innerHTML = h + '<div class="empty2">표 머리글(번호)을 찾지 못했어요. 시트에서 확인해 주세요</div>'; bindSpecOne(o, d); return; }
@@ -4632,7 +4647,7 @@ function wsMonthCal(w) {
   var y = +b.slice(0, 4), m = +b.slice(5, 7), first = b + '-01', last = F(new Date(y, m, 0)), st = sunOf(first), en = addD(sunOf(last), 6);
   var by = {}; E.forEach(function (e) { (by[e.d] = by[e.d] || []).push(e); });
   var KN = WKS.map(function (x) { return x[0]; }), cls = function (k) { return WKS[KN.indexOf(k)][1]; };
-  var h = '<div class="wpm"><div class="wsmh"><button type="button" data-wm="-1" aria-label="이전 달">' + navIc('back') + '</button><b>' + y + '.' + (m < 10 ? '0' : '') + m + '</b><button type="button" data-wm="1" aria-label="다음 달" style="transform:scaleX(-1)">' + navIc('back') + '</button><button type="button" class="wmt" data-wadd>' + (S.wsAdd ? '닫기' : '일정 추가') + '</button><button type="button" class="wmt wmt2" data-wm="0">오늘</button></div>' + (S.wsAdd ? wsAddBar(b) : '') +
+  var h = '<div class="wpm"><div class="wsmh"><b>' + y + '.' + (m < 10 ? '0' : '') + m + '</b><span class="hnv"><button type="button" data-wm="-1" aria-label="이전 달">' + IC_L + '</button><button type="button" data-wm="1" aria-label="다음 달">' + IC_R + '</button><button type="button" class="tod tdk" data-wm="0">오늘</button></span><button type="button" class="wmt" data-wadd>' + (S.wsAdd ? '닫기' : '일정 추가') + '</button></div>' + (S.wsAdd ? wsAddBar(b) : '') +
     '<div class="wpl">' + WKS.map(function (x) { return '<span class="wch ' + x[1] + '">' + x[0] + ' 일정</span>'; }).join('') + '</div>' +
     '<div class="mcal"><div class="wd">' + WEN.map(function (x) { return '<div>' + x + '</div>'; }).join('') + '</div><div class="grid wxg" style="display:grid">';
   // 2026-12-11 실장님: 구글 시트처럼 종류별 행 위치 고정 (디자인 첫 행, 리터칭 둘째 행…) — 한 주 안에서 종류별 최대 개수만큼 칸 확보
