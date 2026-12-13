@@ -2980,7 +2980,7 @@ body:has(#wrNote.on) .toastw { bottom:calc(164px + env(safe-area-inset-bottom));
   <small class="lgFoot">로그인 기록(기기·IP·대략 위치)이 남아요 · <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></small>
 </div>
 
-<script>try{if(/[?&]pv=g\b/.test(location.search))document.documentElement.classList.add('pvg')}catch(e){}</script>
+<script>try{if(!/[?&]pv=off\b/.test(location.search))document.documentElement.classList.add('pvg')}catch(e){}</script>
 <script>/* 2026-12-13 추가지시 02 확인용: ?pv=f 로 열면 새 모바일 상단·하단 구조. 실장님 확인 뒤 기본으로 바꾸고 이 분기는 지운다 */var PVF=/[?&]pv=f\b/.test(location.search);if(PVF)document.documentElement.classList.add('pvf');</script>
 <header>
   <div class="hd">
@@ -3302,7 +3302,7 @@ function wrBusy(d) {
   } else if (el) { setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 600); }
 }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261214hm645';
+var APP_VER = '20261214hm646';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
