@@ -765,10 +765,14 @@ details.fday:not([open]) > summary { margin-bottom:0; }
 /* LOGO (2026-11-18): 로고 미리보기·검색·.ai 다운로드 */
 .lgtop { display:flex; gap:8px; align-items:center; margin-bottom:10px; }
 .lgtop .qkq { flex:1 1 0; min-width:0; width:auto; margin:0; }
-/* 퀵 배차: 검색창 + 소속사·거래처 탭은 모든 폭에서 한 줄 (2026-12-11 실장님) */
-.srow.qksr { display:flex !important; flex-wrap:nowrap !important; align-items:center; gap:10px; margin-bottom:12px; }
-.srow.qksr > .qkq { flex:1 1 0 !important; min-width:0 !important; margin:0 !important; }
+/* 퀵 배차 툴바 (추가지시 06 R-J1): 소속사·거래처 칩 → 연락처 추가 → 시트 열기 → 검색창(남는 폭 전부). 760px 미만은 두 줄(칩+추가 / 검색창 전체 폭) */
+.srow.qksr { display:flex !important; flex-wrap:wrap !important; align-items:center; gap:12px 8px; margin-bottom:12px; }
 .srow.qksr > .tabs2 { flex:none !important; margin:0 !important; padding:0 !important; overflow:visible !important; flex-wrap:nowrap !important; justify-content:flex-start !important; }
+.srow.qksr > .qkq { flex:1 1 260px !important; min-width:0 !important; margin:0 !important; }
+@media (max-width:759px) { .srow.qksr > .qkq { flex:1 1 100% !important; order:5; } }
+.qkadd2 { display:inline-flex; align-items:center; gap:6px; height:40px; padding:0 18px 0 14px; border:0; border-radius:20px; background:var(--txt); color:#fff; font:inherit; font-size:14px; font-weight:700; white-space:nowrap; cursor:pointer; } .qkadd2 svg { width:16px; height:16px; }
+.qksh { display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:50%; background:#fff; color:var(--sub); flex:none; } .qksh svg { width:16px; height:16px; }
+html.qkv button.fab { display:none; }
 .qkc .qkm { display:flex; align-items:baseline; gap:8px; margin:6px -6px -3px; padding:3px 6px; border-radius:8px; font-size:12px; line-height:1.45; color:#f04452; cursor:pointer; }
 .qkc .qkm em { font-style:normal; flex:none; font-size:11px; font-weight:700; color:var(--mute); background:var(--chip); border-radius:6px; padding:2px 6px; }
 .qkc .qkm span { min-width:0; overflow-wrap:anywhere; word-break:keep-all; }
@@ -3288,7 +3292,7 @@ function wrBusy(d) {
   } else if (el) { setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 600); }
 }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261213hm634';
+var APP_VER = '20261213hm635';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -6479,6 +6483,8 @@ function pgSync() {
   if (!a && S.view === 'wl') { var wu = wlShUrl(wlMe()); if (wu) a = { href: wu, title: '내 근무표 시트 열기', ic: SHIC }; } // 2026-11-26 실장님: 근태 작성에서 로그인한 사람의 근무표 시트 바로가기
   // 2026-11-23 실장님: PC에선 오른쪽 아래 + 대신 머리 오른쪽에 글자 있는 '작성하기' 단추
   var wb = i && fabOn() ? '<button type="button" class="pgw' + (a ? ' wa' : '') + '" id="pgW"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>' + (S.view === 'qk' ? '연락처 추가' : S.view === 'month' || S.view === 'week' ? (CR ? '일정' : '일정 추가') : (CR ? '작성' : '작성하기')) + '</button>' : '';
+  document.documentElement.classList.toggle('qkv', S.view === 'qk');   // 연락처: 추가·시트 열기 단추는 머리가 아니라 툴바 안 (추가지시 06 R-J1)
+  if (S.view === 'qk') { wb = ''; a = null; }
   document.documentElement.toggleAttribute('data-fabtop', !!wb);
   e.innerHTML = i ? wb + '<h1>' + esc(i.t) + '</h1><p>' + (S.view === 'gdoc' ? esc(i.d || '') : '') + '</p>' + (a ? '<a class="pga" href="' + esc(a.href) + '" target="_blank" rel="noopener" title="' + esc(a.title || '시트 · 폴더 열기') + '" aria-label="' + esc(a.title || '시트 · 폴더 열기') + '">' + (a.ic || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>') + '</a>' : '') : '';
   pvfSync();
@@ -9467,12 +9473,16 @@ function renderQk() {
   if (S.view === 'kq') S.view = 'qk';
   if (!D) { $('#main').innerHTML = kqHtml() + '<div class="ld">연락처 불러오는 중…</div>'; qkLoad().then(function () { if (S.view === 'qk') render(); }, function (e) { if (S.view === 'qk') $('#main').innerHTML = '<div class="ld">' + esc(errMsg(e)) + '</div>'; }); return; }
   var k = qkCur(), q = S.qkq || '';
-  var h = kqHtml() + '<div class="srow qksr"><label class="qkq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="qkQ" type="search" placeholder="업체 · 담당자 · 주소 검색" value="' + esc(q) + '"></label>';
-  h += '<div class="tabs2" id="qkK">' + QKT.map(function (x) { return '<button data-k="' + x + '" class="' + (k === x ? 'on' : '') + '">' + x + '</button>'; }).join('') + '</div></div>';
+  var h = kqHtml() + '<div class="srow qksr">';
+  h += '<div class="tabs2" id="qkK">' + QKT.map(function (x) { return '<button data-k="' + x + '" class="' + (k === x ? 'on' : '') + '">' + x + '</button>'; }).join('') + '</div>';
+  h += '<button type="button" class="qkadd2" id="qkAdd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>연락처 추가</button>';
+  if (D.url) h += '<a class="qksh" href="' + esc(D.url) + '" target="_blank" rel="noopener" title="연락처 시트 열기" aria-label="연락처 시트 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>';
+  h += '<label class="qkq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="qkQ" type="search" placeholder="업체 · 담당자 · 주소 검색" value="' + esc(q) + '"></label></div>';
   h += '<div id="qkL"></div>';
   $('#main').innerHTML = h;
   qkList();
   $('#qkQ').oninput = function () { S.qkq = this.value; qkList(); };
+  $('#qkAdd').onclick = function () { openQe(null); };
   $$('#qkK button').forEach(function (b) { b.onclick = function () { ls.set('d4:qkk', b.dataset.k); render(); }; });
 }
 function qkEq() { var L = $('#qkL'); if (!L) return; L.style.setProperty('--qkch', '0px'); var C = $$('.qkc:not(.open)', L); if (!C.length || getComputedStyle(L).gridTemplateColumns.split(' ').length < 2) return; var m = 0; C.forEach(function (c) { m = Math.max(m, c.offsetHeight); }); L.style.setProperty('--qkch', m + 'px'); }
