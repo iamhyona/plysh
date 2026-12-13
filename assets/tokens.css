@@ -1,0 +1,23 @@
+/* PLYSH 기준표 — 값은 여기 한 줄에서만 바꾼다. 이름은 용도로 짓는다(숫자 이름 금지). */
+:root{
+  /* 색 */
+  --c-text:#191f28; --c-text-2:#4e5968; --c-text-3:#8b95a1; --c-text-4:#b0b8c1;
+  --c-line:#e5e8eb; --c-fill:#f2f4f6; --c-bg:#fff;
+  --c-danger:#f04452; --c-ok:#3182f6;
+  /* 높이 */
+  --h-cta:52px; --h-primary:46px; --h-secondary:40px; --h-chip:36px; --h-icon:32px; --h-input:46px;
+  /* 모서리 */
+  --r-card:20px; --r-btn:12px; --r-pill:999px;
+  /* 여백 4단계 */
+  --lh-body:1.6; --pad-card:16px; --gap-card:12px; --gap-item:16px; --gap-group:28px; --pad-btn-x:16px;
+  /* 글자 위계 */
+  --fs-page:24px; --fw-page:800; --fs-section:19px; --fw-section:700;
+  --fs-item:16px; --fw-item:700; --fs-body:15px; --fw-body:400; --fs-sub:13px;
+  --fs-btn:14px; --fw-btn:600; --fs-btn-lg:15px; --fw-btn-lg:700; --fs-input:16px;
+  /* 아이콘 */
+  --icon:20px; --icon-gap:8px;
+  /* 틀 폭 */
+  --frame:100%; --read-w:720px;
+}
+@media (min-width:760px){ :root{ --pad-card:20px; --frame:960px; } }
+@media (min-width:1440px){ :root{ --frame:1200px; } }
