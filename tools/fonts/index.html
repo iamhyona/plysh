@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta name="robots" content="noindex, nofollow">
+<script src="../../config.js?v=1"></script>
 <script>/* 승인된 팀원만 (2026-11-19): 승인 안 된 기기에서 주소로 바로 열면 PLYSH 로그인으로 보냄 */try{if(localStorage.getItem('d4:ok')!=='1')location.replace('../../')}catch(e){location.replace('../../')}</script>
 <script src="../../plog.js?v=1"></script>
 <meta charset="utf-8">
@@ -342,7 +343,7 @@ const S={
   shown:60, favs:LS('favs')||{}, folders:LS('folders')||['K-POP 로고','본문용','레트로','시즌그리팅'], favMode:LS('favMode')||'folder', favFolder:null,
   cfg:LS('cfg')||{}, queue:LS('queue')||[], kitFams:new Set(LS('kitFams')||[]), adobeOn:!!LS('adobeOn'), akits:[]
 };
-const DEFAULT_API='https://script.google.com/macros/s/AKfycbz5UhKDReNbLSy3m3D--3wY5joT-oePkdGPQkZb9FjnveH9uERAcSBUsc3rGQo_9lvW/exec';
+const DEFAULT_API=PLYSH_CFG.api.fonts;
 const DEFAULT_SHEET='https://docs.google.com/spreadsheets/d/1MC7Y8wzcjTmolnnvHZgHC3aFjUOxDjjZtt1Ke877Pqc/edit';
 const DEFAULT_TOKEN='882b1151';
 if(!S.cfg.api && DEFAULT_API) S.cfg.api=DEFAULT_API;
@@ -752,7 +753,7 @@ setPending();
 load();
 
 /* ---------- 이미지로 폰트 찾기 (2026-11-20) ---------- */
-const FIND_API='https://script.google.com/macros/s/AKfycbzpvNlxuCa95ZxGvg8N4SiPqmsPzyYx_n9ikhmdRlIng7VzWzks_WS6DDyviPXsfoaO/exec'; // 2026-11-27 루틴 앱 서버(PIN) → PLYSH 서버(로그인 토큰)
+const FIND_API=PLYSH_CFG.api.plysh; // 2026-11-27 루틴 앱 서버(PIN) → PLYSH 서버(로그인 토큰)
 const FIND={b64:'',blob:null};
 function openFind(){
   $('#sheet').className='sheet';

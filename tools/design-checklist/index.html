@@ -3,6 +3,7 @@
 <head>
 <meta name="robots" content="noindex, nofollow">
 <script>/* 승인된 팀원만 (2026-11-19): 승인 안 된 기기에서 주소로 바로 열면 PLYSH 로그인으로 보냄 */try{if(localStorage.getItem('d4:ok')!=='1')location.replace('../../')}catch(e){location.replace('../../')}</script>
+<script src="../../config.js?v=1"></script>
 <script src="../../plog.js?v=1"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
@@ -642,7 +643,6 @@ function genId() { return 'id' + Date.now() + Math.random().toString(36).slice(2
 // ── ADMIN MODE ──
 let adminMode = false;
 const appEl = document.getElementById('app');
-const ADMIN_PW = '5525';
 
 document.getElementById('admin-toggle').addEventListener('click', () => {
   if (adminMode) {
@@ -653,29 +653,13 @@ document.getElementById('admin-toggle').addEventListener('click', () => {
     appEl.classList.remove('admin-mode');
     renderContent();
   } else {
-    // 켜기는 비밀번호 확인
-    openModal({
-      title: '편집 모드 잠금 해제',
-      placeholder: '비밀번호 입력',
-      sub: '',
-      confirmLabel: '확인',
-      onConfirm: pw => {
-        if (pw === ADMIN_PW) {
-          adminMode = true;
-          document.getElementById('admin-toggle').classList.add('active');
-          document.getElementById('admin-banner').classList.add('visible');
-          appEl.classList.add('admin-mode');
-          renderContent();
-        } else {
-          showToast('비밀번호가 틀렸어요');
-        }
-      }
-    });
-    // input type을 password로
-    setTimeout(() => {
-      const inp = document.getElementById('modal-input');
-      if (inp) inp.type = 'password';
-    }, 30);
+    // 켜기는 소유자 계정만 (비밀번호는 쓰지 않는다)
+    if (!PLYSH_CFG.isOwner()) { showToast('관리자 계정만 편집할 수 있어요'); return; }
+    adminMode = true;
+    document.getElementById('admin-toggle').classList.add('active');
+    document.getElementById('admin-banner').classList.add('visible');
+    appEl.classList.add('admin-mode');
+    renderContent();
   }
 });
 

@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta name="robots" content="noindex, nofollow">
+<script src="../../config.js?v=1"></script>
 <script>/* 승인된 팀원만 (2026-11-19): 승인 안 된 기기에서 주소로 바로 열면 PLYSH 로그인으로 보냄 */try{if(localStorage.getItem('d4:ok')!=='1')location.replace('../../')}catch(e){location.replace('../../')}</script>
 <script src="../../plog.js?v=1"></script>
 <meta charset="utf-8">
@@ -2910,7 +2911,7 @@ function dieOut() {
   };
 }
 /* 사진 → 형태·크기 추정 (루틴 GAS의 Gemini 사용) */
-var API = 'https://script.google.com/macros/s/AKfycbzpvNlxuCa95ZxGvg8N4SiPqmsPzyYx_n9ikhmdRlIng7VzWzks_WS6DDyviPXsfoaO/exec'; // 2026-11-27 루틴 앱 서버(PIN) → PLYSH 서버(로그인 토큰)
+var API = PLYSH_CFG.api.plysh; // 2026-11-27 루틴 앱 서버(PIN) → PLYSH 서버(로그인 토큰)
 function gas(fn) { var args = Array.prototype.slice.call(arguments, 1); return fetch(API, { method: 'POST', body: JSON.stringify({ api: fn, args: args }) }).then(function (r) { return r.json(); }).then(function (o) { if (!o || !o.ok) throw new Error((o && o.error) || '서버 오류'); return o.data; }); }
 function dieAI(file) {
   var pin = ls.get('d4:tok') || '';

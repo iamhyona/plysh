@@ -3164,6 +3164,7 @@ body:has(#wrNote.on) .toastw { bottom:calc(164px + env(safe-area-inset-bottom));
 <div id="qkLabel"></div>
 <div class="toastw" id="toast"></div>
 
+<script src="config.js?v=1"></script>
 <script src="plog.js?v=2"></script>
 <script>
 // 2026-11-28 실장님: 공부방(study) = PLYSH와 같은 틀. study/ 가 이 파일을 불러와 window.STUDY=1 로 염 → 공부 메뉴만 보이고, 보던 화면 저장 키는 따로
@@ -3212,7 +3213,7 @@ if (['pj', 'month', 'todo', 'wl', 'spec', 'qk', 'ct', 'exp', 'mrep'].indexOf(S.v
 if (STUDY) { S.view = 'start'; } // 2026-11-29 실장님: 공부방은 홈(시계 · 달력)부터
 
 S.pj = ls.get('d4:pj'); S.mm = ls.get('d4:mm') || 'sched'; S.pm = ls.get('d4:pm') || 'sched'; S.dp = ls.get('d4:dp') || 'd'; S.dn = ls.get('d4:dn') || ''; S.dd = TODAY; S.pf = ls.get('d4:pf') || ''; S.fold = !!ls.get('d4:fold'); S.lp = ls.get('d4:lp') || 'a'; S.ld = TODAY; S.tl = ls.get('d4:tl') || 'date';
-var API = 'https://script.google.com/macros/s/AKfycbzpvNlxuCa95ZxGvg8N4SiPqmsPzyYx_n9ikhmdRlIng7VzWzks_WS6DDyviPXsfoaO/exec';
+var API = PLYSH_CFG.api.plysh;
 var API_READ = { appHasPin: 1, appCheck: 1, appAll: 1 };
 function call(fn) {
   var args = Array.prototype.slice.call(arguments, 1), tries = API_READ[fn] ? 3 : 1;
@@ -5097,8 +5098,8 @@ function shDark() {
 }
 /* 2026-11-29 실장님: 공부방 홈 = 원형 시계 + 달력 */
 // ───── 2026-11-29 코발트룸 (CR): hyonanest 오늘 · 링크 모음 · 로그인을 공부방 틀로 옮김 ─────
-var CR_API = { memo: 'https://script.google.com/macros/s/AKfycbwFtL_qIuUMOxdD5wzj6Eltc67OTIScR4yJjMZWxLyPzn8K7Y5JhOBTDlf4wp9Av6lqSQ/exec', money: 'https://script.google.com/macros/s/AKfycbwNkTpxm3YC9BZZMnD4mHIYPT8dmzKU3zdubMBKTuBCej0bRVvU6Egi7Z5Ra_Ct12QA/exec' };
-var CR_PIN = { memo: 'memo:pin', money: 'money:pin' }, CR_OWNER = 'iamhyona@gmail.com';
+var CR_API = { memo: PLYSH_CFG.api.memo, money: PLYSH_CFG.api.money };
+var CR_PIN = { memo: 'memo:pin', money: 'money:pin' }, CR_OWNER = PLYSH_CFG.owner;
 function crCall(app, fn) {
   var args = [].slice.call(arguments, 2);
   return fetch(CR_API[app], { method: 'POST', body: JSON.stringify({ api: fn, args: args }) })

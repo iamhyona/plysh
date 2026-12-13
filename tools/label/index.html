@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta name="robots" content="noindex, nofollow">
+<script src="../../config.js?v=1"></script>
 <script>/* 승인된 팀원만 (2026-11-19): 승인 안 된 기기에서 주소로 바로 열면 PLYSH 로그인으로 보냄 */try{if(localStorage.getItem('d4:ok')!=='1')location.replace('../../')}catch(e){location.replace('../../')}</script>
 <script src="../../plog.js?v=1"></script>
 <meta charset="UTF-8">
@@ -142,11 +143,6 @@ textarea.form-input{line-height:1.6;padding:14px;}textarea.form-input.sm{padding
 .modal-close:hover{border-color:var(--danger);color:var(--danger);}
 .modal-body{padding:20px;flex:1;}
 /* 비밀번호 모달 */
-.pw-modal-box{background:var(--surface);border:1px solid var(--border);border-radius:16px;width:100%;max-width:320px;padding:28px 24px;}
-.pw-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:6px;}
-.pw-sub{font-size:12px;color:var(--text3);margin-bottom:18px;}
-.pw-input-row{display:flex;gap:8px;}
-.pw-error{font-size:12px;color:var(--danger);margin-top:8px;min-height:16px;}
 /* defaults 내부 */
 .gd-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
 .def-lang-tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:16px;}
@@ -177,19 +173,6 @@ textarea.form-input{line-height:1.6;padding:14px;}textarea.form-input.sm{padding
     <div class="logo">LABEL<span> / 상품 라벨 생성기</span></div>
     <button class="header-edit-btn" id="global-defaults-btn">기본정보</button>
   </header>
-  <!-- 비밀번호 모달 -->
-  <div class="modal-overlay" id="pw-modal">
-    <div class="pw-modal-box">
-      <div class="pw-title">기본정보 편집</div>
-      <div class="pw-sub">접근하려면 비밀번호를 입력해주세요</div>
-      <div class="pw-input-row">
-        <input type="password" class="form-input" id="pw-input" placeholder="비밀번호" style="letter-spacing:.2em" maxlength="10">
-        <button class="gen-btn" id="pw-submit-btn" style="width:80px;margin:0;flex-shrink:0">확인</button>
-      </div>
-      <div class="pw-error" id="pw-error"></div>
-    </div>
-  </div>
-
   <!-- 기본정보 편집 모달 -->
   <div class="modal-overlay" id="defaults-modal">
     <div class="modal-box">
@@ -359,7 +342,7 @@ textarea.form-input{line-height:1.6;padding:14px;}textarea.form-input.sm{padding
 </div>
 <div id="toast"></div>
 <script>
-var APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyWPVpzUVcpA8Q0P4KhYOTZvzyHp3vz9B715guo3yau6B-xoe32P9lgMoOSWv6iZdnJKA/exec';
+var APPS_SCRIPT_URL = PLYSH_CFG.api.label;
 
 var LANGS = {
   ko:{pn:'제품명',sz:'사이즈',mt:'소재',ag:'사용연령',agV:'만 14세 이상',md:'제조연월',cn:'제조국',cnV:'한국',mk:'제조사',mkV:'사운드웨이브',sl:'판매원',slV:'사운드웨이브, 서울특별시 마포구 독막로9길 30, 02-381-3758',ca:'사용 시 주의 사항',caV:'❶ 본 제품은 만 14세 이상 분들을 위한 제품으로, 어린이용이 아닙니다. ❷ 본 제품은 공정거래위원회 고시 소비자 분쟁 해결 기준에 의거 교환 및 보상을 받으실 수 있습니다.'},
@@ -698,8 +681,7 @@ document.querySelectorAll('.tab').forEach(function(tab){
   });
 });
 
-// ── 기본정보 비밀번호 + 모달 ──
-var DEF_PW = '0524';
+// ── 기본정보 모달 (소유자 계정만. 비밀번호는 쓰지 않는다) ──
 function openDefaultsModal(){
   document.getElementById('defaults-modal').classList.add('open');
   document.getElementById('global-defaults-btn').classList.add('active');
@@ -708,44 +690,16 @@ function closeDefaultsModal(){
   document.getElementById('defaults-modal').classList.remove('open');
   document.getElementById('global-defaults-btn').classList.remove('active');
 }
-function openPwModal(){
-  document.getElementById('pw-modal').classList.add('open');
-  document.getElementById('pw-input').value='';
-  document.getElementById('pw-error').textContent='';
-  setTimeout(function(){document.getElementById('pw-input').focus();},100);
-}
-function closePwModal(){
-  document.getElementById('pw-modal').classList.remove('open');
-}
 
 document.getElementById('global-defaults-btn').addEventListener('click',function(){
   if(document.getElementById('defaults-modal').classList.contains('open')){
     closeDefaultsModal(); return;
   }
-  openPwModal();
-});
-
-// 비밀번호 확인
-function checkPw(){
-  var val = document.getElementById('pw-input').value;
-  if(val === DEF_PW){
-    closePwModal();
-    openDefaultsModal();
-  } else {
-    document.getElementById('pw-error').textContent = '비밀번호가 틀렸어요';
-    document.getElementById('pw-input').value='';
-    document.getElementById('pw-input').focus();
-  }
-}
-document.getElementById('pw-submit-btn').addEventListener('click', checkPw);
-document.getElementById('pw-input').addEventListener('keydown',function(e){
-  if(e.key==='Enter') checkPw();
+  if(!PLYSH_CFG.isOwner()){showToast('관리자 계정만 바꿀 수 있어요');return;}
+  openDefaultsModal();
 });
 
 // 오버레이 클릭 시 닫기
-document.getElementById('pw-modal').addEventListener('click',function(e){
-  if(e.target===this) closePwModal();
-});
 document.getElementById('defaults-modal').addEventListener('click',function(e){
   if(e.target===this) closeDefaultsModal();
 });
