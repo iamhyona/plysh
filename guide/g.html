@@ -642,17 +642,18 @@ section:not(.ov) ul.rules li>span{display:inline}
 </head>
 <body>
 <div class="wrap" data-toc id="root"><a class="back" href="./"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg> 가이드 목록</a></div>
-<script src="gdata.js?v=20261213hm582"></script>
+<script src="gdata.js?v=20261213hm583"></script>
 <script>
 (function(){var id=(location.search.match(/[?&]id=([\w-]+)/)||[])[1],g=window.GD&&GD[id],r=document.getElementById('root');
 if(!g){r.insertAdjacentHTML('beforeend','<p>가이드를 찾을 수 없음.</p>');return}
 document.title='DESIGN_4 '+g.t;r.insertAdjacentHTML('beforeend',g.h+'<footer>디자인4팀 · 초안 — 노란 표시 항목은 확인 후 업데이트.</footer>');
 /* 2026-11-27 실장님: &s=N 이면 그 꼭지 하나만 (안내 메뉴에서 꼭지마다 따로 메뉴) */
-var sn=+((location.search.match(/[?&]s=(\d+)/)||[])[1]||0);if(sn){var secs=[].slice.call(r.children).filter(function(e){return e.tagName==='SECTION'&&e.querySelector('h2')});var keep=secs[sn-1];if(keep){secs.forEach(function(e){if(e!==keep)e.remove()});var hd=r.querySelector('header');if(hd)hd.remove();var n=keep.querySelector('h2 .n');if(n)n.remove();document.title='DESIGN_4 '+keep.querySelector('h2').textContent.trim();}}
+var sn=+((location.search.match(/[?&]s=(\d+)/)||[])[1]||0);if(sn){var secs=[].slice.call(r.children).filter(function(e){return e.tagName==='SECTION'&&e.querySelector('h2')});var keep=secs[sn-1];if(keep){secs.forEach(function(e){if(e!==keep)e.remove()});var n=keep.querySelector('h2 .n');if(n)n.remove();document.title='DESIGN_4 '+keep.querySelector('h2').textContent.trim();}}
 })();
 </script>
 <script>/* data-go = PLYSH 메뉴로 이동 */document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-go]');if(!b)return;e.preventDefault();var k=b.getAttribute('data-go');try{if(parent!==window&&parent.navGo){parent.navGo(k);return}}catch(x){}if(k.indexOf('gd:g.html')===0)location.href=k.slice(3);else location.href='../'})</script>
 <script>/* 체크리스트 저장 */(function(){var id=(location.search.match(/[?&]id=([\w-]+)/)||[])[1]||'x';document.querySelectorAll('.ckl input').forEach(function(c,i){var k='gdck:'+id+':'+i;try{c.checked=localStorage.getItem(k)==='1'}catch(e){}c.addEventListener('change',function(){try{localStorage.setItem(k,c.checked?'1':'0')}catch(e){}})})})()</script>
+<script>/* 2026-12-13 실장님: 메일 서명 만들기를 새 창 없이 이 화면 안에서 — 안쪽 화면 높이를 내용에 맞춤 */(function(){function fit(f){try{var d=f.contentDocument;if(!d||!d.body)return;var h=Math.max(d.documentElement.scrollHeight,d.body.scrollHeight);if(h>200)f.style.height=h+'px'}catch(e){}}[].slice.call(document.querySelectorAll('iframe.signfr')).forEach(function(f){var go=function(){fit(f);try{var d=f.contentDocument;if(window.ResizeObserver&&d&&d.body&&!f._ro){f._ro=new ResizeObserver(function(){fit(f)});f._ro.observe(d.body)}}catch(e){}};f.addEventListener('load',go);if(f.contentDocument&&f.contentDocument.readyState==='complete')go();window.addEventListener('resize',function(){setTimeout(function(){fit(f)},50)})})})()</script>
 <script src="toc.js"></script>
 </body>
 </html>
