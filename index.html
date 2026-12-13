@@ -3285,7 +3285,7 @@ function wrBusy(d) {
   } else if (el) { setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 600); }
 }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261213hm629';
+var APP_VER = '20261213hm630';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4801,7 +4801,7 @@ function pkList(sd) {
   var H = sd.head, ix = function (re) { for (var i = 0; i < H.length; i++) if (re.test(H[i])) return i; return -1; };
   var iNo = ix(/^번호$/), iCat = ix(/^대분류$/), iMid = ix(/^소분류$/), iItem = ix(/^품목$/), iSub = ix(/^세부 ?품목$/), iSize = ix(/판형|크기|사이즈/), iQty = (function () { var q = ix(/^수량$|^구성$|장수|종수/); return q >= 0 ? q : ix(/증정|총 ?제작/); })(), iMat = ix(/용지|종이|소재|원단/);
   var my = iSub >= 0 && iItem < 0;   // MySelf 양식
-  var R = sd.rows.map(function (r) { return { no: specVal(r[iNo]), cat: specVal(r[iCat]), mid: iMid >= 0 ? specVal(r[iMid]) : '', nm: specVal(r[my ? iSub : iItem]), size: iSize >= 0 ? specVal(r[iSize]) : '', qty: iQty >= 0 ? specVal(r[iQty]) : '', mat: iMat >= 0 ? specVal(r[iMat]) : '' }; }).filter(function (x) { return x.no || x.nm; });
+  var R = sd.rows.map(function (r) { return { no: specVal(r[iNo]), cat: specVal(r[iCat]), mid: iMid >= 0 ? specVal(r[iMid]) : '', nm: specVal(r[my ? iSub : iItem]), size: iSize >= 0 ? specVal(r[iSize]) : '', qty: iQty >= 0 ? specVal(r[iQty]) : '', mat: iMat >= 0 ? specVal(r[iMat]) : '' }; }).filter(function (x) { return (x.no || x.nm) && !/^(세부 ?품목|품목|소분류)$/.test(x.nm.replace(/\s+/g, ' ').trim()); });   // 2026-12-13 R-H13: 대분류마다 반복되는 열머리 행은 품목이 아니다
   var out = [], byBase = {}, push0 = out.push;
   out.push = function (o) { o.sec = my ? String(R[curI].cat || '').split('\n')[0].replace(/\([^)]*\)/g, '').trim() : ''; return push0.call(out, o); };
   var curI = 0;
@@ -6477,7 +6477,7 @@ function pgSync() {
   // 2026-11-23 실장님: PC에선 오른쪽 아래 + 대신 머리 오른쪽에 글자 있는 '작성하기' 단추
   var wb = i && fabOn() ? '<button type="button" class="pgw' + (a ? ' wa' : '') + '" id="pgW"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>' + (S.view === 'qk' ? '연락처 추가' : S.view === 'month' || S.view === 'week' ? (CR ? '일정' : '일정 추가') : (CR ? '작성' : '작성하기')) + '</button>' : '';
   document.documentElement.toggleAttribute('data-fabtop', !!wb);
-  e.innerHTML = i ? wb + '<h1>' + esc(i.t) + '</h1><p>' + esc(i.d || '') + '</p>' + (a ? '<a class="pga" href="' + esc(a.href) + '" target="_blank" rel="noopener" title="' + esc(a.title || '시트 · 폴더 열기') + '" aria-label="' + esc(a.title || '시트 · 폴더 열기') + '">' + (a.ic || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>') + '</a>' : '') : '';
+  e.innerHTML = i ? wb + '<h1>' + esc(i.t) + '</h1><p>' + (S.view === 'gdoc' ? esc(i.d || '') : '') + '</p>' + (a ? '<a class="pga" href="' + esc(a.href) + '" target="_blank" rel="noopener" title="' + esc(a.title || '시트 · 폴더 열기') + '" aria-label="' + esc(a.title || '시트 · 폴더 열기') + '">' + (a.ic || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>') + '</a>' : '') : '';
   pvfSync();
 }
 function navSync() {
