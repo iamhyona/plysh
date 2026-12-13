@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f2f4f6">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="assets/tokens.css?v=1"><script src="assets/wtstats.js?v=20261213hm617"></script>
+<link rel="stylesheet" href="assets/tokens.css?v=1"><script src="assets/wtstats.js?v=20261213hm618"></script>
 <link rel="stylesheet" href="assets/components.css?v=1">
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
 <link rel="icon" type="image/png" href="icon-192.png?v=2">
@@ -351,6 +351,7 @@ textarea.dx { width:100%; border:0; background:var(--chip); border-radius:14px; 
 .mcal .grid > button.sel { background:#f5f8ff; }
 .mcal .dn { font-size:12px; font-weight:700; color:var(--sub); padding:1px 3px; display:flex; align-items:center; gap:3px; min-width:0; }
 .mcal .dn b { font-weight:700; } .mcal .dn small { font-size:9px; font-weight:600; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+@media (max-width:699px) { .mcal .dn { font-size:9px; } .mcal .dn small { font-size:7.5px; } .mcal .td .dn b { border-radius:7px; padding:0 4px; } }   /* 2026-12-13 실장님: 모바일 달력 날짜 글자 25% 축소 */
 .mcal .hol .dn, .mcal .sun .dn, .mcal .sat .dn { color:var(--red); }
 .mcal .td .dn b { background:var(--txt); color:#fff; border-radius:9px; padding:0 5px; }
 .ev { display:block; font-size:10px; line-height:14px; font-weight:600; border-radius:3px; padding:0 3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#fff; }
@@ -1045,14 +1046,14 @@ button.qcp.tl { margin-left:1px; color:var(--sub); }
 .wgwc b { font-size:13px; font-weight:700; font-variant-numeric:tabular-nums; color:var(--sub); } .wgwc b.x40 { color:#191f28; } .wgwc b.x52 { color:color-mix(in srgb, var(--pc) 80%, #191f28); } .wgwc b.x62 { color:color-mix(in srgb, var(--pc) 55%, #191f28); font-weight:800; }
 .wgwc .trk { position:relative; height:6px; background:#f2f4f6; border-radius:3px; }
 .wgwc .trk i { position:absolute; left:0; top:0; bottom:0; border-radius:3px; background:#b0b8c1; } .wgwc .trk i.x40 { background:color-mix(in srgb, var(--pc) 45%, #fff); } .wgwc .trk i.x52 { background:var(--pc); } .wgwc .trk i.x62 { background:color-mix(in srgb, var(--pc) 65%, #191f28); }
-.wgwc .trk em { position:absolute; left:62.5%; top:-2px; bottom:-2px; width:1.5px; background:#191f28; opacity:.35; }
-.wgwc .trk em.t52 { left:81.25%; opacity:.5; } .wgwc .trk em.t62 { left:96.9%; opacity:.8; }
+.wgwc .trk em { position:absolute; left:62.5%; top:-2px; bottom:-2px; width:1px; background:#d1d6db; }
+.wgwc .trk em.t52 { left:81.25%; background:#c4cad1; } .wgwc .trk em.t62 { left:96.9%; background:#b0b8c1; }
 @media (max-width:759px) { .wgw { grid-template-columns:56px repeat(var(--n), minmax(0, 1fr)); gap:10px 8px; } .wgwh { font-size:9.5px; } .wgwc b { font-size:11.5px; } }
 /* 한 사람 주별 막대 */
 .wgv { display:grid; grid-template-columns:22px minmax(0, 1fr); gap:6px; height:180px; padding-top:18px; }
 .wgvl { position:relative; } .wgvl span { position:absolute; right:0; transform:translateY(50%); font-size:10px; color:var(--faint); font-variant-numeric:tabular-nums; }
 .wgvp { position:relative; display:flex; align-items:flex-end; gap:10px; border-bottom:1px solid var(--line); }
-.wgvp em { position:absolute; left:0; right:0; border-top:1.5px dashed #b0b8c1; } .wgvp em.g40 { border-color:#d1d6db; } .wgvp em.g52 { border-color:#8b95a1; } .wgvp em.g62 { border-color:#191f28; }
+.wgvp em { position:absolute; left:0; right:0; border-top:1px dashed #d1d6db; } .wgvp em.g40 { border-color:#e5e8eb; } .wgvp em.g52 { border-color:#c4cad1; } .wgvp em.g62 { border-color:#191f28; }
 .wgvc { flex:1; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:4px; min-width:0; }
 .wgvc i { display:block; width:100%; max-width:48px; background:color-mix(in srgb, var(--pc, #3182f6) 45%, #fff); border-radius:8px 8px 0 0; } .wgvc i.x40 { background:var(--pc, #3182f6); } .wgvc i.x52 { background:#4e5968; } .wgvc i.x62 { background:#191f28; }
 .wgvc b { font-size:12px; font-weight:700; font-variant-numeric:tabular-nums; } .wgvc b.x52 { color:#4e5968; } .wgvc b.x62 { color:#191f28; font-weight:800; }
@@ -2917,6 +2918,8 @@ body:has(#wrNote.on) .toastw { bottom:calc(164px + env(safe-area-inset-bottom));
   html.pvf #pgaMv svg { width:var(--icon); height:var(--icon); }
   html.pvf[data-nav="w"] #ntb button { font-size:10.5px !important; gap:2px !important; flex-direction:column; }
   html.pvf[data-nav="w"] #ntb button svg { width:22px; height:22px; }
+  html.pvf[data-nav="w"] #ntb button.ctr { font-size:0 !important; }
+  html.pvf[data-nav="w"] #ntb button.ctr.on { background:#191f28; color:#fff; }
   html.pvf[data-nav="w"] #ntb button.on { background:rgba(25,31,40,.07); color:var(--txt); }
   html.pvf[data-nav="w"] #ntb button span, html.pvf[data-nav="w"] #ntb button { white-space:nowrap; }
 }
@@ -3280,7 +3283,7 @@ function wrBusy(d) {
   } else if (el) { setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 600); }
 }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261213hm617';
+var APP_VER = '20261213hm618';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -6423,8 +6426,15 @@ function pgInfo() {
 }
 window.plMenu = function () { try { var i = pgInfo(); return i ? i.t : (S.view === 'start' ? '홈' : ''); } catch (e) { return ''; } }; // 사용 기록(plog.js)의 메뉴 이름
 /* 추가지시 02 R-F1·R-F4·R-F5: 모바일 상단 좌측 = 홈은 앱 이름, 그 밖은 현재 대메뉴 이름(앞에 뒤로가기). 시트·폴더 아이콘은 머리 오른쪽, 제목 줄·날짜 줄은 모바일에서 뺀다 */
+function pvfHide(b, on) {   // 인라인 숨김(.ib 규칙이 CSS display를 덮어써서) — 원래 보이던 단추인지 기억
+  if (!b) return;
+  if (on) { if (b.style.display !== 'none') { b.dataset.pvv = '1'; b.style.display = 'none'; b.dataset.pvh = '1'; } else if (b.dataset.pvh !== '1') b.dataset.pvv = '0'; }
+  else if (b.dataset.pvh === '1') { b.style.display = ''; b.dataset.pvh = ''; }
+}
 function pvfSync() {
   if (!PVF) return;
+  var bs = $('#mbBack svg'); if (bs && !bs.dataset.pv) { bs.innerHTML = '<path d="M19 12H5M11 6l-6 6 6 6"/>'; bs.dataset.pv = '1'; }   // 뒤로가기 = 화살표(날짜 이동 꺾쇠와 다른 모양)
+  var mb = window.innerWidth < 700; ['rpBtn', 'dvBtn', 'ulBtn', 'wlShG'].forEach(function (i) { pvfHide(document.getElementById(i), mb); });
   var mob = window.innerWidth < 700, home = S.view === 'start' || !S.view, br = $('#brand'), hr = $('header .hr');
   var sp = SPACES.filter(function (x) { return x.k === spOf(); })[0];
   br.textContent = mob && !home && sp ? sp.t : 'PLYSH';
@@ -6439,6 +6449,8 @@ function pvfAll() {
     var L = g[1].map(function (k) { return vis.filter(function (x) { return x.k === k; })[0]; }).filter(Boolean);
     if (L.length) h += '<div class="pvg"><b>' + g[0] + '</b>' + L.map(function (sp) { return '<button type="button" data-pg="' + sp.home + '">' + navIc(sp.ic) + '<span>' + esc(sp.t) + '</span></button>'; }).join('') + '</div>';
   });
+  var ad = [['dvBtn', '접속 승인'], ['ulBtn', '사용 기록'], ['rpBtn', '업무보고']].filter(function (x) { var b = document.getElementById(x[0]); return b && b.dataset.pvv === '1'; });
+  if (ad.length) h += '<div class="pvg"><b>관리</b>' + ad.map(function (x) { return '<button type="button" data-pb="' + x[0] + '">' + document.getElementById(x[0]).innerHTML + '<span>' + x[1] + '</span></button>'; }).join('') + '</div>';
   var w = navEl('pvfa', 'div', function (e) { document.body.appendChild(e); });
   w.innerHTML = '<div class="pvd"></div><div class="pvs"><div class="pvh"><i></i></div><div class="pvb">' + h + '</div></div>';
   w.classList.add('on'); document.documentElement.classList.add('pvlock');
@@ -6448,6 +6460,7 @@ function pvfAll() {
   hd.addEventListener('touchstart', function (e) { y0 = e.touches[0].clientY; }, { passive: true });
   hd.addEventListener('touchend', function (e) { if (y0 != null && e.changedTouches[0].clientY - y0 > 30) X(); y0 = null; }, { passive: true });
   $$('[data-pg]', w).forEach(function (b) { b.onclick = function () { X(); navGo(b.dataset.pg); }; });
+  $$('[data-pb]', w).forEach(function (b) { b.onclick = function () { X(); document.getElementById(b.dataset.pb).click(); }; });
 }
 function pgSync() {
   var e = navEl('npg', 'div', function (e) { $('#main').insertAdjacentElement('beforebegin', e); }), i = pgInfo();
@@ -6495,11 +6508,11 @@ function navSync() {
     $$('.ss.tgh', sd).forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); e.preventDefault(); var k = (SPACES.filter(function (sp) { return sp.home === b.dataset.ng; })[0] || {}).k; if (!k) return; if (CR && !e.target.closest('.cv, .ssv')) { SOPEN[k] = 1; soSave(); navGo(b.dataset.ng); return; }   /* 2026-11-29 실장님: 대메뉴 이름을 누르면 그 메뉴 전체 대시보드, 꺾쇠는 접기·펼치기 */ if (SOPEN[k]) SOPEN[k] = 0; else SOPEN[k] = 1; if (!SOPEN[k]) navKidsShut(k); soSave(); var y = sd.scrollTop; navSync(); var s2 = $("#nsd"); if (s2) s2.scrollTop = y; }; });
     $$('[data-sst]', sd).forEach(function (c) { c.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); var b = c.parentNode, k = (SPACES.filter(function (sp) { return sp.home === b.dataset.ng; })[0] || {}).k; if (!k) return; if (SOPEN[k]) SOPEN[k] = 0; else SOPEN[k] = 1; if (!SOPEN[k]) navKidsShut(k); soSave(); var y = sd.scrollTop; navSync(); var s2 = $("#nsd"); if (s2) s2.scrollTop = y; }, true); }); $('.sfs', sd).onclick = function () { navPal(); }; SUB.sig = ''; setTimeout(subTick, 0);
     var T = [['wlm', 'clock', '근태 작성'], ['calm', 'todo', '투두리스트'], ['home', 'home', '홈'], ['pjm', 'proj', '프로젝트'], ['all', 'menu', '전체']];
-    if (PVF) T = [['home', 'home', '홈'], ['calm', 'todo', '할 일'], ['wlm', 'clock', '근태'], ['pjm', 'proj', '프로젝트'], ['all', 'menu', '전체']];   // 추가지시 02 R-F3   // 2026-11-29: 투두리스트(캘린더 화면) · 프로젝트   // 2026-11-29 실장님: 홈은 가운데 동그라미   // 2026-11-27 새 대메뉴에 맞춤
+    if (PVF) T = [['calm', 'todo', '할 일'], ['wlm', 'clock', '근태'], ['home', 'home', '홈'], ['pjm', 'proj', '프로젝트'], ['all', 'menu', '전체']];   // 추가지시 02 R-F3   // 2026-11-29: 투두리스트(캘린더 화면) · 프로젝트   // 2026-11-29 실장님: 홈은 가운데 동그라미   // 2026-11-27 새 대메뉴에 맞춤
     // 2026-11-29 실장님: 공부방 아래 탭은 공부방 대메뉴로 (근태 · 캘린더 · 투두 없음)
     if (STUDY) { var spT = function (k) { var sp = SPACES.filter(function (x) { return x.k === k; })[0]; return [k, sp.ic, sp.t]; }; T = CR ? [['hlt', 'heart', '건강'], spT('hos'), ['start', 'home', '홈'], ['mon1', 'wallet', '가계부'], ['all', 'menu', '전체']]   /* 2026-12-06 실장님: 아래 메뉴 = 건강 · 병원 · 홈 · 가계부 (스케줄 뺌) */   /* 2026-11-29 실장님 메뉴 재구성: 스케줄 · 병원 · 홈 · 가계부 · 전체 */ : [spT('ppm'), ['find', 'search', '찾기'], ['start', 'home', '홈'], spT('cdm'), ['all', 'menu', '전체']]; } // 2026-11-29 실장님: 공부방 아래 메뉴 = 떠 있는 둥근 막대, 가운데 찾기
     var tb = navEl('ntb', 'nav', function (e) { document.body.appendChild(e); });
-    tb.innerHTML = T.map(function (t) { return '<button type="button" aria-label="' + t[2] + '" title="' + t[2] + '" data-nt="' + t[0] + '" class="' + (!PVF && (t[0] === 'start' || t[0] === 'home') ? 'ctr ' : '') + ((STUDY && S.view === 'start' ? t[0] === 'start' : t[0] === sk) ? 'on' : '') + '">' + navIc(t[1]) + t[2] + '</button>'; }).join('');
+    tb.innerHTML = T.map(function (t) { return '<button type="button" aria-label="' + t[2] + '" title="' + t[2] + '" data-nt="' + t[0] + '" class="' + (t[0] === 'start' || t[0] === 'home' ? 'ctr ' : '') + ((STUDY && S.view === 'start' ? t[0] === 'start' : t[0] === sk) ? 'on' : '') + '">' + navIc(t[1]) + t[2] + '</button>'; }).join('');
     $$('#ntb button').forEach(function (b) { b.onclick = function () { if (b.dataset.nt === 'all') return PVF && window.innerWidth < 700 ? pvfAll() : fullMenu(); if (b.dataset.nt === 'find') return navPal(); if (b.dataset.nt === 'start') return navGo('start'); navGo(SPACES.filter(function (s) { return s.k === b.dataset.nt; })[0].home); }; });
   }
   $('#brand').onclick = function () { navGo('start'); };
