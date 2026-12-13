@@ -11,7 +11,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f2f4f6">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="assets/tokens.css?v=1"><link rel="stylesheet" href="assets/components.css?v=1">
+<link rel="stylesheet" href="assets/tokens.css?v=1"><script src="assets/wtstats.js?v=20261213hm613"></script>
+<link rel="stylesheet" href="assets/components.css?v=1">
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
 <link rel="icon" type="image/png" href="icon-192.png?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
@@ -3243,7 +3244,7 @@ function wrBusy(d) {
   } else if (el) { setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 600); }
 }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261213hm612';
+var APP_VER = '20261213hm613';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -8568,15 +8569,13 @@ function wlGraph(y, m, wp, T, WT) {
     '<div class="wgc"><div class="wgt">요일 · 시간대<small>그 시간에 일한 날이 많을수록 진하게</small></div>' + dayHour(S1.D, pc1) + '</div></div>';
   // 2026-12-13 실장님 추가지시(R-C7b·R-C7): 한 사람 보기 통계 + 야근 사유 카드. 초과근무는 주 단위(주 40시간 초과분), 근무표 주 합계(w.tot)를 그대로 쓴다.
   var PR = S1.D.filter(function (x) { return x && !x.def; }), WKA = (WK || []).filter(function (w) { return (+w.tot || 0) > 0; });
-  var otw = WKA.map(function (w) { return Math.max(0, (+w.tot || 0) - 2400); }), avgM = function (a) { return a.length ? a.reduce(function (s, v) { return s + v; }, 0) / a.length : null; };
-  var nightN = PR.filter(function (x) { return x.o > 1110; }).length, longD = null;
-  S1.D.forEach(function (x, i) { if (x && !x.def && (!longD || x.m > longD.m)) longD = { m: x.m, d: days[i] }; });
-  var LW = WKA.length > 1 ? (+WKA[WKA.length - 1].tot || 0) - (+WKA[WKA.length - 2].tot || 0) : null;
+  var WS = window.PLYSH_WTSTATS, otAvg = WS.avgOver(WK), DS = WS.dayStats(S1.D.map(function (x, i) { return x && !x.def ? { d: days[i], i: x.i, o: x.o, m: x.m } : null; }).filter(Boolean));
+  var nightN = DS.night, longD = DS.longest, LW = WS.lastWeekDelta(WK), otw = otAvg == null ? [] : [otAvg];
   var PRr = wlRows(function (r) { return r.d >= first && r.d <= last && r.p === wp; });
   var stc = function (lb, v, sub) { return '<div class="wsti"><small>' + lb + '</small><b>' + v + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + '</div>'; };
   h += '<div class="wgg2" style="--pc:' + dcol(wp) + '"><div class="wgc"><div class="wgt">' + m + '월 통계<small>초과근무는 주 40시간 넘긴 시간 · 근무표 주 합계 기준</small></div><div class="wst">' +
-    stc('평균 실근무', PR.length ? wlHk(Math.round(PR.reduce(function (s, x) { return s + x.m; }, 0) / PR.length)) : '기록 없음', PR.length + '일 평균') +
-    stc('주당 평균 초과근무', otw.length ? wlHk(Math.round(avgM(otw))) : '근무표 없음', otw.length ? WKA.length + '주 평균 · 휴가·빈 주 제외' : '') +
+    stc('평균 실근무', DS.avgWork != null ? wlHk(DS.avgWork) : '기록 없음', DS.n + '일 평균') +
+    stc('주당 평균 초과근무', otAvg != null ? wlHk(otAvg) : '근무표 없음', otw.length ? WKA.length + '주 평균 · 휴가·빈 주 제외' : '') +
     stc('지난주 대비', LW == null ? '비교할 주 없음' : (LW > 0 ? '+' : LW < 0 ? '−' : '') + wlHk(Math.abs(LW)), '마지막 두 주 합계') +
     stc('야근한 날', nightN + '일', '18시 30분 이후 퇴근') +
     stc('가장 긴 근무일', longD ? wlHk(longD.m) : '기록 없음', longD ? md(longD.d) : '') +
