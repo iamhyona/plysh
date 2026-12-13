@@ -1966,7 +1966,7 @@ html.pvg .gdbk { height:40px; padding:0 16px 0 12px; gap:8px; font-size:14px; fo
   .gdtoc .tt { display:block; font-size:12px; font-weight:700; color:var(--mute); margin:2px 12px 8px; }
   .gdtoc a { border:0; background:none; border-radius:10px; padding:8px 12px; font-size:13.5px; white-space:normal; }
   .gdtoc a:hover { background:rgba(0,0,0,.04); }
-  .gdtoc a.on { background:#fff; color:var(--txt); box-shadow:none; }
+  .gdtoc a.on { background:#e5e8eb; color:var(--txt); font-weight:700; box-shadow:none; }   /* 추가지시 09: 선택 = 회색 알약 + 굵은 글자 (앱 바탕이 #f2f4f6이라 한 단계 진한 회색) */
 }
 .gdbk { display:inline-flex; align-items:center; gap:4px; border:0; background:#fff; border-radius:999px; padding:7px 12px 7px 8px; font-size:12.5px; font-weight:600; color:var(--sub); margin-bottom:10px; }
 #nsd .ss.on:not(.ex) { color:var(--txt); font-weight:800; } /* 2026-11-22 실장님: 선택 = 글자만 진하게, 배경은 마우스 올릴 때만 */
@@ -3318,7 +3318,7 @@ function wrBusy(d) {
   } else if (el) { setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 600); }
 }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261214hm655';
+var APP_VER = '20261214hm656';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);

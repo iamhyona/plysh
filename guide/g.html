@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ko">
 <head>
+<link rel="stylesheet" href="gd-colors.css?v=20261214">
 <meta name="robots" content="noindex, nofollow">
 <script>/* 승인된 팀원만 (2026-11-19): 승인 안 된 기기에서 주소로 바로 열면 PLYSH 로그인으로 보냄 */try{if(localStorage.getItem('d4:ok')!=='1')location.replace('../')}catch(e){location.replace('../')}</script>
 <script src="../config.js?v=1"></script>
@@ -17,9 +18,9 @@
   --ink:#141820;
   --muted:#5d6675;
   --line:#e2e6ec;
-  --accent:#2f5bd6;
-  --ok:#1f8a5b;
-  --ng:#c8412f;
+  --accent:var(--gd-blue);
+  --ok:var(--gd-green);
+  --ng:var(--gd-red);
   --font:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --track:-0.025em;
   color-scheme:light;
@@ -371,7 +372,7 @@ section.ov .ovk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1
 section.ov>p+.ovcmp{margin-top:32px}
 .ovcmp>div{display:block;border:1.5px solid #e5e8eb;border-radius:20px;padding:32px;background:#fff}
 .ovcmp .tag{display:block;font-size:14px;line-height:1.4;font-weight:800;letter-spacing:.04em;color:#191f28}
-.ovcmp .ng .tag{color:#f04452}
+.ovcmp .ng .tag{color:var(--red)}
 .ovcmp .ex{display:block;margin-top:10px;font-size:20px;line-height:1.5;font-weight:800;letter-spacing:-.04em;color:#191f28}
 .ovcmp .why{display:block;margin-top:10px;font-size:16px;line-height:1.75;letter-spacing:-.025em;color:#4e5968}
 section.ov .tbl table{width:100%;border-collapse:collapse;border-top:2px solid #191f28;font-size:17.5px}
@@ -401,7 +402,7 @@ section.ov .calc .r.t span:last-child{font-size:32px;line-height:1.2;font-weight
 .ovl{border-top:2px solid #191f28}
 .ovl>div{padding:18px 0;border-bottom:1px solid #c9cfd6;font-size:17.5px;line-height:1.65;font-weight:600;letter-spacing:-.03em;color:#191f28}
 section.ov .warn{border:0;background:#f2f4f6;border-radius:20px;padding:28px 32px;font-size:17.5px;line-height:1.75;letter-spacing:-.025em;color:#4e5968}
-section.ov .warn b:first-child{color:#f04452}
+section.ov .warn b:first-child{color:var(--red)}
 section.ov .golinks{padding-top:0;margin-top:24px}
 @media (max-width:640px){
 section.ov{margin-top:64px}
@@ -424,7 +425,7 @@ section.ov .calc .r.t span:last-child{font-size:26px}
 }
 /* 2026-12-11 (미배포) 초과근무 시안 톤을 다른 안내 문서에도 + 내용의 강약에 따른 색 */
 /* 색 규칙: 파랑 = 핵심·순서·가능, 초록 = 인정·OK, 빨강 = 주의·금지·한도, 주황 = 확인 필요. 나머지는 모노톤 */
-:root{--blue:#3182f6;--blue-bg:#e8f3ff;--green:#0e9f5a;--green-bg:#ecf8f2;--red:#f04452;--red-bg:#ffeeee;--amber:#f59f00;--amber-bg:#fff4db}
+:root{--blue:var(--gd-blue);--blue-bg:#e8f3ff;--green:var(--gd-green);--green-bg:#ecf8f2;--red:var(--gd-red);--red-bg:#ffeeee;--amber:#f59f00;--amber-bg:#fff4db}
 header{border-bottom:0;padding-bottom:24px}
 header .eyebrow{font-size:15px;font-weight:700;letter-spacing:-.01em;text-transform:none;color:#8b95a1}
 .meta b{color:#4e5968;font-weight:700}
@@ -529,32 +530,32 @@ section:not(.ov) .kc small{font-size:14px}
 @media (max-width:640px){.ovc b{font-size:20px}.ovb b{font-size:22px}section:not(.ov) .kc b{font-size:20px}}
 /* 초과근무 색 정리 (2026-12-11 미배포): 면은 검정·연회색, 색은 빨강(주의)·초록(OK)·노랑(참고) 형광펜 표시로만 */
 section.ov h2 .n{color:#8b95a1}
-#ov-key .ovc:nth-child(-n+2) b{color:#0047ab}
+#ov-key .ovc:nth-child(-n+2) b{color:var(--blue)}
 .ovk .ovc b{width:fit-content;color:#191f28}
 #ov-key .ovc:nth-child(4){background:#ecf8f2}
-#ov-key .ovc:nth-child(4) b{color:#0e9f5a}
+#ov-key .ovc:nth-child(4) b{color:var(--green)}
 #ov-key .ovc:nth-child(6){background:#fdeeee}
-#ov-key .ovc:nth-child(6) b{color:#f04452}
+#ov-key .ovc:nth-child(6) b{color:var(--red)}
 .ovs>div::before{color:#8b95a1}
 .ovcmp>div:not(.ng){background:#ecf8f2;border-color:transparent}
-.ovcmp>div:not(.ng) .tag{color:#0e9f5a;font-size:15px}
+.ovcmp>div:not(.ng) .tag{color:var(--green);font-size:15px}
 .ovcmp>div:not(.ng) .ex{color:#191f28}
 .ovcmp>div:not(.ng) .why{color:#4e5968}
 .ovcmp>.ng{background:#fdeeee;border-color:transparent}
-.ovcmp>.ng .tag{color:#f04452;font-size:15px}
+.ovcmp>.ng .tag{color:var(--red);font-size:15px}
 .ovb>div:first-child b,.ovb>div:last-child b{color:#191f28}
 .ovl>div::before{background:#b0b8c1}
 section.ov .warn{background:#f2f4f6}
-section.ov .warn b:first-child{color:#f04452}
+section.ov .warn b:first-child{color:var(--red)}
 /* 확인 필요 표시 진하게 + 다크에서는 형광기 (2026-12-11 미배포) */
 mark.tbd{background:#ffe94d;color:#5c3b00;font-weight:800}
 
 /* 의미별 색: 긍정=초록, 경고=빨강, 주의=노랑 형광 (2026-12-11 미배포) */
-.ovl>div::before{background:#f04452}
+.ovl>div::before{background:var(--red)}
 
 /* 05 출근 시간이 다른 날 - 오전 9시 전 출근 문단 강조 (2026-12-11 미배포) */
 section.ov#ov-late>p:last-child{background:#f2f4f6;border-radius:20px;padding:28px 32px;margin-top:32px;font-size:17.5px;line-height:1.75;color:#4e5968;font-weight:400}
-section.ov#ov-late>p:last-child b{color:#f04452;font-weight:800}
+section.ov#ov-late>p:last-child b{color:var(--red);font-weight:800}
 section.ov#ov-late>p:last-child b:last-child{color:#191f28}
 @media (max-width:640px){section.ov#ov-late>p:last-child{padding:22px}}
 
@@ -564,31 +565,31 @@ section.ov#ov-max>.ovl{order:2;margin-top:28px !important}
 section.ov#ov-max>.warn{order:3;margin-top:32px !important}
 /* 04 표 위 간격, 합계 숫자 색 (2026-12-11 미배포) */
 section.ov .tbl.hd{margin-top:28px !important}
-section.ov .calc .r.t span:last-child{color:#0047ab}
+section.ov .calc .r.t span:last-child{color:var(--blue)}
 
 /* 다른 가이드에도 초과근무 기준과 같은 톤 (2026-12-12 미배포) */
 section:not(.ov) h2 .n,section:not(.ov) h3::before,section:not(.ov) .steps>div::before{color:#8b95a1}
 .eyebrow{color:#8b95a1}
 section:not(.ov) ul.rules li::before{background:#8b95a1}
 section:not(.ov) .warn{border-left:0;border-radius:20px;background:#f2f4f6;padding:24px 28px;color:#4e5968;font-size:16.5px;line-height:1.7}
-section:not(.ov) .warn b{color:#f04452;font-weight:800}
+section:not(.ov) .warn b{color:var(--red);font-weight:800}
 section:not(.ov) .gate{border-radius:20px;border:0;background:#f2f4f6}
 section:not(.ov) .gate .cf{background:#8b95a1 !important}
 .cmp>div{border:0;border-radius:20px;padding:18px 20px}
 .cmp>.ok{background:#ecf8f2}.cmp>.ng{background:#fdeeee}
-.cmp .ok .tag{color:#0e9f5a;font-size:15px}.cmp .ng .tag{color:#f04452;font-size:15px}
+.cmp .ok .tag{color:var(--green);font-size:15px}.cmp .ng .tag{color:var(--red);font-size:15px}
 .cmp .ex{color:#191f28}.cmp .why{color:#4e5968}
 .chip,.file,.flow .st{border:0 !important;background:#f2f4f6;border-radius:20px}
 .chip{padding:18px 20px}
 .ov .steps>div,.steps:not(section:not(.ov) .steps)>div{border:0;background:#f2f4f6;border-radius:20px;padding:18px 20px}
-.chip b{color:#0047ab}
+.chip b{color:var(--blue)}
 .flow .st .cf,.flow .st:not(.s2):not(.s3):not(.last) .cf{background:#4e5968 !important}
 .file .ext{color:#8b95a1}
 .formula,.tree{border-radius:20px}
 mark.tbd{background:#ffe94d;color:#5c3b00;font-weight:800}
 section:not(.ov){border-bottom-color:#c9cfd6}
 th,td{border-bottom-color:#c9cfd6}
-.ka{color:#0047ab}.kb{color:#f04452}.kc{color:#0e9f5a}
+.ka{color:var(--blue)}.kb{color:var(--red)}.kc{color:var(--green)}
 
 /* 소제목 번호를 배지로 (2026-12-12 미배포) */
 section:has(>h2) h3{display:flex !important;align-items:center;gap:12px}
@@ -619,9 +620,9 @@ section:not(:has(>h2)) h3{font-size:26px !important}
 @media (max-width:560px){.wrap>header,.wrap>header.ov{padding:26px 22px 22px !important}.wrap>header h1{font-size:24px !important}.wrap>header .lede{font-size:15.5px !important}}
 
 /* 핵심 카드: 야근 외 가이드 (3장/6장) 2026-12-12 미배포 */
-section.ov .ovk .ovc.cb b{color:#0047ab}
+section.ov .ovk .ovc.cb b{color:var(--blue)}
 section.ov .ovk .ovc.cr{background:#fdeeee}
-section.ov .ovk .ovc.cr b{color:#f04452}
+section.ov .ovk .ovc.cr b{color:var(--red)}
 section.ov .ovk .ovc.cg b{color:var(--green)}
 @media (max-width:640px){section.ov .ovk.n3{grid-template-columns:1fr}}
 
