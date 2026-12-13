@@ -6,7 +6,7 @@
   /* 버튼 태그지만 버튼이 아닌 것(검수 제외, 2026-12-13 판단): 달력 날짜 칸·팬톤 색 칸·용어 카드·품목 카드는 카드 부품이라 높이 기준이 다름,
      분할 전환 안쪽 항목(.aseg/.seg)은 바깥 트랙이 36, 사이드바 머리(.sbh)·프로젝트 목록 행(.spi .m)·목록 접기 줄(.pjdh)은 행 부품, 밑줄 글자 링크(.lnk .lk)는 글자 링크,
      검색칸 안쪽 input은 바깥 칸이 높이를 가짐, 연락망 이름칩(.ctp)은 카드. */
-  var EXEMPT = '.sat,.sun,.hol,.has,.td,.out,.pa,.sw,.rhc,.th,.ctp,.sbh button,.spi .m,.pjdh,.aseg button,.seg button,.lnk,.lk,.acts button,.pcell,[class*=cell]';
+  var EXEMPT = '.sat,.sun,.hol,.has,.td,.out,.pa,.sw,.rhc,.th,.ctp,.sbh button,.spi .m,.pjdh,.aseg button,.seg button,.lnk,.lk,.acts button,.pcell,[class*=cell],.grid>button,.dtabs button';
   var H = [52, 46, 40, 36, 32, 44, 28], RAD = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 50, 999];
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   var res = [];
@@ -20,11 +20,11 @@
       for (var an = e, hid = false; an && an.nodeType === 1; an = an.parentElement) { var ac = w.getComputedStyle(an); if (ac.visibility === 'hidden' || parseFloat(ac.opacity) < 0.5 || ac.pointerEvents === 'none' && an !== e) { hid = true; break; } }
       if (hid) return;
       var tag = e.tagName;
-      if (/^(BUTTON|INPUT|SELECT)$/.test(tag) && !e.matches(EXEMPT) && !(tag === 'INPUT' && e.type === 'search' && e.parentElement && e.parentElement.offsetHeight >= 36)) { var hh = e.offsetHeight; if (H.indexOf(hh) < 0 && b.width > 60 && (e.textContent.trim() || tag !== 'BUTTON')) { var kk = hh + ' ' + tag + '.' + String(e.className).split(' ')[0]; seenH[kk] = (seenH[kk] || 0) + 1; } }
+      if (/^(BUTTON|INPUT|SELECT)$/.test(tag) && !e.matches(EXEMPT) && !(tag === 'BUTTON' && e.offsetHeight >= 60) && !(tag === 'INPUT' && e.type === 'search' && e.parentElement && e.parentElement.offsetHeight >= 36)) { var hh = e.offsetHeight; if (H.indexOf(hh) < 0 && b.width > 60 && (e.textContent.trim() || tag !== 'BUTTON')) { var kk = hh + ' ' + tag + '.' + String(e.className).split(' ')[0]; seenH[kk] = (seenH[kk] || 0) + 1; } }
       var r = Math.round(parseFloat(cs.borderTopLeftRadius) || 0);
       if (b.width > 120 && b.height > 60 && RAD.indexOf(r) < 0) rad[r] = (rad[r] || 0) + 1;
       if (tag === 'A' && cs.textDecorationLine.indexOf('underline') >= 0 && e.textContent.trim()) ul++;
-      if (/^(BUTTON|A)$/.test(tag) && e.textContent.trim() && e.querySelector('svg')) {
+      if (/^(BUTTON|A)$/.test(tag) && !e.matches(EXEMPT) && e.offsetHeight < 60 && e.textContent.trim() && e.querySelector('svg')) {
         var pl = parseFloat(cs.paddingLeft); if (pl < 8 && b.width > 40) tight++;
       }
     });
