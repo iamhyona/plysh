@@ -592,7 +592,7 @@ textarea.dx { width:100%; border:0; background:var(--chip); border-radius:14px; 
 .bd dd.w { grid-column:1 / -1; }
 .spih { display:flex; align-items:center; gap:10px; cursor:pointer; }
 .spih .spt { flex:1; min-width:0; margin:0 !important; }
-.spgo2 { flex:none; width:34px; height:34px; border-radius:50%; background:var(--chip); color:var(--sub); display:inline-flex; align-items:center; justify-content:center; }
+.spgo2 { text-decoration:none; flex:none; width:34px; height:34px; border-radius:50%; background:var(--chip); color:var(--sub); display:inline-flex; align-items:center; justify-content:center; }
 .spgo2 svg { width:17px; height:17px; }
 .spcv { flex:none; width:8px; height:8px; border-right:2px solid var(--mute); border-bottom:2px solid var(--mute); transform:rotate(45deg); margin:0 4px 4px; transition:transform .15s; }
 .spinfo.open .spcv { transform:rotate(-135deg); margin:4px 4px 0; }
@@ -3318,7 +3318,7 @@ function wrBusy(d) {
   } else if (el) { setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 600); }
 }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261214hm656';
+var APP_VER = '20261214hm657';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -3870,7 +3870,7 @@ function rtKey() {
   if (v === 'glist') return 'gl:' + S.gl;
   if (v === 'space') return 'space:' + S.spk;
   if (v === 'month') return 'cal';
-  if (v === 'ws') return null;
+  if (v === 'ws') { var w = S.ws; if (!w) return null; var sb = wsSub(w); return 'ws:' + encodeURIComponent(JSON.stringify({ n: w.name, a: w.artist, t: w.title, f: w.fid, s: w.sp, u: w.url, b: sb || undefined })); }
   return v || null;
 }
 function rtSync() {
@@ -4525,6 +4525,7 @@ function navGo(k) {
   if (CR && CRH[k]) k = CRH[k];
   try { var pm = S.D && palMenu()[k]; if (pm) palRec({ y: 'm', t: pm.t, k: k, ic: pm.ic }); } catch (e) {}
   if (!studyOk(k)) k = CR ? 'start' : 'space:' + SPACES[0].k;   // 2026-12-11 코발트룸에서 막힌 화면은 홈으로
+  if (typeof k === 'string' && k.indexOf('ws:') === 0) { try { var wj = JSON.parse(decodeURIComponent(k.slice(3))); if (wj && wj.n) { var w0 = { name: wj.n, artist: wj.a || '', title: wj.t || '', fid: wj.f || '', sp: wj.s || '', url: wj.u || '' }; navClose(); S.ws = w0; S.wsSub = wj.b ? { n: w0.name, t: wj.b } : null; S.view = 'ws'; window.scrollTo(0, 0); return render(); } } catch (e) {} k = 'pj'; }   // 2026-12-14 새로고침해도 프로젝트 상세 유지(R-L2)
   navClose(); S.ws = null;
   if (k === 'todo') k = 'cal';
   if (k === 'cal') S.calTop = null;   // 2026-11-29 실장님: 열 때마다 첫 줄 = 지난주, 둘째 줄 = 오늘   // 2026-11-29 실장님: 예전 투두리스트 → 투두리스트(캘린더+할 일) 화면
