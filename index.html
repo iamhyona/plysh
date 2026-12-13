@@ -3318,7 +3318,7 @@ function wrBusy(d) {
   } else if (el) { setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 600); }
 }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261214hm657';
+var APP_VER = '20261214hm658';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4521,11 +4521,14 @@ function spOf() {
   return 'pjm';
 }
 var CRH = { weather: 'cr-weather', today: 'start', memo: 'cr-memo', food: 'cr-food', health: 'cr-health', medical: 'cr-health', workout: 'cr-workout', 'b-hyuna': 'cr-hyuna', 'b-share': 'cr-share', 'b-pitch': 'cr-pitch', links: 'crln', 'l-work': 'crln', 'l-life': 'crln', 'l-game': 'crln' };
+/* 화면 상태 초기화 목록 (R-L3): 검색어·필터 글자·열린 패널·편집 중 표시. 저장 데이터·설정(d4:*)은 포함하지 않는다 */
+var ST_RESET = ['gq', 'ctq', 'sq', 'qkq', 'fltQ', 'fltDoc', 'fltDn', 'spOpen', 'spEd', 'pkEd', 'qkOpen', 'wsAdd', 'wsPast', 'tdEdit', 'arq'];
 function navGo(k) {
   if (CR && CRH[k]) k = CRH[k];
   try { var pm = S.D && palMenu()[k]; if (pm) palRec({ y: 'm', t: pm.t, k: k, ic: pm.ic }); } catch (e) {}
   if (!studyOk(k)) k = CR ? 'start' : 'space:' + SPACES[0].k;   // 2026-12-11 코발트룸에서 막힌 화면은 홈으로
   if (typeof k === 'string' && k.indexOf('ws:') === 0) { try { var wj = JSON.parse(decodeURIComponent(k.slice(3))); if (wj && wj.n) { var w0 = { name: wj.n, artist: wj.a || '', title: wj.t || '', fid: wj.f || '', sp: wj.s || '', url: wj.u || '' }; navClose(); S.ws = w0; S.wsSub = wj.b ? { n: w0.name, t: wj.b } : null; S.view = 'ws'; window.scrollTo(0, 0); return render(); } } catch (e) {} k = 'pj'; }   // 2026-12-14 새로고침해도 프로젝트 상세 유지(R-L2)
+  try { if (k !== rtKey()) ST_RESET.forEach(function (n) { var t = typeof S[n]; if (t === 'string') S[n] = ''; else if (t === 'boolean') S[n] = false; }); } catch (e) {}   // 2026-12-14 R-L3: 메뉴를 바꾸면 검색어·열림·편집 같은 화면 상태 초기화(저장 데이터·설정은 그대로)
   navClose(); S.ws = null;
   if (k === 'todo') k = 'cal';
   if (k === 'cal') S.calTop = null;   // 2026-11-29 실장님: 열 때마다 첫 줄 = 지난주, 둘째 줄 = 오늘   // 2026-11-29 실장님: 예전 투두리스트 → 투두리스트(캘린더+할 일) 화면
