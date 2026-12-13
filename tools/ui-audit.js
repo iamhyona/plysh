@@ -1,0 +1,51 @@
+/* PLYSH 화면 자동 검수 (2026-12-13)
+   사용: PLYSH를 연 탭에서  fetch('tools/ui-audit.js').then(r=>r.text()).then(t=>(0,eval)(t)).then(r=>console.log(r))
+   각 화면을 열어 실제 값을 재고, 기준 밖 값을 화면별로 모아 돌려준다. 보고 전에 반드시 돌린다. */
+(async function () {
+  var KEYS = ['pj', 'todo', 'wl', 'qk', 'ct', 'exp', 'mrep', 'filename', 'review', 'gcheck', 'wo', 'paper', 'cut', 'spec', 'doc', 'items', 'pack', 'opp', 'logo', 'fonts', 'pt', 'ref', 'checklist', 'impose'];
+  var H = [52, 46, 40, 36, 32, 44, 28], RAD = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 50, 999];
+  var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  var res = [];
+  function scan(doc, ox, label) {
+    var w = doc.defaultView, v = [], seenH = {}, rad = {}, emoji = 0, ul = 0, tight = 0;
+    var EMO = /[←-⇿☀-➿⭐\uD83C-\uDBFF]/;
+    doc.querySelectorAll('button,a,input,select,textarea,.card,[class*=chip],[class*=btn]').forEach(function (e) {
+      var b = e.getBoundingClientRect(), cs = w.getComputedStyle(e);
+      if (b.width < 24 || b.height < 20 || cs.display === 'none') return;
+      var tag = e.tagName;
+      if (/^(BUTTON|INPUT|SELECT)$/.test(tag)) { var hh = Math.round(b.height); if (H.indexOf(hh) < 0 && b.width > 60) seenH[hh] = (seenH[hh] || 0) + 1; }
+      var r = Math.round(parseFloat(cs.borderTopLeftRadius) || 0);
+      if (b.width > 120 && b.height > 60 && RAD.indexOf(r) < 0) rad[r] = (rad[r] || 0) + 1;
+      if (tag === 'A' && cs.textDecorationLine.indexOf('underline') >= 0 && e.textContent.trim()) ul++;
+      if (/^(BUTTON|A)$/.test(tag) && e.textContent.trim() && !e.querySelector('svg') === false) {
+        var pl = parseFloat(cs.paddingLeft); if (pl < 8 && b.width > 40) tight++;
+      }
+    });
+    doc.body.querySelectorAll('button,a,h1,h2,h3,b,span,p,li,td').forEach(function (e) { if (e.children.length === 0 && EMO.test(e.textContent) && e.offsetParent) emoji++; });
+    if (Object.keys(seenH).length) v.push('버튼·입력 높이 기준 밖 ' + JSON.stringify(seenH));
+    if (Object.keys(rad).length) v.push('박스 모서리 기준 밖 ' + JSON.stringify(rad));
+    if (emoji) v.push('기호·이모지 글자 ' + emoji + '개');
+    if (ul) v.push('밑줄 링크 ' + ul + '개');
+    if (tight) v.push('좌우 여백 8 미만 버튼 ' + tight + '개');
+    return v;
+  }
+  for (var i = 0; i < KEYS.length; i++) {
+    var k = KEYS[i], row = { k: k, issues: [] };
+    try { navGo(k); } catch (e) { row.issues.push('열기 실패'); res.push(row); continue; }
+    await wait(1800);
+    window.scrollTo(0, 0);
+    var n = document.querySelector('#npg'), h1 = n && n.querySelector('h1');
+    if (!h1 || !h1.offsetHeight) row.issues.push('제목 없음'); else { row.title = h1.textContent; if (Math.round(h1.getBoundingClientRect().left) !== Math.round(document.querySelector('#npg h1').getBoundingClientRect().left)) row.issues.push('제목 좌측선 다름'); }
+    var f = [].slice.call(document.querySelectorAll('#tkWrap iframe,#rvF,#imF')).filter(function (x) { return x.getBoundingClientRect().width > 300; })[0];
+    var left = h1 ? Math.round(h1.getBoundingClientRect().left) : 0, content = null;
+    try {
+      var d = f ? f.contentDocument : document, ox = f ? f.getBoundingClientRect().left : 0;
+      var first = [].slice.call(d.querySelectorAll('.card,.wrap>*,main>*,section,.tg,.dsl')).filter(function (e) { var b = e.getBoundingClientRect(); return b.width > 200 && b.height > 40; })[0];
+      if (first) { var fb = first.getBoundingClientRect(); content = Math.round(ox + fb.left); if (Math.abs(content - left) > 2 && Math.abs(content - (left - 16)) > 2) row.issues.push('본문 왼쪽 ' + content + ' ≠ 제목 ' + left); }
+      scan(d, ox, k).forEach(function (m) { row.issues.push(m); });
+    } catch (e) { row.issues.push('내부 검사 불가'); }
+    res.push(row);
+  }
+  var bad = res.filter(function (r) { return r.issues.length; });
+  return { 검사: res.length + '개 화면', 문제있음: bad.length, 상세: bad.map(function (r) { return r.k + ' · ' + (r.title || '') + ' → ' + r.issues.join(' / '); }) };
+})();
