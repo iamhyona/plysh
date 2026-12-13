@@ -2956,6 +2956,7 @@ body:has(#wrNote.on) .toastw { bottom:calc(164px + env(safe-area-inset-bottom));
 .tdqf .tdqc { flex:0 0 40px; width:40px; padding:0; font-size:0; gap:0; }
 .tdqf .tdqc svg { margin:0; }
 @media (min-width:1024px) { .spf .sps { order:-1; } }   /* 2026-12-13 R-J1: 목록 도구줄 = 필터 → 검색(오른쪽 끝까지) */
+#main .hm2.hdt .hnv #wlPv, #main .hm2.hdt .hnv #wlNx { width:36px; height:36px; }   /* 2026-12-13 R-H10: 근태작성 머리 버튼 36 */
 </style>
 </head>
 <body>
@@ -3301,7 +3302,7 @@ function wrBusy(d) {
   } else if (el) { setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 600); }
 }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261213hm642';
+var APP_VER = '20261213hm643';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
