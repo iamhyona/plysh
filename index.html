@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f2f4f6">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="assets/tokens.css?v=1"><script src="assets/wtstats.js?v=20261213hm613"></script>
+<link rel="stylesheet" href="assets/tokens.css?v=1"><script src="assets/wtstats.js?v=20261213hm614"></script>
 <link rel="stylesheet" href="assets/components.css?v=1">
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
 <link rel="icon" type="image/png" href="icon-192.png?v=2">
@@ -2901,6 +2901,21 @@ body:has(#wrNote.on) .toastw { bottom:calc(164px + env(safe-area-inset-bottom));
 @media(min-width:760px){.wst{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .wsti{display:flex;flex-direction:column;gap:4px;min-width:0}.wsti small{color:var(--c-text-3);font-size:var(--fs-sub)}.wsti b{font-size:var(--fs-item);font-weight:var(--fw-item);white-space:nowrap}.wsti span{color:var(--c-text-3);font-size:var(--fs-sub)}
 .wrs{display:flex;flex-direction:column}.wrsi{display:grid;grid-template-columns:56px minmax(0,1fr);gap:2px 12px;text-align:left;border:0;background:none;padding:12px 0;border-top:1px solid var(--c-line);font-family:inherit;color:var(--c-text);cursor:pointer}.wrsi:first-child{border-top:0}.wrsi b{grid-row:span 2;font-weight:var(--fw-item)}.wrsi span{font-size:var(--fs-body);line-height:1.5}.wrsi small{color:var(--c-text-3);font-size:var(--fs-sub)}
+
+/* ── 추가지시 02 확인용 (html.pvf, 모바일 699px 이하). 확인 뒤 기본 규칙으로 합치고 옛 규칙·이 블록은 지운다 ── */
+@media (max-width:699px) {
+  html.pvf #brand { font-size:18px; font-weight:800; letter-spacing:-0.02em; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  html.pvf #mbBack { order:-1; margin-right:8px; }
+  html.pvf[data-pvfm] #brand { pointer-events:none; }
+  html.pvf[data-back] #ncr, html.pvf[data-back] #npg { display:none; }
+  html.pvf #nhm { display:none; }
+  html.pvf #pgaMv { display:inline-flex; width:var(--h-icon); height:var(--h-icon); border-radius:var(--r-pill); background:var(--c-fill); color:var(--c-text); align-items:center; justify-content:center; }
+  html.pvf #pgaMv svg { width:var(--icon); height:var(--icon); }
+  html.pvf[data-nav="w"] #ntb button { font-size:10.5px !important; gap:2px !important; flex-direction:column; }
+  html.pvf[data-nav="w"] #ntb button svg { width:22px; height:22px; }
+  html.pvf[data-nav="w"] #ntb button.on { background:rgba(25,31,40,.07); color:var(--txt); }
+  html.pvf[data-nav="w"] #ntb button span, html.pvf[data-nav="w"] #ntb button { white-space:nowrap; }
+}
 </style>
 </head>
 <body>
@@ -2924,6 +2939,7 @@ body:has(#wrNote.on) .toastw { bottom:calc(164px + env(safe-area-inset-bottom));
   <small class="lgFoot">로그인 기록(기기·IP·대략 위치)이 남아요 · <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></small>
 </div>
 
+<script>/* 2026-12-13 추가지시 02 확인용: ?pv=f 로 열면 새 모바일 상단·하단 구조. 실장님 확인 뒤 기본으로 바꾸고 이 분기는 지운다 */var PVF=/[?&]pv=f\b/.test(location.search);if(PVF)document.documentElement.classList.add('pvf');</script>
 <header>
   <div class="hd">
     <button class="ib" id="mbBack" type="button" aria-label="뒤로 가기" title="뒤로 가기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -3244,7 +3260,7 @@ function wrBusy(d) {
   } else if (el) { setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 600); }
 }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261213hm613';
+var APP_VER = '20261213hm614';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -6386,6 +6402,16 @@ function pgInfo() {
   return { t: it ? it.ct || it.t : cur === 'spec' ? '사양서' : sp.t, d: PG_DESC[cur] || (it && it.s ? it.s.replace(/^[A-Z][A-Z .]*[A-Z]\s+/, '') : '') };
 }
 window.plMenu = function () { try { var i = pgInfo(); return i ? i.t : (S.view === 'start' ? '홈' : ''); } catch (e) { return ''; } }; // 사용 기록(plog.js)의 메뉴 이름
+/* 추가지시 02 R-F1·R-F4·R-F5: 모바일 상단 좌측 = 홈은 앱 이름, 그 밖은 현재 대메뉴 이름(앞에 뒤로가기). 시트·폴더 아이콘은 머리 오른쪽, 제목 줄·날짜 줄은 모바일에서 뺀다 */
+function pvfSync() {
+  if (!PVF) return;
+  var mob = window.innerWidth < 700, home = S.view === 'start' || !S.view, br = $('#brand'), hr = $('header .hr');
+  var sp = SPACES.filter(function (x) { return x.k === spOf(); })[0];
+  br.textContent = mob && !home && sp ? sp.t : 'PLYSH';
+  document.documentElement.toggleAttribute('data-pvfm', mob && !home);
+  var old = $('#pgaMv'); if (old) old.remove();
+  var g = $('#npg .pga'); if (g && mob && !home && hr) { g.id = 'pgaMv'; g.className = 'ib'; hr.insertBefore(g, hr.firstChild); }
+}
 function pgSync() {
   var e = navEl('npg', 'div', function (e) { $('#main').insertAdjacentElement('beforebegin', e); }), i = pgInfo();
   e.classList.toggle('hide', !i); e.classList.toggle('subon', !!subHtml()); e.classList.toggle('gdh', S.view === 'gdoc'); /* 가이드 문서: 머리 카드가 보일 땐 숨기고, 스크롤해서 가려지면 제목만 고정 */
@@ -6397,6 +6423,7 @@ function pgSync() {
   var wb = i && fabOn() ? '<button type="button" class="pgw' + (a ? ' wa' : '') + '" id="pgW"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>' + (S.view === 'qk' ? '연락처 추가' : S.view === 'month' || S.view === 'week' ? (CR ? '일정' : '일정 추가') : (CR ? '작성' : '작성하기')) + '</button>' : '';
   document.documentElement.toggleAttribute('data-fabtop', !!wb);
   e.innerHTML = i ? wb + '<h1>' + esc(i.t) + '</h1><p>' + esc(i.d || '') + '</p>' + (a ? '<a class="pga" href="' + esc(a.href) + '" target="_blank" rel="noopener" title="' + esc(a.title || '시트 · 폴더 열기') + '" aria-label="' + esc(a.title || '시트 · 폴더 열기') + '">' + (a.ic || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>') + '</a>' : '') : '';
+  pvfSync();
 }
 function navSync() {
   try { wlMeInit(); mrpOkSync(); } catch (e) {}
@@ -6430,11 +6457,12 @@ function navSync() {
     // 2026-11-27 실장님: 하위 메뉴가 있는 대메뉴는 글자를 눌러도 펴고 접힘 (꺾쇠만이 아니라 줄 전체)
     $$('.ss.tgh', sd).forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); e.preventDefault(); var k = (SPACES.filter(function (sp) { return sp.home === b.dataset.ng; })[0] || {}).k; if (!k) return; if (CR && !e.target.closest('.cv, .ssv')) { SOPEN[k] = 1; soSave(); navGo(b.dataset.ng); return; }   /* 2026-11-29 실장님: 대메뉴 이름을 누르면 그 메뉴 전체 대시보드, 꺾쇠는 접기·펼치기 */ if (SOPEN[k]) SOPEN[k] = 0; else SOPEN[k] = 1; if (!SOPEN[k]) navKidsShut(k); soSave(); var y = sd.scrollTop; navSync(); var s2 = $("#nsd"); if (s2) s2.scrollTop = y; }; });
     $$('[data-sst]', sd).forEach(function (c) { c.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); var b = c.parentNode, k = (SPACES.filter(function (sp) { return sp.home === b.dataset.ng; })[0] || {}).k; if (!k) return; if (SOPEN[k]) SOPEN[k] = 0; else SOPEN[k] = 1; if (!SOPEN[k]) navKidsShut(k); soSave(); var y = sd.scrollTop; navSync(); var s2 = $("#nsd"); if (s2) s2.scrollTop = y; }, true); }); $('.sfs', sd).onclick = function () { navPal(); }; SUB.sig = ''; setTimeout(subTick, 0);
-    var T = [['wlm', 'clock', '근태 작성'], ['calm', 'todo', '투두리스트'], ['home', 'home', '홈'], ['pjm', 'proj', '프로젝트'], ['all', 'menu', '전체']];   // 2026-11-29: 투두리스트(캘린더 화면) · 프로젝트   // 2026-11-29 실장님: 홈은 가운데 동그라미   // 2026-11-27 새 대메뉴에 맞춤
+    var T = [['wlm', 'clock', '근태 작성'], ['calm', 'todo', '투두리스트'], ['home', 'home', '홈'], ['pjm', 'proj', '프로젝트'], ['all', 'menu', '전체']];
+    if (PVF) T = [['home', 'home', '홈'], ['calm', 'todo', '할 일'], ['wlm', 'clock', '근태'], ['pjm', 'proj', '프로젝트'], ['all', 'menu', '전체']];   // 추가지시 02 R-F3   // 2026-11-29: 투두리스트(캘린더 화면) · 프로젝트   // 2026-11-29 실장님: 홈은 가운데 동그라미   // 2026-11-27 새 대메뉴에 맞춤
     // 2026-11-29 실장님: 공부방 아래 탭은 공부방 대메뉴로 (근태 · 캘린더 · 투두 없음)
     if (STUDY) { var spT = function (k) { var sp = SPACES.filter(function (x) { return x.k === k; })[0]; return [k, sp.ic, sp.t]; }; T = CR ? [['hlt', 'heart', '건강'], spT('hos'), ['start', 'home', '홈'], ['mon1', 'wallet', '가계부'], ['all', 'menu', '전체']]   /* 2026-12-06 실장님: 아래 메뉴 = 건강 · 병원 · 홈 · 가계부 (스케줄 뺌) */   /* 2026-11-29 실장님 메뉴 재구성: 스케줄 · 병원 · 홈 · 가계부 · 전체 */ : [spT('ppm'), ['find', 'search', '찾기'], ['start', 'home', '홈'], spT('cdm'), ['all', 'menu', '전체']]; } // 2026-11-29 실장님: 공부방 아래 메뉴 = 떠 있는 둥근 막대, 가운데 찾기
     var tb = navEl('ntb', 'nav', function (e) { document.body.appendChild(e); });
-    tb.innerHTML = T.map(function (t) { return '<button type="button" aria-label="' + t[2] + '" title="' + t[2] + '" data-nt="' + t[0] + '" class="' + (t[0] === 'start' || t[0] === 'home' ? 'ctr ' : '') + ((STUDY && S.view === 'start' ? t[0] === 'start' : t[0] === sk) ? 'on' : '') + '">' + navIc(t[1]) + t[2] + '</button>'; }).join('');
+    tb.innerHTML = T.map(function (t) { return '<button type="button" aria-label="' + t[2] + '" title="' + t[2] + '" data-nt="' + t[0] + '" class="' + (!PVF && (t[0] === 'start' || t[0] === 'home') ? 'ctr ' : '') + ((STUDY && S.view === 'start' ? t[0] === 'start' : t[0] === sk) ? 'on' : '') + '">' + navIc(t[1]) + t[2] + '</button>'; }).join('');
     $$('#ntb button').forEach(function (b) { b.onclick = function () { if (b.dataset.nt === 'all') return fullMenu(); if (b.dataset.nt === 'find') return navPal(); if (b.dataset.nt === 'start') return navGo('start'); navGo(SPACES.filter(function (s) { return s.k === b.dataset.nt; })[0].home); }; });
   }
   $('#brand').onclick = function () { navGo('start'); };

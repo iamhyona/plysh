@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>검수 · 모바일 상단·하단 구조 (추가지시 02)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+body{margin:0;background:#f2f4f6;font-family:'Pretendard Variable',Pretendard,sans-serif;color:#191f28}
+.w{max-width:1500px;margin:0 auto;padding:24px 20px 80px}
+h1{font-size:24px;margin:0 0 8px}p{color:#8b95a1;font-size:14px;margin:0 0 20px}
+h2{font-size:18px;margin:36px 0 12px}
+.row{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.f{background:#fff;border-radius:20px;padding:12px}.f small{display:block;color:#8b95a1;margin:0 0 8px;font-size:13px}
+iframe{border:0;border-radius:12px;background:#fff;display:block;height:720px}
+.a iframe{width:390px}.b iframe{width:340px}
+</style></head><body><div class="w">
+<h1>모바일 상단·하단 구조 검수 (새 구조 ?pv=f)</h1>
+<p>상단 왼쪽 = 홈은 앱 이름, 그 밖은 현재 대메뉴 이름(앞에 뒤로가기). 날짜·제목 줄 없음. 하단 5칸 = 홈 / 할 일 / 근태 / 프로젝트 / 전체. 확인해 주시면 기본으로 배포합니다.</p>
+<script>
+var S=[['홈','#'],['할 일','#cal'],['근태작성','#wl'],['프로젝트','#pj']],o='';
+S.forEach(function(s){
+  o+='<h2>'+s[0]+'</h2><div class="row">'+
+  '<div class="f a"><small>390px · 이전</small><iframe src="../?r=14'+s[1]+'"></iframe></div>'+
+  '<div class="f a"><small>390px · 새 구조</small><iframe src="../?pv=f&r=14'+s[1]+'"></iframe></div>'+
+  '<div class="f b"><small>340px · 새 구조</small><iframe src="../?pv=f&r=14'+s[1]+'"></iframe></div></div>';
+});
+document.write(o);
+</script></div></body></html>
