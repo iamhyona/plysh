@@ -1643,8 +1643,8 @@ html[data-hdmv] #npg #pgW, html[data-hdmv] #npg .pga { display:none !important; 
 .tdmv { flex:none; width:34px; height:34px; border:0; border-radius:50%; background:none; color:var(--mute); display:inline-flex; align-items:center; justify-content:center; padding:0; cursor:pointer; } .tdmv svg { width:17px; height:17px; } .tdmv:hover { background:var(--chip); color:var(--txt); }
 .tdgmb { margin-top:6px; height:36px !important; border:1px solid var(--line) !important; font-weight:600 !important; color:var(--sub) !important; } .tdgmb svg { width:14px !important; height:14px !important; opacity:.25; } .tdgmb.on { background:var(--txt) !important; color:#fff !important; border-color:var(--txt) !important; } .tdgmb.on svg { opacity:1; }
 .tdqf { display:flex; gap:8px; } .tdqf .tdqb { flex:1 1 auto; min-width:0; } .tdqf .tdqe { flex:0 0 30%; } .tdqf .tdqe.on { background:var(--txt); color:var(--card, #fff); }
-.tdqb { display:flex; align-items:center; justify-content:center; gap:6px; width:100%; height:40px; margin:10px 0 4px; border:0; border-radius:10px; background:var(--chip); color:var(--sub); font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
-.tdqb svg { width:16px; height:16px; }
+.tdqb { display:flex; align-items:center; justify-content:center; gap:var(--icon-gap); width:100%; height:var(--h-secondary); padding:0 var(--pad-btn-x); margin:10px 0 4px; border:0; border-radius:var(--r-btn); background:var(--chip); color:var(--sub); font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
+.tdqb svg { width:var(--icon); height:var(--icon); flex:none; }
 .tdqf .tdqc { flex:0 0 auto; width:auto; padding:0 14px 0 12px; white-space:nowrap; }
 .tdadd .tdjx { flex:0 1 38%; min-width:0; height:38px; border:0; background:var(--chip); border-radius:10px; padding:0 10px; font-size:13px; outline:0; }
 .tqj { display:flex; flex-direction:column; gap:6px; margin-bottom:8px; } .tqj select, .tqj input { height:44px; border:0; background:var(--bg); border-radius:12px; padding:0 12px; font:inherit; font-size:14px; color:var(--txt); }
