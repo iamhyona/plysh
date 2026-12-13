@@ -313,12 +313,29 @@ td{word-break:keep-all}
 @media (max-width:640px){.golink{height:40px;font-size:14.5px;padding:0 14px}}
 /* 이중선 방지: 섹션 맨 끝 표의 마지막 줄 선 없앰 (섹션 구분선과 겹침) */
 section>table:last-child tr:last-child>td,section>:last-child>table:last-child tr:last-child>td,section>:last-child>:last-child>table:last-child tr:last-child>td{border-bottom:0}
+/* 표지(어두운 헤더) 복구 2026-12-13 */
+.wrap>header,.wrap>header.ov{background:#34373d;border-radius:28px;border:0;padding:44px 44px 40px;margin:8px 0 20px;gap:14px}
+.wrap>header .eyebrow,.wrap>header.ov .eyebrow{color:#9aa1ab !important;font-size:14.5px}
+.wrap>header h1{color:#fff;font-size:42px;letter-spacing:-.045em}
+.wrap>header .lede{color:#d5d9df;max-width:56ch}
+.wrap>header .meta{color:#aab1bb;gap:6px 22px;padding-top:18px;margin-top:6px;border-top:1px solid #4e5258}
+.wrap>header .meta b,.wrap>header.ov .meta b{color:#fff !important;font-weight:700}
+.wrap>header .lede b{color:#fff}
+@media (max-width:560px){.wrap>header,.wrap>header.ov{padding:30px 24px 28px;border-radius:24px}.wrap>header h1{font-size:32px}}
+.wrap>header h1{font-size:34px !important}
+.wrap>header .lede{font-size:18px !important}
+.wrap>header .eyebrow,.wrap>header.ov .eyebrow{display:none !important}
+.wrap>header,.wrap>header.ov{padding:34px 38px 30px !important;gap:10px}
+.wrap>header h1{font-size:28px !important;letter-spacing:-.04em}
+.wrap>header .lede{font-size:16.5px !important}
+.wrap>header .meta{padding-top:14px;margin-top:4px;font-size:13.5px}
+@media (max-width:560px){.wrap>header,.wrap>header.ov{padding:26px 22px 22px !important}.wrap>header h1{font-size:24px !important}.wrap>header .lede{font-size:15.5px !important}}
 </style>
 <link rel="stylesheet" href="toc.css?v=20261129a">
 </head>
 <body>
 <div class="wrap" data-toc id="root"><a class="back" href="./"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg> 가이드 목록</a></div>
-<script src="gdata.js?v=20261212hm573"></script>
+<script src="gdata.js?v=20261213hm576"></script>
 <script>
 (function(){var id=(location.search.match(/[?&]id=([\w-]+)/)||[])[1],g=window.GD&&GD[id],r=document.getElementById('root');
 if(!g){r.insertAdjacentHTML('beforeend','<p>가이드를 찾을 수 없음.</p>');return}
