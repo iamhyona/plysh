@@ -3288,7 +3288,7 @@ function wrBusy(d) {
   } else if (el) { setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 600); }
 }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261213hm633';
+var APP_VER = '20261213hm634';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4193,7 +4193,7 @@ var EMB_TIDY = '/* PLYSH 안에서 열림: 제목은 PLYSH 페이지 머리가 �
   + '.wrap > h2.noprint:first-child, .wrap > div.noprint:first-child > h2, .wrap > div.noprint:first-child > .lead { display:none !important; }'
   + '.phd:not(:has(.bk)) { display:none !important; } .hbar > .logo { display:none !important; }'
   + 'html, body { font-family:"Pretendard Variable", Pretendard, -apple-system, sans-serif; }'
-  + 'html.emb main { padding-top:0 !important; } .wrap { padding-top:0 !important; } #fxBar { padding-top:0 !important; } .emb-segw { padding-top:0 !important; }'
+  + 'html.emb main { padding-top:0 !important; } .wrap { padding-top:0 !important; } #fxBar { padding-top:0 !important; } .emb-segw:not(.ffgd + .emb-segw) { padding-top:0 !important; }'
   + 'html.emb #lnk { display:none !important; } html.emb header .header-right { padding-top:0 !important; } html.emb body > #app > header, html.emb body > header { padding-top:0 !important; } .hbar { height:auto !important; padding-top:0 !important; padding-bottom:8px !important; }'
   + '/* 공통 치수 2026-11-20 */.card { padding:20px !important; border-radius:20px !important; }.chips button, .rtab button, .rsub button, .fam button, .pkt button, .cfit button, .gs button.chip { min-height:36px; display:inline-flex; align-items:center; }.inp { min-height:40px !important; border-radius:12px !important; }input.inp, select.inp { height:40px !important; }.ib { min-height:40px !important; border-radius:12px !important; }#pick.pick, #demo.pick { min-height:40px; }#go.go, .cp, .cpy, label.cpy, .dcp, .copy-btn:not(.secondary), #page-reset, .complete-btn { min-height:52px !important; height:auto !important; display:flex !important; align-items:center; justify-content:center; padding-top:0 !important; padding-bottom:0 !important; border-radius:14px !important; font-size:16px !important; font-weight:700 !important; }.chip { min-height:36px !important; }#sort, .vbtn { height:36px !important; border-radius:12px !important; }.rbtn { height:36px !important; }a.lgd { min-height:36px; }.today-btn { border-radius:12px !important; }.admin-toggle { min-height:32px; border-radius:12px !important; }html.emb .emb-seg > * { min-height:36px; padding:0 14px !important; } .tabs > button, .seg > button { min-height:36px; } .lbcard { padding:20px !important; } #pkX, .pkh button, #ovX, #vX, [data-close], .modal-close { width:40px !important; height:40px !important; min-width:40px; min-height:40px; flex:none; border-radius:50% !important; background:#191f28 !important; color:#fff !important; border:0 !important; display:flex !important; align-items:center; justify-content:center; font-size:20px !important; font-weight:700; line-height:1 !important; padding:0 !important; cursor:pointer; } [data-close] svg, .modal-close svg { color:#fff; stroke:#fff; width:18px; height:18px; }';
 var GD_TIDY = ':root { --accent:#3182f6 !important; --ok:#3182f6 !important; --ng:#f04452 !important; --ink:#191f28 !important; --muted:#4e5968 !important; --line:#e5e8eb !important; }'
