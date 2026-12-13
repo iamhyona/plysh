@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f2f4f6">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="assets/tokens.css?v=1"><script src="assets/wtstats.js?v=20261213hm614"></script>
+<link rel="stylesheet" href="assets/tokens.css?v=1"><script src="assets/wtstats.js?v=20261213hm615"></script>
 <link rel="stylesheet" href="assets/components.css?v=1">
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
 <link rel="icon" type="image/png" href="icon-192.png?v=2">
@@ -2909,6 +2909,7 @@ body:has(#wrNote.on) .toastw { bottom:calc(164px + env(safe-area-inset-bottom));
   html.pvf[data-pvfm] #brand { pointer-events:none; }
   html.pvf[data-back] #ncr, html.pvf[data-back] #npg { display:none; }
   html.pvf #nhm { display:none; }
+  html.pvf[data-nav="w"] #mwd:not([hidden]) { display:none; }
   html.pvf #pgaMv { display:inline-flex; width:var(--h-icon); height:var(--h-icon); border-radius:var(--r-pill); background:var(--c-fill); color:var(--c-text); align-items:center; justify-content:center; }
   html.pvf #pgaMv svg { width:var(--icon); height:var(--icon); }
   html.pvf[data-nav="w"] #ntb button { font-size:10.5px !important; gap:2px !important; flex-direction:column; }
@@ -3260,7 +3261,7 @@ function wrBusy(d) {
   } else if (el) { setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 600); }
 }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261213hm614';
+var APP_VER = '20261213hm615';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);

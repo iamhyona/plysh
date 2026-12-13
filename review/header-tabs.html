@@ -14,7 +14,7 @@ iframe{border:0;border-radius:12px;background:#fff;display:block;height:720px}
 <h1>모바일 상단·하단 구조 검수 (새 구조 ?pv=f)</h1>
 <p>상단 왼쪽 = 홈은 앱 이름, 그 밖은 현재 대메뉴 이름(앞에 뒤로가기). 날짜·제목 줄 없음. 하단 5칸 = 홈 / 할 일 / 근태 / 프로젝트 / 전체. 확인해 주시면 기본으로 배포합니다.</p>
 <script>
-var S=[['홈','#'],['할 일','#cal'],['근태작성','#wl'],['프로젝트','#pj']],o='';
+var S=[['홈','#start'],['할 일','#cal'],['근태작성','#wl'],['프로젝트','#pj']],o='';
 S.forEach(function(s){
   o+='<h2>'+s[0]+'</h2><div class="row">'+
   '<div class="f a"><small>390px · 이전</small><iframe src="../?r=14'+s[1]+'"></iframe></div>'+
