@@ -1062,8 +1062,9 @@ document.getElementById('fetch-btn').addEventListener('click',async function(){
   status.textContent='불러오는 중...'; results.innerHTML=''; showWarn('s-warn','');
   try {
     var sheetId=window._customSheetId||'';
-    var fetchUrl=APPS_SCRIPT_URL+'?sheet='+encodeURIComponent(sheet)+(sheetId?'&sheetId='+encodeURIComponent(sheetId):'');
-    var res=await fetch(fetchUrl);
+    var tok=''; try{tok=localStorage.getItem('d4:tok')||'';}catch(e){}
+    if(!tok) throw new Error('플리쉬에 로그인해서 써 주세요');
+    var res=await fetch(APPS_SCRIPT_URL,{method:'POST',body:JSON.stringify({action:'getData',sheet:sheet,sheetId:sheetId,tok:tok})});
     if(!res.ok) throw new Error('서버 오류 ('+res.status+')');
     var json=await res.json();
     if(json.error) throw new Error(json.error);
