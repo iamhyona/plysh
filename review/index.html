@@ -10,6 +10,7 @@
 <title>PLYSH PREFLIGHT</title>
 <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=2">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../assets/tokens.css?v=1">
 <style>
 :root { --bg:#f2f4f6; --card:#fff; --line:#e5e8eb; --txt:#191f28; --sub:#4e5968; --mute:#8b95a1; --faint:#b0b8c1;
   --acc:#3182f6; --red:#e0263a; --redbg:#fde9eb; --org:#ff7300; --orgbg:#fff0e0; --grn:#16a34a; --grnbg:#e7f6ec; --pur:#8b71d0; --purbg:#f2effa; --chip:#f2f4f6; }
@@ -225,7 +226,7 @@ details.ck > summary .bd { margin-left:auto; display:flex; gap:4px; }
 #ckp:empty { display:none; }
 #ckp { position:relative; }
 #ckp .cksel { position:sticky; top:-18px; z-index:2; background:var(--card); margin:0 -18px 4px; padding:6px 18px 10px; }
-#ckp .cksel select { width:100%; height:42px; border:0; border-radius:12px; background:var(--chip); padding:0 36px 0 14px; font-size:14px; font-weight:700; color:var(--txt); appearance:none; -webkit-appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%234e5968' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 14px center; cursor:pointer; }
+#ckp .cksel select { width:100%; height:var(--h-input); border:0; border-radius:var(--r-btn); background:var(--chip); padding:0 36px 0 14px; font-size:14px; font-weight:700; color:var(--txt); appearance:none; -webkit-appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%234e5968' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 14px center; cursor:pointer; }
 #ckp .cks { padding-top:14px; }
 #ckp .cks + .cks { margin-top:10px; border-top:1px solid var(--line); padding-top:18px; }
 #ckp .ckst { display:flex; align-items:center; gap:8px; margin-bottom:6px; } #ckp .ckst b { font-size:15px; font-weight:800; flex:1; }
@@ -233,7 +234,7 @@ details.ck > summary .bd { margin-left:auto; display:flex; gap:4px; }
 
 #ckp .ckh { display:flex; align-items:center; gap:6px; margin-bottom:14px; }
 #ckp .ckh h3 { margin:0; flex:1; white-space:nowrap; min-width:0; }
-#ckp .ckh button { flex:none; border:0; background:var(--chip); color:var(--sub); border-radius:999px; height:30px; padding:0 12px; font-size:12.5px; font-weight:700; }
+#ckp .ckh button { flex:none; border:0; background:var(--chip); color:var(--sub); border-radius:999px; height:var(--h-chip); padding:0 var(--pad-btn-x); font-size:13px; font-weight:700; }
 #ckp .ckd { font-size:13px; color:var(--mute); line-height:1.5; margin:0 0 12px; }
 #ckp .ckbar { height:6px; border-radius:3px; background:var(--chip); overflow:hidden; margin:0 0 6px; } #ckp .ckbar i { display:block; height:100%; background:var(--txt); border-radius:3px; }
 #ckp .ckn { display:flex; align-items:center; justify-content:space-between; min-height:24px; font-size:12.5px; color:var(--mute); font-weight:600; margin-bottom:6px; } #ckp .ckn button { border:0; background:none; color:var(--mute); font-size:12.5px; font-weight:700; padding:0; text-decoration:underline; text-underline-offset:2px; }

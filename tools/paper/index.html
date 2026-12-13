@@ -9,6 +9,7 @@
 <title>용지 크기</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <script>try { if (window.self !== window.top) document.documentElement.classList.add('emb'); } catch (e) { document.documentElement.classList.add('emb'); }</script>
+<link rel="stylesheet" href="../../assets/tokens.css?v=1">
 <style>
 :root { --bg:#f2f4f6; --card:#fff; --line:#e5e8eb; --txt:#191f28; --sub:#4e5968; --mute:#8b95a1; --faint:#b0b8c1; --chip:#f2f4f6; --acc:#3182f6; }
 * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
@@ -36,7 +37,7 @@ html.emb .phd { display:none; } html.emb .view { position:static; }
 .it em { font-style:normal; font-size:11px; font-weight:700; color:#e8590c; margin-left:4px; } .it em.r { color:#8b71d0; } .it em.e { color:#8b95a1; }
 .sec { margin:0 0 16px; } .sec b { display:block; font-size:19px; font-weight:800; letter-spacing:-0.02em; } .sec small { display:block; margin-top:6px; font-size:13px; color:var(--mute); line-height:1.55; }
 .sec.l { margin-top:34px; padding-top:26px; border-top:1px solid var(--line); }
-.tools .all { border:0; background:var(--chip); height:34px; padding:0 14px; border-radius:10px; font:inherit; font-size:14px; font-weight:700; color:var(--txt); cursor:pointer; }
+.tools .all { border:0; background:var(--chip); height:var(--h-chip); padding:0 var(--pad-btn-x); border-radius:var(--r-btn); font:inherit; font-size:14px; font-weight:700; color:var(--txt); cursor:pointer; }
 .tools .clr { margin-left:0; } .tools .cnt { margin-right:auto; }
 .ga { border:0; background:none; font:inherit; font-size:13px; font-weight:600; color:var(--acc); cursor:pointer; padding:4px 0 4px 6px; flex:none; }
 .gh .seg + .ga { margin-left:4px; } .gh small + .ga, .gh b + .ga { margin-left:auto; }
