@@ -225,7 +225,7 @@ details.ck > summary .bd { margin-left:auto; display:flex; gap:4px; }
 /* 2026-11-27 실장님: 자가 점검 리스트를 검수기 오른쪽(넓은 화면) · 아래(좁은 화면)에 — 자가점검리스트 메뉴와 같은 체크 상태를 함께 씀 */
 #ckp:empty { display:none; }
 #ckp { position:relative; }
-#ckp .cksel { position:sticky; top:-18px; z-index:2; background:var(--card); margin:0 -18px 4px; padding:6px 18px 10px; }
+#ckp .cksel { position:sticky; top:0; z-index:2; background:var(--card); margin:0 -18px 4px; padding:12px 18px 10px; }   /* R-H12: 머리가 잘리지 않게 */
 #ckp .cksel select { width:100%; height:var(--h-input); border:0; border-radius:var(--r-btn); background:var(--chip); padding:0 36px 0 14px; font-size:14px; font-weight:700; color:var(--txt); appearance:none; -webkit-appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%234e5968' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 14px center; cursor:pointer; }
 #ckp .cks { padding-top:14px; }
 #ckp .cks + .cks { margin-top:10px; border-top:1px solid var(--line); padding-top:18px; }
@@ -256,7 +256,7 @@ details.ck > summary .bd { margin-left:auto; display:flex; gap:4px; }
 @media print { body.spking .wrap > *:not(#specRep), body.spking #sheet, body.spking .ov { display:none !important; } body.spking #specRep .spk { padding:0; border-radius:0; } }
 @media print { .ov, .noprint, .drop, details.set { display:none !important; } body { background:#fff; } .card { break-inside:avoid; border:1px solid var(--line); } }
 
-.drop { border:0 !important; background-image:url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3e%3crect width='100%25' height='100%25' rx='18' ry='18' fill='none' stroke='%23b0b8c1' stroke-width='3' stroke-dasharray='4%2c 3'/%3e%3c/svg%3e") !important; background-repeat:no-repeat !important; }
+.drop { border:0 !important; background-image:none !important; background-color:#f2f4f6; }   /* 2026-12-13 R-H12: 점선 제거 */
 
 
 /* 입력칸 · 간격 통일 (2026-11-20): 46px 회색 칸, 테두리 없음, 설명 13/1.65 */
