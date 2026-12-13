@@ -172,3 +172,5 @@ html body section:not(.ov) .steps>div::before{font-size:13px !important;padding-
   html body header h1{font-size:24px !important}
   html body section:not(.ov) .steps>div{grid-template-columns:40px minmax(0,1fr) !important;padding:15px 0 !important}
 }
+html body section.ov h2{font-size:22px !important}
+@media (max-width:640px){ html body section.ov h2{font-size:20px !important} }
