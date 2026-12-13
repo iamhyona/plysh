@@ -2894,6 +2894,12 @@ body:has(#wrNote.on) .toastw { bottom:calc(164px + env(safe-area-inset-bottom));
 /* 2026-12-13 사양서 머리: 본문 왼쪽을 제목과 같은 선에 (4px 어긋남 제거) */
 .phd.spph{margin-left:0 !important;margin-right:0 !important}
 .bd.spl:has(> .pjr) { display:grid; gap:10px; background:none !important; padding:0 !important; border-radius:0; } .bd.spl:has(> .pjr) > .spi { background:#fff; border-radius:16px; padding:14px 16px; border-top:0; } @media (max-width:1023px) { .bd.spl:has(> .pjr) { grid-template-columns:minmax(0,1fr); } }   /* 2026-12-13 실장님: 모바일 프로젝트 목록도 검색창과 같은 좌우선 */
+
+/* R-C7b 한 사람 보기 통계·야근 사유 (2026-12-13) — 값은 tokens.css */
+.wst{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:760px){.wst{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.wsti{display:flex;flex-direction:column;gap:4px;min-width:0}.wsti small{color:var(--c-text-3);font-size:var(--fs-sub)}.wsti b{font-size:var(--fs-item);font-weight:var(--fw-item);white-space:nowrap}.wsti span{color:var(--c-text-3);font-size:var(--fs-sub)}
+.wrs{display:flex;flex-direction:column}.wrsi{display:grid;grid-template-columns:56px minmax(0,1fr);gap:2px 12px;text-align:left;border:0;background:none;padding:12px 0;border-top:1px solid var(--c-line);font-family:inherit;color:var(--c-text);cursor:pointer}.wrsi:first-child{border-top:0}.wrsi b{grid-row:span 2;font-weight:var(--fw-item)}.wrsi span{font-size:var(--fs-body);line-height:1.5}.wrsi small{color:var(--c-text-3);font-size:var(--fs-sub)}
 </style>
 </head>
 <body>
@@ -3237,7 +3243,7 @@ function wrBusy(d) {
   } else if (el) { setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 600); }
 }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261213hm611';
+var APP_VER = '20261213hm612';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -8560,6 +8566,25 @@ function wlGraph(y, m, wp, T, WT) {
     '<div class="wgb">' + WK.map(function (w) { var c = wc(w); return '<div class="wgbr"><span>' + md(w.s) + '–' + md(w.e) + '</span><div class="wgbt"><i class="' + c + '" style="width:' + Math.min(100, (+w.tot || 0) / 3840 * 100).toFixed(1) + '%"></i><b class="' + c + '" style="left:' + Math.min(100, (+w.tot || 0) / 3840 * 100).toFixed(1) + '%">' + wlHm(w.tot) + '</b></div></div>'; }).join('') +
       '<div class="wgbr wgbx"><span></span><div class="wgbt">' + [[40, ''], [52, 'g52'], [62, 'g62']].map(function (g) { return '<em class="' + g[1] + '" style="left:' + (g[0] / 64 * 100).toFixed(2) + '%"><small>' + g[0] + '</small></em>'; }).join('') + '</div></div>'+ '</div>') + '</div>' +
     '<div class="wgc"><div class="wgt">요일 · 시간대<small>그 시간에 일한 날이 많을수록 진하게</small></div>' + dayHour(S1.D, pc1) + '</div></div>';
+  // 2026-12-13 실장님 추가지시(R-C7b·R-C7): 한 사람 보기 통계 + 야근 사유 카드. 초과근무는 주 단위(주 40시간 초과분), 근무표 주 합계(w.tot)를 그대로 쓴다.
+  var PR = S1.D.filter(function (x) { return x && !x.def; }), WKA = (WK || []).filter(function (w) { return (+w.tot || 0) > 0; });
+  var otw = WKA.map(function (w) { return Math.max(0, (+w.tot || 0) - 2400); }), avgM = function (a) { return a.length ? a.reduce(function (s, v) { return s + v; }, 0) / a.length : null; };
+  var nightN = PR.filter(function (x) { return x.o > 1110; }).length, longD = null;
+  S1.D.forEach(function (x, i) { if (x && !x.def && (!longD || x.m > longD.m)) longD = { m: x.m, d: days[i] }; });
+  var LW = WKA.length > 1 ? (+WKA[WKA.length - 1].tot || 0) - (+WKA[WKA.length - 2].tot || 0) : null;
+  var PRr = wlRows(function (r) { return r.d >= first && r.d <= last && r.p === wp; });
+  var stc = function (lb, v, sub) { return '<div class="wsti"><small>' + lb + '</small><b>' + v + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + '</div>'; };
+  h += '<div class="wgg2" style="--pc:' + dcol(wp) + '"><div class="wgc"><div class="wgt">' + m + '월 통계<small>초과근무는 주 40시간 넘긴 시간 · 근무표 주 합계 기준</small></div><div class="wst">' +
+    stc('평균 실근무', PR.length ? wlHk(Math.round(PR.reduce(function (s, x) { return s + x.m; }, 0) / PR.length)) : '기록 없음', PR.length + '일 평균') +
+    stc('주당 평균 초과근무', otw.length ? wlHk(Math.round(avgM(otw))) : '근무표 없음', otw.length ? WKA.length + '주 평균 · 휴가·빈 주 제외' : '') +
+    stc('지난주 대비', LW == null ? '비교할 주 없음' : (LW > 0 ? '+' : LW < 0 ? '−' : '') + wlHk(Math.abs(LW)), '마지막 두 주 합계') +
+    stc('야근한 날', nightN + '일', '18시 30분 이후 퇴근') +
+    stc('가장 긴 근무일', longD ? wlHk(longD.m) : '기록 없음', longD ? md(longD.d) : '') +
+    stc('야근식사 · 야근택시', PRr.filter(function (r) { return r.fd; }).length + '건 · ' + PRr.filter(function (r) { return r.tx; }).length + '건', won(PRr.reduce(function (a, r) { return a + (+r.fare || 0); }, 0)) + '원') +
+    '</div></div>' +
+    '<div class="wgc"><div class="wgt">야근 사유<small>날짜를 누르면 그 날 기록</small></div><div class="wrs">' + (PRr.filter(function (r) { return r.rs || r.fd || r.tx; }).sort(function (a, b) { return a.d < b.d ? 1 : -1; }).map(function (r) {
+      return '<button class="wrsi" data-wgd="' + r.d + '|' + esc(wp) + '"><b>' + md(r.d) + '</b><span>' + (r.rs ? esc(r.rs) : '사유 미기록') + '</span><small>' + [r.fd ? '야근식사' : '', r.tx ? '야근택시 ' + won(r.fare) + '원' : ''].filter(Boolean).join(' · ') + '</small></button>';
+    }).join('') || '<div class="wl0">이 달 야근 사유 기록이 없어요</div>') + '</div></div></div>';
   // 출퇴근 시각: 날짜마다 세로 막대 (아래 = 출근·아침, 위 = 퇴근·밤, 7시~새벽 2시)
   var A = 420, B = 1560, pc = function (v) { return ((Math.min(B, Math.max(A, v)) - A) / (B - A) * 100).toFixed(2); };
   var cols = days.map(function (d, i) { return { d: d, x: S1.D[i], w: P(d).getDay() }; }).filter(function (o) { return o.x || (o.w > 0 && o.w < 6); });
