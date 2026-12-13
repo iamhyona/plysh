@@ -875,8 +875,9 @@ button.qcp { border:0; background:none; font:inherit; color:inherit; padding:3px
 button.qcp.tl { margin-left:1px; color:var(--sub); }
 .qkc .ad.qcp { display:block; padding:3px 6px; margin:1px -6px -3px; }
 /* 2026-12-13 실장님: 복사 가능한 칸은 박스 대신 글자색으로 (퀵·팩샷·사양서 공통) */
-@media (hover:hover) { .qcp:hover, .qcp:hover * { background:none; color:#191f28 !important; text-decoration:underline; text-underline-offset:3px; } }
-.qcp:active, .qcp.done, .qcp.done * { background:none; color:#8b95a1 !important; text-decoration:none; }
+@media (hover:hover) { .qcp:hover { background:var(--chip); } .qcp:hover * { background:none; } }   /* 2026-12-13 실장님: 복사되는 글자는 사내연락망처럼 칸 음영 */
+.qcp:active, .qcp.done { background:var(--chip); } .qcp.done, .qcp.done * { color:#8b95a1 !important; }
+.qkc { cursor:pointer; } .qkc .qkp { cursor:default; }
 .qkpe { width:38px !important; height:38px !important; }
 .qkpe svg { width:17px; height:17px; }
 .qkpr { flex:none; width:38px; height:38px; border:0; border-radius:50%; background:var(--txt); color:#fff; display:inline-flex; align-items:center; justify-content:center; padding:0; }
@@ -2561,7 +2562,7 @@ button:focus, button:focus-visible, a:focus-visible { outline:none !important; }
 @media (max-width:1023px) {
   #nfm .cols { gap:0 !important; padding-top:8px !important; }
   #nfm .col { border-top:0 !important; padding:0 !important; }
-  #nfm .col + .col { border-top:1px solid rgba(128,128,128,.24) !important; }
+  #nfm .col + .col { border-top:0 !important; } #nfm .col.sepc { border-top:1px solid rgba(128,128,128,.24) !important; margin-top:6px !important; } /* 2026-12-13 실장님: 모바일 구분선은 묶음(카테고리) 사이만 */
   #nfm .col > b { display:flex !important; align-items:center; gap:10px; font-size:17px !important; font-weight:700 !important; color:var(--txt) !important; padding:11px 0 !important; margin:0 !important; line-height:1.4; cursor:pointer; letter-spacing:-0.01em; }
   #nfm .col.c1 > b { font-size:17px !important; font-weight:700 !important; color:var(--txt) !important; padding:11px 0 !important; }
   #nfm .col > b .nvi { width:20px; height:20px; flex:none; color:var(--sub); }
@@ -2849,7 +2850,7 @@ html:not([data-mrok]) [data-sp="report"], html:not([data-mrok]) [data-ng="mrep"]
 #pktB { background:var(--bg); border-radius:12px; padding:16px; font-size:14px; line-height:1.7; color:var(--txt); white-space:pre-wrap; overflow-wrap:anywhere; max-height:52vh; overflow:auto; margin:0 0 16px; }
 
 .pkxt table { table-layout:auto; } .pkxb { margin-bottom:46px; } .pkxl { margin-bottom:18px; } .pkxb th, .pkxl th { color:#8b95a1; font-size:12px; font-weight:700; white-space:normal; word-break:keep-all; line-height:1.3; vertical-align:middle; padding:11px 10px; } .pkxb td, .pkxl td { font-weight:700; color:#191f28; } .pkxb i { font-style:normal; color:#b0b8c1; font-weight:600; } .pkxt td { word-break:keep-all; overflow-wrap:anywhere; }
-.pkx [data-cp] { cursor:pointer; transition:color .12s; } @media (hover:hover) { .pkx [data-cp]:hover, .pkx [data-cp]:hover * { background:none; color:#191f28 !important; text-decoration:underline; text-underline-offset:3px; } } .pkha { margin-left:auto; display:inline-flex; gap:16px; } .pkbf { display:flex; gap:8px; flex-wrap:wrap; align-items:center; } .pkxb td { vertical-align:middle; } .pkx .pkxt th, .pkx .pkxt td:not(.pke) { padding-top:8px; padding-bottom:8px; } .pkx .pkxt td.pkbfc { padding-top:3px; padding-bottom:3px; } .pkbf .pkup { display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 14px; border-radius:10px; background:#f2f4f6; color:#191f28; font-size:13px; font-weight:700; white-space:nowrap; cursor:pointer; border:0; } .pkbf .pkup svg { width:16px; height:16px; } .pkbf .pkup:active { background:#e5e8eb; } .pkbf .pkup.ld { opacity:.5; pointer-events:none; }
+.pkx [data-cp] { cursor:pointer; transition:color .12s; } @media (hover:hover) { .pkx [data-cp]:hover { background:var(--chip); } .pkx [data-cp]:hover * { background:none; } } .pkha { margin-left:auto; display:inline-flex; gap:16px; } .pkbf { display:flex; gap:8px; flex-wrap:wrap; align-items:center; } .pkxb td { vertical-align:middle; } .pkx .pkxt th, .pkx .pkxt td:not(.pke) { padding-top:8px; padding-bottom:8px; } .pkx .pkxt td.pkbfc { padding-top:3px; padding-bottom:3px; } .pkbf .pkup { display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 14px; border-radius:10px; background:#f2f4f6; color:#191f28; font-size:13px; font-weight:700; white-space:nowrap; cursor:pointer; border:0; } .pkbf .pkup svg { width:16px; height:16px; } .pkbf .pkup:active { background:#e5e8eb; } .pkbf .pkup.ld { opacity:.5; pointer-events:none; }
 .pkha .pkcp { margin-left:0; }
 .pked td.pke { outline:none; cursor:text; background-image:linear-gradient(to right,#c5cbd3 50%,transparent 0); background-size:6px 1px; background-repeat:repeat-x; background-position:0 calc(100% - 6px); background-clip:content-box; } .pked td.pke:hover { background-color:#f7f8fa; } .pked td.pke:focus { background-color:#f2f4f6; background-image:none; box-shadow:inset 0 -2px 0 #4e5968; } .pked td.pke:empty::before { content:'입력'; color:#c5cbd3; font-weight:600; }
 @media (max-width:640px) { .pkxt table { min-width:720px; } }
@@ -3234,7 +3235,7 @@ function wrBusy(d) {
   } else if (el) { setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 600); }
 }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261213hm599';
+var APP_VER = '20261213hm600';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4282,6 +4283,10 @@ var NAV_IC = {
   today: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   proj: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
   aid: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+  palette: '<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/>',   // 2026-12-13 실장님: 디자인도우미 = 팔레트 (펜은 수정 아이콘)
+  bag: '<path d="M6 7h12l1 13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"/><path d="M9 7V6a3 3 0 0 1 6 0v1"/>',   // MD = 쇼핑백
+  nameType: '<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',   // 파일명 = 글자(이름 짓기)
+  phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',   // 연락망 = 전화
   tool: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',
   set: '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
   shape: '<path d="M7 3.5l4 7H3z"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><circle cx="12" cy="17" r="3.8"/>',
@@ -4320,10 +4325,10 @@ var SPACES = [
   { k: 'tdm', hid: 1, t: '할 일 (예전)', d: '프로젝트별 할 일', home: 'todo', ic: 'todo', g: [] },   // 2026-11-29 실장님: 대메뉴에서 없앰 (투두리스트 = 캘린더 화면)
   // 2026-11-27 실장님: 도구의 지류 · MD · 디자인을 대메뉴로 (지류도우미 · MD도우미 · 디자인도우미), 공통은 도구에 그대로
   { k: 'ppm', t: '지류도우미', d: '용지 크기 · 사양서 · 검수 · 책등 · 인쇄 디자인 실무', home: 'space:ppm', ic: 'doc', gx: [{ t: '인쇄 디자인 실무', gi: 2, c: '인쇄 데이터' }], g: [{ g: '지류도우미', i: [{ k: 'paper', t: '용지 크기', tool: 1 }, { k: 'cut', t: '종이연수 · 칼선', s: '원판 걸이 · 필요 전지(연) 수 · 전개도 일러스트', tool: 1 }, { k: 'impose', t: '터잡기', s: '대 구성별 앞뒷면 판면', tool: 1 }, { k: 'doc', t: '사양서 작성', tool: 1 }, { k: 'items', t: '지류 품목', s: '대표 품목별 사양 예시', tool: 1 }, { k: 'review', t: '인쇄파일 검수기', s: '인쇄 파일 · 사양서', tool: 1 }, { k: 'checklist', t: '자가점검리스트', s: '컨펌 요청 전 단계별 자가 점검', tool: 1 }, { k: 'spine', t: '책등 계산기', tool: 1 }] }] },
-  { k: 'mdm', t: 'MD도우미', d: '작업지시서 양식 · 검수 · 상품 정보 라벨 · MD 디자인 실무', home: 'space:mdm', ic: 'aid', gx: [{ t: 'MD 디자인 실무', gi: 2, c: '상품별 디자인' }], g: [{ g: 'MD도우미', i: [{ k: 'wo', t: '작업지시서 양식', s: '품목별 AI · PDF 양식', tool: 1 }, { k: 'gcheck', t: '작업지시서 검수기', s: '굿즈 작업지시서 검수', tool: 1 }, { k: 'formly', t: '상품 정보 라벨 생성기', s: '후면 표시사항 · 부착 라벨', tool: 1 }, { k: 'mark', t: '분리배출 · 표시 마크', s: '재질 · 국가로 넣을 마크 계산', tool: 1 }, { k: 'pack', t: '포장재 찾기', s: 'OPP 봉투 · 블리스터 · 케이스 · 봉투 · 박스 · 지관통 · 틴케이스 · 지퍼백 규격 · 구매 링크', tool: 1 }] }] },
-  { k: 'dsm', t: '디자인도우미', d: '로고 · 폰트 찾기 · 단위 환산 · 팬톤 · 프로그램 기본 셋팅 · 코드 · 마크 · 기타', home: 'space:dsm', ic: 'pen', gx: [{ t: '프로그램 기본 셋팅', gi: 1 }, { t: '코드 · 마크', gi: 2, c: '코드 · 마크' }, { t: '기타', gi: 2, c: '촬영 · 사진' }], g: [{ g: '디자인도우미', i: [{ k: 'logo', t: '로고', tool: 1 }, { k: 'fonts', t: '폰트 찾기', tool: 1 }, { k: 'unit', t: '단위 환산', tool: 1 }, { k: 'pt', t: '팬톤', tool: 1 }] }] },
+  { k: 'mdm', t: 'MD도우미', d: '작업지시서 양식 · 검수 · 상품 정보 라벨 · MD 디자인 실무', home: 'space:mdm', ic: 'bag', gx: [{ t: 'MD 디자인 실무', gi: 2, c: '상품별 디자인' }], g: [{ g: 'MD도우미', i: [{ k: 'wo', t: '작업지시서 양식', s: '품목별 AI · PDF 양식', tool: 1 }, { k: 'gcheck', t: '작업지시서 검수기', s: '굿즈 작업지시서 검수', tool: 1 }, { k: 'formly', t: '상품 정보 라벨 생성기', s: '후면 표시사항 · 부착 라벨', tool: 1 }, { k: 'mark', t: '분리배출 · 표시 마크', s: '재질 · 국가로 넣을 마크 계산', tool: 1 }, { k: 'pack', t: '포장재 찾기', s: 'OPP 봉투 · 블리스터 · 케이스 · 봉투 · 박스 · 지관통 · 틴케이스 · 지퍼백 규격 · 구매 링크', tool: 1 }] }] },
+  { k: 'dsm', t: '디자인도우미', d: '로고 · 폰트 찾기 · 단위 환산 · 팬톤 · 프로그램 기본 셋팅 · 코드 · 마크 · 기타', home: 'space:dsm', ic: 'palette', gx: [{ t: '프로그램 기본 셋팅', gi: 1 }, { t: '코드 · 마크', gi: 2, c: '코드 · 마크' }, { t: '기타', gi: 2, c: '촬영 · 사진' }], g: [{ g: '디자인도우미', i: [{ k: 'logo', t: '로고', tool: 1 }, { k: 'fonts', t: '폰트 찾기', tool: 1 }, { k: 'unit', t: '단위 환산', tool: 1 }, { k: 'pt', t: '팬톤', tool: 1 }] }] },
   // 2026-11-27 실장님: 도구(공통) 없앰 → 폴더·파일명 생성기를 하위 없는 대메뉴로
-  { k: 'fnm', t: '폴더·파일명 생성기', d: '규칙에 맞는 폴더 · 파일 이름 만들기', home: 'filename', ic: 'tool', g: [] },
+  { k: 'fnm', t: '폴더·파일명 생성기', d: '규칙에 맞는 폴더 · 파일 이름 만들기', home: 'filename', ic: 'nameType', g: [] },
   // 2026-11-29 실장님: 퀵 배차 · 지출 결의서 작성은 폴더·파일명 생성기 밑으로
   { k: 'qkm', t: '퀵 배차', d: '카카오 T 퀵 주문 · 거래처 주소와 연락처', home: 'qk', ic: 'truck', g: [] },
   { k: 'expm', t: '지출 결의서 작성', d: '지출결의서 작성 · 목록', home: 'exp', ic: 'won', g: [] },   // 2026-11-27 실장님: 돈 아이콘
@@ -4344,7 +4349,7 @@ var SPACES = [
   { k: 'admin', t: '행정실', d: '퀵 · 지출결의서 · 법인택시 · 법인카드 · 명함 · 초과근무', home: 'space:admin', ic: 'stamp', g: [
     { g: '행정실', i: [{ k: 'gd:g.html?id=adm_quick', t: '퀵 이용법', s: '접수 준비 · 보내는 순서' }, { k: 'gd:g.html?id=adm_expense', t: '지출결의서 작성법', s: '구글 시트 양식 · 작성 순서' }, { k: 'gd:g.html?id=adm_taxi', t: '법인택시 사용법', s: '야근 귀가 · 업무 이동 · 사용목적' }, { k: 'gd:g.html?id=adm_corpcard', t: '법인카드 사용법', s: '사용 전 확인 · 결재 순서 · 적요' }, { k: 'gd:g.html?id=adm_namecard', t: '명함 신청 및 제작', s: '신청 정보 · 제작 순서 · 데이터' }, { k: 'gd:g.html?id=adm_overtime', t: '초과근무 기준', s: '17:30 전 결재 · 18시 이후 · 식사 차감 · 수당 · 주 62시간' }] }] },
   // 2026-12-11 실장님: 사내연락망은 행정실 안에서 빼서 행정실 바로 아래 대메뉴로 (하위 없이 바로 열림)
-  { k: 'ctm', t: '사내연락망', d: '사운드웨이브 · 사운드컨텐츠 직원 메일과 휴대전화', home: 'ct', ic: 'office', g: [] },
+  { k: 'ctm', t: '연락망', d: '사운드웨이브 · 사운드컨텐츠 직원 메일과 휴대전화', home: 'ct', ic: 'phone', g: [] },
   // 2026-11-27 실장님: 월간리포트는 맨 밑
   { k: 'report', t: '월간리포트', d: '팀 활동 · 업무 · 근태를 한 달 단위 그래프로', home: 'mrep', ic: 'chart', g: [] },
 ];
@@ -6258,7 +6263,7 @@ function crWkGroup(root, mob) {
 function fullMenu() {
   var f = navEl('nfm', 'div', function (e) { document.body.appendChild(e); }), cur = navCur();
   f.innerHTML = '<div class="top"><b>' + APPN + '</b><button type="button" class="fq">' + navIc('search') + (CR ? '메뉴 찾기' : STUDY ? '도구 · 문서 · 용어 찾기' : '프로젝트 · 도구 · 연락처 찾기') + '</button><button type="button" class="nx" aria-label="닫기" style="width:40px;height:40px;border:0;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center">' + navIc('x') + '</button></div>' +
-    '<div class="cols">' + spVis().map(function (sp) { return '<div class="col' + (sp.g.length ? '' : ' c1') + '"><b data-ng="' + sp.home + '">' + esc(sp.t) + '</b>' + (sp.k === 'tool' && sp.g.length > 1 ? tgHtml(sp, 'lk') : sp.k === 'gloss' ? glHtml(sp, 'lk') : sp.g.map(function (g) { return (sp.g.length > 1 ? '<i class="fsg">' + esc(g.g) + '</i>' : '') + g.i.map(function (x) { var hs = (/^(ref:|gl:)/.test(x.k) && !/^ref:명칭 (MD 공통 용어|책 구조)$/.test(x.k)) || /^ui-/.test(x.k) || x.k === 'pack' || x.k === 'wo';   /* 2026-11-29 실장님: 포장재 찾기 · 작업지시서 양식도 소메뉴 꺾쇠로 펴고 접기 */ return '<button type="button" class="lk' + (hs ? ' tgh' + (x.k === cur ? ' op' : '') : '') + (x.k === cur ? ' on' : '') + '" data-ng="' + x.k + '">' + (hs ? '<span class="cv" style="order:2"></span>' : '') + esc(x.t) + '</button>'; }).join(''); }).join('')) + gxHtml(sp) + (sp.rg ? glHtml({ g: sp.rg }, 'lk') : '') + '</div>'; }).join('') + '</div>';
+    '<div class="cols">' + spVis().map(function (sp) { return '<div class="col' + (sp.g.length ? '' : ' c1') + (sp.sep ? ' sepc' : '') + '"><b data-ng="' + sp.home + '">' + esc(sp.t) + '</b>' + (sp.k === 'tool' && sp.g.length > 1 ? tgHtml(sp, 'lk') : sp.k === 'gloss' ? glHtml(sp, 'lk') : sp.g.map(function (g) { return (sp.g.length > 1 ? '<i class="fsg">' + esc(g.g) + '</i>' : '') + g.i.map(function (x) { var hs = (/^(ref:|gl:)/.test(x.k) && !/^ref:명칭 (MD 공통 용어|책 구조)$/.test(x.k)) || /^ui-/.test(x.k) || x.k === 'pack' || x.k === 'wo';   /* 2026-11-29 실장님: 포장재 찾기 · 작업지시서 양식도 소메뉴 꺾쇠로 펴고 접기 */ return '<button type="button" class="lk' + (hs ? ' tgh' + (x.k === cur ? ' op' : '') : '') + (x.k === cur ? ' on' : '') + '" data-ng="' + x.k + '">' + (hs ? '<span class="cv" style="order:2"></span>' : '') + esc(x.t) + '</button>'; }).join(''); }).join('')) + gxHtml(sp) + (sp.rg ? glHtml({ g: sp.rg }, 'lk') : '') + '</div>'; }).join('') + '</div>';
   // 2026-11-29 실장님: 모바일 전체 메뉴도 PC처럼 대메뉴는 접힌 채 (지금 보는 메뉴만 펼침), 눌러서 펴고 접기
   var csk = S.view === 'start' ? '' : spOf();
   $$('.cols > .col', f).forEach(function (c) {
@@ -6377,7 +6382,7 @@ function pgSync() {
   e.classList.toggle('hide', !i); e.classList.toggle('subon', !!subHtml()); e.classList.toggle('gdh', S.view === 'gdoc'); /* 가이드 문서: 머리 카드가 보일 땐 숨기고, 스크롤해서 가려지면 제목만 고정 */
   var a = null; try { var f = S.view === 'tk' && $('#tkWrap iframe:not(.hide)'), l = f && f.contentDocument && f.contentDocument.getElementById('lnk'); if (l && l.getAttribute('href')) a = l; } catch (x) {}
   if (!a && S.view === 'qk' && S.qk && S.qk.url) a = { href: S.qk.url, title: '연락처 시트 열기' }; // 퀵: 시트 열기는 머리 오른쪽 아이콘 (2026-11-20)
-  if (!a && S.view === 'ct' && S.ct && S.ct.url) a = { href: S.ct.url, title: '사내연락망 시트 열기', ic: SHIC }; // 2026-11-27 사내연락망: 표 모양 아이콘 → 연락망 시트
+  if (!a && S.view === 'ct' && S.ct && S.ct.url) a = { href: S.ct.url, title: '연락망 시트 열기', ic: SHIC }; // 2026-11-27 사내연락망: 표 모양 아이콘 → 연락망 시트
   if (!a && S.view === 'wl') { var wu = wlShUrl(wlMe()); if (wu) a = { href: wu, title: '내 근무표 시트 열기', ic: SHIC }; } // 2026-11-26 실장님: 근태 작성에서 로그인한 사람의 근무표 시트 바로가기
   // 2026-11-23 실장님: PC에선 오른쪽 아래 + 대신 머리 오른쪽에 글자 있는 '작성하기' 단추
   var wb = i && fabOn() ? '<button type="button" class="pgw' + (a ? ' wa' : '') + '" id="pgW"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>' + (S.view === 'qk' ? '연락처 추가' : S.view === 'month' || S.view === 'week' ? (CR ? '일정' : '일정 추가') : (CR ? '작성' : '작성하기')) + '</button>' : '';
@@ -7665,7 +7670,8 @@ function ctdBar() {
     var r = t.getBoundingClientRect(), w = d.offsetWidth, h = d.offsetHeight, x = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8), y = r.top - h - 8; if (y < 8) y = r.bottom + 8;
     d.style.left = x + 'px'; d.style.top = y + 'px';
   }, true);
-  ['mouseleave', 'mousedown', 'scroll', 'keydown'].forEach(function (n) { document.addEventListener(n, hide, true); });
+  ['mouseleave', 'mousedown', 'scroll', 'keydown', 'hashchange'].forEach(function (n) { (n === 'hashchange' ? window : document).addEventListener(n, hide, true); });
+  setInterval(function () { if (tip && tip.classList.contains('on') && (!cur || !cur.isConnected || !cur.matches(':hover'))) hide(); }, 200);   // 2026-12-13 실장님: 화면이 바뀌어 단추가 사라져도 검정 설명 상자가 남지 않게
 })();
 function ctdFit() {
   ctdBar();
@@ -9384,7 +9390,7 @@ function qkList() {
       }).join('')) + '</div>';
   }).join('') : '<div class="ld">' + (q || k ? '찾는 연락처가 없어요' : '연락처가 없어요. 오른쪽 아래 버튼으로 추가해 주세요') + '</div>';
   qkEq(); if (document.fonts) document.fonts.ready.then(qkEq);
-  $$('[data-qo]').forEach(function (b) { b.onclick = function () { var k = b.dataset.qo; S.qkOpen[k] = S.qkq ? true : !S.qkOpen[k]; qkList(); }; });
+  $$('#qkL .qkc').forEach(function (bx) { var h = bx.querySelector('[data-qo]'); if (!h) return; bx.onclick = function (e) { if (e.target.closest('button,a,input,[data-cp],.qkp')) return; var k = h.dataset.qo; S.qkOpen[k] = S.qkq ? true : !S.qkOpen[k]; qkList(); }; });   // 2026-12-13 실장님: 단추 말고 박스 어디를 눌러도 열림
   $$('[data-qce]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); openQe(null, S.qkG[b.dataset.qce]); }; });
   $$('[data-qca]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); var f = S.qkG[b.dataset.qca][0]; openQe({ k: f.k, c: f.c, a: f.a, a2: f.a2, p: '', j: '', t: '', m: '', isNew: true }); }; });
   $$('[data-qe]').forEach(function (b) { b.onclick = function () { openQe(qkRow(b.dataset.qe)); }; });
