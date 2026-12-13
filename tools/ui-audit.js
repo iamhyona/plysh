@@ -29,6 +29,23 @@
       }
     });
     doc.body.querySelectorAll('button,a,h1,h2,h3,b,span,p,li,td').forEach(function (e) { if (e.children.length === 0 && EMO.test(e.textContent) && e.offsetParent) emoji++; });
+    /* 04번 문서 추가 검사 (2026-12-14): 점선 · 떠 있는 검정 라벨 · 박스 안의 박스 · 부모 폭 넘침 */
+    var dash = 0, blk = 0, nest = 0, clip = 0;
+    doc.querySelectorAll('body *').forEach(function (e) {
+      if (!e.offsetParent && e.tagName !== 'BODY') return;
+      var cs = w.getComputedStyle(e), b = e.getBoundingClientRect();
+      if (b.width < 8 || b.height < 2) return;
+      if (/dashed|dotted/.test(cs.borderTopStyle + cs.borderBottomStyle + cs.borderLeftStyle + cs.borderRightStyle) || /dasharray/.test(cs.backgroundImage) && !e.closest('svg,.gph,[class*=graph],[class*=chart]')) { if (!e.closest('svg,.gph,[class*=graph],[class*=chart]')) dash++; }
+      if (e.id === 'qtip' && e.classList.contains('on')) blk++;
+      if (cs.position === 'fixed' && b.width < 200 && b.height < 40 && cs.backgroundColor === 'rgb(25, 31, 40)' && e.textContent.trim() && !/toast|tip|bs|sheet|dim/i.test(e.id + e.className)) blk++;
+      var par = e.parentElement;
+      if (par && /(^|\s)card(\s|$)/.test(e.className) && /(^|\s)card(\s|$)/.test(par.className)) nest++;
+      if (cs.position !== 'fixed' && cs.position !== 'absolute' && par && par !== doc.body && b.width > 40 && b.right - par.getBoundingClientRect().right > 2) { var po = w.getComputedStyle(par).overflowX; if (po === 'hidden' && !par.matches('.tw,.tbl,[class*=scroll],table')) clip++; }
+    });
+    if (dash) v.push('점선 ' + dash + '개');
+    if (blk) v.push('떠 있는 검정 라벨 ' + blk + '개');
+    if (nest) v.push('박스 안의 박스 ' + nest + '개');
+    if (clip) v.push('부모 폭 넘어 잘림 ' + clip + '개');
     if (Object.keys(seenH).length) v.push('버튼·입력 높이 기준 밖 ' + JSON.stringify(seenH));
     if (Object.keys(rad).length) v.push('박스 모서리 기준 밖 ' + JSON.stringify(rad));
     if (emoji) v.push('기호·이모지 글자 ' + emoji + '개');
