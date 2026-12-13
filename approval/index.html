@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>승인 요청문 · PLYSH</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg?v=2">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../assets/tokens.css?v=20261213hm611">
+<link rel="stylesheet" href="../assets/components.css?v=20261213hm611">
+<style>
+html,body{margin:0;background:#fff;color:var(--c-text);font-family:'Pretendard Variable',Pretendard,-apple-system,sans-serif;letter-spacing:0}
+.ap{max-width:var(--frame);margin:0 auto;padding:20px 16px 96px;box-sizing:border-box}
+.ap-head{display:flex;align-items:center;gap:8px;margin-bottom:20px}
+.ap-head h1{flex:1;margin:0}
+.ap-grid{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:760px){.ap{padding:24px 20px 96px}.ap-grid{grid-template-columns:1fr 1fr;align-items:start}}
+.ap-sec{margin:28px 0 12px}
+.ap-lab{display:block;margin:0 0 8px;color:var(--c-text-3);font-size:var(--fs-sub)}
+.ap-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ap-f{margin-bottom:18px}
+.ap textarea.pl-input{height:auto;min-height:92px;padding:12px 14px;line-height:1.5;resize:vertical}
+.ap-proj{background:#fff;border-radius:var(--r-btn);padding:12px;margin-bottom:12px}
+.ap-proj .ap-row{margin-bottom:8px}
+.ap-blk{white-space:pre-wrap;font-size:var(--fs-body);line-height:var(--lh-body);margin:0}
+.ap-meta{color:var(--c-text-3);font-size:var(--fs-sub);margin-top:8px}
+.ap-pre{white-space:pre-wrap;word-break:break-word;font-size:var(--fs-body);line-height:1.6;margin:0;background:#fff;border-radius:var(--r-btn);padding:16px}
+.ap-warn{color:var(--c-danger);font-size:var(--fs-sub)}
+.ap-pick{display:flex;align-items:center;gap:10px;min-height:var(--h-chip)}
+.ap-pick input{width:20px;height:20px;margin:0;accent-color:#191f28}
+.ap-bar{position:sticky;bottom:0;background:#fff;padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
+.pl-btn.block{width:100%}
+</style></head><body>
+<div class="ap" id="ap">
+  <div class="ap-head"><h1 class="pl-t-page">승인 요청문</h1>
+    <button class="pl-iconbtn" id="back" aria-label="PLYSH로 돌아가기" title="돌아가기"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button></div>
+  <div id="msg" class="ap-meta" hidden></div>
+  <div class="ap-grid">
+    <section class="pl-card" id="mine">
+      <div class="pl-t-section" style="margin-bottom:12px">내 요청 쓰기</div>
+      <div class="ap-f"><label class="ap-lab" for="dt">날짜</label><input class="pl-input" id="dt" type="date"><div class="ap-meta" id="dtInfo"></div></div>
+      <div class="ap-f"><label class="ap-lab">이름</label><input class="pl-input" id="nm" maxlength="20"></div>
+      <div id="projs"></div>
+      <div class="ap-row ap-f"><button class="pl-btn" id="addP" type="button"><svg viewBox="0 0 24 24" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>프로젝트 추가</button></div>
+      <div class="ap-f" id="recF"><label class="ap-lab">지난 프로젝트 불러오기</label><div class="ap-row" id="rec"></div></div>
+      <div class="ap-f" id="lvF"><label class="ap-lab">퇴근 예상</label><div class="ap-row" id="lv"></div></div>
+      <div class="ap-f"><div class="ap-pick"><input type="checkbox" id="lead"><label for="lead">with 박현아 (팀장 동행)</label></div></div>
+      <div class="ap-row"><button class="pl-btn pl-btn--primary" id="save" type="button" style="flex:1">저장</button><button class="pl-btn pl-btn--danger" id="del" type="button" hidden>내 요청 삭제</button></div>
+      <div class="ap-warn" id="err" hidden></div>
+    </section>
+    <section class="pl-card">
+      <div class="pl-t-section" style="margin-bottom:12px">이 날 팀 요청</div>
+      <div id="team"></div>
+    </section>
+  </div>
+  <div class="ap-sec pl-t-section">취합해서 복사</div>
+  <section class="pl-card">
+    <div class="ap-lab">포함할 날짜 (최신 날짜가 위로 붙어요)</div>
+    <div id="pick"></div>
+    <pre class="ap-pre" id="pre" style="margin-top:12px">고른 날짜가 없어요.</pre>
+    <div class="ap-bar"><button class="pl-btn pl-btn--primary block" id="copy" type="button" style="height:var(--h-primary)">취합해서 복사</button></div>
+  </section>
+</div>
+<script src="../config.js?v=20261213hm611"></script>
+<script src="approval.js?v=20261213hm611"></script>
+<script>
+(function(){
+'use strict';
+var A=window.PLYSH_APPR,$=function(s){return document.querySelector(s)};
+var tok=''; try{tok=localStorage.getItem('d4:tok')||''}catch(e){}
+function call(api,args){
+  return fetch(PLYSH_CFG.api.plysh,{method:'POST',body:JSON.stringify({api:api,args:[tok].concat(args||[])})}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.error||'요청에 실패했어요');return j.data});
+}
+function today(){var d=new Date(Date.now()+9*3600e3);return d.toISOString().slice(0,10)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function msg(t,bad){var m=$('#msg');m.hidden=!t;m.textContent=t||'';m.style.color=bad?'var(--c-danger)':''}
+var S={date:today(),projs:[],leave:'',list:[],recent:[],mine:null};
+try{$('#nm').value=localStorage.getItem('d4:hme')||''}catch(e){}
+$('#back').onclick=function(){if(history.length>1)history.back();else location.href='../#wl'};
+
+function projHtml(p,i){
+  return '<div class="ap-proj" data-i="'+i+'"><div class="ap-row"><input class="pl-input" data-k="artist" placeholder="아티스트" maxlength="40" value="'+esc(p.artist)+'" style="flex:1 1 120px;width:auto"><input class="pl-input" data-k="title" placeholder="프로젝트" maxlength="80" value="'+esc(p.title)+'" style="flex:2 1 180px;width:auto"><button class="pl-iconbtn" data-rm="'+i+'" type="button" aria-label="프로젝트 삭제"><svg viewBox="0 0 24 24" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><textarea class="pl-input" data-k="tasks" placeholder="작업 내용 (한 줄에 하나)">'+esc((p.tasks||[]).join('\n'))+'</textarea></div>';
+}
+function readProjs(){
+  return [].map.call(document.querySelectorAll('.ap-proj'),function(el){
+    return{artist:el.querySelector('[data-k=artist]').value.trim(),title:el.querySelector('[data-k=title]').value.trim(),tasks:el.querySelector('[data-k=tasks]').value.split('\n').map(function(x){return x.trim()}).filter(Boolean)};
+  });
+}
+function drawProjs(){
+  $('#projs').innerHTML=S.projs.map(projHtml).join('');
+  [].forEach.call(document.querySelectorAll('[data-rm]'),function(b){b.onclick=function(){S.projs=readProjs();S.projs.splice(+b.dataset.rm,1);if(!S.projs.length)S.projs=[{artist:'',title:'',tasks:[]}];drawProjs()}});
+}
+function drawLeave(){
+  var kind=A.kindOf(S.date),box=$('#lvF');box.hidden=kind==='weekend';
+  var opts=['22:00','23:00','24:00'];
+  $('#lv').innerHTML=opts.map(function(o){return '<button class="pl-chip'+(S.leave===o?' on':'')+'" data-lv="'+o+'" type="button">'+o+'</button>'}).join('')+'<input class="pl-input" id="lvT" inputmode="numeric" maxlength="5" placeholder="직접 (예 21:30)" style="width:140px" value="'+(opts.indexOf(S.leave)<0?esc(S.leave):'')+'">';
+  [].forEach.call(document.querySelectorAll('[data-lv]'),function(b){b.onclick=function(){S.leave=b.dataset.lv;drawLeave()}});
+  $('#lvT').oninput=function(){S.leave=this.value.replace(/[^0-9:]/g,'')};
+}
+function drawRecent(){
+  var seen={},items=[];
+  S.recent.forEach(function(p){var k=p.artist+'|'+p.title;if(!seen[k]&&(p.artist||p.title)){seen[k]=1;items.push(p)}});
+  items=items.slice(0,8);$('#recF').hidden=!items.length;
+  $('#rec').innerHTML=items.map(function(p,i){return '<button class="pl-chip" data-rc="'+i+'" type="button">['+esc(p.artist)+'] '+esc(p.title)+'</button>'}).join('');
+  [].forEach.call(document.querySelectorAll('[data-rc]'),function(b){b.onclick=function(){S.projs=readProjs().filter(function(p){return p.artist||p.title||p.tasks.length});var p=items[+b.dataset.rc];S.projs.push({artist:p.artist,title:p.title,tasks:(p.tasks||[]).slice()});drawProjs()}});
+}
+function dayInfo(){
+  var k=A.kindOf(S.date);
+  $('#dtInfo').textContent=A.md(S.date)+' · '+(k==='weekend'?'주말 근무':'추가 근무')+(S.date<today()?' · 늦게 보고':'');
+}
+function loadDay(){
+  dayInfo();
+  var q=S.list.filter(function(x){return x.date===S.date})[0];
+  var mine=q&&q.blocks.filter(function(b){return b.mine})[0]||null;S.mine=mine;
+  S.projs=mine?mine.projects.map(function(p){return{artist:p.artist,title:p.title,tasks:(p.tasks||[]).slice()}}):[{artist:'',title:'',tasks:[]}];
+  S.leave=mine?mine.leave:'';
+  $('#lead').checked=!!(q&&q.lead);$('#del').hidden=!mine;$('#save').textContent=mine?'수정 저장':'저장';
+  drawProjs();drawLeave();drawTeam(q);
+}
+function stamp(s){return s.slice(5,16).replace('-','/')}
+function drawTeam(q){
+  var h='';
+  if(!q||!q.blocks.length)h='<div class="ap-meta">아직 쓴 사람이 없어요.</div>';
+  else q.blocks.forEach(function(b,i){
+    h+='<div style="'+(i?'margin-top:16px;padding-top:16px;border-top:1px solid var(--c-line)':'')+'"><pre class="ap-blk">'+esc(blockText(q,b))+'</pre><div class="ap-meta">'+(b.mine?'내 요청 · ':'')+'처음 '+stamp(b.created)+' · 마지막 저장 '+stamp(b.updated)+'</div></div>';
+  });
+  if(q&&q.reported)h+='<div class="ap-meta" style="margin-top:12px">보고됨으로 표시돼 있어요.</div>';
+  $('#team').innerHTML=h;
+}
+function blockText(q,b){var r=A.formatRequest({date:q.date,late:false,blocks:[b]}).split('\n\n');return r.slice(1).join('\n\n')}
+function loadList(){
+  var t=today(),from=A.addDays(t,-60),to=A.addDays(t,45);
+  return call('appApprList',[from,to]).then(function(l){
+    S.list=l;S.recent=[];
+    l.slice().reverse().forEach(function(q){q.blocks.forEach(function(b){if(b.mine)b.projects.forEach(function(p){S.recent.push(p)})})});
+    drawRecent();drawPick();
+  });
+}
+function reqOf(q){
+  return{date:q.date,late:q.late||q.date<today(),withLead:q.lead?'박현아':'',fixed:!!q.fixed,blocks:q.blocks.map(function(b){return{name:b.name,projects:b.projects,leave:b.leave}})};
+}
+var picked={};
+function drawPick(){
+  var l=S.list.slice().reverse().filter(function(q){return q.date>=A.addDays(today(),-14)});
+  $('#pick').innerHTML=l.length?l.map(function(q){
+    return '<div class="ap-pick"><input type="checkbox" id="pk'+q.date+'" data-pk="'+q.date+'"'+(picked[q.date]?' checked':'')+'><label for="pk'+q.date+'">'+A.md(q.date)+' · '+q.blocks.length+'명'+(q.reported?' · 보고됨':'')+'</label><button class="pl-chip" data-rp="'+q.date+'" type="button" style="margin-left:auto">'+(q.reported?'보고 해제':'보고됨 표시')+'</button></div>';
+  }).join(''):'<div class="ap-meta">최근 요청이 없어요.</div>';
+  [].forEach.call(document.querySelectorAll('[data-pk]'),function(c){c.onchange=function(){picked[c.dataset.pk]=c.checked;drawPre()}});
+  [].forEach.call(document.querySelectorAll('[data-rp]'),function(b){b.onclick=function(){var d=b.dataset.rp,q=S.list.filter(function(x){return x.date===d})[0];call('appApprMark',[d,!q.reported]).then(loadList).then(function(){drawTeam(S.list.filter(function(x){return x.date===S.date})[0])}).catch(function(e){msg(e.message,1)})}});
+  drawPre();
+}
+function selected(){return S.list.filter(function(q){return picked[q.date]}).map(reqOf)}
+function drawPre(){var s=selected();$('#pre').textContent=s.length?A.mergeRequests(s):'고른 날짜가 없어요.'}
+$('#copy').onclick=function(){
+  var s=selected();if(!s.length){msg('복사할 날짜를 골라 주세요',1);return}
+  var t=A.mergeRequests(s);
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(function(){var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}).then(function(){
+    msg(s.length+'일치를 복사했어요');
+  });
+};
+$('#dt').onchange=function(){if(this.value){S.date=this.value;loadDay()}};
+$('#addP').onclick=function(){S.projs=readProjs();S.projs.push({artist:'',title:'',tasks:[]});drawProjs()};
+$('#save').onclick=function(){
+  var P=readProjs().filter(function(p){return p.artist||p.title});
+  var er=$('#err');er.hidden=true;
+  if(!P.length){er.textContent='프로젝트를 하나 이상 써 주세요';er.hidden=false;return}
+  var nm=$('#nm').value.trim();try{if(nm)localStorage.setItem('d4:hme',nm)}catch(e){}
+  call('appApprPut',[S.date,P,A.kindOf(S.date)==='weekend'?'':S.leave,$('#lead').checked,nm]).then(function(){msg('저장했어요');return loadList()}).then(loadDay).catch(function(e){er.textContent=e.message;er.hidden=false});
+};
+$('#del').onclick=function(){call('appApprDel',[S.date]).then(function(){msg('내 요청을 삭제했어요');return loadList()}).then(loadDay).catch(function(e){msg(e.message,1)})};
+var u=/[?&]d=(\d{4}-\d\d-\d\d)/.exec(location.search);if(u)S.date=u[1];
+$('#dt').value=S.date;
+if(!tok){msg('PLYSH에 먼저 로그인해 주세요',1)}else loadList().then(loadDay).catch(function(e){msg(e.message,1);loadDay()});
+})();
+</script></body></html>
