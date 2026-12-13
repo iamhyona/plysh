@@ -10,8 +10,8 @@
 .seg{display:inline-flex;background:#e5e8eb;border-radius:12px;padding:3px}.seg b{padding:0 14px;height:30px;line-height:30px;border-radius:10px;font-size:13px;font-weight:700;color:#8b95a1}.seg b.on{background:#fff;color:#191f28}
 .chip{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 16px;border-radius:999px;background:#fff;font-size:14px;font-weight:700;color:#4e5968;white-space:nowrap}.chip.on{background:#191f28;color:#fff}.chip svg{width:18px;height:18px}
 .ic{width:20px;height:20px;stroke:#4e5968;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:0}.cal i{font-style:normal;font-size:11px;color:#8b95a1;text-align:center;padding:4px 0}.cal i.s{color:#f04452}
-.cd{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;font-size:12px;font-weight:700;color:#4e5968;min-height:40px}.cd.s{color:#f04452}.cd.td b{background:#191f28;color:#fff;border-radius:8px;padding:0 5px}.cd.mu{color:#b0b8c1}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:0}.cal i{font-style:normal;font-size:11px;color:#8b95a1;text-align:center;padding:4px 0 8px}.cal i.s{color:#f04452}
+.cd{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;font-size:12px;font-weight:700;color:#4e5968;min-height:48px}.cd.s{color:#f04452}.cd.td b{background:#191f28;color:#fff;border-radius:8px;padding:0 5px}.cd.mu{color:#b0b8c1}
 .cd u{display:block;width:16px;height:3px;border-radius:2px;background:#8b95a1;text-decoration:none}.cd u.o{background:#f04452}
 .lst{display:flex;flex-direction:column;gap:8px}.it{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:14px 16px;min-height:64px}.it .l{flex:1;min-width:0}.it b{font-size:15px;font-weight:700;display:block;white-space:nowrap}.it span.r{display:block;font-size:13px;color:#8b95a1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.it .ic2{display:flex;gap:8px}
 .ov{color:#f04452}
@@ -23,6 +23,7 @@
 .note{font-size:13px;color:#4e5968;background:#fff;border-radius:12px;padding:12px 16px;margin:8px 0;line-height:1.6}
 .m340 .wr{grid-template-columns:44px minmax(0,1fr)}.m340 .wr .ot{grid-column:2;text-align:left}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pcal{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}.pcal>i{font-style:normal;font-size:12px;color:#8b95a1;text-align:center;padding:0 0 4px}.pd{background:#f2f4f6;border-radius:10px;padding:8px 9px;min-height:92px;display:flex;flex-direction:column;gap:2px;border:1px solid transparent}.pd.td{border-color:#191f28;background:#fff}.pd.em{background:none}.pd b{font-size:13px;font-weight:700}.pd .io{font-size:12px;color:#4e5968;white-space:nowrap}.pd small{font-size:12px;font-weight:800}.pd small.o{color:#f04452}.pd .ics{display:flex;gap:4px;margin-top:auto}.pd .ics .ic{width:14px;height:14px}.pd.we b{color:#b0b8c1}
 </style></head><body><div class="w">
 <h1>추가지시 03 시안 · 확인용</h1>
 <p class="d">적용 전 시안입니다. 모든 시안은 PC 1205px와 모바일 390 · 340px를 같이 보여드립니다. 근태작성 시안은 A / B / C 중에서 고르시면 그것만 만듭니다.</p>
@@ -39,9 +40,17 @@ function calA(compact){var h='<div class="cal">'+'일월화수목금토'.split('
  return h+'</div>'}
 function listA(n){var h='<div class="lst">';var ks=Object.keys(REC).filter(function(k){return REC[k][0]>8}).reverse().slice(0,n);ks.forEach(function(d){var r=REC[d],w=DOW[(+d+1)%7];h+='<div class="it"><div class="l"><b>12/'+d+' ('+w+') · <span class="ov">초과 '+ot(r[0])+'</span></b><span class="r">'+(r[1]||'사유 없음')+'</span></div><div class="ic2">'+(r[2]?IT.meal:'')+(r[3]?IT.taxi:'')+'</div></div>'});return h+'</div>'}
 function head(){return '<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><span class="t">2026.12</span><span class="mut">‹ ›</span><span style="flex:1"></span><span class="seg"><b class="on">달력</b><b>그래프</b></span></div>'}
-function A(k){var pc=k=='pc';return head()+(pc?'<div class="two"><div class="card">'+calA()+'</div><div>'+listA(6)+'</div></div>':'<div class="card" style="padding:8px 12px">'+calA()+'</div><div style="height:12px"></div>'+listA(k=='m340'?3:4))}
+var TM={1:['09:30','17:50'],2:['09:30','20:30'],3:['09:00','18:00'],4:['10:00','20:30'],7:['09:00','19:42'],8:['10:00','18:00'],9:['10:00','21:30'],10:['09:00','18:30'],11:['09:30','21:42']};
+function calPC(){var h='<div class="pcal">'+'일월화수목금토'.split('').map(function(d){return '<i>'+d+'</i>'}).join('');
+ for(var i=0;i<2;i++)h+='<div class="pd em"></div>';
+ for(var d=1;d<=31;d++){var w=(d+1)%7,r=REC[d],t=TM[d],we=w%6==0;
+  h+='<div class="pd'+(d==13?' td':'')+(we?' we':'')+'"><b>'+d+'</b>'+(r&&t?'<span class="io">'+t[0]+' – '+t[1]+'</span><small class="'+(r[0]>10?'o':'')+'">'+(Math.floor(r[0])+'시간'+(r[0]%1?' '+Math.round((r[0]%1)*60)+'분':''))+'</small><span class="ics">'+(r[2]?IT.meal:'')+(r[3]?IT.taxi:'')+'</span>':'')+'</div>'}
+ return h+'</div>'}
+function A(k){var pc=k=='pc';
+ if(pc)return head()+'<div class="card" style="padding:24px 24px 28px">'+calPC()+'</div><div style="height:24px"></div><div class="t" style="font-size:16px;margin:0 0 12px">날짜별 야근 사유</div><div class="two" style="grid-template-columns:1fr 1fr 1fr">'+listA(6).replace('class="lst"','class="lst" style="display:contents"')+'</div>';
+ return head()+'<div class="card" style="padding:16px 12px 20px">'+calA()+'</div><div style="height:20px"></div>'+listA(k=='m340'?3:4)}
 function B(k){var h=head()+'<div class="cb">'+DOW.split('').map(function(d,i){return '<div class="mut" style="text-align:center;font-size:11px">'+d+'</div>'}).join('')+'<div></div><div></div>';
- for(var d=1;d<=31;d++){var r=REC[d];h+='<div class="cbc" style="'+(d==13?'outline:2px solid #191f28':'')+'"><span>'+d+'</span>'+(r&&r[0]>8?'<em class="'+(r[0]>10?'o':'')+'">'+(r[0]-8).toFixed(1)+'h</em>':'<em style="color:#d1d6db">-</em>')+'<span style="display:flex;gap:2px;min-height:14px">'+(r&&r[2]?IT.meal:'')+(r&&r[3]?IT.taxi:'')+'</span></div>'}
+ for(var d=1;d<=31;d++){var r=REC[d];h+='<div class="cbc" style="'+(d==13?'outline:1px solid #191f28':'')+'"><span>'+d+'</span>'+(r&&r[0]>8?'<em class="'+(r[0]>10?'o':'')+'">'+(r[0]-8).toFixed(1)+'h</em>':'<em style="color:#d1d6db">-</em>')+'<span style="display:flex;gap:2px;min-height:14px">'+(r&&r[2]?IT.meal:'')+(r&&r[3]?IT.taxi:'')+'</span></div>'}
  return h+'</div><div class="note">날짜 칸을 누르면 아래 시트에서 입력 · 수정 (칸 높이 60px). 숫자는 그날 초과시간(8시간 기준) 입니다.</div>'}
 function C(k){var h=head()+'<div class="mut" style="margin:0 0 8px">12/7 ~ 12/13 (이번 주)</div><div class="wk">';
  [[7,'09:30','20:12'],[8,'09:00','17:30'],[9,'09:30','21:00'],[10,'09:00','18:30'],[11,'09:30','21:40'],[12,'',''],[13,'','']].forEach(function(x){var r=REC[x[0]];h+='<div class="wr"><div class="dy">'+DOW[(x[0]+1)%7]+'<small>12/'+x[0]+'</small></div><div class="tm">'+(x[1]?x[1]+' – '+x[2]:'<span class="mut">기록 없음</span>')+'<small>'+(r&&r[1]?r[1]:'')+'</small></div><div class="ot">'+(r&&r[0]>8?'<span class="ov">'+ot(r[0])+'</span> ':'')+'<span style="display:inline-flex;gap:6px;vertical-align:middle">'+(r&&r[2]?IT.meal:'')+(r&&r[3]?IT.taxi:'')+'</span></div></div>'});
