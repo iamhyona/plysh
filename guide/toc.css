@@ -138,3 +138,18 @@ td.igcare span{vertical-align:middle}
 .lgs figure.dk .lgi{background:#191f28;border-radius:12px}
 .lgs b{font-size:14.5px;font-weight:700;color:#191f28;line-height:1.4;word-break:keep-all}
 .lgs small{font-size:12.5px;color:#8b95a1;line-height:1.5;word-break:keep-all}
+
+/* hm591 2026-12-13 실장님 피드백
+   1) 표·단계 바로 뒤에 붙는 부가 설명 = 선 목록이 아니라 회색 박스 (선 목록 두 덩이가 붙어 선이 겹쳐 보이던 것 정리)
+   2) 번호 있는 중제목 위·아래 간격
+   3) 링크 = 파란 밑줄 글자 대신 회색 버튼 */
+section:not(.ov) .tbl+ul.rules,section:not(.ov) .steps+ul.rules,section:not(.ov) ul.rules+ul.rules,section:not(.ov) ul.rules+.tbl+ul.rules{display:grid;gap:10px;border-top:0;margin-top:20px;padding:18px 22px;background:#f2f4f6;border-radius:20px}
+section:not(.ov) .tbl+ul.rules li,section:not(.ov) .steps+ul.rules li,section:not(.ov) ul.rules+ul.rules li,section:not(.ov) ul.rules+.tbl+ul.rules li{padding:0 0 0 18px;border-bottom:0;font-size:15.5px;line-height:1.65;color:#4e5968}
+section:not(.ov) .tbl+ul.rules li::before,section:not(.ov) .steps+ul.rules li::before,section:not(.ov) ul.rules+ul.rules li::before,section:not(.ov) ul.rules+.tbl+ul.rules li::before{left:2px;top:.72em;width:6px;height:6px;background:#8b95a1}
+section h3{margin-top:44px}
+section>h3+*{margin-top:12px}
+section>h2+h3{margin-top:20px}
+@media (max-width:640px){section h3{margin-top:34px}}
+.golink.sm,section a[target="_blank"]:not([style]){display:inline-flex;align-items:center;height:32px;padding:0 14px;border:0;border-radius:10px;background:#f2f4f6;color:#191f28;font-size:13.5px;font-weight:700;letter-spacing:-.01em;line-height:1;text-decoration:none;white-space:nowrap;vertical-align:middle;margin:2px 0}
+.golink.sm:hover,section a[target="_blank"]:not([style]):hover{background:#e5e8eb;color:#191f28;text-decoration:none}
+section a[target="_blank"][style]{color:#4e5968;text-decoration:none;font-weight:600}

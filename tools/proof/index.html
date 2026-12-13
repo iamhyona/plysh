@@ -554,6 +554,18 @@ select:focus, input:focus, button:focus, textarea:focus { outline:none !importan
 .rif { width:100%; min-height:600px; border:0; border-radius:16px; background:#fff; display:block; }
 @media (max-width:600px) { .rint dl { grid-template-columns:1fr; gap:2px; } .rint dd { margin-bottom:8px; } }
 .rint .pkt{display:table;width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px;margin:0}.rint .pkt tr{display:table-row}.rint .pkt th,.rint .pkt td{text-align:left;padding:7px 8px;border-bottom:1px solid #e5e8eb;vertical-align:top;word-break:keep-all;white-space:normal;cursor:default;background:none}.rint .pkt th{font-weight:700;color:#6b7684}.rint .pkt th:first-child,.rint .pkt td:first-child{width:32%;font-weight:700;color:#333d4b}
+
+/* hm591 2026-12-13 실장님: PC에서 한 줄로 길게 늘어난 화면은 열을 나눔 (사양서 작성 · 지류 품목 상세) */
+@media (min-width:760px) {
+  html.emb .dsl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; align-items:stretch; }
+  html.emb .dsl > * { margin:0 !important; grid-column:1 / -1; }
+  html.emb .dsl > .card.dsc { grid-column:auto; }
+  html.emb .dsl > .card.dsc.dsw2 { grid-column:1 / -1; }
+  html.emb #out { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; align-items:stretch; }
+  html.emb #out > * { margin:0 !important; grid-column:1 / -1; }
+  html.emb #out > .card.rw { grid-column:auto; }
+  html.emb #out > .card.rw.rw2 { grid-column:1 / -1; }
+}
 </style>
 <script>try { if (window.parent !== window && window.parent.plyshSync) document.documentElement.classList.add('emb'); } catch (e) {}</script>
 </head>
@@ -1539,7 +1551,7 @@ function renderOne() {
   var d = curDoc();
   h += '<button class="cp" id="toDoc">' + (d ? '‘' + esc(dNmS(d)) + '’에 추가' : '새 사양서 만들어서 추가') + '</button>';
   h += '<div class="acts"><button class="rs" id="copy">이 품목만 복사</button><button class="sv" id="save">내 기본값으로 저장</button><button class="rs" id="reset">처음 값</button></div>';
-  $('#main').innerHTML = h; bindOne(t);
+  $('#main').innerHTML = h; (function () { var c = $$('#out > .card.rw'); if (c.length % 2) c[c.length - 1].classList.add('rw2'); })(); bindOne(t);
 }
 function outHtml(t) {
   var v = CUR.v, R = CUR.R, h = '';
@@ -1567,7 +1579,7 @@ function tplRows(t) {
 }
 function bindOne(t) {
   $('#back').onclick = function () { go('list'); };
-  var redraw = function () { $('#out').innerHTML = outHtml(t); bindOut(); };
+  var redraw = function () { $('#out').innerHTML = outHtml(t); (function () { var c = $$('#out > .card.rw'); if (c.length % 2) c[c.length - 1].classList.add('rw2'); })(); bindOut(); };
   $$('[data-v]').forEach(function (i) { i.oninput = function () { CUR.v[i.dataset.v] = i.value === '' ? 0 : +i.value; redraw(); }; });
   if ($('[data-inner]')) $('[data-inner]').onclick = function () { openPick('paper', CUR.v.inner, function (x) { CUR.v.inner = x; renderOne(); }); };
   $('#save').onclick = function () { ls.set('pr:my:' + t.id, JSON.stringify({ v: CUR.v, R: CUR.R })); toast('이 품목의 내 기본값으로 저장했어요'); };
@@ -1761,7 +1773,7 @@ function renderDoc() {
     }).join('');
   }
   h += '<button class="ddel" id="dDel">이 사양서 삭제</button></div></div></div>';
-  $('#main').innerHTML = h; bindDoc(); if (PVOPEN) dPreview();
+  $('#main').innerHTML = h; (function () { var c = $$('.dsl > .card.dsc'); if (c.length % 2) c[c.length - 1].classList.add('dsw2'); })(); bindDoc(); if (PVOPEN) dPreview();
 }
 // 2026-12-10 실장님: 사양서 미리보기는 양옆이 아니라 '미리보기' 버튼으로 (팝업) — 품목 순서 바꾸기 · 복제 · 삭제 · 시트 복사는 팝업 안에서
 var PVOPEN = false;

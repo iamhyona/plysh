@@ -2866,6 +2866,16 @@ html:not([data-mrok]) [data-sp="report"], html:not([data-mrok]) [data-ng="mrep"]
 .pdhd .pdsa em { white-space:nowrap; }
 body:has(#wrNote.on) .toastw { bottom:calc(164px + env(safe-area-inset-bottom)); }
 @media (min-width:1280px) { #ctd .ctdtop.ctd1 { align-items:flex-start; } #ctd .ctdtop.ctd1 .ctdh, #ctd .ctdtop.ctd1 .ctdst { height:36px; display:flex; align-items:center; } }
+
+/* hm591 2026-12-13 실장님: 화면 제목은 스크롤해도 계속 보이게 (PC: 머리 아래 고정, 스크롤하면 한 줄로 줄어듦) */
+@media (min-width:1024px){
+  #npg{position:sticky;top:var(--hdh,68px);z-index:20;background:var(--bg);transition:padding .15s}
+  html.stk #npg{padding-top:10px;padding-bottom:10px}
+  html.stk #npg p{display:none}
+  html.stk #npg h1{font-size:20px}
+  html.stk #npg .pgw,html.stk #npg .pga{bottom:auto;top:calc(50% - 20px)}
+  html.stk #npg .pga{top:calc(50% - 18px)}
+}
 </style>
 </head>
 <body>
@@ -3208,7 +3218,7 @@ function wrBusy(d) {
   } else if (el) { setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 600); }
 }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261213hm590';
+var APP_VER = '20261213hm591';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -10055,6 +10065,8 @@ function tuWrap(root) {
   }).observe(document.body, { childList: true, subtree: true, characterData: true });
   tuWrap(document.body);
 })();
+
+(function(){ function hh(){ var h=document.querySelector('header'); if(h) document.documentElement.style.setProperty('--hdh',h.offsetHeight+'px'); } function st(){ document.documentElement.classList.toggle('stk',(window.scrollY||document.documentElement.scrollTop)>40); } window.addEventListener('scroll',st,{passive:true}); window.addEventListener('resize',hh); window.addEventListener('load',function(){hh();st();}); setTimeout(hh,300); setTimeout(hh,1500); })();
 </script>
 </body>
 </html>

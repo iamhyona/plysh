@@ -9,6 +9,7 @@
 <title>PLYSH 작업지시서 검수기</title>
 <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=2">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<script>try{if(window.self!==window.top)document.documentElement.classList.add("emb")}catch(e){document.documentElement.classList.add("emb")}</script>
 <style>
 :root { --bg:#f2f4f6; --card:#fff; --line:#e5e8eb; --txt:#191f28; --sub:#4e5968; --mute:#8b95a1; --faint:#b0b8c1; --acc:#3182f6; --chip:#f2f4f6;
   --red:#e0263a; --redbg:#fdecee; --org:#ff7300; --orgbg:#fff1e5; --pur:#6546b9; --purbg:#f2eefb; --grn:#0c8a62; --grnbg:#e7f8f1; }
@@ -88,6 +89,14 @@ h2 { font-size:20px; font-weight:800; margin:4px 4px 12px; }
 .drop b, .drop .sub, .desc { word-break:keep-all; }
 @media (max-width:560px) { .fl { flex-direction:column; align-items:flex-start; gap:4px; } .drop { padding:24px 14px; } .drop b { font-size:16px; } .drop .sub br { display:none; } }
 @media print { .noprint, .side { display:none !important; } body, html { background:#fff; } .wrap { padding:0; max-width:none; } .lay { display:block; } .spk { padding:0 !important; border-radius:0 !important; } .card { padding:0; } }
+
+/* hm591 2026-12-13: PLYSH 안에서는 왼쪽 끝 맞춤 + PC 2열 */
+html.emb .wrap { max-width:none; margin:0; }
+@media (min-width:760px) and (max-width:5000px) {
+  html.emb .wrap { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; align-items:stretch; }
+  html.emb .wrap > * { margin:0; grid-column:1 / -1; }
+  html.emb .wrap > #inCard, html.emb .wrap > #gCard { grid-column:auto; }
+}
 </style>
 </head>
 <body>
