@@ -29,6 +29,7 @@ button { cursor:pointer; }
 .mute { color:var(--mute); }
 .hide { display:none !important; }
 
+body:has(#toast .toast[data-k="pu"]) #wrNote, body:has(#toast .toast[data-k="pu"]) #bgSv, body:has(#bgSv.on) #wrNote { display:none; }   /* 추가지시 10: 같은 뜻의 저장 중 안내는 한 번만 */
 #wrNote { position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translate(-50%, 12px); z-index:99999; max-width:calc(100vw - 32px); padding:12px 18px; border-radius:14px; background:#191f28; color:#fff; font-size:13px; font-weight:700; line-height:1.4; text-align:center; opacity:0; pointer-events:none; transition:opacity .15s, transform .15s; } #wrNote.on { opacity:1; transform:translate(-50%, 0); }
 @media (max-width:759px) { #wrNote { bottom:calc(88px + env(safe-area-inset-bottom)); } }   /* 모바일은 아래 메뉴 위로 */
 /* 상단 */
@@ -3309,6 +3310,7 @@ function call(fn) {
   return run(tries).then(function (o) { if (wr) wrBusy(-1); if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; }, function (e) { if (wr) wrBusy(-1); throw e; });
 }
 var WRN = 0;
+function toastOff(key) { var w = $('#toast'), e = w && w.querySelector('.toast[data-k="' + key + '"]'); if (e) { clearTimeout(e._h); w.removeChild(e); } }   // 2026-12-14 추가지시 10: 단계 안내를 지움
 function wrBusy(d) {
   WRN = Math.max(0, WRN + d);
   var el = document.getElementById('wrNote');
@@ -3318,7 +3320,7 @@ function wrBusy(d) {
   } else if (el) { setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 600); }
 }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261214hm659';
+var APP_VER = '20261214hm660';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -3336,7 +3338,7 @@ window.addEventListener('focus', checkUpdate);
 setInterval(function () { if (!document.hidden) checkUpdate(); }, 300000);
 checkUpdate();
 function errMsg(e) { return (e && e.message ? e.message : String(e)).replace(/^(Exception|Error):\s*/, '').replace(/^(LOGIN|WAIT):\s*/, ''); }
-function toast(t, ms) { var w = $('#toast'); if (!w) return; [].slice.call(w.children).forEach(function (c) { if (c.textContent === t) { clearTimeout(c._h); w.removeChild(c); } }); var el = document.createElement('div'); el.className = 'toast'; el.textContent = t; w.appendChild(el); while (w.children.length > 3) w.removeChild(w.firstChild); el._h = setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, ms || 2200); }
+function toast(t, ms, key) { var w = $('#toast'); if (!w) return; if (key) { var ke = w.querySelector('.toast[data-k="' + key + '"]'); if (ke) { clearTimeout(ke._h); ke.textContent = t; ke._h = setTimeout(function () { if (ke.parentNode) ke.parentNode.removeChild(ke); }, ms || 2200); return; } } [].slice.call(w.children).forEach(function (c) { if (c.textContent === t) { clearTimeout(c._h); w.removeChild(c); } }); var el = document.createElement('div'); el.className = 'toast'; if (key) el.setAttribute('data-k', key); el.textContent = t; w.appendChild(el); while (w.children.length > 3) w.removeChild(w.firstChild); el._h = setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, ms || 2200); }
 
 /* ───── 일정 끌어 옮기기 (2026-11-27 실장님): 모든 달력에서 일정을 다른 날짜로 끌면 제작일정 시트 날짜 칸만 바뀜, 되돌리기 ───── */
 var MV = null;
@@ -5965,7 +5967,7 @@ function puPop(kind) {
   el.className = 'on'; clearTimeout(puPop.h); puPop.h = setTimeout(function () { el.className = ''; }, 2500);
 }
 function puSave(kind, place, geo) {
-  var me = hmMe(); if (!me) return;
+  var me = hmMe(); if (!me) { toastOff('pu'); return; }
   var st = wlNow(me), r = st.r || {}, t = wlHm(st.nm % 1440), e = st.e || { a: '', b: '', t: '' };
   var o = { d: st.d, p: me, i: r.i || '', o: r.o || '', ot: false, fd: !!r.fd, dn: +r.dn || 0, rs: r.rs || '', ex: !!r.ex, exn: r.exn || '', tx: !!r.tx, fare: +r.fare || 0, m: r.m || '' };
   if (kind !== 'o' && st.d !== TODAY) { o = { d: TODAY, p: me, i: '', o: '', ot: false, fd: false, dn: 0, rs: '', ex: false, exn: '', tx: false, fare: 0, m: '' }; r = {}; t = wlHm(nowMin()); }
@@ -5983,8 +5985,9 @@ function puSave(kind, place, geo) {
     return;
   }
   var old = wlOpt(o); render(); puPop(kind);
+  toast({ i: '출근을', x: '외근을', b: '복귀를', o: '퇴근을', h: '휴무를' }[kind] + ' 기록하고 있어요', 20000, 'pu');
   bgSave(call('appWlSet', S.pin, o).then(function (res) { S.D.wl = wlFix(res.wl) || S.D.wl; S.wt = {}; saveCache(); render(); })
-    .catch(function (er) { S.D.wl = old; render(); throw er; }), { i: '출근', x: '외근', b: '복귀', o: '퇴근', h: '휴무' }[kind] + (kind === 'h' ? '' : ' ' + t.replace(/^0/, '')));
+    .catch(function (er) { S.D.wl = old; render(); throw er; }), { i: '출근', x: '외근', b: '복귀', o: '퇴근', h: '휴무' }[kind] + (kind === 'h' ? '' : ' ' + t.replace(/^0/, '')), 'pu');
 }
 function bindPu() {
   $$('[data-pume]').forEach(function (b) { b.onclick = function () { ls.set('d4:hme', b.dataset.pume); S.puPick = false; render(); }; });
@@ -5999,9 +6002,9 @@ function bindPu() {
     if (b.classList.contains('done') && k !== 'x') { var me = hmMe(); if (me) openWl(wlNow(me).d, me); return; }
     if (k === 'i') {   // 2026-12-11 실장님: 출근 누르면 위치(GPS) 확인 — 회사에 도착해야 출근, 자택이면 재택, 그 밖은 출근 안 됨
       if (!navigator.geolocation) { toast('이 기기에서는 위치를 확인할 수 없어요'); return; }
-      toast('위치를 인식하고 있어요. 확인되면 기록을 저장하고, 화면에는 30초쯤 뒤에 반영돼요. 잠시 기다려 주세요', 9000);   // 2026-12-11 실장님: 안내 문장을 한꺼번에
-      navigator.geolocation.getCurrentPosition(function (pos) { toast('위치를 확인했어요. 기록을 저장하는 중이에요. 반영은 30초 뒤에 확인해 주세요', 9000); puSave('i', '', { lat: pos.coords.latitude, lng: pos.coords.longitude, acc: Math.round(pos.coords.accuracy || 0) }); },
-        function (er) { toast(er && er.code === 1 ? '위치 권한을 허용해야 출근할 수 있어요' : '위치를 확인하지 못했어요. 잠시 뒤 다시 눌러 주세요'); },
+      toast('위치를 확인하고 있어요', 14000, 'pu');   // 2026-12-11 실장님: 안내 문장을 한꺼번에
+      navigator.geolocation.getCurrentPosition(function (pos) { puSave('i', '', { lat: pos.coords.latitude, lng: pos.coords.longitude, acc: Math.round(pos.coords.accuracy || 0) }); },
+        function (er) { toastOff('pu'); toast(er && er.code === 1 ? '위치 권한을 허용해야 출근할 수 있어요' : '위치를 확인하지 못했어요. 잠시 뒤 다시 눌러 주세요'); },
         { enableHighAccuracy: true, timeout: 12000, maximumAge: 20000 });
       return;
     }
@@ -9913,9 +9916,9 @@ function wlOpt(o) {
 }
 // 뒤에서 시트에 저장: 화면 아래 안내 띠 '구글 시트에 저장 중 · 창을 닫지 마세요', 끝나면 '저장했어요'
 var BG = { n: 0 };
-function bgSave(pr, what) {
+function bgSave(pr, what, key) {
   BG.n++; bgBar();
-  return pr.then(function () { BG.n--; bgBar(); toast(what + ' 시트에 저장했어요'); }, function (e) { BG.n--; bgBar(); toast(what + ' 저장 실패: ' + errMsg(e)); });
+  return pr.then(function () { BG.n--; bgBar(); if (key) toast(what + ' 기록됐어요 · 화면에는 30초쯤 뒤에 반영돼요', 2200, key); else toast(what + ' 시트에 저장했어요'); }, function (e) { BG.n--; bgBar(); toast(what + ' 저장 실패: ' + errMsg(e), 4000, key); });
 }
 function bgBar() {
   var el = $('#bgSv'); if (!el) { el = document.createElement('div'); el.id = 'bgSv'; document.body.appendChild(el); }
