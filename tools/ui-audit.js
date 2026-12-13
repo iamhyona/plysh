@@ -11,13 +11,16 @@
     var EMO = /[←-⇿☀-➿⭐\uD83C-\uDBFF]/;
     doc.querySelectorAll('button,a,input,select,textarea,.card,[class*=chip],[class*=btn]').forEach(function (e) {
       var b = e.getBoundingClientRect(), cs = w.getComputedStyle(e);
-      if (b.width < 24 || b.height < 20 || cs.display === 'none') return;
+      if (b.width < 24 || b.height < 20 || cs.display === 'none' || !e.offsetParent) return;
+      /* 팝업 열리는 중 transform·투명·화면 밖 요소는 제외 (실제 높이는 offsetHeight로) */
+      for (var an = e, hid = false; an && an.nodeType === 1; an = an.parentElement) { var ac = w.getComputedStyle(an); if (ac.visibility === 'hidden' || parseFloat(ac.opacity) < 0.5 || ac.pointerEvents === 'none' && an !== e) { hid = true; break; } }
+      if (hid) return;
       var tag = e.tagName;
-      if (/^(BUTTON|INPUT|SELECT)$/.test(tag)) { var hh = Math.round(b.height); if (H.indexOf(hh) < 0 && b.width > 60) seenH[hh] = (seenH[hh] || 0) + 1; }
+      if (/^(BUTTON|INPUT|SELECT)$/.test(tag)) { var hh = e.offsetHeight; if (H.indexOf(hh) < 0 && b.width > 60 && (e.textContent.trim() || tag !== 'BUTTON')) { var kk = hh + ' ' + tag + '.' + String(e.className).split(' ')[0]; seenH[kk] = (seenH[kk] || 0) + 1; } }
       var r = Math.round(parseFloat(cs.borderTopLeftRadius) || 0);
       if (b.width > 120 && b.height > 60 && RAD.indexOf(r) < 0) rad[r] = (rad[r] || 0) + 1;
       if (tag === 'A' && cs.textDecorationLine.indexOf('underline') >= 0 && e.textContent.trim()) ul++;
-      if (/^(BUTTON|A)$/.test(tag) && e.textContent.trim() && !e.querySelector('svg') === false) {
+      if (/^(BUTTON|A)$/.test(tag) && e.textContent.trim() && e.querySelector('svg')) {
         var pl = parseFloat(cs.paddingLeft); if (pl < 8 && b.width > 40) tight++;
       }
     });

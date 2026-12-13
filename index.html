@@ -2889,6 +2889,9 @@ body:has(#wrNote.on) .toastw { bottom:calc(164px + env(safe-area-inset-bottom));
   #nws .wl a,#nws .wl button{background:#fff;height:36px}
   #nws .wtab{margin-top:16px}
 }
+
+/* 2026-12-13 사양서 머리: 본문 왼쪽을 제목과 같은 선에 (4px 어긋남 제거) */
+.phd.spph{margin-left:0 !important;margin-right:0 !important}
 </style>
 </head>
 <body>
@@ -3231,7 +3234,7 @@ function wrBusy(d) {
   } else if (el) { setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 600); }
 }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261213hm598';
+var APP_VER = '20261213hm599';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
