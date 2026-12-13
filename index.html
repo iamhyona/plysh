@@ -2865,6 +2865,7 @@ html:not([data-mrok]) [data-sp="report"], html:not([data-mrok]) [data-ng="mrep"]
 @media (hover:hover) { .pdhd .pdsA:hover { background:#e5e8eb; } }
 .pdhd .pdsa em { white-space:nowrap; }
 body:has(#wrNote.on) .toastw { bottom:calc(164px + env(safe-area-inset-bottom)); }
+@media (min-width:1280px) { #ctd .ctdtop.ctd1 { align-items:flex-start; } #ctd .ctdtop.ctd1 .ctdh, #ctd .ctdtop.ctd1 .ctdst { height:36px; display:flex; align-items:center; } }
 </style>
 </head>
 <body>
@@ -3207,7 +3208,7 @@ function wrBusy(d) {
   } else if (el) { setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 600); }
 }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261213hm588';
+var APP_VER = '20261213hm589';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
