@@ -2879,6 +2879,16 @@ body:has(#wrNote.on) .toastw { bottom:calc(164px + env(safe-area-inset-bottom));
 
 #npg.gdh{display:none}
 @media (min-width:1024px){ html.stk #npg.gdh{display:block} html.stk #npg.gdh .pga{display:none} }
+
+/* 2026-12-13 실장님: 프로젝트 상세 머리도 다른 화면 제목 블록과 같은 구조 (제목 24px · 위 26 · 아래 24) */
+@media (min-width:1024px){
+  #nws{max-width:1040px;margin:0 auto;padding:26px 40px 24px;box-sizing:border-box}
+  #nws .wh{background:none;border-radius:0;padding:0;min-height:40px}
+  #nws .wt b{font-size:24px;line-height:1.3;font-weight:800;letter-spacing:-.03em}
+  #nws .wb{background:#fff}
+  #nws .wl a,#nws .wl button{background:#fff;height:36px}
+  #nws .wtab{margin-top:16px}
+}
 </style>
 </head>
 <body>
@@ -3221,7 +3231,7 @@ function wrBusy(d) {
   } else if (el) { setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 600); }
 }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261213hm594';
+var APP_VER = '20261213hm595';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -6347,7 +6357,7 @@ var PG_DESC = { mrep: '팀 활동 · 업무 · 근태를 한 달 단위로 · �
   spine: '쪽수 · 종이 · 제본으로 책등 두께와 표지 펼친 크기', unit: 'mm · cm · m · in · ft · yd · pt · pc · Q · px를 한 번에 바꿔요 · px는 해상도(ppi)를 골라서', cut: '완성 크기나 칼선 형태를 넣으면 원판마다 몇 개 앉는지, 몇 장(몇 연) 필요한지 비교해요 · 46전 788×1091 · 국전 636×939 · 아크릴 335×235', die: '형태 고르고 크기 넣으면 대략 전개도 · 절수 · 일러스트용 파일',
   impose: 'PDF를 올리면 인쇄 판에 페이지가 앉는 모양과 같은 판에 찍히는 페이지를 보여줘요', filename: '규칙에 맞는 파일명 · 작업폴더명 · 하위폴더명 복사',
   qk: '카카오 T 퀵 주문 · 거래처 주소와 연락처', logo: '소속사 · 아티스트 · 인쇄 · 세탁 · 분리배출 로고 .ai', fonts: '무료 폰트를 분류 · 시대 · 분위기별로 찾기', pt: '팬톤 번호와 CMYK 근사값 · 최종 확인은 실물 컬러칩으로', ref: '지류 · MD · 디자인 용어 · 영문 · 한자 · 일본어 표기와 함께',
-  checklist: '컨펌 요청 전 단계별 자가 점검', opp: '제품 크기를 넣으면 맞는 OPP 봉투를 추천해요 · 국내 판매처 규격과 구매 링크 · 조사 2026.11.22', pack: '제품 크기를 넣으면 맞는 기성 포장재를 추천해요 · OPP 봉투 · 블리스터 · 투명 케이스 · 안전봉투 · 택배봉투 · 무지 박스 · 지관통 · 틴케이스 · PVC 슬라이드 지퍼백 · 판매처 규격과 구매 링크 · 조사 2026.11.22' };
+  checklist: '컨펌 요청 전 단계별 자가 점검', opp: '제품 크기를 넣으면 맞는 OPP 봉투를 추천해요 · 국내 판매처 규격과 구매 링크 · 조사 2026.11.22', pack: '제품 크기를 넣으면 맞는 기성 포장재를 추천해요 · 판매처 규격과 구매 링크 · 조사 2026.11.22', ct: '팀원 · 부서 연락처와 메일' };
 function pgInfo() {
   var v = S.view; if (v === 'start' || inWs()) return null;
   var sp = SPACES.filter(function (x) { return x.k === spOf(); })[0], cur = navCur();
