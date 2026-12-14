@@ -121,8 +121,16 @@ html.emb .result-label { font-size:13px; letter-spacing:0; text-transform:none; 
 html.emb .history-item { border:0; border-radius:12px; min-height:46px; }
 @media (max-width:380px) { html.emb .form-group { grid-template-columns:1fr; } html.emb .form-group > .form-label { grid-column:1; grid-row:auto; margin-bottom:6px; } html.emb .form-group > * { grid-column:1; } }
 
+
+/* 2026-12-14 추가지시 07 K14 (확인 전 시안, ?pv=k14 일 때만): 왼쪽 설명 · 오른쪽 생성기(스크롤해도 따라옴), 모바일은 생성기가 위 */
+@media (min-width:760px){
+  html.pvk14 .content{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:0 24px;align-items:start;max-width:1200px;margin:0 auto;padding:0 16px;width:100%}
+  html.pvk14 .content-inner{grid-column:2;grid-row:1;position:sticky;top:16px;max-width:none;margin:0;padding:24px 0 40px}
+  html.pvk14 .ffg{grid-column:1;grid-row:1;margin:0;border-top:0}
+}
 </style>
 </head>
+<script>try{if(/[?&]pv=k14\b/.test(location.search)||/[?&]pv=k14\b/.test(parent.location.search))document.documentElement.classList.add("pvk14")}catch(e){}</script>
 <body>
 <div id="app">
   <header class="emb-hide">
