@@ -1,0 +1,11 @@
+/* 2026-12-14 K13 배치안 확인용 (?lay=b / ?lay=c). 실장님 확정 전에는 기본 화면에 영향 없음. 확정 뒤 toc.css 원본을 고치고 이 파일을 지운다. */
+@media (min-width:901px){
+  /* B안: 목차 왼쪽 유지 + 본문 폭 넓힘 (표·그림 여유) */
+  html.lay-b [data-toc].has-toc{max-width:1240px;grid-template-columns:200px minmax(0,1fr);column-gap:40px}
+  /* C안: 목차는 위 가로 칩 줄(위 고정), 본문은 한 단 920 가운데 */
+  html.lay-c [data-toc].has-toc{display:block;max-width:920px}
+  html.lay-c [data-toc].has-toc>.toc{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:6px;overflow-x:auto;padding:10px 0;border:0;border-bottom:1px solid var(--line);max-height:none;scrollbar-width:none;margin-bottom:4px}
+  html.lay-c .toc .tt,html.lay-c .toc .grp{display:none !important}
+  html.lay-c .toc a.h2{flex:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:600;color:var(--muted)}
+  html.lay-c .toc a.h2.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+}
