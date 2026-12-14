@@ -2759,8 +2759,10 @@ html:not([data-mrok]) [data-sp="report"], html:not([data-mrok]) [data-ng="mrep"]
   html.pvtdb #main.ctdOn .ctdL .mcal .grid > button.sel { background:#fff; border-radius:8px; }
 }
 @media (max-width:1279px) {
-  html.pvtd #main.ctdOn .ctdL .hm2 .tod, html.pvtd #main.ctdOn .ctdL .hm2 .hnv .tod { background:#e5e8eb; color:var(--sub); }
-  html.pvtd #main.ctdOn .ctdL .hm2 .hmt { font-size:14px; font-weight:700; color:var(--sub); }
+  /* 시안 한정 !important: 2450행·708행의 기존 !important를 이기기 위함 — 확정 뒤 원본을 고치고 지운다 */
+  html.pvtd #main.ctdOn .ctdL .hm2.hdt .hnv .tod.tdk, html.pvtd #main.ctdOn .ctdL .hm2.hdt .hrt > button.hwr { background:#e5e8eb !important; color:var(--sub) !important; }
+  html.pvtd #main.ctdOn .ctdL .hm2 .hmt { font-size:14px !important; font-weight:700; color:var(--sub); }
+  html.pvtd #ctd .tdcard { padding:16px; }
   html.pvtdb #main.ctdOn .ctdL .mcal { background:#f2f4f6; }
 }
 /* 2026-11-29 실장님: 너비를 줄여 할 일이 캘린더 아래로 내려가면 사람별 카드는 2열 */
@@ -3346,7 +3348,7 @@ function wrBusy(d) {
   } else if (el) { setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 600); }
 }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261214hm667';
+var APP_VER = '20261214hm668';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
