@@ -2738,6 +2738,28 @@ html:not([data-mrok]) [data-sp="report"], html:not([data-mrok]) [data-ng="mrep"]
 @media (min-width:1280px) { #ctd .ctdtop { background:none; border-radius:0; padding:0; margin-bottom:12px; height:var(--ctdhd, auto); display:flex; flex-direction:column; justify-content:space-between; box-sizing:border-box; }
   #ctd .ctdtop .ctdh { margin:0; justify-content:flex-start; gap:8px; } #ctd .ctdtop .ctdh b { flex:none; font-size:18px; min-width:0; }
   #ctd .ctdtop .ctdh { height:28px; } #ctd .ctdtop .ctdn { width:28px; height:28px; padding:0; } #ctd .ctdtop.ctd1 { flex-direction:row; align-items:center; justify-content:flex-start; gap:12px; } #ctd .ctdtop.ctd1 .ctdh, #ctd .ctdtop.ctd1 .ctdst { margin:0 !important; } #ctd .ctdtop.ctd1 .ctdst { margin-left:auto !important; } #main.ctdOn .hm2.hdt { flex-wrap:wrap; } @media (min-width:1440px) { #main.ctdOn .hm2.hdt, #main.ctdOn .hm2.hdt .hrt { flex-wrap:nowrap; } #main.ctdOn .hm2.hdt .hrt { flex:1; } } #ctd .ctdtop .ctdst { height:36px; }   #ctd .ctdtop .ctdst { border-top:0; padding-top:0; margin:0; } #ctd .ctdtop .ctdst .ctdw { margin-left:auto; background-color:#fff; } }
+/* 2026-12-14 추가지시 11 시안 (?pv=tda / ?pv=tdb, 확인 전): 할 일 = 메인(넓게·검정 단추), 달력 = 보조(작은 머리·회색 단추·옅게) */
+@media (min-width:1280px) {
+  html.pvtd #main.ctdOn { grid-template-columns:minmax(480px, 46%) minmax(0, 1fr); }
+  html.pvtd #main.ctdOn .ctdL .hm2 .hmt { font-size:14px; font-weight:700; color:var(--sub); }
+  html.pvtd #main.ctdOn .ctdL .hm2 .hmt .hwd { font-size:12px; }
+  html.pvtd #main.ctdOn .ctdL .mcal .dn { font-size:11px; font-weight:600; color:var(--mute); }
+  html.pvtd #main.ctdOn .ctdL .mcal .wd div { font-size:10px; font-weight:600; }
+  html.pvtd #main.ctdOn .ctdL .mcal .ev { font-size:10.5px; opacity:.8; }
+  html.pvtd #main.ctdOn .ctdL .mcal .grid > button.out { opacity:.25; }
+  html.pvtd #ctd .ctdh b { font-size:18px; font-weight:800; }
+  html.pvtd #ctd .ctdn, html.pvtd #ctd .ctdtop .tod { background:#191f28; color:#fff; }
+  html.pvtd #ctd .tdcard .bdh b { font-size:18px; font-weight:700; }
+  html.pvtd #ctd .tdcard .tdt, html.pvtd #ctd .tdcard .tdtx { font-size:15.5px; font-weight:700; }
+  html.pvtdb #main.ctdOn .ctdL .mcal { background:#f2f4f6; }
+  html.pvtdb #main.ctdOn .ctdL .mcal .ev { background:#fff; border-radius:6px; }
+  html.pvtdb #main.ctdOn .ctdL .mcal .grid > button { border-top-color:#e5e8eb; }
+  html.pvtdb #main.ctdOn .ctdL .mcal .grid > button.sel { background:#fff; border-radius:8px; }
+}
+@media (max-width:1279px) {
+  html.pvtd #main.ctdOn .ctdL .hm2 .hmt { font-size:14px; font-weight:700; color:var(--sub); }
+  html.pvtdb #main.ctdOn .ctdL .mcal { background:#f2f4f6; }
+}
 /* 2026-11-29 실장님: 너비를 줄여 할 일이 캘린더 아래로 내려가면 사람별 카드는 2열 */
 /* 2026-12-12 실장님: 투두리스트 — 할 일과 달력 자리 바꿈 (PC = 할 일 왼쪽 · 달력 오른쪽, 모바일 = 할 일 위 · 달력 아래) */
 @media (min-width:1280px) { #main.ctdOn { grid-template-columns:clamp(420px, 40%, 640px) minmax(0, 1fr); } #main.ctdOn > #ctd { grid-column:1; grid-row:1; } #main.ctdOn > .ctdL { grid-column:2; grid-row:1; } }
@@ -2998,6 +3020,7 @@ body:has(#wrNote.on) .toastw { bottom:calc(164px + env(safe-area-inset-bottom));
 </div>
 
 <script>try{if(!/[?&]pv=off\b/.test(location.search))document.documentElement.classList.add('pvg')}catch(e){}</script>
+<script>/* 2026-12-14 추가지시 11 확인용: ?pv=tda(A안) · ?pv=tdb(B안) 로 열면 할 일 메인·달력 보조 레이아웃. 실장님 확인 뒤 기본으로 바꾸고 이 분기는 지운다 */try{var _m=location.search.match(/[?&]pv=(tda|tdb)\b/);if(_m)document.documentElement.classList.add('pvtd','pv'+_m[1])}catch(e){}</script>
 <script>/* 2026-12-13 추가지시 02 확인용: ?pv=f 로 열면 새 모바일 상단·하단 구조. 실장님 확인 뒤 기본으로 바꾸고 이 분기는 지운다 */var PVF=/[?&]pv=f\b/.test(location.search);if(PVF)document.documentElement.classList.add('pvf');</script>
 <header>
   <div class="hd">
@@ -3320,7 +3343,7 @@ function wrBusy(d) {
   } else if (el) { setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 600); }
 }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261214hm664';
+var APP_VER = '20261214hm665';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
