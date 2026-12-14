@@ -174,3 +174,6 @@ html body section:not(.ov) .steps>div::before{font-size:13px !important;padding-
 }
 html body section.ov h2{font-size:22px !important}
 @media (max-width:640px){ html body section.ov h2{font-size:20px !important} }
+
+/* 2026-12-14 표 안 링크 단추는 칸보다 길면 끝을 말줄임 (모바일 340px에서 표가 넓어지던 것) */
+.tbl td a[target="_blank"]:not([style]) { display:inline-block; max-width:100%; box-sizing:border-box; line-height:32px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:top; }
