@@ -3274,7 +3274,7 @@ body:has(#wrNote.on) .toastw { bottom:calc(164px + env(safe-area-inset-bottom));
 <div id="qkLabel"></div>
 <div class="toastw" id="toast"></div>
 
-<script src="config.js?v=1"></script>
+<script src="config.js?v=1"></script><script src="tools/specparts.js?v=20261214b"></script>
 <script src="plog.js?v=2"></script>
 <script>
 // 2026-11-28 실장님: 공부방(study) = PLYSH와 같은 틀. study/ 가 이 파일을 불러와 window.STUDY=1 로 염 → 공부 메뉴만 보이고, 보던 화면 저장 키는 따로
@@ -3348,7 +3348,7 @@ function wrBusy(d) {
   } else if (el) { setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 600); }
 }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261214hm672';
+var APP_VER = '20261214hm673';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -3680,8 +3680,19 @@ function spSave(td, d) {
 function bindSpecOne(o, d) {
   if ($('#spEd')) $('#spEd').onclick = function () { S.spEd = !S.spEd; if (S.spEd) spDefGet().catch(function () { }); spPickClose(); renderSpecOne(); };
   if (d && S.spEd) { var spgw = $('#main .spgw'); if (spgw) spgw.onscroll = spPickClose; } if (d && S.spEd) $$('#main .spgtb td.pke').forEach(function (td) {
-    td.onfocus = function () { td.dataset.q = '0'; spPickOpen(td, d); };
-    td.oninput = function () { td.dataset.q = '1'; spPickOpen(td, d); };
+    td.onfocus = function () {
+      td.dataset.q = '0';
+      var sf = window.SpecParts && SpecParts.fieldOf(d.head[+td.dataset.c]);
+      if (sf) {   // 2026-12-14 R-L4: 용지·코팅·인쇄·판형 칸은 칸을 나눈 공용 입력 창 (지류도우미 사양서 작성과 같은 부품)
+        td.blur(); spPickClose();
+        var kinds = { kind: [], method: [] };
+        spOpts(d, +td.dataset.c).forEach(function (x) { var r0 = SpecParts.parse(sf, x); if (r0.free || r0.blank) return; var q = r0.parts; if (sf === 'paper' && q.kind) { var k1 = q.kind.replace(/\s*\([^)]*\)$/, ''); if (kinds.kind.indexOf(k1) < 0) kinds.kind.push(k1); } if (sf === 'coat' && q.kind && kinds.kind.indexOf(q.kind) < 0) kinds.kind.push(q.kind); if (sf === 'print' && q.method && kinds.method.indexOf(q.method) < 0) kinds.method.push(q.method); });
+        SpecParts.open({ field: sf, value: td.dataset.o, kinds: kinds, title: d.head[+td.dataset.c], onDone: function (v) { td.textContent = v; spSave(td, d); } });
+        return;
+      }
+      spPickOpen(td, d);
+    };
+    td.oninput = function () { td.dataset.q = '1'; if (!(window.SpecParts && SpecParts.fieldOf(d.head[+td.dataset.c]))) spPickOpen(td, d); };
     td.onblur = function () { spPickClose(); spSave(td, d); };
     td.onkeydown = function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); td.blur(); } if (e.key === 'Escape') { td.textContent = td.dataset.o; td.blur(); } };
   });

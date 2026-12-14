@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta name="robots" content="noindex, nofollow">
-<script src="../../config.js?v=1"></script>
+<script src="../../config.js?v=1"></script><script src="../specparts.js?v=20261214b"></script>
 <script>/* 승인된 팀원만 (2026-11-19): 승인 안 된 기기에서 주소로 바로 열면 PLYSH 로그인으로 보냄 */try{if(localStorage.getItem('d4:ok')!=='1')location.replace('../../')}catch(e){location.replace('../../')}</script>
 <script src="../../plog.js?v=1"></script>
 <meta charset="utf-8">
@@ -205,7 +205,7 @@ textarea.din { padding:14px; min-height:76px; resize:vertical; line-height:1.5; 
 .dpv b { display:flex; align-items:center; font-size:15px; font-weight:700; } .dpv b small { margin-left:6px; font-size:13px; font-weight:600; color:var(--mute); }
 .dpv p { margin:4px 0 0 29px; font-size:13px; color:var(--sub); line-height:1.5; }
 .dpv .miss { margin:4px 0 0 29px; font-size:12.5px; color:#e8590c; font-weight:600; }
-.dinw { display:flex; gap:6px; } .dinw .din { flex:1; min-width:0; }
+.dinw { display:flex; gap:6px; } .dinw .dpk { flex:1; min-width:0; } .dinw .din { flex:1; min-width:0; }
 .dlk { flex:none; border:0; background:var(--txt); color:#fff; border-radius:12px; padding:0 14px; font-size:13px; font-weight:700; white-space:nowrap; }
 .dcp { width:100%; height:46px; border:0; border-radius:12px; background:var(--txt); color:#fff; font-size:15px; font-weight:700; margin-top:14px; }
 .dcp2 { width:100%; height:40px; border:0; border-radius:12px; background:var(--chip); color:var(--sub); font-size:14px; font-weight:600; margin-top:8px; }
@@ -1752,7 +1752,7 @@ function dFieldHtml(r, f) {
   if (k === 'qt') { var T = dQty(r); return '<div class="dfr dqt"><label>' + f[1] + '</label><div class="dqtv" data-qv="t">' + (T.t ? fmtN(T.t) + '개' : '<i>수량을 넣으면 합계가 나와요</i>') + '</div></div>'; }
   if (k === 'cls') return '<div class="dfr dclr"><div class="dinw"><input class="din" ' + a + ' value="' + esc(clsOf(r)) + '" placeholder="대분류 / 중분류 / 세부 품목"><button type="button" class="dlk" data-pick="item" data-dr="' + r.id + '" data-k="item">목록에서 고르기</button></div></div><div class="nt dcls">예: 아웃박스 / 상짝 / 이너 · 슬래시(/)로 나눠 쓰면 대분류, 중분류, 세부 품목으로 들어가요</div>';
   if (k === 'item') c = '<div class="dinw"><input class="din" ' + a + ' value="' + esc(v || '') + '" placeholder="품목명 쓰기 · 예: 엽서"><button type="button" class="dlk" data-pick="item" ' + a + '>목록에서 고르기</button></div>';
-  else if (PICK[k]) c = '<button type="button" class="dpk" data-pick="' + k + '" ' + a + '>' + (dEmpty(v) ? '<i>' + (k === 'item' ? '품목 고르기' : '고르기 · 없으면 비워 두기') + '</i>' : '<span>' + esc(v) + '</span>') + '</button>';
+  else if (PICK[k]) c = (/^(paper|coat|print)$/.test(k) ? '<div class="dinw">' : '') + '<button type="button" class="dpk" data-pick="' + k + '" ' + a + '>' + (dEmpty(v) ? '<i>' + (k === 'item' ? '품목 고르기' : '고르기 · 없으면 비워 두기') + '</i>' : '<span>' + esc(v) + '</span>') + '</button>' + (/^(paper|coat|print)$/.test(k) ? '<button type="button" class="dlk dsp" data-sp="' + k + '" data-dr="' + r.id + '">칸 나눠 쓰기</button></div>' : '');
   else if (k === 'etc') c = '<textarea class="din" rows="2" ' + a + ' placeholder="' + esc(f[2] || '') + '">' + esc(v || '') + '</textarea>';
   else c = '<input class="din" ' + a + ' value="' + esc(v || '') + '" placeholder="' + esc(f[2] || '') + '">';
   return '<div class="dfr"><label>' + f[1] + '</label>' + c + '</div>';
@@ -1854,6 +1854,7 @@ function bindDoc() {
   $$('[data-pick][data-dr]').forEach(function (i) { i.onclick = function () { var r = row(i.dataset.dr); PK_CTX = r; openPick(i.dataset.pick, r[i.dataset.k], function (x) {
     if (i.dataset.k === 'item' && x && x !== '-') { var it = itemRow(x); if (it) { if (dEmpty(r.cat)) r.cat = it[1]; if (dEmpty(r.size)) r.size = it[2]; if (dEmpty(r.paper)) r.paper = it[3]; if (dEmpty(r.print)) r.print = it[4]; if (dEmpty(r.coat)) r.coat = it[5] || '-'; } }
     r[i.dataset.k] = x; bkSync(d, r, i.dataset.k); saveDocs(); renderDoc(); }); }; });
+  $$('[data-sp][data-dr]').forEach(function (b) { b.onclick = function () { var r = row(b.dataset.dr), k = b.dataset.sp; SpecParts.open({ field: k, value: r[k], title: { paper: '용지 · 평량', coat: '코팅', print: '인쇄' }[k], kinds: { kind: [], method: [] }, onDone: function (x) { r[k] = x; bkSync(d, r, k); saveDocs(); renderDoc(); } }); }; });
   var da = $('#dAdd'); if (da) da.onclick = function () { S.add = true; go('list'); };
   var db = $('#dBlank'); if (db) db.onclick = function () { add(docRow('')); };
   bindDel();
