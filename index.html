@@ -3274,7 +3274,7 @@ body:has(#wrNote.on) .toastw { bottom:calc(164px + env(safe-area-inset-bottom));
 <div id="qkLabel"></div>
 <div class="toastw" id="toast"></div>
 
-<script src="config.js?v=1"></script><script src="tools/specparts.js?v=20261214c"></script>
+<script src="config.js?v=1"></script><script src="tools/specparts.js?v=20261214d"></script>
 <script src="plog.js?v=2"></script>
 <script>
 // 2026-11-28 실장님: 공부방(study) = PLYSH와 같은 틀. study/ 가 이 파일을 불러와 window.STUDY=1 로 염 → 공부 메뉴만 보이고, 보던 화면 저장 키는 따로
@@ -3348,7 +3348,7 @@ function wrBusy(d) {
   } else if (el) { setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 600); }
 }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261214hm674';
+var APP_VER = '20261214hm675';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);

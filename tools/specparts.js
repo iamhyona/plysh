@@ -70,7 +70,7 @@
   };
   function toEd(f, parts) {
     var o = {}; for (var k in parts) o[k] = parts[k];
-    if (f === 'paper') { var m = /^(.*?)\s*(\([^)]*\))$/.exec(o.kind || ''); o.detail = m ? m[2].replace(/^\(|\)$/g, '') : ''; if (m) o.kind = m[1]; o.wt = o.wt || ''; }
+    if (f === 'paper') { var m = /^(.*?)\s+(\([^)]*\))$/.exec(o.kind || ''); o.detail = m ? m[2].replace(/^\(|\)$/g, '') : ''; if (m) o.kind = m[1]; o.wt = o.wt || ''; }
     return o;
   }
   function fromEd(f, o, base) {
