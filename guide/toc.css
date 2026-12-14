@@ -177,3 +177,6 @@ html body section.ov h2{font-size:22px !important}
 
 /* 2026-12-14 표 안 링크 단추는 칸보다 길면 줄바꿈해서 표가 넓어지지 않게 (모바일 340px) */
 .tbl td a[target="_blank"]:not([style]) { display:inline-block; max-width:100%; box-sizing:border-box; height:auto; min-height:32px; padding:6px 14px; line-height:1.4; white-space:normal; overflow-wrap:anywhere; vertical-align:top; }
+
+/* 2026-12-14 긴 파일명·경로 code는 좁은 화면에서 줄바꿈 (admin·지출결의 352>340) */
+code { white-space:normal; overflow-wrap:anywhere; }
