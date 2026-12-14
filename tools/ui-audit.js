@@ -6,7 +6,7 @@
   /* 버튼 태그지만 버튼이 아닌 것(검수 제외, 2026-12-13 판단): 달력 날짜 칸·팬톤 색 칸·용어 카드·품목 카드는 카드 부품이라 높이 기준이 다름,
      분할 전환 안쪽 항목(.aseg/.seg)은 바깥 트랙이 36, 사이드바 머리(.sbh)·프로젝트 목록 행(.spi .m)·목록 접기 줄(.pjdh)은 행 부품, 밑줄 글자 링크(.lnk .lk)는 글자 링크,
      검색칸 안쪽 input은 바깥 칸이 높이를 가짐, 연락망 이름칩(.ctp)은 카드. */
-  var EXEMPT = '.sat,.sun,.hol,.has,.td,.out,.pa,.sw,.rhc,.th,.ctp,.sbh button,.spi .m,.pjdh,.aseg button,.seg button,.lnk,.lk,.acts button,.pcell,[class*=cell],.grid>button,.dtabs button';
+  var EXEMPT = '.sat,.sun,.hol,.has,.td,.out,.pa,.sw,.rhc,.th,.ctp,.sbh button,.spi .m,.pjdh,.aseg button,.seg button,.lnk,.lk,.acts button,.pcell,[class*=cell],.grid>button,.dtabs button,.rpi .rpt';   /* 2026-12-14: 할 일 한 줄의 글자 영역(한·두 줄로 높이가 달라지는 본문)은 단추 높이 기준에서 제외 */
   var H = [52, 46, 40, 36, 32, 44, 28], RAD = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 50, 999];
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   var res = [];
