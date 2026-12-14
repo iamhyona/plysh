@@ -2753,6 +2753,11 @@ html:not([data-mrok]) [data-sp="report"], html:not([data-mrok]) [data-ng="mrep"]
 #main.ctdOn .ctdL .mcal { --evc:#4e5968; }
 #main.ctdOn .ctdL .mcal .grid > button { border-top-color:#e5e8eb; }
 #main.ctdOn .ctdL .mcal .grid > button.sel { background:#fff; border-radius:8px; }
+/* 2026-12-14 실장님: 할 일 행은 프로젝트명 한 줄 + 할 일 한 줄. 길면 끝을 말줄임(...)으로 처리해 행 높이가 늘어나 꼬이지 않게 (메모 제외) */
+.tdl .rpi .tx { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tdl .rpi .tx2 small { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tdl .rpi .rpt .wt, .tdl .rpi .rpt .tdct, .tdl .rpi .rpt .who { flex:none; white-space:nowrap; }
+.memo .tdl .rpi .tx, .memo .rpi .tx { white-space:normal; overflow:visible; text-overflow:clip; }
 /* 2026-11-29 실장님: 너비를 줄여 할 일이 캘린더 아래로 내려가면 사람별 카드는 2열 */
 /* 2026-12-12 실장님: 투두리스트 — 할 일과 달력 자리 바꿈 (PC = 할 일 왼쪽 · 달력 오른쪽, 모바일 = 할 일 위 · 달력 아래) */
 @media (min-width:1280px) { #main.ctdOn { grid-template-columns:minmax(480px, 46%) minmax(0, 1fr); } #main.ctdOn > #ctd { grid-column:1; grid-row:1; } #main.ctdOn > .ctdL { grid-column:2; grid-row:1; } }
@@ -3336,7 +3341,7 @@ function wrBusy(d) {
   } else if (el) { setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 600); }
 }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261214hm682';
+var APP_VER = '20261214hm683';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -7939,7 +7944,7 @@ function tdItem(x, opt) {
   var who = opt.who ? '<span class="who">' + esc(dshort(x.p || '')) + '</span>' : '';
   return '<div class="rpi' + (x.c ? ' done' : '') + (tdImp(x) ? ' imp' : '') + (x.tmp ? ' tmp' : '') + '" data-tdrow="' + esc(x.id) + '">' +
     '<button class="ck" data-tdck="' + esc(x.id) + '"' + (x.p ? ' style="--ckc:' + dcol(x.p) + '"' : '') + ' aria-label="완료">' + CKSVG + '</button>' +
-    '<button class="rpt" data-tdx="' + esc(x.id) + '">' + who + '<span class="tx' + (pj ? ' tx2' : '') + '">' + pj + (tdImp(x) ? '<em class="star">' + IC_STAR + '</em>' : '') + esc(x.t) + '</span>' +
+    '<button class="rpt" data-tdx="' + esc(x.id) + '" title="' + esc((x.j ? sgFix(x.j) + ' · ' : '') + x.t) + '">' + who + '<span class="tx' + (pj ? ' tx2' : '') + '">' + pj + (tdImp(x) ? '<em class="star">' + IC_STAR + '</em>' : '') + esc(x.t) + '</span>' +
     (tdWait(x) ? '<span class="wt">대기</span>' : '') + (x.c && x.ct ? '<span class="tdct">' + tdCt(x.ct) + '</span>' : '') + (x.w ? '<span class="tdct tdw">작성 ' + tdCt(x.w) + '</span>' : '') + '</button>' +
     (opt.drag && !x.tmp ? '<span class="tdgrip" data-tdo="' + esc(tdoKey(x)) + '" aria-label="끌어서 순서 바꾸기 · 눌러서 수정·삭제" title="끌어서 순서 바꾸기 · 눌러서 수정·삭제"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>' : '') + '</div>';
 }
