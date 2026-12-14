@@ -2741,6 +2741,7 @@ html:not([data-mrok]) [data-sp="report"], html:not([data-mrok]) [data-ng="mrep"]
 /* 2026-12-14 추가지시 11 시안 (?pv=tda / ?pv=tdb, 확인 전): 할 일 = 메인(넓게·검정 단추), 달력 = 보조(작은 머리·회색 단추·옅게) */
 @media (min-width:1280px) {
   html.pvtd #main.ctdOn { grid-template-columns:minmax(480px, 46%) minmax(0, 1fr); }
+  html.pvtd #main.ctdOn .ctdL .hm2 .tod, html.pvtd #main.ctdOn .ctdL .hm2 .hnv .tod { background:#e5e8eb; color:var(--sub); }
   html.pvtd #main.ctdOn .ctdL .hm2 .hmt { font-size:14px; font-weight:700; color:var(--sub); }
   html.pvtd #main.ctdOn .ctdL .hm2 .hmt .hwd { font-size:12px; }
   html.pvtd #main.ctdOn .ctdL .mcal .dn { font-size:11px; font-weight:600; color:var(--mute); }
@@ -2757,6 +2758,7 @@ html:not([data-mrok]) [data-sp="report"], html:not([data-mrok]) [data-ng="mrep"]
   html.pvtdb #main.ctdOn .ctdL .mcal .grid > button.sel { background:#fff; border-radius:8px; }
 }
 @media (max-width:1279px) {
+  html.pvtd #main.ctdOn .ctdL .hm2 .tod, html.pvtd #main.ctdOn .ctdL .hm2 .hnv .tod { background:#e5e8eb; color:var(--sub); }
   html.pvtd #main.ctdOn .ctdL .hm2 .hmt { font-size:14px; font-weight:700; color:var(--sub); }
   html.pvtdb #main.ctdOn .ctdL .mcal { background:#f2f4f6; }
 }
@@ -3343,7 +3345,7 @@ function wrBusy(d) {
   } else if (el) { setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 600); }
 }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261214hm665';
+var APP_VER = '20261214hm666';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
