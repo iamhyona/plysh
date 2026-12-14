@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta name="robots" content="noindex, nofollow">
-<script>try{if(/[?&]pv=sheet\b/.test(location.search)||/[?&]pv=sheet\b/.test(parent.location.search))document.documentElement.classList.add("pvsheet")}catch(e){}</script><script src="../../config.js?v=1"></script><script src="../specparts.js?v=20261214d"></script>
+<script>try{document.documentElement.classList.add("pvsheet")}catch(e){}</script><script src="../../config.js?v=1"></script><script src="../specparts.js?v=20261214d"></script>
 <script>/* 승인된 팀원만 (2026-11-19): 승인 안 된 기기에서 주소로 바로 열면 PLYSH 로그인으로 보냄 */try{if(localStorage.getItem('d4:ok')!=='1')location.replace('../../')}catch(e){location.replace('../../')}</script>
 <script src="../../plog.js?v=1"></script>
 <meta charset="utf-8">
@@ -174,7 +174,7 @@ html.emb .phd { padding-right:44px; }
 
 /* 2026-12-14 R-L5 시안 (?pv=sheet): 사양서 작성 시트형 보기 — 확정되면 기본으로 전환 */
 html.pvsheet .dvt { display:flex; gap:6px; margin:0 0 12px; } .dvt button { height:36px; padding:0 16px; border:0; border-radius:10px; background:#f2f4f6; color:#4e5968; font:inherit; font-size:14px; font-weight:600; cursor:pointer; } .dvt button.on { background:#191f28; color:#fff; }
-.dsx { background:#fff; border-radius:20px; padding:20px; margin:0 0 16px; overflow-x:auto; } .dsxt { width:100%; border-collapse:separate; border-spacing:0; min-width:820px; font-size:14px; table-layout:auto; } @media (min-width:900px) { html.pvsheet:not(.emb) main { max-width:1160px; } html.pvsheet:not(.emb) .hd, html.pvsheet:not(.emb) nav { max-width:1160px; } }
+.dsx { background:#fff; border-radius:20px; padding:20px; margin:0 0 16px; overflow-x:auto; } .dsxt { width:100%; border-collapse:separate; border-spacing:0; min-width:700px; font-size:14px; table-layout:auto; } @media (min-width:900px) { html.pvsheet:not(.emb) main { max-width:1160px; } html.pvsheet:not(.emb) .hd, html.pvsheet:not(.emb) nav { max-width:1160px; } }
 .dsxt th { text-align:left; font-size:12.5px; font-weight:600; color:#8b95a1; padding:0 10px 8px; white-space:nowrap; } .dsxt td { padding:0; border-top:1px solid #f2f4f6; vertical-align:middle; }
 .dsxt td.sx { padding:10px; min-width:64px; min-height:40px; outline:none; white-space:pre-wrap; word-break:keep-all; cursor:text; } .dsxt td.sx:focus { background:#f2f4f6; box-shadow:inset 0 0 0 1.5px #4e5968; } .dsxt td.dno { width:44px; text-align:center; color:#8b95a1; padding:10px 0; }
 .dsxt tr.g0 td { border-top:0; padding:20px 10px 8px; font-size:16px; font-weight:700; color:#191f28; } .dsxt tr.g1 td { padding:12px 10px 4px; font-size:14px; font-weight:700; color:#4e5968; border-top:0; }
@@ -1799,13 +1799,13 @@ function renderDoc() {
   h += tabs + '<div class="dfold"><div class="dsw"><div class="dsl">';
   h += '<label class="dld dldx"><select id="dLoad" aria-label="구성 불러오기"><option value="">구성 불러오기</option><optgroup label="자주 쓰는 구성">' + DOC_TPL.filter(function (t) { return t.k !== 'one'; }).map(function (t) { return '<option value="' + t.k + '">' + esc(t.t) + '</option>'; }).join('') + '</optgroup>' + GROUPS.map(function (g) { var used = DOC_TPL.map(function (x) { return x.tid; }); return '<optgroup label="' + g + ' 품목">' + T.filter(function (t) { return t.g === g && used.indexOf(t.id) < 0; }).map(function (t) { return '<option value="t:' + t.id + '">' + esc(t.n) + '</option>'; }).join('') + '</optgroup>'; }).join('') + '</select></label>';
   h += '<div class="card dhead"><div class="dh1"><input class="dtitle" id="dName" value="' + esc(dNm(d)) + '" placeholder="' + DOC_PH + '" aria-label="사양서 이름"><button type="button" id="dSave">임시 저장</button></div>' +
-    (document.documentElement.classList.contains('pvsheet') ? '<div class="dvt"><button type="button" data-dv="card" class="' + (ls.get('pr:dview') === 'sheet' ? '' : 'on') + '">카드형</button><button type="button" data-dv="sheet" class="' + (ls.get('pr:dview') === 'sheet' ? 'on' : '') + '">시트형</button></div>' : '') + '<div class="dh2">만든 날 ' + d.date + ' · <b id="dSaved">' + savedTxt(d) + '</b></div>' +
+    (document.documentElement.classList.contains('pvsheet') ? '<div class="dvt"><button type="button" data-dv="card" class="' + (ls.get('pr:dview') !== 'card' ? '' : 'on') + '">카드형</button><button type="button" data-dv="sheet" class="' + (ls.get('pr:dview') !== 'card' ? 'on' : '') + '">시트형</button></div>' : '') + '<div class="dh2">만든 날 ' + d.date + ' · <b id="dSaved">' + savedTxt(d) + '</b></div>' +
     '<div class="dit dit2">' + d.rows.map(function (r, i) { return '<button type="button" data-sel="' + r.id + '" class="' + (sel && r.id === sel.id ? 'on' : '') + '" aria-label="' + (i + 1) + '번 품목 ' + esc(r.item || r.set || r.cat || '이름 없음') + '" title="' + esc(r.item || r.set || r.cat || '이름 없음') + '">' + (i + 1) + '</button>'; }).join('') + '<button type="button" class="add" id="dItem" aria-label="품목 추가" title="품목 추가"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>' +
     '<div class="dpvr"><button type="button" id="dPv"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>미리보기 · 복사</button><span>' + dFilled(d).length + '개 품목</span></div>' +
     '</div>';
   {
     // 2026-11-20 실장님: 기본 정보 · 크기·페이지 · 용지·인쇄 · 가공·제본 · 정합·포장 묶음마다 박스 따로
-    if (document.documentElement.classList.contains('pvsheet') && ls.get('pr:dview') === 'sheet') h += dSheetHtml(d); else
+    if (document.documentElement.classList.contains('pvsheet') && ls.get('pr:dview') !== 'card') h += dSheetHtml(d); else
     h += DSEC.map(function (sc) {
       var x = '<div class="card dsc"><div class="dst">' + sc[0] + '</div>' + sc[1].map(function (f) { return dFieldHtml(sel, f); }).join('');
       if (sc[0] === '형태 · 크기 · 페이지' && sel.flat && !sel.book) x += '<div class="dfr"><label>결</label><select class="din" data-dr="' + sel.id + '" data-k="gn">' + ['', 'v', 'h'].map(function (g) { return '<option value="' + g + '"' + ((sel.gn || '') === g ? ' selected' : '') + '>' + GN_LB[g] + '</option>'; }).join('') + '</select></div>';
