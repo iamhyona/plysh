@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta name="robots" content="noindex, nofollow">
-<script src="../../config.js?v=1"></script><script src="../specparts.js?v=20261214d"></script>
+<script>try{if(/[?&]pv=sheet\b/.test(location.search))document.documentElement.classList.add("pvsheet")}catch(e){}</script><script src="../../config.js?v=1"></script><script src="../specparts.js?v=20261214d"></script>
 <script>/* 승인된 팀원만 (2026-11-19): 승인 안 된 기기에서 주소로 바로 열면 PLYSH 로그인으로 보냄 */try{if(localStorage.getItem('d4:ok')!=='1')location.replace('../../')}catch(e){location.replace('../../')}</script>
 <script src="../../plog.js?v=1"></script>
 <meta charset="utf-8">
@@ -171,6 +171,15 @@ html.emb .phd { padding-right:44px; }
 .dtg button { border:0; background:var(--chip, #f2f4f6); border-radius:14px; padding:14px 16px; text-align:left; display:flex; flex-direction:column; gap:4px; min-width:0; cursor:pointer; font:inherit; }
 .dtg button:hover { background:#e8ebee; }
 .dtg b { font-size:15px; font-weight:700; color:#191f28; } .dtg span { font-size:13px; color:#8b95a1; line-height:1.45; }
+
+/* 2026-12-14 R-L5 시안 (?pv=sheet): 사양서 작성 시트형 보기 — 확정되면 기본으로 전환 */
+html.pvsheet .dvt { display:flex; gap:6px; margin:0 0 12px; } .dvt button { height:36px; padding:0 16px; border:0; border-radius:10px; background:#f2f4f6; color:#4e5968; font:inherit; font-size:14px; font-weight:600; cursor:pointer; } .dvt button.on { background:#191f28; color:#fff; }
+.dsx { background:#fff; border-radius:20px; padding:20px; margin:0 0 16px; overflow-x:auto; } .dsxt { width:100%; border-collapse:separate; border-spacing:0; min-width:980px; font-size:14px; }
+.dsxt th { text-align:left; font-size:12.5px; font-weight:600; color:#8b95a1; padding:0 10px 8px; white-space:nowrap; } .dsxt td { padding:0; border-top:1px solid #f2f4f6; vertical-align:middle; }
+.dsxt td.sx { padding:10px; min-height:40px; outline:none; white-space:pre-wrap; word-break:keep-all; cursor:text; } .dsxt td.sx:focus { background:#f2f4f6; box-shadow:inset 0 0 0 1.5px #4e5968; } .dsxt td.no { width:44px; text-align:center; color:#8b95a1; padding:10px 0; }
+.dsxt tr.g0 td { border-top:0; padding:20px 10px 8px; font-size:16px; font-weight:700; color:#191f28; } .dsxt tr.g1 td { padding:12px 10px 4px; font-size:14px; font-weight:700; color:#4e5968; border-top:0; }
+.dsxt tr.ga td { padding:8px 0 4px; border-top:1px solid #f2f4f6; } .dsxt tr.ga button { height:32px; padding:0 14px; border:0; border-radius:10px; background:#f2f4f6; color:#191f28; font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+@media (max-width:759px) { .dsx { padding:16px; } .dsxt { min-width:0; } .dsxt thead { display:none; } .dsxt tr.sr { display:block; border-top:1px solid #f2f4f6; padding:10px 0; } .dsxt tr.sr td { display:flex; gap:10px; border:0; align-items:flex-start; } .dsxt tr.sr td::before { content:attr(data-h); flex:none; width:64px; padding:10px 0 10px 0; font-size:12.5px; font-weight:600; color:#8b95a1; } .dsxt tr.sr td.sx { flex:1; padding:10px 10px; } .dsxt tr.sr td.no { width:auto; text-align:left; padding:0; font-weight:700; color:#191f28; } }
 /* 사양서 작성 (2026-11-20 개편) */
 .dsw { display:block; }
 /* 2026-12-10 실장님: 사양서 미리보기는 양옆이 아니라 버튼(팝업)으로 — 한 단 */
@@ -1757,6 +1766,29 @@ function dFieldHtml(r, f) {
   else c = '<input class="din" ' + a + ' value="' + esc(v || '') + '" placeholder="' + esc(f[2] || '') + '">';
   return '<div class="dfr"><label>' + f[1] + '</label>' + c + '</div>';
 }
+
+var DSX = [['item', '세부 품목'], ['q', '수량'], ['size', '판형'], ['pg', '쪽수'], ['paper', '용지 · 평량'], ['print', '인쇄'], ['coat', '코팅'], ['etc', '기타 전달 사항']];
+function dSheetHtml(d) {
+  var rows = d.rows, h = '<div class="dsx"><table class="dsxt"><thead><tr><th>번호</th>' + DSX.map(function (c) { return '<th>' + c[1] + '</th>'; }).join('') + '</tr></thead><tbody>', pc = null, ps = null, n = 0;
+  rows.forEach(function (r, i) {
+    var c = String(r.cat || '').trim(), m = String(r.set || '').trim();
+    if (c !== pc) { if (pc !== null || i) h += '<tr class="ga"><td colspan="' + (DSX.length + 1) + '"><button type="button" data-sxadd="' + (i - 1) + '">+ 품목 추가</button></td></tr>'; if (c) h += '<tr class="g0"><td colspan="' + (DSX.length + 1) + '">' + esc(c) + '</td></tr>'; pc = c; ps = null; }
+    if (m && m !== ps) { h += '<tr class="g1"><td colspan="' + (DSX.length + 1) + '">' + esc(m) + '</td></tr>'; } ps = m;
+    n++; h += '<tr class="sr" data-id="' + r.id + '"><td class="no" data-h="번호">' + n + '</td>' + DSX.map(function (c2) { return '<td class="sx" data-h="' + c2[1] + '" data-dr="' + r.id + '" data-k="' + c2[0] + '" contenteditable="plaintext-only" spellcheck="false">' + esc(r[c2[0]] == null ? '' : String(r[c2[0]])) + '</td>'; }).join('') + '</tr>';
+  });
+  h += '<tr class="ga"><td colspan="' + (DSX.length + 1) + '"><button type="button" data-sxadd="' + (rows.length - 1) + '">+ 품목 추가</button></td></tr></tbody></table></div>';
+  return h;
+}
+function dSheetBind(d) {
+  $$('[data-dv]').forEach(function (b) { b.onclick = function () { ls.set('pr:dview', b.dataset.dv); renderDoc(); }; });
+  $$('.dsxt td.sx').forEach(function (td) {
+    var r = d.rows.filter(function (x) { return x.id === td.dataset.dr; })[0], k = td.dataset.k;
+    td.onfocus = function () { if (window.SpecParts && /^(paper|coat|print)$/.test(k)) { td.blur(); SpecParts.open({ field: k, value: r[k], title: { paper: '용지 · 평량', coat: '코팅', print: '인쇄' }[k], kinds: { kind: [], method: [] }, onDone: function (x) { r[k] = x; saveDocs(); renderDoc(); } }); } };
+    td.onblur = function () { var v = (td.textContent || '').replace(/\u00a0/g, ' ').trim(); if (v !== String(r[k] == null ? '' : r[k]).trim()) { r[k] = v; saveDocs(); } };
+    td.onkeydown = function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); td.blur(); } };
+  });
+  $$('[data-sxadd]').forEach(function (b) { b.onclick = function () { var i = +b.dataset.sxadd, base = d.rows[i] || {}, r = docRow(''); r.cat = base.cat || ''; r.set = base.set || ''; d.rows.splice(i + 1, 0, r); ls.set('pr:dsel', r.id); saveDocs(); renderDoc(); }; });
+}
 function renderDoc() {
   var d = curDoc(), h = '<div class="phd"><b>사양서</b><small>품목을 모아서 MASTER 양식 순서로 복사 · 임시 저장을 눌러야 이 기기에 저장돼요</small></div>';
   // 2026-11-20 실장님: 사양서 여러 개는 인덱스 탭, 이름 · 저장 · 품목 번호 · 선택 품목을 카드 하나로
@@ -1767,12 +1799,13 @@ function renderDoc() {
   h += tabs + '<div class="dfold"><div class="dsw"><div class="dsl">';
   h += '<label class="dld dldx"><select id="dLoad" aria-label="구성 불러오기"><option value="">구성 불러오기</option><optgroup label="자주 쓰는 구성">' + DOC_TPL.filter(function (t) { return t.k !== 'one'; }).map(function (t) { return '<option value="' + t.k + '">' + esc(t.t) + '</option>'; }).join('') + '</optgroup>' + GROUPS.map(function (g) { var used = DOC_TPL.map(function (x) { return x.tid; }); return '<optgroup label="' + g + ' 품목">' + T.filter(function (t) { return t.g === g && used.indexOf(t.id) < 0; }).map(function (t) { return '<option value="t:' + t.id + '">' + esc(t.n) + '</option>'; }).join('') + '</optgroup>'; }).join('') + '</select></label>';
   h += '<div class="card dhead"><div class="dh1"><input class="dtitle" id="dName" value="' + esc(dNm(d)) + '" placeholder="' + DOC_PH + '" aria-label="사양서 이름"><button type="button" id="dSave">임시 저장</button></div>' +
-    '<div class="dh2">만든 날 ' + d.date + ' · <b id="dSaved">' + savedTxt(d) + '</b></div>' +
+    (document.documentElement.classList.contains('pvsheet') ? '<div class="dvt"><button type="button" data-dv="card" class="' + (ls.get('pr:dview') === 'sheet' ? '' : 'on') + '">카드형</button><button type="button" data-dv="sheet" class="' + (ls.get('pr:dview') === 'sheet' ? 'on' : '') + '">시트형</button></div>' : '') + '<div class="dh2">만든 날 ' + d.date + ' · <b id="dSaved">' + savedTxt(d) + '</b></div>' +
     '<div class="dit dit2">' + d.rows.map(function (r, i) { return '<button type="button" data-sel="' + r.id + '" class="' + (sel && r.id === sel.id ? 'on' : '') + '" aria-label="' + (i + 1) + '번 품목 ' + esc(r.item || r.set || r.cat || '이름 없음') + '" title="' + esc(r.item || r.set || r.cat || '이름 없음') + '">' + (i + 1) + '</button>'; }).join('') + '<button type="button" class="add" id="dItem" aria-label="품목 추가" title="품목 추가"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>' +
     '<div class="dpvr"><button type="button" id="dPv"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>미리보기 · 복사</button><span>' + dFilled(d).length + '개 품목</span></div>' +
     '</div>';
   {
     // 2026-11-20 실장님: 기본 정보 · 크기·페이지 · 용지·인쇄 · 가공·제본 · 정합·포장 묶음마다 박스 따로
+    if (document.documentElement.classList.contains('pvsheet') && ls.get('pr:dview') === 'sheet') h += dSheetHtml(d); else
     h += DSEC.map(function (sc) {
       var x = '<div class="card dsc"><div class="dst">' + sc[0] + '</div>' + sc[1].map(function (f) { return dFieldHtml(sel, f); }).join('');
       if (sc[0] === '형태 · 크기 · 페이지' && sel.flat && !sel.book) x += '<div class="dfr"><label>결</label><select class="din" data-dr="' + sel.id + '" data-k="gn">' + ['', 'v', 'h'].map(function (g) { return '<option value="' + g + '"' + ((sel.gn || '') === g ? ' selected' : '') + '>' + GN_LB[g] + '</option>'; }).join('') + '</select></div>';
@@ -1825,6 +1858,7 @@ function bindDoc() {
   var lb = $('#dLoad'); if (lb) lb.onchange = function () { var k = lb.value; lb.value = ''; lb.blur(); if (k) tplLoad(k); }; // 구성 불러오기 = 드롭다운 (2026-11-20 실장님: 상품 라벨 생성의 언어 선택처럼)
   if (!d) return;
   var add = function (r) { d.rows.push(r); ls.set('pr:dsel', r.id); saveDocs(); renderDoc(); if (!r.item) setTimeout(function () { var x = $('.din[data-k="item"]'); if (x) x.focus(); }, 30); };
+  dSheetBind(d);
   $('#dSave').onclick = function () { commitDocs(); toast('임시 저장했어요 · 이 기기에서 이어 쓸 수 있어요'); };
   $('#dName').onchange = function () { d.name = this.value.trim(); saveDocs(); renderDoc(); };
   bindDocPrev(d);
