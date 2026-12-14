@@ -3320,7 +3320,7 @@ function wrBusy(d) {
   } else if (el) { setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 600); }
 }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261214hm663';
+var APP_VER = '20261214hm664';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -7820,8 +7820,9 @@ function ctdFit() {
   if (innerWidth < 1280) { A.style.marginTop = A.style.height = ''; return; }
   var t = $('.mcal', L) || $('.pjs1', L) || L.lastElementChild; if (!t) return;
   var off = Math.max(0, t.getBoundingClientRect().top - L.getBoundingClientRect().top);   // 2026-12-12: 달력 머리 높이만큼 할 일 머리(날짜·필터)로 쓰고, 사람 상자는 달력 상자와 같은 선에서 시작
-  A.style.marginTop = '0px'; A.style.setProperty('--ctdhd', Math.max(60, off - 12) + 'px');
-  A.style.height = (Math.max(60, off - 12) + 12 + t.offsetHeight) + 'px';
+  A.style.marginTop = '0px'; var hd = Math.max(36, off - 12);   // 2026-12-14 추가지시 11: 하한 60 때문에 한 줄 머리(36)에서 사람 상자가 달력보다 22px 아래로 밀리던 것 — 하한을 한 줄 머리 높이로
+  A.style.setProperty('--ctdhd', hd + 'px');
+  A.style.height = (hd + 12 + t.offsetHeight) + 'px';
   // 2026-12-12 실장님: 날짜 줄 = 달력 제목 줄, 필터 줄 = 달력 가로형·세로형 줄에 가운데 맞춤
   var hm = $('.hm2', L), tp = $('.ctdtop', A);
   if (hm && tp) { var a1 = $('.tod', hm) || $('.hmt', hm), b1 = $('.hrt', hm), h1 = $('.ctdh', tp), h2 = $('.ctdst', tp);
