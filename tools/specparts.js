@@ -74,20 +74,21 @@
     return o;
   }
   function fromEd(f, o, base) {
-    var p = {}; for (var k in base) p[k] = base[k]; for (var k2 in o) p[k2] = o[k2];
-    if (f === 'paper') { p.kind = (o.kind || '').trim() + (o.detail ? ' (' + o.detail.trim() + ')' : ''); p.g = p.g || 'g'; p.sep = p.sep || '/'; p.note = p.note || ''; }
-    if (f === 'coat') { p.sep = p.sep || ' / '; if (!p.side) p.sep = ''; p.gap = p.gap || ' '; }
-    if (f === 'print') { p.front = p.front || '0'; p.back = p.back || '0'; p.msep = p.msep || (p.method ? ' ' : ''); p.hasColor = !!(o.color || '').trim(); p.gap = p.gap || ' '; if (!p.hasColor) p.color = ''; }
-    if (f === 'size') { p.hasBasis = !!(o.basis || '').trim(); p.x = p.x || 'x'; p.psep = p.psep || ' / '; p.sheets = p.sheets || ''; p.about = p.about || ''; p.mm = p.mm || ''; }
+    var p = {}, d = function (k, v) { if (p[k] === undefined) p[k] = v; };
+    for (var k in base) p[k] = base[k]; for (var k2 in o) p[k2] = o[k2];
+    if (f === 'paper') { p.kind = (o.kind || '').trim() + (o.detail ? ' (' + o.detail.trim() + ')' : ''); p.wt = o.wt || ''; d('g', 'g'); d('sep', '/'); d('note', ''); }
+    if (f === 'coat') { d('sep', ' / '); if (!p.side) p.sep = ''; d('gap', ' '); d('pct', ''); p.kind = p.kind || ''; }
+    if (f === 'print') { p.front = p.front || '0'; p.back = p.back || '0'; d('msep', p.method ? ' ' : ''); p.hasColor = !!(o.color || '').trim(); d('gap', ' '); if (!p.hasColor) p.color = ''; d('slash', false); d('method', ''); }
+    if (f === 'size') { p.hasBasis = !!(o.basis || '').trim(); d('x', 'x'); d('psep', ' / '); d('sheets', ''); d('about', ''); d('mm', ''); p.w = p.w || ''; p.h = p.h || ''; p.pages = p.pages || ''; p.basis = p.basis || ''; }
     return p;
   }
   function open(opt) {
     var f = opt.field, L = LAY[f]; if (!L) return false; close();
-    var raw = opt.value == null ? '' : String(opt.value), r = parse(f, raw), free = r.free, ed = free ? { raw: raw } : toEd(f, r.blank ? { } : r.parts), base = r.blank || free ? {} : r.parts;
+    var raw = opt.value == null ? '' : String(opt.value), r = parse(f, raw), free = r.free, ed = free ? { raw: raw } : toEd(f, r.blank ? {} : r.parts), base = r.blank || free ? {} : r.parts;
     if (r.blank) ed = {};
     var st = document.createElement('style'); st.id = 'spxCss'; if (!document.getElementById('spxCss')) { st.textContent = CSS; document.head.appendChild(st); }
     var el = document.createElement('div'); el.id = 'spx';
-    function cur() { return free ? (ed.raw || '') : join(f, fromEd(f, ed, base)); }
+    function cur() { if (free) return ed.raw || ''; if (r.blank && !Object.keys(ed).some(function (k) { return ed[k] !== '' && ed[k] != null; })) return raw; return join(f, fromEd(f, ed, base)); }
     function draw() {
       var h = '<div class="box"><div class="hd"><b>' + esc(opt.title || L.n) + '</b><button class="x" type="button" aria-label="닫기">' + XIC + '</button></div>';
       if (free) h += '<div class="nt">칸으로 나눌 수 없는 값이라 원문 그대로 둡니다. 아래에서 직접 고칠 수 있어요</div><div class="g"><label>직접 입력</label><input data-k="raw" value="' + esc(ed.raw) + '"></div>';
