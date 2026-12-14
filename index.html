@@ -2338,7 +2338,7 @@ html[data-nav] #cvSeg { display:none !important; }
 .wfull .wtp .wts { font-size:12px; font-weight:600; color:var(--mute); line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:-.2px; } @media (max-width:520px) { .wfull .wtp .wts { font-size:11px; } } .wfull .wtp .wts small { font-size:inherit; opacity:.8; }
 
 /* 프로젝트 달력 세로형: 줄 모양 통일 — 아티스트만 굵게, 내용은 기본 굵기 (hm253) */
-.mcal .grid > button .ev, .mcal .grid > button .ev.dl { font-weight:500 !important; color:var(--txt) !important; opacity:1; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.5 !important; }
+.mcal .grid > button .ev, .mcal .grid > button .ev.dl { font-weight:500 !important; color:var(--evc, var(--txt)) !important; opacity:1; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.5 !important; }
 .mcal .grid > button .ev .ea { font-weight:800; margin-right:4px; }
 .mcal .grid > button .ev.ag { opacity:.42; }
 .ckw.nock { padding-left:0; }
@@ -2741,7 +2741,6 @@ html:not([data-mrok]) [data-sp="report"], html:not([data-mrok]) [data-ng="mrep"]
 /* 2026-12-14 추가지시 11 확정(B안): 할 일 = 메인(넓게), 달력 = 보조(회색 바탕 · 일정 칩은 흰색 · 글자 작게). 달력 단추 색은 원래대로 */
 :root { --evfs:10px; }   /* 달력 일정 글자 크기 — 한 곳에서 정함 */
 @media (min-width:1280px) {
-  #main.ctdOn { grid-template-columns:minmax(480px, 46%) minmax(0, 1fr); }
   #main.ctdOn .ctdL .hm2 .hmt { font-size:14px; font-weight:700; color:var(--sub); }
   #main.ctdOn .ctdL .hm2 .hmt .hwd { font-size:12px; }
   #main.ctdOn .ctdL .mcal .wd div { font-size:10px; font-weight:600; }
@@ -2751,13 +2750,12 @@ html:not([data-mrok]) [data-sp="report"], html:not([data-mrok]) [data-ng="mrep"]
   #ctd .tdcard .tdt, #ctd .tdcard .tdtx { font-size:15.5px; font-weight:700; }
 }
 #main.ctdOn .ctdL .mcal { background:#f2f4f6; }
-#main.ctdOn .ctdL .mcal .ev { background:#fff; border-radius:6px; }
-#main.ctdOn .ctdL .mcal .ev.dl { background:#fdecec; }
+#main.ctdOn .ctdL .mcal { --evc:#4e5968; }
 #main.ctdOn .ctdL .mcal .grid > button { border-top-color:#e5e8eb; }
 #main.ctdOn .ctdL .mcal .grid > button.sel { background:#fff; border-radius:8px; }
 /* 2026-11-29 실장님: 너비를 줄여 할 일이 캘린더 아래로 내려가면 사람별 카드는 2열 */
 /* 2026-12-12 실장님: 투두리스트 — 할 일과 달력 자리 바꿈 (PC = 할 일 왼쪽 · 달력 오른쪽, 모바일 = 할 일 위 · 달력 아래) */
-@media (min-width:1280px) { #main.ctdOn { grid-template-columns:clamp(420px, 40%, 640px) minmax(0, 1fr); } #main.ctdOn > #ctd { grid-column:1; grid-row:1; } #main.ctdOn > .ctdL { grid-column:2; grid-row:1; } }
+@media (min-width:1280px) { #main.ctdOn { grid-template-columns:minmax(480px, 46%) minmax(0, 1fr); } #main.ctdOn > #ctd { grid-column:1; grid-row:1; } #main.ctdOn > .ctdL { grid-column:2; grid-row:1; } }
 @media (max-width:1279px) { #main.ctdOn > #ctd { order:-1; } }
 @media (min-width:760px) and (max-width:1279px) { #main.ctdOn > #ctd { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; align-items:start; } #main.ctdOn > #ctd > .ctdtop { grid-column:1 / -1; margin:0; } #main.ctdOn > #ctd > .tdcard { margin:0; } }
 /* 2026-11-29 실장님: 투두리스트 달력 일정 = 홈 달력과 같은 칩 (프로젝트 색 옅은 바탕 · 프로젝트 이름 굵게), 글자는 홈(10.5px)보다 조금 작게 */
@@ -3338,7 +3336,7 @@ function wrBusy(d) {
   } else if (el) { setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 600); }
 }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261214hm680';
+var APP_VER = '20261214hm681';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
