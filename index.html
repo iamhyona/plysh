@@ -3114,6 +3114,25 @@ body:has(#wrNote.on) .toastw { bottom:calc(164px + env(safe-area-inset-bottom));
 .bt { display:none; }
 @media (min-width:1024px) { #spEd .bt, .spgo2 .bt { display:inline; font-size:13px; font-weight:700; white-space:nowrap; } #spEd:not(.spdone) svg, .spgo2 svg { display:none !important; } #spEd:not(.spdone), a.spgo2 { background:var(--chip, #f2f4f6); color:var(--sub, #4e5968); border:0; display:inline-flex !important; align-items:center; justify-content:center; width:auto !important; height:36px !important; padding:0 16px !important; border-radius:10px !important; line-height:1; } }
 </style>
+<style>
+/* 2026-12-15 실장님: 프로젝트 소속사 아래 프로젝트 목록 · 근태 달력 칸 타일(추가지시 03 R-G4 A안) */
+#nsd .stg button[data-pjsb] { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:left; }
+.wlcal .grid { gap:4px 2px; }
+.wlcal .grid > button { background:#f6f7f9 !important; border-top:0 !important; border-radius:10px; padding:6px 4px !important; align-items:flex-start !important; text-align:left !important; min-height:68px; }
+.wlcal .grid > button.out { background:none !important; }
+.wlcal .dn { justify-content:flex-start !important; padding:0 !important; }
+.wlcal .wd div { text-align:left !important; padding-left:4px !important; }
+@media (min-width:1024px) { .wlcal .grid { gap:8px; } .wlcal .grid > button { background:#f2f4f6 !important; padding:8px 9px !important; min-height:104px; border:1px solid transparent !important; } .wlcal .grid > button.td { background:#fff !important; border-color:#8b95a1 !important; } }
+.wlcards { display:flex; flex-direction:column; gap:10px; margin:20px 0 4px; }
+@media (min-width:1024px) { .wlcards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; } .wlcards .wlcst, .wlcards .wl0 { grid-column:1 / -1; } }
+.wlcst { font-size:16px; font-weight:800; color:var(--txt); padding:0 2px 2px; } .wlcst b { font-weight:800; }
+.wlcrd { display:flex; flex-direction:column; gap:8px; text-align:left; width:100%; background:#fff; border:1px solid #f2f4f6; border-radius:12px; padding:14px 16px; font:inherit; color:var(--txt); cursor:pointer; }
+.wlcrd .wcl { display:flex; align-items:center; gap:6px; min-width:0; } .wlcrd .wcl b { font-size:14px; font-weight:800; } .wlcrd .wcl small { font-size:12px; color:#b0b8c1; font-weight:600; }
+.wlcrd .wcp { font-size:12px; font-weight:700; padding:2px 8px; border-radius:10px; background:color-mix(in srgb, var(--pc) 22%, #fff); color:color-mix(in srgb, var(--pc) 70%, #191f28); white-space:nowrap; }
+.wlcrd .wcg { display:inline-flex; gap:4px; color:#8b95a1; } .wlcrd .wcg svg { width:16px; height:16px; display:block; }
+.wlcrd .wct { margin-left:auto; font-style:normal; font-size:12px; color:#8b95a1; white-space:nowrap; font-variant-numeric:tabular-nums; } .wlcrd .wct u { text-decoration:none; color:#f04452; font-weight:700; margin-left:6px; }
+.wlcrd .wcs { margin:0; font-size:14px; line-height:1.7; color:#4e5968; }
+</style>
 </head>
 <body>
 <div class="full hide" id="pinScr">
@@ -3344,8 +3363,8 @@ body:has(#wrNote.on) .toastw { bottom:calc(164px + env(safe-area-inset-bottom));
 <!-- QUICK: 퀵 연락처 · 쇼핑백 라벨 인쇄 -->
 <div class="bs" id="qe">
   <h3 id="qeT">연락처 추가</h3>
+  <div class="chips" id="qeK" style="margin-top:12px"></div><!-- 2026-12-15 추가지시 03 R-G2: 구분 칩을 제목 바로 아래로 -->
   <div class="frow" style="margin-top:12px"><div class="f"><label>회사명<em class="qrq">필수</em></label><input id="qeC" maxlength="60" placeholder="예) 아이엠프린팅"></div></div>
-  <div class="fl" style="margin-top:12px">구분</div><div class="chips" id="qeK"></div>
   <div class="frow" style="margin-top:12px"><div class="f"><label>주소<em class="qrq">필수</em></label><textarea id="qeA" rows="2" maxlength="300" style="width:100%;border:0;background:var(--chip);border-radius:12px;padding:12px;font-size:16px;line-height:1.5;outline:0;resize:none"></textarea></div></div>
   <div class="frow" id="qeA2w" style="margin-top:12px;display:none"><div class="f"><label>지번 주소</label><textarea id="qeA2" rows="2" maxlength="300" placeholder="도로명 주소가 있으면 비워 둬도 돼요" style="width:100%;border:0;background:var(--chip);border-radius:12px;padding:12px;font-size:16px;line-height:1.5;outline:0;resize:none"></textarea></div></div>
   <div class="qeco" style="display:none"><div class="fl">담당자</div><div id="qePpl"></div><button class="qeadd" id="qeAddP" type="button"><svg class="ip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>담당자 추가</button></div>
@@ -3463,7 +3482,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261214hm741';
+var APP_VER = '20261214hm742';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4216,6 +4235,9 @@ var TOOLS = [
   { g: '검수', i: [
     { k: 'review', t: '인쇄파일 검수기', s: 'PDF·AI 인쇄 파일 · 사양서', v: 'review' },
     // 2026-12-15 실장님: 검수기 대메뉴 — 기능별(같은 검수 화면, 결과 탭만 기능에 맞춰 열림)
+    { k: 'sw-rib', t: '시보리', s: '스와치', f: 'tools/swatch/', pv: 'rib', hid: 1 },
+    { k: 'sw-cap', t: '모자 원단', s: '스와치', f: 'tools/swatch/', pv: 'cap', hid: 1 },
+    { k: 'sw-ztape', t: '지퍼 테이프', s: '스와치', f: 'tools/swatch/', pv: 'ztape', hid: 1 },
     { k: 'sw-ball', t: '군번줄', s: '스와치', f: 'tools/swatch/', pv: 'ball', hid: 1 },
     { k: 'sw-jewel', t: '주얼리', s: '스와치', f: 'tools/swatch/', pv: 'jewel', hid: 1 },
     { k: 'sw-metal', t: '메탈 도금', s: '스와치', f: 'tools/swatch/', pv: 'metal', hid: 1 },
@@ -4753,8 +4775,11 @@ if (!STUDY) (function () {
   var add = function (o) { o.g = []; SPACES.push(o); return o; };
   add({ k: 'calc', t: '계산', d: '책등 · 판걸이·절수 · 무게 · 칼선 · 터잡기 · 단위', home: 'spine', ic: 'calc', tree: [L('spine', '책등 계산기'), L('paper', '판걸이 · 절수'), L('weight', '무게 예측'), L('cut', '칼선 예측'), L('impose', '터잡기'), L('unit', '단위 환산')] });
   add({ k: 'form', t: '양식', d: '작업지시서 · 지류 사양서 · 표시사항 · 파일명', home: 'wo', ic: 'form', tree: [L('wo', '작업지시서 양식'), L('doc', '지류 사양서 양식'), L('mark', '표시사항 만들기'), L('filename', '파일명도우미')] });
-  add({ k: 'dres', t: '디자인 자료', d: '로고·마크 · 폰트 · 팬톤 · 스와치', home: 'logo:co', ic: 'swatch', tree: [{ t: '로고 · 마크', c: [L('logo:co', '회사 · 아티스트'), L('logo:print', 'FSC · 소이잉크'), L('logo:recycle', '분리배출'), L('logo:laundry', '세탁기호')] }, L('fonts', '폰트'), { t: '컬러', c: [L('pt', '팬톤'), { t: '스와치', c: [L('sw-ball', '군번줄'), L('sw-jewel', '주얼리'), L('sw-metal', '메탈 도금'), L('sw-sew', '봉제 원단'), L('sw-acryl', '아크릴'), L('sw-thread', '자수실'), L('sw-hband', '헤드밴드'), L('sw-ribbon', '가름끈'), L('sw-zip', '지퍼 슬라이더')] }] }] });
-  add({ k: 'pres', t: '제작 자료', d: '소재 · 포장재 · 부자재', home: 'ref:지류 소재', ic: 'box', tree: [{ t: '소재', c: [L('ref:지류 소재', '용지'), L('ref:MD|봉제류', '원단'), L('ref:MD|아크릴류', '아크릴'), L('ref:MD|금속류', '금속'), L('ref:MD|플라스틱류', '플라스틱'), L('ref:MD|실리콘·고무류', '실리콘 · 고무'), L('ref:MD|유리류', '유리'), L('ref:MD|도자기류', '도자기'), L('ref:MD|카드류', '카드 소재')] }, L('pack', '포장재'), L('ref:부자재', '부자재')] });
+  add({ k: 'dres', t: '디자인 자료', d: '로고·마크 · 폰트 · 팬톤', home: 'logo:co', ic: 'swatch', tree: [{ t: '로고 · 마크', c: [L('logo:co', '회사 · 아티스트'), L('logo:print', 'FSC · 소이잉크'), L('logo:recycle', '분리배출'), L('logo:laundry', '세탁기호')] }, L('fonts', '폰트'), L('pt', '팬톤')] });
+  /* 2026-12-15 실장님: 스와치(팬톤 말고) · 부위 명칭 · MD 포장도 제작 자료로. 소재는 용지 · 아크릴 · 봉제 · 플라스틱 · 메탈 · 실리콘 · 고무 · 도자기 · 유리 · 카드 순서 */
+  add({ k: 'pres', t: '제작 자료', d: '소재 · 부자재 · 포장재 · 스와치 · 부위 명칭', home: 'ref:MD', ic: 'box', tree: [{ t: '소재', k: 'ref:MD', c: [L('ref:지류 소재', '용지'), L('ref:MD|아크릴류', '아크릴'), L('ref:MD|봉제류', '봉제'), L('ref:MD|플라스틱류', '플라스틱'), L('ref:MD|금속류', '메탈'), L('ref:MD|실리콘류', '실리콘'), L('ref:MD|고무류', '고무'), L('ref:MD|도자기류', '도자기'), L('ref:MD|유리류', '유리'), L('ref:MD|카드류', '카드')] }, L('ref:부자재', '부자재'), { t: '포장재', k: 'ref:포장', c: [L('pack', '규격 찾기 (OPP · 박스)')] },
+    { t: '스와치', c: [L('sw-ball', '군번줄'), L('sw-jewel', '주얼리'), L('sw-metal', '메탈 도금'), L('sw-sew', '봉제 원단'), L('sw-rib', '시보리'), L('sw-cap', '모자 원단'), L('sw-acryl', '아크릴'), L('sw-thread', '자수실'), L('sw-ztape', '지퍼 테이프'), L('sw-zip', '지퍼 슬라이더'), L('sw-hband', '헤드밴드'), L('sw-ribbon', '가름끈')] },
+    { t: '부위 명칭', c: [L('ref:명칭 책 구조', '책 구조'), L('ref:명칭 의류', '의류'), L('ref:명칭 모자·양말', '모자 · 양말'), L('ref:명칭 가방', '가방'), L('ref:명칭 부자재', '부자재'), L('ref:명칭 굿즈·소품', '굿즈 · 소품')] }] });
   var bd = add({ k: 'bdz', t: '기초 디자인', d: '프로그램 셋팅 · 단축키 · 인쇄 데이터 · 코드·마크 · 상품별 디자인 · 팩샷·촬영', home: 'gd:g.html?id=illustrator', ic: 'book', tree: [
     { t: '프로그램 셋팅', c: [G('illustrator', '일러스트'), G('photoshop', '포토샵'), G('indesign', '인디자인'), G('acrobat', '아크로뱃'), G('bridge', '브릿지')] },
     { t: '단축키', c: [L('keys-ai', '일러스트레이터'), L('keys-ps', '포토샵'), L('keys-id', '인디자인'), L('keys-acro', '아크로뱃'), L('keys-br', '브릿지')] },
@@ -4762,10 +4787,9 @@ if (!STUDY) (function () {
     { t: '코드 · 마크 디자인', c: [G('barcode', '바코드'), G('qr', 'QR코드'), G('fsc', 'FSC'), G('recycle', '분리배출 표시'), G('marks', '표시사항 · 인증 마크'), G('soyink', '소이잉크'), G('komca', '콤카 증지')] },
     { t: '상품별 디자인', c: [{ t: '지류 · 카드', c: [G('photocard', '포토카드'), G('label', '상품 라벨 스티커'), G('card', '카드(멤버십)')] }, { t: '아크릴 · 금속', c: [G('acrylic', '아크릴 굿즈'), G('canbadge', '캔뱃지'), G('metalbadge', '메탈 뱃지'), G('tin', '틴케이스')] }, { t: '봉제', c: [G('plush', '봉제 인형 · 봉제류'), G('sewlabel', '봉제 라벨'), G('wappen', '와펜'), G('socks', '양말')] }, { t: '가죽 · 잡화', c: [G('leather', '인조가죽'), G('magsafe', '맥세이프 카드지갑')] }, { t: '음반', c: [G('disc', 'CD 알판'), G('lp', 'LP')] }] },
     { t: '팩샷 · 촬영', c: [D('packshot.html', '시즌그리팅 팩샷'), G('photo', '사진 촬영 · 데이터 관리')] }].concat(M.cdm ? [{ t: '코딩도우미', boss: 1, c: M.cdm.g[0].i.map(function (x) { return L(x.k, x.t); }) }] : []) });
-  add({ k: 'term', t: '용어', d: '디자인 · 인쇄소 현장 · MD 공장 현장 용어 · 부위 명칭', home: 'ref:디자인', ic: 'term', tree: [L('ref:디자인', '디자인 용어'),
+  add({ k: 'term', t: '용어', d: '디자인 · 인쇄소 현장 · MD 공장 현장 용어', home: 'ref:디자인', ic: 'term', tree: [L('ref:디자인', '디자인 용어'),
     { t: '인쇄소 현장 용어', c: [L('ref:지류 인쇄', '인쇄 방식'), L('ref:지류 후가공', '후가공'), L('ref:지류 제본', '제본 · 부속'), L('ref:지류 포장', '포장'), L('ref:지류 납품', '납품'), L('ref:음반', '음반')] },
-    { t: 'MD 공장 현장 용어', c: [L('ref:명칭 MD 공통 용어', 'MD 공통 용어'), L('ref:포장', 'MD 포장')] },
-    { t: '부위 명칭', c: [L('ref:명칭 책 구조', '책 구조'), L('ref:명칭 의류', '의류'), L('ref:명칭 모자·양말', '모자 · 양말'), L('ref:명칭 가방', '가방'), L('ref:명칭 부자재', '부자재'), L('ref:명칭 굿즈·소품', '굿즈 · 소품')] }] });
+    L('ref:명칭 MD 공통 용어', 'MD 공장 현장 용어')] });
   ['ppm', 'mdm', 'dsm', 'bdx', 'ppx', 'mdx', 'fnm', 'cdm'].forEach(function (k) { if (M[k]) M[k].hid = 1; });
   SPACES.forEach(function (sp) { if (!sp.tree) return; var F = []; (function walk(n) { n.forEach(function (x) { if (x.c) walk(x.c); else F.push(x); }); })(sp.tree); sp.g = [{ g: sp.t, i: F }]; });
 })();
@@ -4778,8 +4802,8 @@ function treeHtml(sp) {
     if (n.boss && !boss) return '';
     var cls = lv ? 'si3' : 'si';
     if (!n.c) return '<button type="button" class="' + cls + (isOn(n) ? ' on' : '') + '" data-ng="' + esc(n.k) + '">' + esc(n.t) + '</button>';
-    var key = pre + '|' + n.t, op = tgo[key] != null ? tgo[key] : has(n);
-    return '<button type="button" class="' + cls + ' tgh' + (op ? ' op' : '') + '" data-tg="' + esc(key) + '">' + esc(n.t) + '<span class="cv"></span></button><div class="stg"' + (op ? '' : ' hidden') + '>' + go(n.c, lv + 1, key) + '</div>';
+    var key = pre + '|' + n.t, op = tgo[key] != null ? tgo[key] : (has(n) || (n.k && n.k === cur));
+    return '<button type="button" class="' + cls + ' tgh' + (op ? ' op' : '') + (n.k && n.k === cur && !inWs() ? ' on' : '') + '" data-tg="' + esc(key) + '"' + (n.k ? ' data-tgk="' + esc(n.k) + '"' : '') + '>' + esc(n.t) + '<span class="cv"></span></button><div class="stg"' + (op ? '' : ' hidden') + '>' + go(n.c, lv + 1, key) + '</div>';
   }).join(''); };
   return go(sp.tree, 0, sp.k);
 }
@@ -6895,7 +6919,8 @@ function navKidsShut(k) {
   (sp.gx || []).forEach(function (sec) { var q = sp.k + '|' + sec.t; Object.keys(NAV.flo).forEach(function (z) { if (z.indexOf(q) === 0) NAV.flo[z] = false; }); NAV.flo[q] = false; gxDocs(sec).forEach(function (d) { if (d.c2) NAV.flo[q + '|' + d.c2] = false; }); });
   if (spOf() === k) { SUB.shutK = navCur(); SUB.shut = true; }
 }
-function tgBind(root) { $$('[data-tg]', root).forEach(function (b) { b.onclick = function () { var w = b.nextElementSibling, op = w.hasAttribute('hidden'); NAV.tgo = NAV.tgo || {}; NAV.tgo[b.dataset.tg] = op; if (op) w.removeAttribute('hidden'); else w.setAttribute('hidden', ''); b.classList.toggle('op', op); }; }); }
+function tgBind(root) { $$('[data-tg]', root).forEach(function (b) { b.onclick = function () { var w = b.nextElementSibling, op = w.hasAttribute('hidden');
+    if (b.dataset.tgk && navCur() !== b.dataset.tgk) { NAV.tgo = NAV.tgo || {}; NAV.tgo[b.dataset.tg] = true; navGo(b.dataset.tgk); return; }   /* 2026-12-15 실장님: 소재 · 포장재처럼 묶음 이름을 누르면 카드 첫 화면도 열림 */ NAV.tgo = NAV.tgo || {}; NAV.tgo[b.dataset.tg] = op; if (op) w.removeAttribute('hidden'); else w.setAttribute('hidden', ''); b.classList.toggle('op', op); }; }); }
 // 2026-11-27 실장님: 대메뉴 펼침은 직접 닫을 때만 닫힘 — 펼친 목록을 기억(d4:sopen), 새로 들어간 대메뉴는 자동으로 펼침
 // 2026-11-29 실장님: 처음 접속하면 대메뉴는 모두 닫힘 (지금 들어간 대메뉴만 펼침) — 펼침 기억은 접속한 동안만
 var SOPEN = {};
@@ -6934,7 +6959,10 @@ function sideHtml() {
       if (sp.k === 'calm') {
         h += [['p', '개인별'], ['j', '프로젝트별'], ['all', '전체보기']].map(function (x) { return '<button type="button" class="si' + (S.view === 'month' && tdBy() === x[0] ? ' on' : '') + '" data-tdby="' + x[0] + '">' + x[1] + '</button>'; }).join('');
       } else if (sp.k === 'pjm') {
-        try { h += pjAgList().map(function (x) { return '<button type="button" class="si' + (S.view === 'pj' && S.gag === x[0] ? ' on' : '') + '" data-pjag="' + esc(x[0]) + '">' + esc(x[0]) + '<small>' + x[1] + '</small></button>'; }).join(''); } catch (e) {}
+        try { var DNs = pjDone(), PJM = pjMerged().filter(function (o) { return !DNs[pjDK(o)]; }); window.PJSB = PJM; NAV.tgo = NAV.tgo || {};   /* 2026-12-15 실장님: 소속사(중메뉴) 아래 프로젝트(세메뉴)도 꺾쇠로 펼침 */
+          h += pjAgList().map(function (x) { var key = 'pjag|' + x[0], op = NAV.tgo[key] != null ? NAV.tgo[key] : (S.view === 'pj' && S.gag === x[0]);
+            return '<button type="button" class="si tgh' + (op ? ' op' : '') + (S.view === 'pj' && S.gag === x[0] ? ' on' : '') + '" data-pjag="' + esc(x[0]) + '">' + esc(x[0]) + '<small>' + x[1] + '</small><span class="cv"></span></button><div class="stg"' + (op ? '' : ' hidden') + '>' +
+              PJM.map(function (o, i) { return (pjAg(o) || PJ_NOAG) === x[0] ? '<button type="button" class="si3" data-pjsb="' + i + '">' + esc([o.artist, o.title].filter(Boolean).join(' · ') || '이름 없음') + '</button>' : ''; }).join('') + '</div>'; }).join(''); } catch (e) {}
       } else if (sp.k === 'proj') {
         h += [['pj', '목록'], ['cal', '달력'], ['todo', '할 일']].map(function (x) { return '<button type="button" class="si' + (cur === x[0] && !inWs() ? ' on' : '') + '" data-ng="' + x[0] + '">' + x[1] + '</button>'; }).join('');
       } else if (sp.tree) { /* 아래 treeHtml */ } else if (sp.k === 'tool' && sp.g.length > 1) h += tgHtml(sp, 'si'); else if (sp.k === 'gloss') h += glHtml(sp, 'si'); else sp.g.forEach(function (g) { if (g.boss && !(function () { try { return wlBoss(); } catch (e) { return false; } })()) return; if (sp.g.length > 1) h += '<div class="sg">' + esc(g.g) + '</div>'; h += g.i.map(function (x) { var on = (x.k === cur || (S.view === 'gdoc' && x.k === 'gd:' + S.gdf)) && !inWs(), hs = (/^(ref:|gl:)/.test(x.k) && !/^ref:명칭 (MD 공통 용어|책 구조)$/.test(x.k)) || /^ui-/.test(x.k) || x.k === 'pack' || x.k === 'wo';   /* 2026-11-29 실장님: 포장재 찾기 · 작업지시서 양식도 소메뉴 꺾쇠로 펴고 접기 */ return '<button type="button" class="si' + (hs ? ' tgh' + (on && !(window.SUB || {}).shut ? ' op' : '') : '') + (on ? ' on' : '') + '" data-ng="' + x.k + '">' + esc(x.t) + (hs ? '<span class="cv"></span>' : '') + '</button>'; }).join(''); });
@@ -8741,7 +8769,9 @@ function pjEvDate(o, re) { if (!o.g) return ''; var id = o.g.f.id, E = ((S.D && 
 function pjAgList() { var DN = pjDone(), A = {}; pjMerged().forEach(function (o) { if (DN[pjDK(o)]) return; var a = pjAg(o) || PJ_NOAG; A[a] = (A[a] || 0) + 1; }); return Object.keys(A).sort(function (a, b) { return a === PJ_NOAG ? 1 : b === PJ_NOAG ? -1 : a.localeCompare(b, 'ko'); }).map(function (a) { return [a, A[a]]; }); }
 document.addEventListener('click', function (e) {
   var a = e.target.closest && e.target.closest('button[data-pjag]');
-  if (a) { e.stopPropagation(); e.preventDefault(); S.gag = a.dataset.pjag; if (S.view === 'pj') render(); else navGo('pj'); return; }
+  if (a) { e.stopPropagation(); e.preventDefault(); var tk = 'pjag|' + a.dataset.pjag; NAV.tgo = NAV.tgo || {}; NAV.tgo[tk] = (S.view === 'pj' && S.gag === a.dataset.pjag) ? !a.classList.contains('op') : true; S.gag = a.dataset.pjag; if (S.view === 'pj') render(); else navGo('pj'); return; }
+  var sb = e.target.closest && e.target.closest('button[data-pjsb]');
+  if (sb) { e.stopPropagation(); e.preventDefault(); var o = (window.PJSB || [])[+sb.dataset.pjsb]; if (o) { if (window.wsOpen) wsOpen(o); else if (o.g) openProj(o.g.f.id); } return; }
   if (e.target.closest && e.target.closest('#nsd .ss[data-ng="pj"]')) S.gag = '';
 }, true);
 function renderPj() {
@@ -9349,9 +9379,9 @@ function renderWl() {
     var CR = M.filter(wlOdd).sort(function (x, y2) { return x.d < y2.d ? 1 : x.d > y2.d ? -1 : T.indexOf(x.p) - T.indexOf(y2.p); });
     h += '<div class="wlcards"><div class="wlcst">' + m + '월 기록 <b>' + CR.length + '</b>건</div>' + (CR.length ? CR.map(function (r) {
       var ot = otTxt(r), sh = function (t) { return String(t || '').replace(/^0(?=\d:)/, ''); };
-      return '<button type="button" class="wlcrd" data-wdp="' + esc(r.d + '|' + r.p) + '" style="--pc:' + dcol(r.p) + '"><div class="wcl"><b>' + mdn(r.d) + '</b><small>' + '일월화수목금토'.charAt(P(r.d).getDay()) + '</small>' + (wp ? '' : '<span class="wcp">' + esc(r.p) + '</span>') + '<span class="wcg">' + (r.fd ? WI.fd : '') + (r.tx ? WI.tx : '') + '</span></div>' +
-        '<div class="wcm"><span>' + (r.i ? sh(r.i) + (r.o && (ot || tmin(hmOut(r.i, r.o)) - tmin(r.i) <= 960) ? '–' + sh(hmOut(r.i, r.o)) : ' 출근') : '시각 없음') + '</span>' + (ot ? '<em class="' + (ot === '초과 없음' ? '' : 'ov') + '">' + ot + '</em>' : '') + '</div>' +
-        (r.rs ? '<p class="wcs">' + esc(String(r.rs).replace(/\s*\n\s*/g, ' · ')) + '</p>' : '') + '</button>';
+      return '<button type="button" class="wlcrd" data-wdp="' + esc(r.d + '|' + r.p) + '" style="--pc:' + dcol(r.p) + '"><div class="wcl"><b>' + mdn(r.d) + '</b><small>' + '일월화수목금토'.charAt(P(r.d).getDay()) + '</small>' + (wp ? '' : '<span class="wcp">' + esc(r.p) + '</span>') + '<span class="wcg">' + (r.fd ? WI.fd : '') + (r.tx ? WI.tx : '') + '</span>' +
+        '<em class="wct">' + (r.i ? sh(r.i) + (r.o && (ot || tmin(hmOut(r.i, r.o)) - tmin(r.i) <= 960) ? '–' + sh(hmOut(r.i, r.o)) : ' 출근') : '시각 없음') + (ot && ot !== '초과 없음' ? '<u>' + ot.replace('초과 ', '+') + '</u>' : '') + '</em></div>' +
+        (r.rs ? String(r.rs).split(/\s*\n\s*/).map(function (t) { return '<p class="wcs">' + esc(t) + '</p>'; }).join('') : '') + '</button>';
     }).join('') : '<div class="wl0">이 달에는 9시–18시 외 기록이 없어요</div>') + '</div>';
   }
   // 근무표 주별 근무시간 · 부서장 결재 (2026-10-30)
