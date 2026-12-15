@@ -3428,7 +3428,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261214hm728';
+var APP_VER = '20261214hm729';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4640,7 +4640,7 @@ if (!STUDY) SPACES.forEach(function (s) { if (s.k === 'name' || s.k === 'gloss')
 // 2026-12-11 실장님: PLYSH 메뉴 순서·구분선·이름 — 프로젝트 · 투두리스트 · 근태작성 / 지류 · MD · 디자인 · 파일명 · 코딩(나만) / 퀵배차 · 지출결의서작성 / 전산실 · 행정실 · 사내연락망 · 월간리포트(나만)
 if (!STUDY) (function () {
   var M = {}; SPACES.forEach(function (x) { M[x.k] = x; });
-  var O = [['pjm'], ['calm', 'wlm', 'expm'], ['qkm'], ['ppm', 'mdm'], ['dsm', 'fnm', 'cdm'], ['itm', 'admin', 'ctm'], ['report']],   // 2026-12-15 실장님: 프로젝트 / 업무일지·근태작성·지출결의서 / 퀵배차 / 지류·MD / 디자인·파일명·코딩(나만) / 전산실·행정실·연락망 / 월간리포트(2027-02-01부터 팀원도) out = M.home ? [M.home] : [], used = { home: 1 };
+  var O = [['pjm'], ['calm', 'wlm', 'expm'], ['qkm'], ['ppm', 'mdm'], ['dsm', 'fnm', 'cdm'], ['itm', 'admin', 'ctm'], ['report']], /* 2026-12-15 실장님: 프로젝트 / 업무일지·근태작성·지출결의서 / 퀵배차 / 지류·MD / 디자인·파일명·코딩(나만) / 전산실·행정실·연락망 / 월간리포트(2027-02-01부터 팀원도) */ out = M.home ? [M.home] : [], used = { home: 1 };
   O.forEach(function (g, gi) { g.forEach(function (k, i) { if (!M[k]) return; used[k] = 1; if (i === 0 && gi > 0) M[k].sep = 1; out.push(M[k]); }); });
   SPACES.forEach(function (x) { if (!used[x.k]) out.push(x); });
   SPACES = out;
