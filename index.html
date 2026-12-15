@@ -3333,7 +3333,7 @@ function call(fn) {
       .then(function (o) { if (o && o.ok && !('data' in o)) { var e = new Error('서버에 전달되지 않았어요. 다시 시도해 주세요'); e.retry = true; throw e; } return o; });
   }
   function run(n) { return once().catch(function (e) { if (e.retry && n > 1) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return run(n - 1); }); throw e; }); }
-  var wr = /(Put|Add|Del|Set|Save|Edit|Done|Update|Rename|Move|Create|Fix|Send|New|Appr|Off|Wt|Tidy)/.test(fn) && !/^app(Get|List)/.test(fn); if (wr) wrBusy(1);   /* 2026-12-12 실장님: 저장 중에는 나가지 말고 기다리라고 안내 */
+  var wr = /(Put|Add|Del|Set|Save|Edit|Done|Update|Rename|Move|Create|Fix|Send|New|Appr|Off|Wt|Tidy)/.test(fn) && !/^app(Get|List|WlWt$)/.test(fn); if (wr) wrBusy(1);   /* 2026-12-15 appWlWt는 읽기(주별 근무시간)인데 이름에 Wt가 있어 근태 화면을 열 때마다 '저장하는 중이에요'가 떴음 */   /* 2026-12-12 실장님: 저장 중에는 나가지 말고 기다리라고 안내 */
   return run(tries).then(function (o) { if (wr) wrBusy(-1); if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; }, function (e) { if (wr) wrBusy(-1); throw e; });
 }
 var WRN = 0;
@@ -3347,7 +3347,7 @@ function wrBusy(d) {
   } else if (el) { setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 600); }
 }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261214hm693';
+var APP_VER = '20261214hm694';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
