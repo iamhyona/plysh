@@ -3211,8 +3211,8 @@ body:has(#wrNote.on) .toastw { bottom:calc(164px + env(safe-area-inset-bottom));
     <div class="frow wlc2" style="margin-top:10px"><div class="f"><label>날짜</label><input id="wlD" type="date"></div><div class="f" id="wlDnF"><label>저녁식사</label><select id="wlDn"><option value="0">없음</option><option value="30">30분</option><option value="60">1시간</option><option value="90">1시간 30분</option></select></div></div>
     <p class="wlerr" id="wlEf" hidden></p>
     <div class="frow wlc2" style="margin-top:10px"><div class="f"><label>실제 출근</label><input id="wlI" type="text" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="09:00"></div><div class="f"><label>실제 퇴근</label><input id="wlAO" type="text" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="18:00"></div></div>
-    <div class="frow wlc2" style="margin-top:10px"><div class="f"><label>기록 출근 <small>자동</small></label><input id="wlRI" type="text" readonly tabindex="-1" placeholder="30분 단위"></div><div class="f"><label>기록 퇴근</label><input id="wlO" type="text" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="18:00"></div></div>
-    <p class="wlerr" id="wlEo" hidden>실제 퇴근시각을 적었어요. 기록 퇴근시각을 확인해 주세요.</p>
+    <div class="frow wlc2" style="margin-top:10px"><div class="f"><label>인정 출근 <small>자동</small></label><input id="wlRI" type="text" readonly tabindex="-1" placeholder="30분 단위"></div><div class="f"><label>인정 퇴근 <small>자동</small></label><input id="wlO" type="text" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="18:00"></div></div>
+    <p class="wlerr" id="wlEo" hidden></p>
     <div class="frow" style="margin-top:12px"><div class="f"><label>야근 사유</label><textarea id="wlRs" rows="2" maxlength="500" style="width:100%;border:0;background:var(--chip);border-radius:12px;padding:12px;font-size:15px;line-height:1.5;outline:0;resize:none" placeholder="예) 크래비티 2027 SG 아웃박스 키비주얼 시안"></textarea></div></div>
     <div class="wlck" id="wlK" style="margin-top:10px"></div>
     <div class="frow wlex" style="margin-top:12px;display:none"><div class="f"><label>외근 내용</label><input id="wlEx" maxlength="80" placeholder="예) 인쇄 감리 · 파주"></div></div>
@@ -3341,7 +3341,7 @@ function wrBusy(d) {
   } else if (el) { setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 600); }
 }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261214hm691';
+var APP_VER = '20261214hm692';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -5968,7 +5968,7 @@ function puCard() {
   var hm0 = (/재택/.test(String(r.m || '')) ? ' (재택)' : '') + (st.d !== TODAY ? ' (어제 출근)' : '');
   var line = k === 'on' ? '근무 중' + hm0 + ' · ' + since(r.i) : k === 'ex' ? '외근 중' + (e.t ? ' · ' + esc(e.t) : '') + ' · ' + since(e.a) : k === 'hol' ? '오늘은 휴무예요' : k === 'off' ? '퇴근 · 오늘 ' + wlHk((wlDay(st.d, me) || {}).m || 0) + ' 근무' : '아직 출근 기록이 없어요';
   var nx = k === 'no' ? 'i' : k === 'ex' ? 'x' : k === 'on' ? 'o' : '';
-  var tm = { i: r.i || '', x: e && e.a ? e.a : '', b: e && e.b ? e.b : '', o: r.o ? hmOut(r.i, r.o) : '' };
+  var tm = { i: r.ai || r.i || '', x: e && e.a ? e.a : '', b: e && e.b ? e.b : '', o: r.o ? hmOut(r.ai || r.i, r.ao || r.o) : '' };   // 2026-12-15: 카드에는 실제 출퇴근 시각
   if (st.plan) tm.i = tm.o = '';
   tm.h = k === 'hol' ? '휴무' : ''; var dis2 = { h: k === 'on' || k === 'ex' || k === 'off', o: k === 'no' || k === 'hol', x: k === 'hol' || k === 'off' };
   if (k === 'ex') tm.x = (e.a || '') + ' ~';
@@ -6003,7 +6003,7 @@ function puPop(kind) {
 function puSave(kind, place, geo) {
   var me = hmMe(); if (!me) { toastOff('pu'); return; }
   var st = wlNow(me), r = st.r || {}, t = wlHm(st.nm % 1440), e = st.e || { a: '', b: '', t: '' };
-  var o = { d: st.d, p: me, i: r.i || '', o: r.o || '', ot: false, fd: !!r.fd, dn: +r.dn || 0, rs: r.rs || '', ex: !!r.ex, exn: r.exn || '', tx: !!r.tx, fare: +r.fare || 0, m: r.m || '' };
+  var o = { d: st.d, p: me, i: r.ai || r.i || '', o: r.ao || r.o || '', ot: false, fd: !!r.fd, dn: +r.dn || 0, rs: r.rs || '', ex: !!r.ex, exn: r.exn || '', tx: !!r.tx, fare: +r.fare || 0, m: r.m || '' };
   if (kind !== 'o' && st.d !== TODAY) { o = { d: TODAY, p: me, i: '', o: '', ot: false, fd: false, dn: 0, rs: '', ex: false, exn: '', tx: false, fare: 0, m: '' }; r = {}; t = wlHm(nowMin()); }
   t = hmN(t);
   if (kind === 'i') { o.i = t; if (st.plan) o.o = ''; }
@@ -9077,7 +9077,7 @@ function wlLoad() {
   WLS.r = r || null; WLS.k = {}; WLK.forEach(function (k) { WLS.k[k[0]] = !!(r && r[k[0]]); });
   // 2026-11-27: 재택 = WORK LOG 메모(m)에 '재택' (자동 기록과 같은 방식)
   var rm = String(r && r.m || ''); WLS.k.hm = /재택/.test(rm); WLS.m0 = rm.replace(/\s*·?\s*재택/, '').replace(/^\s*·\s*/, '');
-  $('#wlD').value = WLS.d; $('#wlI').value = r ? (r.ai || r.i) : ''; $('#wlRI').value = r ? r.i : ''; $('#wlAO').value = r ? (r.ao || r.o) : ''; $('#wlO').value = r ? r.o : ''; $('#wlEo').hidden = true; $('#wlEf').hidden = true; WLS.oTouch = false; $('#wlEx').value = r ? r.exn : ''; $('#wlFare').value = r && r.fare ? r.fare : ''; $('#wlM').value = r ? WLS.m0 : ''; WLS.dn = r ? +r.dn || 0 : 0; $('#wlRs').value = r ? r.rs || '' : '';
+  $('#wlD').value = WLS.d; $('#wlI').value = r ? (r.ai || r.i) : ''; $('#wlRI').value = r ? r.i : ''; $('#wlAO').value = r ? (r.ao || r.o) : ''; $('#wlO').value = r ? r.o : ''; $('#wlEo').hidden = true; $('#wlEf').hidden = true; WLS.oTouch = !!(r && r.o && wlOutC(hmOut(r.ai || r.i, r.ao || r.o)) !== r.o); $('#wlEx').value = r ? r.exn : ''; $('#wlFare').value = r && r.fare ? r.fare : ''; $('#wlM').value = r ? WLS.m0 : ''; WLS.dn = r ? +r.dn || 0 : 0; $('#wlRs').value = r ? r.rs || '' : '';
   $('#wlDel').style.display = r ? '' : 'none';
   wlDraw();
 }
@@ -9103,7 +9103,9 @@ function wlDraw() {
   $$('[data-wo]').forEach(function (b) { b.onclick = function () { WLS.p = b.dataset.wo; wlLoad(); }; });
 }
 // 2026-12-11 실장님: 실제 출근시각 → 기록 출근시각(30분 단위) 자동 / 실제 퇴근시각 → 기록 퇴근시각 확인 안내
-function wlHalfC(hm) { var m = /^(\d{1,2}):(\d{2})$/.exec(String(hm || '')); if (!m) return hm || ''; var t = +m[1] * 60 + +m[2], r = t % 30, v = r <= 10 ? t - r : t - r + 30; return pad(Math.floor(v / 60)) + ':' + pad(v % 60); }
+// 2026-12-15 실장님: 인정 출근 = 15분 안이면 그 시각, 넘으면 다음 30분 (9:15 → 9:00, 9:16 → 9:30) / 인정 퇴근 = 12분 안이면 정시, 넘으면 다음 30분 (19:12 → 19:00, 19:13 → 19:30). 서버(wlHalf_·wlOutC_)와 같은 규칙
+function wlHalfC(hm) { var m = /^(\d{1,2}):(\d{2})$/.exec(String(hm || '')); if (!m) return hm || ''; var t = +m[1] * 60 + +m[2], r = t % 30, v = r <= 15 ? t - r : t - r + 30; return pad(Math.floor(v / 60)) + ':' + pad(v % 60); }
+function wlOutC(hm) { var m = /^(\d{1,2}):(\d{2})$/.exec(String(hm || '')); if (!m) return hm || ''; var t = +m[1] * 60 + +m[2], r = t % 30, v = r <= 12 ? t - r : t - r + 30; return pad(Math.floor(v / 60)) + ':' + pad(v % 60); }
 function wlShake(el) { if (!el) return; el.classList.remove('wlshake'); void el.offsetWidth; el.classList.add('wlshake'); }
 function wlMealChk(shake) {
   var fd = !!WLS.k.fd, dn = +WLS.dn || 0, msg = '', tg = null;
@@ -9113,8 +9115,10 @@ function wlMealChk(shake) {
 }
 $('#wlI').onblur = function () { this.value = hmN(this.value); $('#wlRI').value = wlHalfC(this.value); };
 $('#wlI').oninput = function () { var v = hmN(this.value); if (v && /^\d{1,2}:?\d{2}$/.test(this.value.trim())) $('#wlRI').value = wlHalfC(v); };
-$('#wlAO').onblur = function () { var v = hmOut(hmN($('#wlI').value), hmN(this.value)); this.value = v; if (v && (!WLS.oTouch || !$('#wlO').value)) { $('#wlO').value = v; } $('#wlEo').hidden = !v; };
-$('#wlO').onfocus = function () { WLS.oTouch = true; $('#wlEo').hidden = true; };
+$('#wlAO').onblur = function () { var v = hmOut(hmN($('#wlI').value), hmN(this.value)); this.value = v; if (v && (!WLS.oTouch || !$('#wlO').value)) { WLS.oTouch = false; $('#wlO').value = wlOutC(v); } $('#wlEo').hidden = true; };
+$('#wlAO').oninput = function () { var v = hmN(this.value); if (v && /^\d{1,2}:?\d{2}$/.test(this.value.trim()) && !WLS.oTouch) $('#wlO').value = wlOutC(hmOut(hmN($('#wlI').value), v)); };
+$('#wlO').onfocus = function () { $('#wlEo').hidden = true; };
+$('#wlO').oninput = function () { WLS.oTouch = true; };
 $('#wlO').onblur = function () { this.value = hmOut(hmN($('#wlI').value), hmN(this.value)); };
 $('#wlDn').onchange = function () { WLS.dn = +this.value || 0; wlMealChk(true); };
 $('#wlD').onchange = function () { if (this.value) { WLS.d = this.value; wlLoad(); } };
@@ -9122,8 +9126,9 @@ $('#wlS').onclick = function () {
   if (!WLS.p) return toast('디자이너를 골라 주세요');
   var d = $('#wlD').value; if (!d) return toast('날짜를 골라 주세요');
   if (!wlMealChk(true)) return toast('야근식사 정보를 입력해 주세요');
-  var ai = hmN($('#wlI').value), ao = hmOut(ai, hmN($('#wlAO').value)), ro = hmOut(ai, hmN($('#wlO').value)) || ao;
-  var o = { d: d, p: WLS.p, i: ai, o: ro, ao: ao && ao !== ro ? ao : '', ot: false, fd: !!WLS.k.fd, dn: +WLS.dn || 0, rs: $('#wlRs').value.trim(), ex: WLS.k.ex, exn: WLS.k.ex ? $('#wlEx').value.trim() : '', tx: WLS.k.tx, fare: WLS.k.tx ? +String($('#wlFare').value).replace(/[^\d]/g, '') || 0 : 0, m: (function () { var a = WLS.k.fd ? $('#wlM').value.trim() : ''; return WLS.k.hm ? (a ? a + ' · 재택' : '재택') : a; })() };
+  var ai = hmN($('#wlI').value), ao = hmOut(ai, hmN($('#wlAO').value)) || hmOut(ai, hmN($('#wlO').value)), ro = hmOut(ai, hmN($('#wlO').value));
+  var o = { d: d, p: WLS.p, i: ai, o: ao, ci: '', co: WLS.oTouch && ro && ro !== wlOutC(ao) ? ro : '',   // 실제 시각만 보내면 서버가 인정 시각을 계산, 직접 고친 인정 퇴근만 따로
+     ot: false, fd: !!WLS.k.fd, dn: +WLS.dn || 0, rs: $('#wlRs').value.trim(), ex: WLS.k.ex, exn: WLS.k.ex ? $('#wlEx').value.trim() : '', tx: WLS.k.tx, fare: WLS.k.tx ? +String($('#wlFare').value).replace(/[^\d]/g, '') || 0 : 0, m: (function () { var a = WLS.k.fd ? $('#wlM').value.trim() : ''; return WLS.k.hm ? (a ? a + ' · 재택' : '재택') : a; })() };
   // 2026-11-27 실장님: 저장이 오래 걸려 멈춘 것 같음 → 바로 닫고 화면에 먼저 반영, 시트 저장은 뒤에서 (저장 중 안내 띠 + 창 닫기 경고)
   var old = wlOpt(o); closeBs(); render();
   bgSave(call('appWlSet', S.pin, o).then(function (res) { S.D.wl = wlFix(res.wl) || S.D.wl; S.wt = {}; saveCache(); render(); })
@@ -9947,6 +9952,7 @@ $('#bkS').onclick = function () {
 // 근태 저장을 화면에 먼저 반영 (서버 답을 기다리지 않음). 되돌릴 때 쓸 예전 목록을 돌려줌
 function wlOpt(o) {
   var old = (S.D.wl || []).slice(), r = Object.assign({ fd: false, tx: false, dn: 0, rs: '', ex: false, exn: '', fare: 0, m: '' }, o);
+  if (!o.del) { r.ai = o.i || ''; r.i = o.i ? (o.ci || wlHalfC(o.i)) : ''; r.ao = o.o || ''; r.o = o.o ? (o.co || wlOutC(o.o)) : ''; }   // 2026-12-15: 화면 값 i·o = 인정, ai·ao = 실제 (서버와 같은 규칙)
   S.D.wl = old.filter(function (x) { return !(x.d === o.d && x.p === o.p); }).concat(o.del ? [] : [r]); return old;
 }
 // 뒤에서 시트에 저장: 화면 아래 안내 띠 '구글 시트에 저장 중 · 창을 닫지 마세요', 끝나면 '저장했어요'
@@ -10291,7 +10297,7 @@ function tuWrap(root) {
   tuWrap(document.body);
 })();
 
-(function(){ function hh(){ var h=document.querySelector('header'); if(h) document.documentElement.style.setProperty('--hdh',h.offsetHeight+'px'); } function st(){ document.documentElement.classList.toggle('stk',(window.scrollY||document.documentElement.scrollTop)>40); } window.addEventListener('scroll',st,{passive:true}); window.addEventListener('resize',hh); window.addEventListener('load',function(){hh();st();}); setTimeout(hh,300); setTimeout(hh,1500); })();
+(function(){ function hh(){ var h=document.querySelector('header'); if(h) document.documentElement.style.setProperty('--hdh',h.offsetHeight+'px'); } function st(){ var de=document.documentElement, y=window.scrollY||de.scrollTop, mx=de.scrollHeight-window.innerHeight, on=de.classList.contains('stk'), want=on?(y>16&&mx>=70):(y>60&&mx>=140); if(want!==on) de.classList.toggle('stk',want); }   /* 2026-12-15 제목 떨림: 제목이 줄어들면 화면 길이도 줄어 스크롤이 되돌아가고 다시 늘어나는 되풀이였음 → 켜는 기준(60)과 끄는 기준(16)을 달리하고, 스크롤할 길이가 충분할 때만 줄임 */ window.addEventListener('scroll',st,{passive:true}); window.addEventListener('resize',hh); window.addEventListener('load',function(){hh();st();}); setTimeout(hh,300); setTimeout(hh,1500); })();
 </script>
 </body>
 </html>
