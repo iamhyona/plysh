@@ -3363,7 +3363,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261214hm714';
+var APP_VER = '20261214hm715';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -8903,7 +8903,7 @@ function renderWl() {
       var wm = workMin(r); if (wm == null) return; var k = r.p + '|' + wkMon(r.d), prev = wkAcc[k] || 0, cur = prev + wm; wkAcc[k] = cur;
       otMap[r.d + '|' + r.p] = Math.max(0, cur - 2400) - Math.max(0, prev - 2400);
     });
-    h = h.replace(/(<span class="wlmo" data-d="([\d-]+)" data-p="([^"]*)">)<em class="wmh"><\/em>/g, function (m0, pre, dd, pp) { var t = 0; pp.split(',').forEach(function (n) { t += otMap[dd + '|' + n.replace(/&amp;/g, '&')] || 0; }); return pre + (t >= 1 ? '<em class="wmh ov">' + (t / 60).toFixed(1) + 'h</em>' : '<em class="wmh"></em>'); });
+    h = h.replace(/(<span class="wlmo" data-d="([\d-]+)" data-p="([^"]*)">)<em class="wmh"><\/em>/g, function (m0, pre, dd, pp) { var t = 0; pp.split(',').forEach(function (n) { t += otMap[dd + '|' + n.replace(/&amp;/g, '&')] || 0; }); var np = 0; pp.split(',').forEach(function (n) { if ((otMap[dd + '|' + n.replace(/&amp;/g, '&')] || 0) >= 1) np++; }); return pre + (t >= 1 ? '<em class="wmh ov">' + (wp ? (t / 60).toFixed(1) + 'h' : np + '명') + '</em>' : '<em class="wmh"></em>'); });
     var otTxt = function (r) { var v = otMap[r.d + '|' + r.p]; if (v == null) return ''; if (v < 1) return '초과 없음'; return '초과 ' + (v >= 60 ? Math.floor(v / 60) + '시간 ' : '') + (v % 60 ? (v % 60) + '분' : '').replace(/ $/, ''); };
     var CR = M.filter(wlOdd).sort(function (x, y2) { return x.d < y2.d ? 1 : x.d > y2.d ? -1 : T.indexOf(x.p) - T.indexOf(y2.p); });
     h += '<div class="wlcards"><div class="wlcst">' + m + '월 기록 <b>' + CR.length + '</b>건</div>' + (CR.length ? CR.map(function (r) {
