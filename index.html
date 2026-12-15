@@ -3118,7 +3118,7 @@ body:has(#wrNote.on) .toastw { bottom:calc(164px + env(safe-area-inset-bottom));
 /* 2026-12-15 실장님: 프로젝트 소속사 아래 프로젝트 목록 · 근태 달력 칸 타일(추가지시 03 R-G4 A안) */
 #nsd .stg button[data-pjsb] { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:left; }
 .wlcal .grid { gap:4px 2px; }
-.wlcal .grid > button { background:#f6f7f9 !important; border-top:0 !important; border-radius:10px; padding:6px 4px !important; align-items:flex-start !important; text-align:left !important; min-height:68px; }
+.wlcal .grid > button { overflow:hidden; min-width:0; background:#f6f7f9 !important; border-top:0 !important; border-radius:10px; padding:6px 4px !important; align-items:flex-start !important; text-align:left !important; min-height:68px; }
 .wlcal .grid > button.out { background:none !important; }
 .wlcal .dn { justify-content:flex-start !important; padding:0 !important; }
 .wlcal .wd div { text-align:left !important; padding-left:4px !important; }
@@ -3126,7 +3126,7 @@ body:has(#wrNote.on) .toastw { bottom:calc(164px + env(safe-area-inset-bottom));
 .wlcards { display:flex; flex-direction:column; gap:10px; margin:20px 0 4px; }
 @media (min-width:1024px) { .wlcards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; } .wlcards .wlcst, .wlcards .wl0 { grid-column:1 / -1; } }
 .wlcst { font-size:16px; font-weight:800; color:var(--txt); padding:0 2px 2px; } .wlcst b { font-weight:800; }
-.wlcrd { display:flex; flex-direction:column; gap:8px; text-align:left; width:100%; background:#fff; border:1px solid #f2f4f6; border-radius:12px; padding:14px 16px; font:inherit; color:var(--txt); cursor:pointer; }
+.wlcrd { display:flex; flex-direction:column; gap:8px; text-align:left; width:100%; background:#fff; border:1px solid #f2f4f6; border-radius:12px; padding:14px 16px; min-height:0; font:inherit; color:var(--txt); cursor:pointer; }
 .wlcrd .wcl { display:flex; align-items:center; gap:6px; min-width:0; } .wlcrd .wcl b { font-size:14px; font-weight:800; } .wlcrd .wcl small { font-size:12px; color:#b0b8c1; font-weight:600; }
 .wlcrd .wcp { font-size:12px; font-weight:700; padding:2px 8px; border-radius:10px; background:color-mix(in srgb, var(--pc) 22%, #fff); color:color-mix(in srgb, var(--pc) 70%, #191f28); white-space:nowrap; }
 .wlcrd .wcg { display:inline-flex; gap:4px; color:#8b95a1; } .wlcrd .wcg svg { width:16px; height:16px; display:block; }
@@ -3482,7 +3482,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261214hm744';
+var APP_VER = '20261214hm745';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
