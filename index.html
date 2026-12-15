@@ -1209,6 +1209,12 @@ tr.pklgr td { white-space:normal !important; overflow-wrap:anywhere; word-break:
 .pge.done .pgk { background:var(--pc); border-color:var(--pc); color:#fff; }
 @media (min-width:1024px) { .pgt .pgn { width:166px; min-width:166px; max-width:166px; } .pgt .pgd { min-width:110px; width:110px; } } .pmdb { display:inline-flex; align-items:center; gap:8px; min-height:40px; border:0; background:#fff; border-radius:999px; padding:0 14px 0 16px; font-size:14px; font-weight:600; color:#4e5968; cursor:pointer; font-family:inherit; max-width:100%; } .pmdb span { display:inline-flex; align-items:center; gap:8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .pmdb i, .pmdl i { width:8px; height:8px; border-radius:50%; flex:none; display:inline-block; } .pmdb svg { width:16px; height:16px; color:#8b95a1; flex:none; }
 .pmdp { display:none; position:absolute; left:0; top:calc(100% + 6px); z-index:60; width:min(340px, calc(100vw - 32px)); background:#fff; border-radius:16px; box-shadow:0 8px 28px rgba(0,0,0,.14); padding:12px; box-sizing:border-box; } .pmd.open .pmdp { display:block; }
+.wldt { display:flex; flex-direction:column; } .wldr { display:flex; gap:16px; align-items:flex-start; padding:12px 0; border-bottom:1px solid #f2f4f6; font-size:15px; } .wldr span { flex:0 0 84px; color:#8b95a1; font-size:13.5px; line-height:1.5; white-space:nowrap; } .wldr b { flex:1; min-width:0; font-weight:600; color:#191f28; line-height:1.5; word-break:keep-all; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+.wldg { height:12px; } .wldeb { width:100%; height:46px; margin-top:16px; border:0; border-radius:12px; background:#191f28; color:#fff; font:inherit; font-size:15px; font-weight:700; cursor:pointer; }
+.wlev > span[data-wdp], .wlbars > i[data-wdp] { cursor:pointer; }
+.pmdc { display:flex; align-items:center; gap:10px; margin:10px 0 2px; } .pmdct { flex:none; font-size:13px; font-weight:700; color:#8b95a1; white-space:nowrap; } .pmdcl { display:flex; flex-wrap:wrap; gap:4px; min-width:0; }
+.pmdcb { width:32px; height:32px; border:0; background:transparent; border-radius:50%; padding:0; display:flex; align-items:center; justify-content:center; cursor:pointer; } .pmdcb i { width:20px; height:20px; border-radius:50%; background:var(--c); display:block; } .pmdcb.on { background:#f2f4f6; box-shadow:inset 0 0 0 1.5px #4e5968; }
+@media (hover:hover) { .pmdcb:hover { background:#f2f4f6; } }
 .pmdp input[type=search] { width:100%; box-sizing:border-box; border:0; background:#f2f4f6; border-radius:10px; height:40px; padding:0 12px; font-size:14px; outline:0; font-family:inherit; -webkit-appearance:none; }
 .pmdl { max-height:320px; overflow-y:auto; margin:8px 0; } .pmdl label { position:relative; display:flex; align-items:center; gap:10px; min-height:40px; padding:0 6px; border-radius:10px; cursor:pointer; font-size:14px; color:#191f28; } .pmdl label:hover { background:#f2f4f6; } .pmdl input { position:absolute; opacity:0; pointer-events:none; } .pmdl .cb { width:20px; height:20px; border-radius:6px; border:1.5px solid #d1d6db; display:inline-flex; align-items:center; justify-content:center; flex:none; color:transparent; box-sizing:border-box; } .pmdl .cb svg { width:13px; height:13px; } .pmdl input:checked + .cb { background:#191f28; border-color:#191f28; color:#fff; } .pmdl .t { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .pmdf { display:flex; gap:8px; } .pmdf button { flex:1; height:40px; border:0; border-radius:10px; background:#f2f4f6; color:#4e5968; font-size:14px; font-weight:600; font-family:inherit; cursor:pointer; } .pmdf button[data-fa=close] { background:#191f28; color:#fff; }
@@ -3341,7 +3347,7 @@ function wrBusy(d) {
   } else if (el) { setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 600); }
 }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261214hm692';
+var APP_VER = '20261214hm693';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -6651,13 +6657,20 @@ $('#mbBack').onclick = function () { if (RT.dp > 0) { RT.dp--; history.back(); }
 $('#rfBtn').onclick = function () { load().then(function () { toast('시트에서 새로 불러왔어요'); }); };
 
 // 2026-11-20 실장님: 프로젝트 칩 줄 → 여러 개 고르는 드롭다운 (안에 검색)
+/* 2026-12-15 실장님: 투두리스트 달력도 컬러별로 — 필터 안 '색으로 보기'. 색 하나를 누르면 그 색 프로젝트만, 같은 색을 다시 누르면 전체 */
+function fltColors(fs) {
+  var cs = [], seen = {}; fs.forEach(function (f) { var c = String(f.color || '').toLowerCase(); if (c && !seen[c]) { seen[c] = 1; cs.push(c); } });
+  if (cs.length < 2) return '';
+  var onC = ''; (function () { var on = fs.filter(function (f) { return !S.off[f.id]; }); if (on.length && on.length < fs.length) { var c0 = String(on[0].color || '').toLowerCase(); if (on.every(function (f) { return String(f.color || '').toLowerCase() === c0; })) onC = c0; } })();
+  return '<div class="pmdc"><span class="pmdct">색으로 보기</span><div class="pmdcl">' + cs.map(function (c) { return '<button type="button" class="pmdcb' + (c === onC ? ' on' : '') + '" data-fc="' + c + '" style="--c:' + c + '" aria-label="이 색만 보기" title="이 색만 보기"><i></i></button>'; }).join('') + '</div></div>';
+}
 function filterBar(home) {
   var fs = pfs(), on = fs.filter(function (f) { return !S.off[f.id]; }), all = on.length === fs.length, nm = function (f) { return f.type === 'work' ? '업무일지' : f.name; };
   // 2026-11-27 실장님: 프로젝트 고르는 필터는 어디서나 같은 모양 · 같은 색 · 같은 이름 '프로젝트 필터' (일부만 고르면 개수 표시)
   var lab = (CR ? '필터' : '프로젝트 필터') + (all ? '' : '<em class="fcn">' + on.length + '</em>');
   var q = (S.fltQ || '').trim().toLowerCase().replace(/\s+/g, '');
   return '<div class="pmd' + (S.fltO ? ' open' : '') + '" id="flt"><button type="button" class="pmdb" id="fltB"><span>' + lab + '</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>' +
-    '<div class="pmdp"><input type="search" id="fltQ" placeholder="프로젝트 검색" value="' + esc(S.fltQ || '') + '"><div class="pmdl">' +
+    '<div class="pmdp"><input type="search" id="fltQ" placeholder="프로젝트 검색" value="' + esc(S.fltQ || '') + '">' + fltColors(fs) + '<div class="pmdl">' +
     (function () {   // 2026-11-27 실장님: 완료된 프로젝트는 기본으로 숨김 — 맨 아래 '완료된 프로젝트 N개'를 눌러야 펼쳐짐
       var DF = pjDoneFiles(), lab2 = function (f) { return '<label><input type="checkbox" data-f="' + f.id + '"' + (S.off[f.id] ? '' : ' checked') + '><span class="cb">' + CKSVG + '</span><i style="background:' + f.color + '"></i><span class="t">' + esc(nm(f)) + '</span></label>'; };
       var L = fs.filter(function (f) { return !q || nm(f).toLowerCase().replace(/\s+/g, '').indexOf(q) > -1; }), A = L.filter(function (f) { return !DF[f.id]; }), D = L.filter(function (f) { return DF[f.id]; });
@@ -6678,6 +6691,7 @@ function bindFilter() {
   $('#fltQ').oninput = function () { S.fltQ = this.value; rr(1); };
   $$('#flt input[data-ftds]').forEach(function (c) { c.onchange = function () { var L = crTds().slice(), k = c.dataset.ftds, i = L.indexOf(k); if (c.checked && i < 0) L.push(k); if (!c.checked && i >= 0 && L.length > 1) L.splice(i, 1); S.tds = L; try { localStorage.setItem('cr:tds3', L.join(',')); } catch (x) {} crTodoDeco(); }; });
   $$('#flt input[data-f]').forEach(function (c) { c.onchange = function () { var id = c.dataset.f; if (c.checked) delete S.off[id]; else S.off[id] = 1; if (pfs().every(function (f) { return S.off[f.id]; })) S.off = {}; rr(); }; });
+  $$('#flt [data-fc]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); var c = b.dataset.fc, same = b.classList.contains('on'), fs = pfs(); S.off = {}; if (!same) fs.forEach(function (f) { if (String(f.color || '').toLowerCase() !== c) S.off[f.id] = 1; }); rr(); }; });
   if ($('#fltDn')) $('#fltDn').onclick = function (e) { e.stopPropagation(); S.fltDn = !S.fltDn; var l = $('#flt .pmdl'), y = l ? l.scrollTop : 0; rr(); var l2 = $('#flt .pmdl'); if (l2) l2.scrollTop = y; };
   $$('#flt [data-fa]').forEach(function (b) { b.onclick = function () { if (b.dataset.fa === 'all') { S.off = {}; rr(); } else if (b.dataset.fa === 'none') { S.off = {}; pfs().forEach(function (f) { S.off[f.id] = 1; }); rr(); } else { S.fltO = false; $('#flt').classList.remove('open'); } }; });
   if (!S.fltDoc) { S.fltDoc = 1; document.addEventListener('click', function () { if (S.fltO) { S.fltO = false; var f = $('#flt'); if (f) f.classList.remove('open'); } }); }
@@ -8780,8 +8794,8 @@ function renderWl() {
     var L = wlRows(function (r) { return r.d === d && (!wp || r.p === wp) && wlOdd(r); }).sort(function (a, b) { return T.indexOf(a.p) - T.indexOf(b.p); }), w = P(d).getDay(), hl = hol(d);
     h += '<button data-wd="' + d + '" class="' + (d.slice(0, 7) !== first.slice(0, 7) ? 'out ' : '') + (d === TODAY ? 'td ' : '') + (hl ? 'hol ' : '') + (w === 0 ? 'sun ' : w === 6 ? 'sat ' : '') + '">' +
       '<span class="dn"><b>' + mdn(d) + '</b>' + (hl ? '<small>' + esc(hl) + '</small>' : '') + '</span>' +
-      (L.length ? '<span class="wlbars">' + L.map(function (r) { return '<i class="' + (r.fd ? 'fd ' : '') + (r.tx ? 'tx' : '') + '" style="background:' + dcol(r.p) + '" title="' + esc(r.p) + '"></i>'; }).join('') + '</span>' : '') +
-      (L.length ? '<span class="wlev">' + (wp ? L : T.map(function (n) { return L.filter(function (r) { return r.p === n; })[0] || { p: n, emp: 1 }; })).map(function (r) { if (r.emp) return '<span class="emp"></span>'; var tg = (r.fd ? '<small title="야근식사"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M18 21V3c-2.5 1.5-3.5 4.5-3.5 8H18"/></svg></small>' : '') + (r.tx ? '<small title="야근택시"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 16.5V13l2-5.5h13l2 5.5v3.5zM6 16.5v2.5M18 16.5v2.5M3.5 13h17M9.5 4.5h5"/></svg></small>' : ''), sh = function (t) { return String(t || '').replace(/^0(?=\d:)/, ''); }; return '<span style="--pc:' + dcol(r.p) + '" title="' + esc(r.p) + ' ' + esc(r.i || '') + (r.o ? '–' + esc(hmOut(r.i, r.o)) : '') + (r.fd ? ' · 야근식사' : '') + (r.tx ? ' · 야근택시' : '') + '">' + (wp ? '' : '<b>' + (String(r.p).length === 3 ? '<i class="sn">' + esc(r.p.charAt(0)) + '</i>' + esc(r.p.slice(1)) : esc(r.p)) + '</b>') + tg + '<em>' + sh(r.i) + (r.o ? '–' + sh(hmOut(r.i, r.o)) : r.i ? ' 출근' : '') + '</em></span>'; }).join('') + '</span>' : '') +
+      (L.length ? '<span class="wlbars">' + L.map(function (r) { return '<i data-wdp="' + esc(d + '|' + r.p) + '" class="' + (r.fd ? 'fd ' : '') + (r.tx ? 'tx' : '') + '" style="background:' + dcol(r.p) + '" title="' + esc(r.p) + '"></i>'; }).join('') + '</span>' : '') +
+      (L.length ? '<span class="wlev">' + (wp ? L : T.map(function (n) { return L.filter(function (r) { return r.p === n; })[0] || { p: n, emp: 1 }; })).map(function (r) { if (r.emp) return '<span class="emp"></span>'; var tg = (r.fd ? '<small title="야근식사"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M18 21V3c-2.5 1.5-3.5 4.5-3.5 8H18"/></svg></small>' : '') + (r.tx ? '<small title="야근택시"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 16.5V13l2-5.5h13l2 5.5v3.5zM6 16.5v2.5M18 16.5v2.5M3.5 13h17M9.5 4.5h5"/></svg></small>' : ''), sh = function (t) { return String(t || '').replace(/^0(?=\d:)/, ''); }; return '<span data-wdp="' + esc(d + '|' + r.p) + '" style="--pc:' + dcol(r.p) + '" title="' + esc(r.p) + ' ' + esc(r.i || '') + (r.o ? '–' + esc(hmOut(r.i, r.o)) : '') + (r.fd ? ' · 야근식사' : '') + (r.tx ? ' · 야근택시' : '') + '">' + (wp ? '' : '<b>' + (String(r.p).length === 3 ? '<i class="sn">' + esc(r.p.charAt(0)) + '</i>' + esc(r.p.slice(1)) : esc(r.p)) + '</b>') + tg + '<em>' + sh(r.i) + (r.o ? '–' + sh(hmOut(r.i, r.o)) : r.i ? ' 출근' : '') + '</em></span>'; }).join('') + '</span>' : '') +
       ''      + '</button>';
   }
   h += '</div><div class="wllg"><span><i></i>9시–18시 외 근무 (색 = 디자이너)</span><span><i class="fd"></i>야근식사</span><span><i class="tx"></i>야근택시</span><span><i class="fd tx"></i>둘 다</span></div></div>'; }
@@ -8836,7 +8850,17 @@ function renderWl() {
   if ($('#wlT')) $('#wlT').onclick = function () { S.wy = +TODAY.slice(0, 4); S.wm = +TODAY.slice(5, 7); render(); };
   $('#wlMo').onchange = function () { var v = String(this.value || ''); if (/^\d{4}-\d\d/.test(v)) { S.wy = +v.slice(0, 4); S.wm = +v.slice(5, 7); render(); } };
   $$('#wlP button').forEach(function (b) { b.onclick = function () { ls.set('d4:wlp', b.dataset.n); render(); }; });
-  $$('[data-wd]').forEach(function (b) { b.onclick = function () { openWl(b.dataset.wd); }; });
+  $$('[data-wd]').forEach(function (b) { b.onclick = function (ev) { var c = ev.target.closest && ev.target.closest('[data-wdp]'); if (c && b.contains(c)) { var a = c.dataset.wdp.split('|'); openWlDetail(a[0], a[1]); return; } openWl(b.dataset.wd); }; });   /* 2026-12-15 실장님: 달력의 개별 항목(칩·점)을 누르면 근태 사유까지 보이는 상세, 칸의 빈 곳은 예전처럼 작성 */
+}
+function openWlDetail(d, p) {
+  var r = wlRows(function (x) { return x.d === d && x.p === p; })[0]; if (!r) { openWl(d, p); return; }
+  var ai = r.ai || r.i || '', ao = r.ao || r.o || '', row = function (k, v) { return v ? '<div class="wldr"><span>' + k + '</span><b>' + v + '</b></div>' : ''; };
+  var aout = ao ? hmOut(ai, ao) : '', cout = r.o ? hmOut(r.i || ai, r.o) : '';
+  var why = [row('야근 사유', esc(r.rs || '')), row('외근', r.ex ? esc(r.exn || '외근') : ''), row('저녁식사', r.dn ? r.dn + '분' : ''), row('야근식사', r.fd ? '있음' + (r.m ? ' · ' + esc(r.m) : '') : (r.m ? esc(r.m) : '')), row('야근택시', r.tx ? '있음' + (r.fare ? ' · ' + won(r.fare) + '원' : '') : '')].join('');
+  $('#wlLT').textContent = p + ' · ' + dw(d);
+  $('#wlLB').innerHTML = '<div class="wldt">' + row('실제 출근', esc(ai)) + row('실제 퇴근', esc(aout)) + row('인정 출근', esc(r.i || '')) + row('인정 퇴근', esc(cout)) + (why ? '<div class="wldg"></div>' + why : '') + (!why && !ai && !ao ? '<div class="empty2">기록이 없어요</div>' : '') + '</div><button type="button" class="wldeb" id="wlDeb">수정</button>';
+  $('#wlDeb').onclick = function () { openWl(d, p); };
+  var was = !!$('.bs.open'); closeBs(); setTimeout(function () { openBs('#wlL'); }, was ? 230 : 0);
 }
 /* ───── 월간리포트 (2026-11-27 실장님): 팀 활동 · 업무 · 근태를 한 달 단위 인포그래픽으로 ─────
  * 색: 팀 전체 = 팀 색(빨강) 하나 · 한 사람 = 그 사람 지정 색 · 프로젝트 비중·일정 = 프로젝트 색 · 일정 구분 = 달력 구분색
