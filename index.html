@@ -3223,6 +3223,13 @@ body:has(#wrNote.on) .toastw { bottom:calc(164px + env(safe-area-inset-bottom));
 .pdx .pdtots { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 14px; margin:-4px 0 12px; }
 .pdx .pdtots .pdset, .pdx .pdtots .pdtw2 { margin-left:0; }
 .pdx .pdtots #pdTot:empty { display:none; } .pdx .pdtots:not(:has(.pdset)):has(#pdTot:empty) { display:none; }
+/* 2026-12-16 실장님 22차: 전체 무게 · 전체 판매단가 = 같은 너비 연한 실선 박스(높이 40, 값 오른쪽 정렬), 제작일정은 가운데 기준(적으면 너비 채움 · 많으면 칸 최소 110px 가로 스크롤) */
+.pdx .pdset { box-sizing:border-box; display:inline-flex; align-items:center; justify-content:space-between; gap:8px; min-width:178px; height:40px; padding:0 14px; border:1px solid #e5e8eb; border-radius:10px; margin-left:8px; white-space:nowrap; line-height:1.4; }
+.pdx .pdset small { white-space:nowrap; } .pdx .pdset > :last-child { margin-left:auto; text-align:right; }
+.pdx h3 .pdset + .pdset { margin-left:6px; }
+.pdx .pdtots:has(.pdset) { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:-2px 0 18px; } .pdx .pdtots .pdset { min-width:0; margin-left:0; padding:0 12px; gap:6px; }
+.pdtl { margin:0 !important; padding:4px 12px 8px !important; }
+.pdtn { width:100%; min-width:max-content; } .pdn { flex:1 0 110px; width:auto; }
 .pdx .pdit0 { font-size:16px; font-weight:700; }
 .pdx .pdihw .pdhb .pdb { background:var(--chip); }
 .pdx .pdtg i { width:18px; height:18px; display:block; transition:transform .15s; } .pdx .pdtg i svg { width:18px; height:18px; display:block; }
@@ -3595,7 +3602,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261216hm762';
+var APP_VER = '20261216hm763';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -5466,7 +5473,7 @@ function pdRecalc() {
 }
 document.addEventListener('click', function (e) { if (S.pdF && !(e.target.closest && e.target.closest('.pdfw'))) { S.pdF = false; if (typeof renderWs === 'function') renderWs(); return; } var tr = e.target.closest && e.target.closest('.pdx .pdtb tbody tr'); if (!tr || S.pdEd) return; tr.classList.toggle('sel'); });   /* 2026-12-16 실장님: 사양서처럼 여러 행 선택, 다시 누르면 해제 */   // 2026-12-16 실장님: 사양서처럼 행 누르면 색
 // 2026-12-16 실장님(19차): 공통 리갈은 영문 한 줄, 소속사를 고르면 ○○ 자리에 소속사 영문 이름
-var PD_AGEN = { STARSHIP: 'STARSHIP Entertainment', YG: 'YG Entertainment', THEBLACKLABEL: 'THE BLACK LABEL', EDAM: 'EDAM Entertainment', WM: 'WM Entertainment', SMENTERTAINMENT: 'SM Entertainment', JYP: 'JYP Entertainment', HYBE: 'HYBE', HYBELABELS: 'HYBE LABELS', BIGHITMUSIC: 'BIGHIT MUSIC', PLEDIS: 'PLEDIS Entertainment', CUBEENTERTAINMENT: 'CUBE Entertainment', FNC: 'FNC Entertainment', KQ: 'KQ Entertainment', JELLYFISH: 'Jellyfish Entertainment', FANTAGIO: 'Fantagio', MYSTICSTORY: 'Mystic Story', PNATION: 'P NATION', RBW: 'RBW', DSP: 'DSP Media', KAKAOENTERTAINMENT: 'Kakao Entertainment', BELIFTLAB: 'BELIFT LAB', SOUNDCONTENTS: 'SOUND CONTENTS', SOUNDWAVE: 'SOUNDWAVE' };
+var PD_AGEN = { STARSHIP: 'STARSHIP Entertainment', YG: 'YG Entertainment', THEBLACKLABEL: 'THE BLACK LABEL', EDAM: 'EDAM Entertainment', WM: 'WM Entertainment', SMENTERTAINMENT: 'SM Entertainment', JYP: 'JYP Entertainment', HYBE: 'HYBE', HYBELABELS: 'HYBE LABELS', BIGHITMUSIC: 'BIGHIT MUSIC', PLEDIS: 'PLEDIS Entertainment', CUBEENTERTAINMENT: 'CUBE Entertainment', FNC: 'FNC Entertainment', KQ: 'KQ Entertainment', JELLYFISH: 'Jellyfish Entertainment', FANTAGIO: 'Fantagio', MYSTICSTORY: 'Mystic Story', PNATION: 'P NATION', RBW: 'RBW', DSP: 'DSP Media', KAKAOENTERTAINMENT: 'Kakao Entertainment', BELIFTLAB: 'BELIFT LAB', SOUNDCONTENTS: 'SOUND CONTENTS', SOUNDWAVE: 'SOUNDWAVE', KI: 'KI Entertainment', SMCC: 'SM C&C', WITHUS: 'WITH US Entertainment', BLITZWAY: 'Blitzway Entertainment', GALAXYCORPORATION: 'Galaxy Corporation', GALAXY: 'Galaxy Corporation', O3COLLECTIVE: 'O3 Collective', YH: 'YH Entertainment', BAPAL: 'BApal Entertainment', MA: 'MA Entertainment', BILLIONS: 'Billions' };   /* 2026-12-16 소속사 영문 이름 추가 */
 function pdAgEn(ag, L) {
   var nz = function (x) { return String(x || '').toLowerCase().replace(/[\s_\-·().]+/g, ''); }, q = nz(ag); if (!q) return '';
   var hit = (L || []).filter(function (x) { return (x.c === 'agency' || x.c === 'distributor') && nz(x.n + x.b + (x.k || '')).indexOf(q) >= 0; })[0];
