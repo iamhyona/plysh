@@ -949,6 +949,21 @@ button.qcp.tl { margin-left:1px; color:var(--sub); }
 .pdhr b { display:block; font-size:24px; font-weight:800; letter-spacing:-.02em; line-height:1.2; white-space:nowrap; } .pdhr span { display:block; margin-top:4px; font-size:12px; color:var(--sub); white-space:nowrap; }
 @container (min-width:760px) { .pda { font-size:26px; } .pdhr b { font-size:28px; } .pdhr span { font-size:13px; } .pdhl { padding-right:22px; } .pdhr { padding-left:22px; } }
 .pdih { display:flex; align-items:center; gap:12px; width:100%; border:0; background:none; padding:0; text-align:left; font:inherit; color:inherit; cursor:pointer; min-width:0; }
+
+html[data-tdby="p"] #main.ctdOn, html[data-tdby="j"] #main.ctdOn { display:block !important; }
+html[data-tdby="p"] #main.ctdOn > .ctdL, html[data-tdby="j"] #main.ctdOn > .ctdL { display:none !important; }
+html[data-tdby="p"] #main.ctdOn > #ctd, html[data-tdby="j"] #main.ctdOn > #ctd { max-height:none !important; height:auto !important; overflow:visible !important; display:grid; grid-template-columns:minmax(0,1fr); gap:12px; align-items:start; }
+@media (min-width:760px) { html[data-tdby="p"] #main.ctdOn > #ctd, html[data-tdby="j"] #main.ctdOn > #ctd { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (min-width:1500px) { html[data-tdby="p"] #main.ctdOn > #ctd, html[data-tdby="j"] #main.ctdOn > #ctd { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+html[data-tdby="p"] #ctd > .ctdtop, html[data-tdby="j"] #ctd > .ctdtop { grid-column:1 / -1; }
+html[data-tdby] #ctd .tdcard { margin:0; }
+#tqCy:empty { display:none; } #tqCy { margin:0 0 12px; border:1px solid #e5e8eb; border-radius:16px; overflow:hidden; }
+.tqcyh { display:flex; align-items:center; gap:10px; width:100%; min-height:46px; padding:0 14px; border:0; background:#fff; font:inherit; font-size:14px; font-weight:700; color:var(--txt); cursor:pointer; text-align:left; }
+.tqcyh svg { width:18px; height:18px; flex:none; } .tqcyh span { flex:1; min-width:0; } .tqcyh small { font-size:12px; color:var(--mute); font-weight:600; margin-left:8px; } .tqcyh i { font-style:normal; font-size:12px; color:var(--mute); font-weight:600; }
+.tqcyl { border-top:1px solid #f2f4f6; padding:6px 14px 14px; max-height:300px; overflow:auto; }
+.tqcyi { display:flex; align-items:flex-start; gap:10px; padding:7px 0; border-top:1px solid #f4f5f7; font-size:14px; line-height:1.45; } .tqcyi:first-child { border-top:0; }
+.tqcyi input { width:18px; height:18px; margin:1px 0 0; flex:none; accent-color:#191f28; } .tqcyi small { display:block; font-size:11.5px; color:var(--mute); font-weight:600; } .tqcyi.dn span { color:var(--mute); }
+.tqcyb { width:100%; height:40px; margin-top:10px; border:0; border-radius:12px; background:var(--txt); color:#fff; font:inherit; font-size:14px; font-weight:600; cursor:pointer; }
 .pjb.pjfv.on { color:#191f28; } .pjb.pjfv svg { width:18px; height:18px; }
 .pdihw { display:flex; align-items:center; gap:8px; } .pdihw .pdeb { margin-left:auto; background:var(--chip); } .pdih { width:auto; gap:6px; } .pdinfo .pdsm { margin-top:10px; }
 .pdhk { display:block; font-size:12px; color:var(--mute); font-weight:600; margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -3178,6 +3193,7 @@ body:has(#wrNote.on) .toastw { bottom:calc(164px + env(safe-area-inset-bottom));
 <!-- 2026-11-27 실장님: 할 일 줄글 추가 -->
 <div class="bs" id="tq">
   <h3 id="tqH">할 일 추가</h3>
+  <div id="tqCy"></div>
   <div class="tqj" id="tqJw"></div>
   <textarea id="tqX" rows="7" placeholder="줄마다 할 일 하나씩 적거나 그대로 붙여 넣으세요&#10;&#10;프로젝트를 안 골랐다면 이렇게 써도 알아서 나눠요&#10;[크래비티] 2027 시즌그리팅&#10;박 샘플 확인&#10;내지 2차 수정&#10;[예나] 팩샷 정리"></textarea>
   <ul class="tqhelp"><li>줄바꿈마다 할 일 하나로 나눠요</li><li>프로젝트를 고르지 않으면 [아티스트] 프로젝트명 줄 아래 할 일을 그 프로젝트로 묶어요</li><li>글 속 아티스트 이름으로도 찾아요</li><li>앞의 '-', '1.' 같은 표시는 빼고 저장해요</li></ul>
@@ -3429,7 +3445,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261214hm730';
+var APP_VER = '20261214hm731';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -6779,10 +6795,12 @@ function sideHtml() {
   return '<div class="sbh"><button type="button" data-ng="start">' + APPN + '</button></div><button type="button" class="sfs">' + navIc('search') + '찾기<kbd>⌘K</kbd></button>' +
     spVis().map(function (sp) {
       // 2026-11-23 실장님: 대메뉴 오른쪽에도 접고 펴는 꺾쇠
-      var on = sp.k === sk, sub = sp.g.length || sp.k === 'proj' || (sp.k === 'pjm' && !STUDY), op = !!SOPEN[sp.k], h = (sp.sep ? '<div class="ssep"></div>' : '') + '<button type="button" class="ss' + (on ? ' on' : '') + (sp.g.length ? ' ex' : '') + (sub ? ' tgh' + (op ? ' op' : '') : '') + '" data-ng="' + sp.home + '">' + navIc(sp.ic) + esc(sp.t) + (sub ? '<span class="ssv" data-sst="1"><i class="cv"></i></span>' : '') + '</button>';
+      var on = sp.k === sk, sub = sp.g.length || sp.k === 'proj' || (sp.k === 'pjm' && !STUDY) || (sp.k === 'calm' && !STUDY), op = !!SOPEN[sp.k], h = (sp.sep ? '<div class="ssep"></div>' : '') + '<button type="button" class="ss' + (on ? ' on' : '') + (sp.g.length ? ' ex' : '') + (sub ? ' tgh' + (op ? ' op' : '') : '') + '" data-ng="' + sp.home + '">' + navIc(sp.ic) + esc(sp.t) + (sub ? '<span class="ssv" data-sst="1"><i class="cv"></i></span>' : '') + '</button>';
       if (!sub || !op) return h;
       h += '<div class="sx">';
-      if (sp.k === 'pjm') {
+      if (sp.k === 'calm') {
+        h += [['p', '개인별'], ['j', '프로젝트별'], ['all', '전체보기']].map(function (x) { return '<button type="button" class="si' + (S.view === 'month' && tdBy() === x[0] ? ' on' : '') + '" data-tdby="' + x[0] + '">' + x[1] + '</button>'; }).join('');
+      } else if (sp.k === 'pjm') {
         try { h += pjAgList().map(function (x) { return '<button type="button" class="si' + (S.view === 'pj' && S.gag === x[0] ? ' on' : '') + '" data-pjag="' + esc(x[0]) + '">' + esc(x[0]) + '<small>' + x[1] + '</small></button>'; }).join(''); } catch (e) {}
       } else if (sp.k === 'proj') {
         h += [['pj', '목록'], ['cal', '달력'], ['todo', '할 일']].map(function (x) { return '<button type="button" class="si' + (cur === x[0] && !inWs() ? ' on' : '') + '" data-ng="' + x[0] + '">' + x[1] + '</button>'; }).join('');
@@ -8066,6 +8084,14 @@ function tdCount(L) { var n = L.filter(function (x) { return x.c; }).length; ret
 
 // CALENDAR = 달력 + 프로젝트(예전 TODO)
 // 2026-11-27 실장님: 캘린더 + 할 일 한 화면 — 달력을 보면서 할 일 쓰기. PC = 오른쪽 패널, 모바일 = 달력 아래. 날짜를 누르면 그날 일정 · 할 일
+
+/* 2026-12-15 실장님: 업무일지 하위 메뉴 = 개인별(사람 카드) · 프로젝트별(프로젝트 카드) · 전체보기(할 일 + 달력) */
+function tdBy() { var v = S.tdBy || ls.get('d4:tdby') || 'all'; return ['p', 'j', 'all'].indexOf(v) >= 0 ? v : 'all'; }
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('[data-tdby]'); if (!a) return;
+  e.stopPropagation(); e.preventDefault(); S.tdBy = a.dataset.tdby; try { ls.set('d4:tdby', S.tdBy); } catch (x) {}
+  if (S.view === 'month') render(); else navGo('cal');
+}, true);
 function ctdHtml() {
   var d = S.ctd || TODAY, T = teamX(), me = hmMeSoft(), hl = hol(d);
   var ev = onDay(d, pvis());
@@ -8080,6 +8106,18 @@ function ctdHtml() {
   // 2026-11-29 실장님: 캘린더 옆 할 일 = 투두리스트 메뉴와 같은 사람별 카드 (이름 · 아직 없어요 · + 할 일 추가)
   h += '<div class="ctdst">할 일<small>' + R.filter(function (x) { return x.c; }).length + ' / ' + R.length + '</small>' + wsel + '</div>';
   h = '<div class="ctdtop">' + h + '</div>';
+  document.documentElement.setAttribute('data-tdby', tdBy());
+  if (tdBy() === 'j') {
+    var JS = []; R.forEach(function (x) { var j = x.j ? sgFix(x.j) : '기타'; if (JS.indexOf(j) < 0) JS.push(j); });
+    JS.sort(function (a, b) { return a === '기타' ? 1 : b === '기타' ? -1 : a.localeCompare(b, 'ko'); });
+    if (!JS.length) h += '<div class="bd tdd tdcard"><div class="empty2">이날 할 일이 아직 없어요</div></div>';
+    JS.forEach(function (j) {
+      var L = R.filter(function (x) { return (x.j ? sgFix(x.j) : '기타') === j; }).sort(tdSort), dn = L.filter(function (x) { return x.c; }).length;
+      h += '<div class="bd tdd tdcard tdjc"><div class="bdh"><div><div class="tdnm"><b>' + esc(j) + '</b><span class="tdcn">' + dn + '/' + L.length + ' 완료</span></div></div></div><div class="tdl">' +
+        TT.filter(function (n) { return L.some(function (x) { return x.p === n; }); }).map(function (n) { return '<div class="tdpj" style="color:' + dcol(n) + '">' + esc(n) + '</div>' + L.filter(function (x) { return x.p === n; }).map(function (x) { return tdItem(x, { noPj: 1, drag: 1 }); }).join(''); }).join('') + '</div></div>';
+    });
+    return h;
+  }
   TT.forEach(function (n) {
     var L = R.filter(function (x) { return x.p === n; });
     h += '<div class="bd tdd tdcard"><div class="bdh"><div><div class="tdnm"><b>' + esc(n) + '</b>' + (n === me ? '<small class="ctdme">나</small>' : '') +
@@ -8107,7 +8145,7 @@ function tdCarryDo(n, d) {
   call('appTodoAdd', S.pin, os).then(function (res) { if (!tdMerge(res)) return load(); })
     .catch(function (e) { S.D.todo = S.D.todo.filter(function (x) { return !x.tmp; }); render(); toast(errMsg(e)); });
 }
-function tdFoot(n, d, has) { var ed = S.tdEdit === n, cy = d && /^\d{4}-\d\d-\d\d$/.test(d) ? tdCarry(n, d) : null; return '<div class="tdqf"><button type="button" class="tdqb" data-tdq="' + esc(n) + '|' + d + '">' + IC_PS + '할 일 추가</button>' + (cy ? '<button type="button" class="tdqb tdqc" data-tdcarry="' + esc(n) + '|' + d + '" aria-label="불러오기 ' + cy.items.length + '건" title="불러오기 ' + cy.items.length + '건">' + IC_CARRY + '불러오기 ' + cy.items.length + '</button>' : '') + (has ? '<button type="button" class="tdqb tdqe' + (ed ? ' on' : '') + '" data-ted="' + esc(n) + '">' + (ed ? '수정 끝' : '수정') + '</button>' : '') + '</div>'; }
+function tdFoot(n, d, has) { var ed = S.tdEdit === n, cy = null; /* 2026-12-15 실장님: 불러오기는 '할 일 추가' 창 안으로 */ return '<div class="tdqf"><button type="button" class="tdqb" data-tdq="' + esc(n) + '|' + d + '">' + IC_PS + '할 일 추가</button>' + (cy ? '<button type="button" class="tdqb tdqc" data-tdcarry="' + esc(n) + '|' + d + '" aria-label="불러오기 ' + cy.items.length + '건" title="불러오기 ' + cy.items.length + '건">' + IC_CARRY + '불러오기 ' + cy.items.length + '</button>' : '') + (has ? '<button type="button" class="tdqb tdqe' + (ed ? ' on' : '') + '" data-ted="' + esc(n) + '">' + (ed ? '수정 끝' : '수정') + '</button>' : '') + '</div>'; }
 function ctdPaint() {
   var a = $('#ctd'); if (!a) return;
   a.innerHTML = ctdHtml(); bindItems(a); bindTd(a);
@@ -10376,11 +10414,36 @@ window.addEventListener('beforeunload', function (ev) { if (BG.n > 0) { ev.preve
 // ───── 할 일 줄글로 추가 (2026-11-27 실장님) ─────
 // 맨 윗줄 = 프로젝트, 그 아래 줄들 = 그 프로젝트 할 일. 빈 줄 다음 줄이나 프로젝트 이름과 같은 줄은 새 프로젝트로 읽음
 var TQ = { p: '', d: '' };
+
+/* 2026-12-15 실장님: 할 일 추가 창의 '어제 업무 불러오기' — 바로 전 작성일(14일 안)의 할 일을 모두 보여주고 고른 것만 오늘로 (이미 불러온 것도 다시 가능) */
+function tqPrev(n, d) {
+  var P = tdRows(function (x) { return x.k === '데일리' && x.p === n && !x.tmp && x.d < d && x.d >= addD(d, -14); });
+  if (!P.length) return null; var from = P.map(function (x) { return x.d; }).sort().pop();
+  return { from: from, items: P.filter(function (x) { return x.d === from; }).sort(tdSort) };
+}
+function tqCyDraw() {
+  var w = $('#tqCy'); if (!w || !TQ) return; var c = tqPrev(TQ.p, TQ.d);
+  if (!c) { w.innerHTML = ''; return; }
+  var op = !!TQ.cyOpen;
+  w.innerHTML = '<button type="button" class="tqcyh" id="tqCyH">' + IC_CARRY + '<span>어제 업무 불러오기<small>' + dw(c.from) + ' · ' + c.items.length + '개</small></span><i>' + (op ? '접기' : '펼치기') + '</i></button>' +
+    (op ? '<div class="tqcyl">' + c.items.map(function (x, i) { return '<label class="tqcyi' + (x.c ? ' dn' : '') + '"><input type="checkbox" data-cyi="' + i + '"' + (x.c ? '' : ' checked') + '><span>' + (x.j ? '<small>' + esc(sgFix(x.j)) + '</small>' : '') + esc(x.t) + '</span></label>'; }).join('') +
+      '<button type="button" class="tqcyb" id="tqCyGo">선택한 항목 불러오기</button></div>' : '');
+  $('#tqCyH').onclick = function () { TQ.cyOpen = !TQ.cyOpen; tqCyDraw(); };
+  var go = $('#tqCyGo'); if (go) go.onclick = function () {
+    var pick = $$('#tqCy [data-cyi]').filter(function (b) { return b.checked; }).map(function (b) { return c.items[+b.dataset.cyi]; });
+    if (!pick.length) return toast('불러올 할 일을 골라 주세요');
+    var os = pick.map(function (x) { return { d: TQ.d, k: '데일리', p: TQ.p, j: x.j || '', t: x.t, c: false, m: String(x.m || '').replace(/\s*대기\s*/g, ' ').trim() }; });
+    os.forEach(function (o, i) { S.D.todo.push(Object.assign({ id: 'tmp|' + Date.now() + '|' + i, tmp: 1 }, o)); });
+    closeBs(); render(); toast(os.length + '개를 불러왔어요');
+    call('appTodoAdd', S.pin, os).then(function (res) { if (!tdMerge(res)) return load(); })
+      .catch(function (e) { S.D.todo = S.D.todo.filter(function (x) { return !x.tmp; }); render(); toast(errMsg(e)); });
+  };
+}
 function openTdq(p, d) {
   TQ = { p: p, d: d || TODAY }; $('#tqH').textContent = p + ' · ' + dw(TQ.d) + ' 할 일 추가'; $('#tqX').value = '';
   $('#tqJw').innerHTML = '<select id="tqJ">' + tdProjOpts().replace('>프로젝트 선택<', '>프로젝트 고르지 않기 (글에서 찾기)<').replace(/ selected/g, '') + '</select>';
   $('#tqJ').onchange = function () { if (this.value === '__own') { $('#tqJw').insertAdjacentHTML('beforeend', '<input id="tqJx" placeholder="프로젝트 이름" maxlength="40">'); $('#tqJx').oninput = tqDraw; $('#tqJx').focus(); } else if ($('#tqJx')) $('#tqJx').remove(); tqDraw(); };
-  tqDraw();
+  tqDraw(); TQ.cyOpen = false; tqCyDraw();
   var was = !!$('.bs.open'); closeBs(); setTimeout(function () { openBs('#tq'); setTimeout(function () { $('#tqX').focus(); }, 250); }, was ? 230 : 0);
 }
 function tqProj(line) {
