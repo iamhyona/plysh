@@ -3162,6 +3162,17 @@ body:has(#wrNote.on) .toastw { bottom:calc(164px + env(safe-area-inset-bottom));
 .pdx .pdtb th.pc-k::after, .pdx .pdtb td.pc-k::after { content:''; position:absolute; top:0; bottom:0; right:0; width:1px; background:#e5e8eb; }
 .pdx .pdtb tbody tr:hover td.pc-k { background:#f7f8fa; } .pdx .pdtb tbody tr.sel td.pc-k { background:color-mix(in srgb, #587bf7 9%, #fff); }
 </style>
+<style>
+/* 2026-12-16 실장님: 제작품목 필터 */
+.pdx .pdfw { position:relative; display:inline-flex; } .pdx .pdb.pdfon { background:var(--txt); color:#fff; } .pdx .pdb em { font-style:normal; font-size:12px; margin-left:4px; opacity:.75; }
+.pdx .pdfp { position:absolute; top:calc(100% + 6px); right:0; z-index:30; width:220px; background:#fff; border-radius:16px; box-shadow:0 8px 28px rgba(0,0,0,.14); padding:8px; text-align:left; }
+.pdx .pdfh { display:flex; align-items:center; justify-content:space-between; padding:6px 8px 8px; } .pdx .pdfh b { font-size:13px; font-weight:700; } .pdx .pdfh button { border:0; background:none; font:inherit; font-size:12px; font-weight:700; color:var(--sub); cursor:pointer; }
+.pdx .pdfi { display:flex; align-items:center; gap:10px; width:100%; height:36px; border:0; background:none; border-radius:10px; padding:0 8px; font:inherit; font-size:13.5px; font-weight:500; color:var(--txt); cursor:pointer; text-align:left; } .pdx .pdfi:hover { background:#f2f4f6; }
+.pdx .pdfi i { width:18px; height:18px; border-radius:4px; box-shadow:inset 0 0 0 1.5px #b0b8c1; display:flex; align-items:center; justify-content:center; color:#fff; } .pdx .pdfi i svg { width:12px; height:12px; opacity:0; } .pdx .pdfi.on i { background:var(--txt); box-shadow:none; } .pdx .pdfi.on i svg { opacity:1; }
+.pdx .pdfn { font-size:12px; color:var(--mute); padding:8px 8px 4px; border-top:1px solid #f2f4f6; margin-top:4px; }
+.pdx .pdit { overflow:visible !important; }
+@container (max-width:759px) { .pdx .pdfw .pdb span { display:none; } .pdx .pdfw .pdb { width:36px; height:36px; padding:0; border-radius:50%; justify-content:center; } .pdx .pdfw .pdb em { display:none; } }
+</style>
 </head>
 <body>
 <div class="full hide" id="pinScr">
@@ -3511,7 +3522,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261214hm750';
+var APP_VER = '20261214hm751';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -5378,7 +5389,7 @@ function pdRecalc() {
   });
   var e0 = $('#pdTot'); if (e0) e0.textContent = tot ? '전체 무게 ' + pdWt(tot) : '';
 }
-document.addEventListener('click', function (e) { var tr = e.target.closest && e.target.closest('.pdx .pdtb tbody tr'); if (!tr || S.pdEd) return; var on = tr.classList.contains('sel'); $$('.pdx .pdtb tr.sel').forEach(function (x) { x.classList.remove('sel'); }); if (!on) tr.classList.add('sel'); });   // 2026-12-16 실장님: 사양서처럼 행 누르면 색
+document.addEventListener('click', function (e) { if (S.pdF && !(e.target.closest && e.target.closest('.pdfw'))) { S.pdF = false; if (typeof renderWs === 'function') renderWs(); return; } var tr = e.target.closest && e.target.closest('.pdx .pdtb tbody tr'); if (!tr || S.pdEd) return; var on = tr.classList.contains('sel'); $$('.pdx .pdtb tr.sel').forEach(function (x) { x.classList.remove('sel'); }); if (!on) tr.classList.add('sel'); });   // 2026-12-16 실장님: 사양서처럼 행 누르면 색
 function wsDash(w, sd, E) {
   var t = pkxFind(w) || pkxFromSpec(w, sd) || { artist: '', label: '', title: '', items: [], legal: '', note: '' };
   var ov = pkOv(w.name), ed = !!S.pdEd;
@@ -5426,6 +5437,12 @@ function wsDash(w, sd, E) {
   var cols = [['k', '상품명'], ['q', '수량'], ['c', '구성'], ['s', '사이즈'], ['m', '소재'], ['o', '제조국'], ['b', '바코드'], ['p', '판매단가'], ['pk', '포장방식'], ['w', '개별 무게'], ['d', '납기일'], ['dv', '납품처']];   // 2026-12-15 실장님: 개별 무게만 납기일 앞, 전체 무게는 제목 옆
   var SETP = /시즌그리팅|시그|앨범(?!팝업)/.test(String(w.name || '') + ' ' + String(w.title || ''));   // 2026-12-16 실장님: 앨범 · 시즌그리팅은 제조국 · 바코드 · 판매단가 · 개별 무게 · 납기일 · 납품처 빼고, 위에 전체 무게 · 전체 판매단가
   if (SETP) cols = cols.filter(function (c) { return ['o', 'b', 'p', 'w', 'd', 'dv'].indexOf(c[0]) < 0; });
+  var PDH = {}; try { PDH = JSON.parse(localStorage.getItem('pd:hide') || '{}') || {}; } catch (e) {}   // 2026-12-16 실장님: 제작품목 보고 싶은 열만 (필터, 이 기기에 기억)
+  var fCols = cols.filter(function (c) { return c[0] !== 'k'; }), nOff = fCols.filter(function (c) { return PDH[c[0]]; }).length;
+  if (!ed) cols = cols.filter(function (c) { return c[0] === 'k' || !PDH[c[0]]; });
+  var FCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
+  var fbtn = ed ? '' : '<span class="pdfw"><button type="button" class="pdb' + (nOff ? ' pdfon' : '') + '" id="pdF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>필터</span>' + (nOff ? '<em>' + (fCols.length - nOff) + '/' + fCols.length + '</em>' : '') + '</button>' +
+    (S.pdF ? '<div class="pdfp"><div class="pdfh"><b>보이는 항목</b><button type="button" data-pdfall="1">' + (nOff ? '모두 보기' : '모두 끄기') + '</button></div>' + fCols.map(function (c) { return '<button type="button" class="pdfi' + (PDH[c[0]] ? '' : ' on') + '" data-pdfk="' + c[0] + '"><i>' + FCK + '</i>' + c[1] + '</button>'; }).join('') + '<div class="pdfn">상품명은 항상 보여요</div></div>' : '') + '</span>';
   var vcell = function (r, i, f) {
     var n = r.n;
     if (f === 'k') return '<div class="pdk">' + ec('i' + n + 'k', i.ko, '국문명') + '</div><div class="pde">' + ec('i' + n + 'e', i.en, '영문명') + '</div>';
@@ -5450,7 +5467,7 @@ function wsDash(w, sd, E) {
     return '<div class="pdi"><div class="pdi1"><div class="pdk">' + ec('i' + n + 'k', i.ko, '국문명') + '</div><div class="pdiq">' + vcell(r, i, 'q') + '</div></div><div class="pde">' + ec('i' + n + 'e', i.en, '영문명') + '</div>' +
       cols.slice(2).map(function (c) { return '<div class="pdkv"><small>' + c[1] + '</small><div>' + vcell(r, i, c[0]) + '</div></div>'; }).join('') + '</div>';
   }).join('') + '</div>';
-  h += '<div class="wsc pdit"><h3>제작품목<em class="pdte">' + items.length + '</em>' + (SETP ? '<em class="pdte pdtw2 pdset"><small>전체 무게</small>' + ec('twt', tot ? pdWt(tot) : '', '예) 1.2kg') + '</em><em class="pdte pdtw2 pdset"><small>전체 판매단가</small>' + ec('tp', '', '예) 39,000원') + '</em>' : '<em class="pdte pdtw2" id="pdTot">' + (tot ? '전체 무게 ' + pdWt(tot) : '') + '</em>') + '<button type="button" class="pdb" id="pdPi">' + PD_IC.info + '<span>상품정보</span></button>' + eb.replace('pdb pdeb', 'pdb pdeb pdeb2') + '</h3>' + (items.length ? tb + cards : '<div class="emp">사양서 품목이 아직 없어요</div>') + '</div>';
+  h += '<div class="wsc pdit"><h3>제작품목<em class="pdte">' + items.length + '</em>' + (SETP ? '<em class="pdte pdtw2 pdset"><small>전체 무게</small>' + ec('twt', tot ? pdWt(tot) : '', '예) 1.2kg') + '</em><em class="pdte pdtw2 pdset"><small>전체 판매단가</small>' + ec('tp', '', '예) 39,000원') + '</em>' : '<em class="pdte pdtw2" id="pdTot">' + (tot ? '전체 무게 ' + pdWt(tot) : '') + '</em>') + '' + fbtn + '<button type="button" class="pdb" id="pdPi">' + PD_IC.info + '<span>상품정보</span></button>' + eb.replace('pdb pdeb', 'pdb pdeb pdeb2') + '</h3>' + (items.length ? tb + cards : '<div class="emp">사양서 품목이 아직 없어요</div>') + '</div>';
   // 6 문구
   var xt = []; try { xt = JSON.parse(g('xt', '[]')) || []; } catch (x) { xt = []; }
   var ph = function (lb, key, orig) { var v = g(key, orig); if (key === 'lg') v = pkSym(v); return '<div class="pdph"><div><small>' + lb + '</small>' + (ed ? '<span class="pke pdc" contenteditable="plaintext-only" spellcheck="false" data-ml="1" data-k="' + key + '" data-o="' + esc(orig || '') + '">' + esc(v) + '</span>' : (v ? '<p>' + esc(v).replace(/\n/g, '<br>') + '</p>' : '<p class="nn">-</p>')) + '</div>' + (!ed && v ? '<button type="button" class="pdcp" data-cpv="' + esc(v) + '" aria-label="복사">' + PD_IC.cp + '</button>' : '') + '</div>'; };
@@ -5579,6 +5596,10 @@ function renderWs() {
   if ($('#pdIh')) $('#pdIh').onclick = function () { S.pdInfo = !S.pdInfo; renderWs(); };
   (function () { var tl = $('#pdTl'), td = tl && tl.querySelector('.pdn.td'); if (td) tl.scrollLeft = Math.max(0, td.offsetLeft - td.offsetWidth); })();   // 2026-12-15 시안: 지난 일정 하나 + 오늘부터 보이게
   if ($('#pdPi')) $('#pdPi').onclick = function () { pdPim(); openBs('#pim'); };
+  if ($('#pdF')) $('#pdF').onclick = function (e) { e.stopPropagation(); S.pdF = !S.pdF; renderWs(); };
+  $$('#main [data-pdfk], #main [data-pdfall]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); var H = {}; try { H = JSON.parse(localStorage.getItem('pd:hide') || '{}') || {}; } catch (er) {}
+    if (b.dataset.pdfall) { var any = Object.keys(H).some(function (k) { return H[k]; }); H = {}; if (!any) $$('#main [data-pdfk]').forEach(function (x) { H[x.dataset.pdfk] = true; }); } else H[b.dataset.pdfk] = !H[b.dataset.pdfk];
+    try { localStorage.setItem('pd:hide', JSON.stringify(H)); } catch (er) {} renderWs(); }; });
   $$('#main .pdcp[data-cpv]').forEach(function (b) { b.onclick = function () { copyText(b.dataset.cpv, '복사했어요'); }; });
   if ($('#pdXa')) $('#pdXa').onclick = function () { var xt = []; try { xt = JSON.parse((pkOv(w.name).xt || {}).v || '[]') || []; } catch (x) {} xt.push(''); pkOvSet(w.name, 'xt', JSON.stringify(xt)).then(renderWs); };
   $$('#main .pdx2').forEach(function (c) { c.onblur = function () { var xt = $$('#main .pdx2').map(function (x) { return x.innerText.replace(/\u00a0/g, ' ').trim(); }).filter(Boolean); pkOvSet(w.name, 'xt', xt.length ? JSON.stringify(xt) : null).then(function () { toast('저장했어요'); renderWs(); }); }; });
