@@ -3115,14 +3115,14 @@ body:has(#wrNote.on) .toastw { bottom:calc(164px + env(safe-area-inset-bottom));
 @media (min-width:1024px) { #spEd .bt, .spgo2 .bt { display:inline; font-size:13px; font-weight:700; white-space:nowrap; } #spEd:not(.spdone) svg, .spgo2 svg { display:none !important; } #spEd:not(.spdone), a.spgo2 { background:var(--chip, #f2f4f6); color:var(--sub, #4e5968); border:0; display:inline-flex !important; align-items:center; justify-content:center; width:auto !important; height:36px !important; padding:0 16px !important; border-radius:10px !important; line-height:1; } }
 </style>
 <style>
-/* 2026-12-15 실장님: 프로젝트 소속사 아래 프로젝트 목록 · 근태 달력 칸 타일(추가지시 03 R-G4 A안) */
+/* 2026-12-15 실장님: 프로젝트 소속사 아래 프로젝트 목록 · 근태 달력 칸 타일(추가지시 03 R-G4 A안) — 2026-12-16 실장님: 타일은 디자이너 한 명 보기에서만, 전체 달력은 예전대로 */
 #nsd .stg button[data-pjsb] { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:left; }
-.wlcal .grid { gap:4px 2px; }
-.wlcal .grid > button { overflow:hidden; min-width:0; background:#f6f7f9 !important; border-top:0 !important; border-radius:10px; padding:6px 4px !important; align-items:flex-start !important; text-align:left !important; min-height:68px; }
-.wlcal .grid > button.out { background:none !important; }
-.wlcal .dn { justify-content:flex-start !important; padding:0 !important; }
-.wlcal .wd div { text-align:left !important; padding-left:4px !important; }
-@media (min-width:1024px) { .wlcal .grid { gap:8px; } .wlcal .grid > button { background:#f2f4f6 !important; padding:8px 9px !important; min-height:104px; border:1px solid transparent !important; } .wlcal .grid > button.td { background:#fff !important; border-color:#8b95a1 !important; } }
+.wlcal.one .grid { gap:4px 2px; }
+.wlcal.one .grid > button { overflow:hidden; min-width:0; background:#f6f7f9 !important; border-top:0 !important; border-radius:10px; padding:6px 4px !important; align-items:flex-start !important; text-align:left !important; min-height:68px; }
+.wlcal.one .grid > button.out { background:none !important; }
+.wlcal.one .dn { justify-content:flex-start !important; padding:0 !important; }
+.wlcal.one .wd div { text-align:left !important; padding-left:4px !important; }
+@media (min-width:1024px) { .wlcal.one .grid { gap:8px; } .wlcal.one .grid > button { background:#f2f4f6 !important; padding:8px 9px !important; min-height:104px; border:1px solid transparent !important; } .wlcal.one .grid > button.td { background:#fff !important; border-color:#8b95a1 !important; } }
 .wlcards { display:flex; flex-direction:column; gap:10px; margin:20px 0 4px; }
 @media (min-width:1024px) { .wlcards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; } .wlcards .wlcst, .wlcards .wl0 { grid-column:1 / -1; } }
 .wlcst { font-size:16px; font-weight:800; color:var(--txt); padding:0 2px 2px; } .wlcst b { font-weight:800; }
@@ -3577,7 +3577,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261214hm755';
+var APP_VER = '20261214hm756';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -11099,7 +11099,7 @@ function tuWrap(root) {
   tuWrap(document.body);
 })();
 
-(function(){ function hh(){ var h=document.querySelector('header'); if(h) document.documentElement.style.setProperty('--hdh',h.offsetHeight+'px'); } function st(){ var de=document.documentElement, y=window.scrollY||de.scrollTop, mx=de.scrollHeight-window.innerHeight, on=de.classList.contains('stk'), want=on?(y>16&&mx>=70):(y>60&&mx>=140); if(want!==on) de.classList.toggle('stk',want); }   /* 2026-12-15 제목 떨림: 제목이 줄어들면 화면 길이도 줄어 스크롤이 되돌아가고 다시 늘어나는 되풀이였음 → 켜는 기준(60)과 끄는 기준(16)을 달리하고, 스크롤할 길이가 충분할 때만 줄임 */ window.addEventListener('scroll',st,{passive:true}); window.addEventListener('resize',hh); window.addEventListener('load',function(){hh();st();}); setTimeout(hh,300); setTimeout(hh,1500); })();
+(function(){ function hh(){ var h=document.querySelector('header'); if(h) document.documentElement.style.setProperty('--hdh',h.offsetHeight+'px'); } function st(){ var de=document.documentElement, y=window.scrollY||de.scrollTop, mx=de.scrollHeight-window.innerHeight, on=de.classList.contains('stk'), want=on?(y>16&&mx>=70):(y>60&&mx>=140); if(want!==on) de.classList.toggle('stk',want); }   /* 2026-12-15 제목 떨림: 제목이 줄어들면 화면 길이도 줄어 스크롤이 되돌아가고 다시 늘어나는 되풀이였음 → 켜는 기준(60)과 끄는 기준(16)을 달리하고, 스크롤할 길이가 충분할 때만 줄임 */ window.addEventListener('scroll',st,{passive:true}); window.addEventListener('resize',hh); try { var ro = new ResizeObserver(hh), hd0 = document.querySelector('header'); if (hd0) ro.observe(hd0); } catch (e) {}   /* 2026-12-16 머리 높이가 바뀌면(날씨 · 글꼴 늦게 뜸 등) 바로 다시 잼 — 옛 값이 남으면 화면 제목이 아래로 밀려 내용 위에 겹쳤음 */ window.addEventListener('load',function(){hh();st();}); setTimeout(hh,300); setTimeout(hh,1500); })();
 </script>
 </body>
 </html>
