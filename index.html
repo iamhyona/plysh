@@ -950,13 +950,13 @@ button.qcp.tl { margin-left:1px; color:var(--sub); }
 @container (min-width:760px) { .pda { font-size:26px; } .pdhr b { font-size:28px; } .pdhr span { font-size:13px; } .pdhl { padding-right:22px; } .pdhr { padding-left:22px; } }
 .pdih { display:flex; align-items:center; gap:12px; width:100%; border:0; background:none; padding:0; text-align:left; font:inherit; color:inherit; cursor:pointer; min-width:0; }
 
-html[data-tdby="p"] #main.ctdOn, html[data-tdby="j"] #main.ctdOn { display:block !important; }
-html[data-tdby="p"] #main.ctdOn > .ctdL, html[data-tdby="j"] #main.ctdOn > .ctdL { display:none !important; }
-html[data-tdby="p"] #main.ctdOn > #ctd, html[data-tdby="j"] #main.ctdOn > #ctd { max-height:none !important; height:auto !important; overflow:visible !important; display:grid; grid-template-columns:minmax(0,1fr); gap:12px; align-items:start; }
-@media (min-width:760px) { html[data-tdby="p"] #main.ctdOn > #ctd, html[data-tdby="j"] #main.ctdOn > #ctd { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-@media (min-width:1500px) { html[data-tdby="p"] #main.ctdOn > #ctd, html[data-tdby="j"] #main.ctdOn > #ctd { grid-template-columns:repeat(3,minmax(0,1fr)); } }
-html[data-tdby="p"] #ctd > .ctdtop, html[data-tdby="j"] #ctd > .ctdtop { grid-column:1 / -1; }
-html[data-tdby] #ctd .tdcard { margin:0; }
+html[data-tdv="p"] #main.ctdOn, html[data-tdv="j"] #main.ctdOn { display:block !important; }
+html[data-tdv="p"] #main.ctdOn > .ctdL, html[data-tdv="j"] #main.ctdOn > .ctdL { display:none !important; }
+html[data-tdv="p"] #main.ctdOn > #ctd, html[data-tdv="j"] #main.ctdOn > #ctd { max-height:none !important; height:auto !important; overflow:visible !important; display:grid; grid-template-columns:minmax(0,1fr); gap:12px; align-items:start; }
+@media (min-width:760px) { html[data-tdv="p"] #main.ctdOn > #ctd, html[data-tdv="j"] #main.ctdOn > #ctd { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (min-width:1500px) { html[data-tdv="p"] #main.ctdOn > #ctd, html[data-tdv="j"] #main.ctdOn > #ctd { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+html[data-tdv="p"] #ctd > .ctdtop, html[data-tdv="j"] #ctd > .ctdtop { grid-column:1 / -1; }
+html[data-tdv] #ctd .tdcard { margin:0; }
 #tqCy:empty { display:none; } #tqCy { margin:0 0 12px; border:1px solid #e5e8eb; border-radius:16px; overflow:hidden; }
 .tqcyh { display:flex; align-items:center; gap:10px; width:100%; min-height:46px; padding:0 14px; border:0; background:#fff; font:inherit; font-size:14px; font-weight:700; color:var(--txt); cursor:pointer; text-align:left; }
 .tqcyh svg { width:18px; height:18px; flex:none; } .tqcyh span { flex:1; min-width:0; } .tqcyh small { font-size:12px; color:var(--mute); font-weight:600; margin-left:8px; } .tqcyh i { font-style:normal; font-size:12px; color:var(--mute); font-weight:600; }
@@ -3445,7 +3445,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261214hm731';
+var APP_VER = '20261214hm732';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -8088,7 +8088,7 @@ function tdCount(L) { var n = L.filter(function (x) { return x.c; }).length; ret
 /* 2026-12-15 실장님: 업무일지 하위 메뉴 = 개인별(사람 카드) · 프로젝트별(프로젝트 카드) · 전체보기(할 일 + 달력) */
 function tdBy() { var v = S.tdBy || ls.get('d4:tdby') || 'all'; return ['p', 'j', 'all'].indexOf(v) >= 0 ? v : 'all'; }
 document.addEventListener('click', function (e) {
-  var a = e.target.closest && e.target.closest('[data-tdby]'); if (!a) return;
+  var a = e.target.closest && e.target.closest('button[data-tdby]'); if (!a) return;
   e.stopPropagation(); e.preventDefault(); S.tdBy = a.dataset.tdby; try { ls.set('d4:tdby', S.tdBy); } catch (x) {}
   if (S.view === 'month') render(); else navGo('cal');
 }, true);
@@ -8106,7 +8106,7 @@ function ctdHtml() {
   // 2026-11-29 실장님: 캘린더 옆 할 일 = 투두리스트 메뉴와 같은 사람별 카드 (이름 · 아직 없어요 · + 할 일 추가)
   h += '<div class="ctdst">할 일<small>' + R.filter(function (x) { return x.c; }).length + ' / ' + R.length + '</small>' + wsel + '</div>';
   h = '<div class="ctdtop">' + h + '</div>';
-  document.documentElement.setAttribute('data-tdby', tdBy());
+  document.documentElement.setAttribute('data-tdv', tdBy());
   if (tdBy() === 'j') {
     var JS = []; R.forEach(function (x) { var j = x.j ? sgFix(x.j) : '기타'; if (JS.indexOf(j) < 0) JS.push(j); });
     JS.sort(function (a, b) { return a === '기타' ? 1 : b === '기타' ? -1 : a.localeCompare(b, 'ko'); });
@@ -8606,7 +8606,7 @@ function pjFavs() { var me = wlMe() || '나', r = {}; ((S.D && S.D.evDone) || []
 function pjEvDate(o, re) { if (!o.g) return ''; var id = o.g.f.id, E = ((S.D && S.D.events) || []).filter(function (e) { return e.f === id && re.test(e.t); }).map(function (e) { return e.d; }).sort(); var up = E.filter(function (d) { return d >= TODAY; }); return up[0] || E[E.length - 1] || ''; }
 function pjAgList() { var DN = pjDone(), A = {}; pjMerged().forEach(function (o) { if (DN[pjDK(o)]) return; var a = pjAg(o) || PJ_NOAG; A[a] = (A[a] || 0) + 1; }); return Object.keys(A).sort(function (a, b) { return a === PJ_NOAG ? 1 : b === PJ_NOAG ? -1 : a.localeCompare(b, 'ko'); }).map(function (a) { return [a, A[a]]; }); }
 document.addEventListener('click', function (e) {
-  var a = e.target.closest && e.target.closest('[data-pjag]');
+  var a = e.target.closest && e.target.closest('button[data-pjag]');
   if (a) { e.stopPropagation(); e.preventDefault(); S.gag = a.dataset.pjag; if (S.view === 'pj') render(); else navGo('pj'); return; }
   if (e.target.closest && e.target.closest('#nsd .ss[data-ng="pj"]')) S.gag = '';
 }, true);
