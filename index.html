@@ -3482,7 +3482,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261214hm743';
+var APP_VER = '20261214hm744';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -6793,7 +6793,7 @@ function subHide(on) { // PC에서 화면 안 색인 숨기기
 }
 function subPaint(box, cur, cls) {
   if (!box) return; $$('.s3:not(.sfl)', box).forEach(function (e) { e.remove(); });
-  var L = subItems(), pk = navCur() === 'pack', on = (pk && $('.stg button.on', box)) || (S.view === 'tk' && S.tk === 'wo' && $('.stg button.on', box)) || $(cls + '.on', box) || $('.si3.on', box); if (!L.length || !on) return;
+  var L = subItems(), pk = navCur() === 'pack', on = (pk && $('.stg button.on', box)) || (S.view === 'tk' && S.tk === 'wo' && $('.stg button.on', box)) || $(cls + '.on', box) || $('.si3.on', box); if (!L.length || !on || on.classList.contains('tgh')) return;   /* 2026-12-15 묶음 메뉴(소재 · 포장재) 첫 화면은 아래 세메뉴가 대신함 */
   var w = document.createElement('div'); w.className = 's3' + (/^ref:/.test(navCur()) || pk || navCur() === 'wo' ? ' bl' : '');
   w.innerHTML = L.map(function (x, i) { return x.h ? '<b class="s3h">' + esc(x.h) + '</b>' : '<button type="button" data-s3="' + i + '" class="' + (x.part === 2 ? 's4 pt2' + (x.open ? ' op' : '') : x.part ? 'pt' + (x.open ? ' op' : '') : x.lv === 2 ? 's5' + (x.on ? ' on' : '') : x.lv ? 's4' + (x.on ? ' on' : '') : (x.on ? 'on' : '')) + '">' + esc(x.t) + (x.part ? '<i class="cv"></i>' : '') + (x.n ? '<small>' + esc(x.n) + '</small>' : '') + '</button>'; }).join('');
   on.parentNode.insertBefore(w, on.nextSibling);
