@@ -3358,7 +3358,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261214hm699';
+var APP_VER = '20261214hm700';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -5030,7 +5030,7 @@ function fbBind(w) {
 /* 2026-12-15 R-P8 프로젝트 정보 대시보드 시안 (?pv=pinfo 로 열 때만 보임, 저장 안 됨 · 실장님 확인 뒤 저장 연결) */
 function wsInfoPv(w) {
   var op = function (L, sel) { return L.map(function (x) { return '<option' + (x === sel ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join(''); };
-  var fs = function (n, lb, inner) { return '<label class="pif"><span><em>' + n + '</em>' + lb + '</span>' + inner + '</label>'; };
+  var fs = function (n, lb, inner) { return '<label class="pif"><span>' + lb + '</span>' + inner + '</label>'; };
   var chips = function (L, on) { return '<div class="pich">' + L.map(function (x) { return '<button type="button" class="' + (on.indexOf(x) >= 0 ? 'on' : '') + '">' + esc(x) + '</button>'; }).join('') + '</div>'; };
   var T = team(), TM = ['디자인1팀', '디자인2팀', '디자인3팀', '디자인4팀', '비주얼기획팀', '리터칭팀'];
   var AG = ['STARSHIP', 'YG PLUS', 'YG', 'THE BLACK LABEL', 'EDAM', 'HYBE', 'JYP', 'MORE VISION', '사운드컨텐츠'], TY = ['MD팝업', '캐릭터팝업', '콘서트', '팬미팅', '팬키트', '기념일', '앨범팝업', '플브', '앨범', '로고', '촬영', '회사', '기타'];
@@ -5040,7 +5040,7 @@ function wsInfoPv(w) {
     fs(4, '계약관계', '<input type="text" placeholder="직접 입력">') + fs(5, '프로젝트 구분', '<select><option value="">선택</option>' + op(TY, '앨범') + '</select>') + fs(6, 'PM', '<select><option value="">선택</option>' + op(T, '') + '</select>') +
     fs(7, '디자이너', chips(T, [])) + fs(8, '예판 오픈일', '<input type="date">') + fs(9, '납기일', '<input type="date">') +
     fs(10, '배송일', '<input type="date">') + fs(11, '제작업체', '<input type="text" placeholder="선택 또는 직접 입력">') + fs(12, '제작담당자', '<input type="text" placeholder="직접 입력">') + '</div>' +
-    '<div class="pit"><div class="pith"><b><em>13</em>품목 리스트</b></div><div class="pitr pitrh"><span>품목명</span><span>바코드</span><span>상품명</span><span>소재</span><span></span></div>' +
+    '<div class="pit"><div class="pith"><b>품목 리스트</b></div><div class="pitr pitrh"><span>품목명</span><span>바코드</span><span>상품명</span><span>소재</span><span></span></div>' +
     rows.map(function (r) { return '<div class="pitr">' + ['품목명', '바코드', '상품명', '소재'].map(function (lb, i) { return '<label data-l="' + lb + '"><input type="text" value="' + esc(r[i]) + '" placeholder="' + lb + '"></label>'; }).join('') + '<button type="button" class="pitx" aria-label="행 삭제">' + IC_X + '</button></div>'; }).join('') +
     '<button type="button" class="pitadd">' + IC_PLUS + '품목 추가</button></div></div>';
 }
