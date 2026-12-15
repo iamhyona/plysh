@@ -3577,7 +3577,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261214hm753';
+var APP_VER = '20261214hm754';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -5698,6 +5698,7 @@ function renderWs() {
     if (!ch.length) { toast('바뀐 내용이 없어요'); return; }
     b.disabled = true; ch.reduce(function (p, k) { return p.then(function () { return pkOvSet(w.name, k, k in sn ? sn[k] : null); }); }, Promise.resolve()).then(function () { toast('되돌렸어요'); renderWs(); }).catch(function (er) { b.disabled = false; toast(errMsg(er)); }); }; });
   $$('#main [data-k16]').forEach(function (b) { b.onclick = function () { if (b.classList.contains('on')) return; pkOvSet(w.name, 'k16', b.dataset.k16).then(renderWs).catch(function (er) { toast(errMsg(er)); }); }; });
+  (function () { var x = $('#main .pdx'), t = x && x.querySelector('.pdtots'), hb = x && x.querySelector('.pdit h3 .pdhb'); if (t && hb && x.clientWidth >= 760) { while (t.firstChild) hb.parentNode.insertBefore(t.firstChild, hb); t.remove(); } })();   // 2026-12-16 실장님: 전체 무게 줄 바꿈은 모바일만
   $$('#main [data-pdfdone]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); S.pdF = false; renderWs(); }; });
   $$('#main [data-xd]').forEach(function (b) { b.onclick = function () { var xt = []; try { xt = JSON.parse((pkOv(w.name).xt || {}).v || '[]') || []; } catch (x) {} xt.splice(+b.dataset.xd, 1); pkOvSet(w.name, 'xt', xt.length ? JSON.stringify(xt) : null).then(function () { toast('삭제했어요'); renderWs(); }); }; });
   $$('#main [data-pdpick]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); S.pdPick = S.pdPick === b.dataset.pdpick ? null : b.dataset.pdpick; S.pdPkH = ''; S.pdPkT = ''; S.pdPkO = null; if (!S.ct && typeof ctLoad === 'function') ctLoad().then(renderWs, function () {}); renderWs(); }; });
