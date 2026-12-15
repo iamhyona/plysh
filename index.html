@@ -3155,6 +3155,13 @@ body:has(#wrNote.on) .toastw { bottom:calc(164px + env(safe-area-inset-bottom));
 .pdx .pdtb td.pc-m, .pdx .pdtb th.pc-m, .pdx .pdtb td.pc-pk, .pdx .pdtb th.pc-pk { min-width:130px; } .pdx .pdtb td.pc-dv, .pdx .pdtb th.pc-dv { min-width:150px; }
 .pdx .pdset { display:inline-flex; align-items:baseline; gap:6px; margin-left:10px; font-style:normal; color:var(--txt); font-weight:700; } .pdx .pdset small { font-size:12px; font-weight:600; color:var(--mute); }
 </style>
+<style>
+/* 2026-12-16 실장님: 제작품목 상품명 열 고정 */
+.pdx .pdtb th.pc-k, .pdx .pdtb td.pc-k { position:sticky; left:0; z-index:1; background:#fff; }
+.pdx .pdtb th.pc-k::before, .pdx .pdtb td.pc-k::before { content:''; position:absolute; top:0; bottom:-1px; left:-22px; width:22px; background:inherit; }
+.pdx .pdtb th.pc-k::after, .pdx .pdtb td.pc-k::after { content:''; position:absolute; top:0; bottom:0; right:0; width:1px; background:#e5e8eb; }
+.pdx .pdtb tbody tr:hover td.pc-k { background:#f7f8fa; } .pdx .pdtb tbody tr.sel td.pc-k { background:color-mix(in srgb, #587bf7 9%, #fff); }
+</style>
 </head>
 <body>
 <div class="full hide" id="pinScr">
@@ -3504,7 +3511,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261214hm749';
+var APP_VER = '20261214hm750';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
