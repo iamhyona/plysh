@@ -951,7 +951,7 @@ button.qcp.tl { margin-left:1px; color:var(--sub); }
 .pdih { display:flex; align-items:center; gap:12px; width:100%; border:0; background:none; padding:0; text-align:left; font:inherit; color:inherit; cursor:pointer; min-width:0; }
 .pdihw { display:flex; align-items:center; gap:8px; } .pdihw .pdeb { margin-left:auto; background:var(--chip); } .pdih { width:auto; gap:6px; } .pdinfo .pdsm { margin-top:10px; }
 .pdhk { display:block; font-size:12px; color:var(--mute); font-weight:600; margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.pdx h3 { justify-content:flex-start; } .pdx h3 .pdeb2 { margin-left:0; } .pdx h3 .pdtw2 { font-size:13px; }
+.pdx .wsc h3 { justify-content:flex-start; font-size:16px; font-weight:700; margin:0 0 12px; } .pdx h3 .pdeb2 { margin-left:0; } .pdx h3 .pdtw2 { font-size:13px; }
 .pdav { height:96px; display:grid; place-items:center; background:var(--chip); border-radius:12px 12px 0 0; padding:14px; } .pdav img { max-width:70%; max-height:60px; object-fit:contain; display:block; } .pdaf { display:flex; align-items:center; gap:8px; min-height:46px; padding:0 14px; min-width:0; }
 .pdih > b { font-size:16px; font-weight:700; flex:none; } .pdih > i { flex:none; width:20px; height:20px; color:var(--mute); transition:transform .15s; } .pdih > i svg { width:20px; height:20px; display:block; } .pdinfo.open .pdih > i { transform:rotate(180deg); }
 .pdsm { display:flex; flex-direction:column; gap:4px; min-width:0; flex:1; font-size:13px; } .pdsm > span { display:block; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .pdsm b { font-weight:700; margin-right:8px; } .pdsm em { font-style:normal; color:var(--sub); }
@@ -3428,7 +3428,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261214hm725';
+var APP_VER = '20261214hm726';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
