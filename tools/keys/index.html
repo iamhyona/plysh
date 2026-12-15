@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script>/* 승인된 팀원만: 승인 안 된 기기에서 주소로 바로 열면 PLYSH 로그인으로 보냄 */try{if(localStorage.getItem('d4:ok')!=='1')location.replace('../../')}catch(e){location.replace('../../')}</script>
+<script src="../../config.js?v=1"></script>
+<script src="../../plog.js?v=1"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>단축키</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<script>try { if (window.self !== window.top) document.documentElement.classList.add('emb'); } catch (e) { document.documentElement.classList.add('emb'); }</script>
+<style>
+:root { --bg:#f2f4f6; --card:#fff; --line:#e5e8eb; --txt:#191f28; --sub:#4e5968; --mute:#8b95a1; --chip:#f2f4f6; }
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+html, body { background:var(--bg); color:var(--txt); font-family:'Pretendard Variable', Pretendard, -apple-system, sans-serif; }
+main { max-width:1040px; margin:0 auto; padding:20px 16px 80px; }
+html.emb main { max-width:none; margin:0; padding-top:6px; }
+.phd { margin:0 0 20px; } .phd b { display:block; font-size:24px; font-weight:800; } .phd small { display:block; margin-top:6px; font-size:14px; color:#6b7684; }
+html.emb .phd, html.emb .tabs { display:none; }
+.tabs { display:flex; gap:6px; overflow-x:auto; margin:0 0 12px; }
+.tabs button { flex:0 0 auto; height:36px; padding:0 16px; border:0; border-radius:999px; background:#fff; font:inherit; font-size:14px; font-weight:700; color:var(--sub); }
+.tabs button.on { background:#191f28; color:#fff; }
+.bar { display:flex; gap:8px; align-items:center; margin:0 0 12px; }
+.bar input { flex:1; min-width:0; height:46px; border:1px solid var(--line); background:#fff; border-radius:12px; padding:0 14px; font:inherit; font-size:16px; }
+.bar input:focus { outline:none; border-color:#191f28; }
+.seg { display:flex; background:#e5e8eb; border-radius:12px; padding:3px; flex:0 0 auto; height:46px; }
+.seg button { border:0; background:none; border-radius:9px; padding:0 16px; font:inherit; font-size:14px; font-weight:700; color:var(--sub); white-space:nowrap; }
+.seg button.on { background:#fff; color:var(--txt); }
+.grid { columns:1; column-gap:12px; } @media (min-width:760px) { .grid { columns:2; } } @media (min-width:1100px) { .grid { columns:3; } }
+.card { break-inside:avoid; background:var(--card); border-radius:20px; padding:16px; margin:0 0 12px; } @media (min-width:760px) { .card { padding:20px 22px; } }
+.gt { font-size:16px; font-weight:700; margin:0 0 6px; }
+.r { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:9px 0; border-top:1px solid #f2f4f6; } .r:first-of-type { border-top:0; }
+.r .l { min-width:0; } .r .l b { display:block; font-size:15px; font-weight:600; line-height:1.4; word-break:keep-all; } .r .l em { display:block; font-style:normal; font-size:12px; color:var(--mute); margin-top:1px; }
+.ks { flex:0 0 auto; display:flex; gap:3px; flex-wrap:wrap; justify-content:flex-end; max-width:60%; }
+kbd { display:inline-flex; align-items:center; justify-content:center; min-width:26px; height:26px; padding:0 7px; border-radius:7px; background:var(--chip); font:inherit; font-size:13px; font-weight:700; color:var(--txt); white-space:nowrap; }
+.no { padding:40px 0; text-align:center; color:var(--mute); font-size:14px; }
+</style>
+</head>
+<body>
+<main>
+<div class="phd"><b>단축키</b><small>프로그램별 자주 쓰는 단축키. 맥 · 윈도우를 바꿔 보고 검색할 수 있어요.</small></div>
+<div class="tabs" id="tabs"></div>
+<div class="bar"><input id="q" type="search" placeholder="기능 이름이나 키로 찾기"><div class="seg" id="os"><button data-o="mac">맥</button><button data-o="win">윈도우</button></div></div>
+<div class="grid" id="body"></div>
+</main>
+<script>
+/* 2026-12-15 실장님: 단축키 — 프로그램별 · 맥/윈도우 · 검색. 일러 · 포토샵 · 아크로뱃 · 브릿지는 영문 메뉴 이름, 인디자인은 한글판 메뉴 이름.
+   키 표기는 맥 기준으로 적고 윈도우는 ⌘→Ctrl, ⌥→Alt, ⇧→Shift로 바꿔 보여줌 (다른 경우만 w로 따로) */
+var P = {
+ ai: { t: '일러스트레이터', g: [
+  ['파일', [['새 문서', 'New', '⌘N'], ['열기', 'Open', '⌘O'], ['저장', 'Save', '⌘S'], ['다른 이름으로 저장', 'Save As', '⇧⌘S'], ['사본 저장', 'Save a Copy', '⌥⌘S'], ['패키지', 'Package', '⌥⇧⌘P'], ['문서 설정', 'Document Setup', '⌥⌘P'], ['인쇄', 'Print', '⌘P'], ['내보내기 형식', 'Export As', '']]],
+  ['편집', [['실행 취소', 'Undo', '⌘Z'], ['다시 실행', 'Redo', '⇧⌘Z'], ['앞에 붙이기', 'Paste in Front', '⌘F'], ['뒤에 붙이기', 'Paste in Back', '⌘B'], ['제자리에 붙이기', 'Paste in Place', '⇧⌘V'], ['모든 아트보드에 붙이기', 'Paste on All Artboards', '⌥⇧⌘V'], ['모두 선택', 'Select All', '⌘A'], ['선택 해제', 'Deselect', '⇧⌘A']]],
+  ['오브젝트', [['그룹', 'Group', '⌘G'], ['그룹 해제', 'Ungroup', '⇧⌘G'], ['잠그기', 'Lock', '⌘2'], ['모두 잠금 해제', 'Unlock All', '⌥⌘2'], ['숨기기', 'Hide', '⌘3'], ['모두 보이기', 'Show All', '⌥⌘3'], ['맨 앞으로', 'Bring to Front', '⇧⌘]'], ['앞으로', 'Bring Forward', '⌘]'], ['뒤로', 'Send Backward', '⌘['], ['맨 뒤로', 'Send to Back', '⇧⌘['], ['클리핑 마스크 만들기', 'Clipping Mask > Make', '⌘7'], ['클리핑 마스크 풀기', 'Clipping Mask > Release', '⌥⌘7'], ['컴파운드 패스 만들기', 'Compound Path > Make', '⌘8'], ['컴파운드 패스 풀기', 'Compound Path > Release', '⌥⇧⌘8'], ['패스 잇기', 'Path > Join', '⌘J'], ['패스 평균', 'Path > Average', '⌥⌘J'], ['다시 변형', 'Transform Again', '⌘D'], ['윤곽선 만들기 (글자)', 'Create Outlines', '⇧⌘O'], ['안내선 만들기', 'Guides > Make Guides', '⌘5']]],
+  ['보기', [['아웃라인 보기', 'Outline', '⌘Y'], ['오버프린트 미리보기', 'Overprint Preview', '⌥⇧⌘Y'], ['픽셀 미리보기', 'Pixel Preview', '⌥⌘Y'], ['눈금자', 'Rulers', '⌘R'], ['안내선 숨기기 · 보이기', 'Guides > Hide Guides', '⌘;'], ['안내선 잠그기', 'Guides > Lock Guides', '⌥⌘;'], ['텍스트 테두리 보기', 'Show Text Threads', '⇧⌘Y'], ['확대', 'Zoom In', '⌘+'], ['축소', 'Zoom Out', '⌘-'], ['아트보드 창에 맞추기', 'Fit Artboard in Window', '⌘0'], ['모든 아트보드 맞추기', 'Fit All in Window', '⌥⌘0'], ['실제 크기', 'Actual Size', '⌘1'], ['화면 모드 바꾸기', 'Screen Mode', 'F']]],
+  ['글자', [['문자 패널', 'Character', '⌘T'], ['단락 패널', 'Paragraph', '⌥⌘T'], ['글자 크게', '', '⇧⌘.'], ['글자 작게', '', '⇧⌘,'], ['자간 넓게 · 좁게', 'Tracking', '⌥→ / ⌥←'], ['행간 넓게 · 좁게', 'Leading', '⌥↓ / ⌥↑']]],
+  ['도구', [['선택', 'Selection', 'V'], ['직접 선택', 'Direct Selection', 'A'], ['펜', 'Pen', 'P'], ['문자', 'Type', 'T'], ['사각형', 'Rectangle', 'M'], ['원', 'Ellipse', 'L'], ['회전', 'Rotate', 'R'], ['반사', 'Reflect', 'O'], ['크기 조절', 'Scale', 'S'], ['스포이트', 'Eyedropper', 'I'], ['손', 'Hand', 'H'], ['확대 도구', 'Zoom', 'Z'], ['아트보드', 'Artboard', '⇧O'], ['도형 구성', 'Shape Builder', '⇧M'], ['그레이디언트', 'Gradient', 'G'], ['블렌드', 'Blend', 'W'], ['너비', 'Width', '⇧W'], ['가위', 'Scissors', 'C'], ['지우개', 'Eraser', '⇧E'], ['칠 · 선 바꾸기', 'Swap Fill and Stroke', '⇧X'], ['기본 칠 · 선', 'Default Fill and Stroke', 'D']]],
+  ['패널', [['색상', 'Color', 'F6'], ['레이어', 'Layers', 'F7'], ['정렬', 'Align', '⇧F7'], ['변형', 'Transform', '⇧F8'], ['패스파인더', 'Pathfinder', '⇧⌘F9'], ['획', 'Stroke', '⌘F10'], ['그레이디언트 패널', 'Gradient', '⌘F9']]]] },
+ ps: { t: '포토샵', g: [
+  ['파일', [['새 문서', 'New', '⌘N'], ['열기', 'Open', '⌘O'], ['저장', 'Save', '⌘S'], ['다른 이름으로 저장', 'Save As', '⇧⌘S'], ['내보내기 형식', 'Export As', '⌥⇧⌘W'], ['웹용으로 저장 (레거시)', 'Save for Web', '⌥⇧⌘S'], ['인쇄', 'Print', '⌘P']]],
+  ['이미지', [['이미지 크기', 'Image Size', '⌥⌘I'], ['캔버스 크기', 'Canvas Size', '⌥⌘C'], ['레벨', 'Levels', '⌘L'], ['곡선', 'Curves', '⌘M'], ['색조 · 채도', 'Hue/Saturation', '⌘U'], ['색상 균형', 'Color Balance', '⌘B'], ['흑백', 'Black & White', '⌥⇧⌘B'], ['채도 감소', 'Desaturate', '⇧⌘U'], ['반전', 'Invert', '⌘I']]],
+  ['편집 · 선택', [['실행 취소', 'Undo', '⌘Z'], ['다시 실행', 'Redo', '⇧⌘Z'], ['자유 변형', 'Free Transform', '⌘T'], ['칠하기', 'Fill', '⇧F5'], ['전경색으로 채우기', '', '⌥⌫', 'Alt + Backspace'], ['배경색으로 채우기', '', '⌘⌫', 'Ctrl + Backspace'], ['모두 선택', 'Select All', '⌘A'], ['선택 해제', 'Deselect', '⌘D'], ['다시 선택', 'Reselect', '⇧⌘D'], ['선택 반전', 'Inverse', '⇧⌘I'], ['선택 영역 경계 다듬기', 'Select and Mask', '⌥⌘R']]],
+  ['레이어', [['새 레이어', 'New Layer', '⇧⌘N'], ['레이어 복제 · 선택 영역 복사', 'Layer via Copy', '⌘J'], ['아래로 병합', 'Merge Down', '⌘E'], ['보이는 레이어 병합', 'Merge Visible', '⇧⌘E'], ['보이는 것 새 레이어로 찍기', 'Stamp Visible', '⌥⇧⌘E'], ['그룹', 'Group Layers', '⌘G'], ['그룹 해제', 'Ungroup Layers', '⇧⌘G'], ['클리핑 마스크', 'Create Clipping Mask', '⌥⌘G'], ['맨 앞으로', 'Bring to Front', '⇧⌘]'], ['앞으로', 'Bring Forward', '⌘]'], ['뒤로', 'Send Backward', '⌘['], ['맨 뒤로', 'Send to Back', '⇧⌘[']]],
+  ['보기', [['화면 맞추기', 'Fit on Screen', '⌘0'], ['100%', '100%', '⌘1'], ['확대', 'Zoom In', '⌘+'], ['축소', 'Zoom Out', '⌘-'], ['눈금자', 'Rulers', '⌘R'], ['안내선 보기', 'Show Guides', '⌘;'], ['화면 모드 바꾸기', 'Screen Mode', 'F']]],
+  ['도구', [['이동', 'Move', 'V'], ['선택 윤곽', 'Marquee', 'M'], ['올가미', 'Lasso', 'L'], ['빠른 선택', 'Quick Selection', 'W'], ['자르기', 'Crop', 'C'], ['스포이트', 'Eyedropper', 'I'], ['복구 브러시', 'Healing Brush', 'J'], ['브러시', 'Brush', 'B'], ['도장', 'Clone Stamp', 'S'], ['지우개', 'Eraser', 'E'], ['그레이디언트', 'Gradient', 'G'], ['닷지 · 번', 'Dodge / Burn', 'O'], ['펜', 'Pen', 'P'], ['문자', 'Type', 'T'], ['패스 선택', 'Path Selection', 'A'], ['도형', 'Shape', 'U'], ['손', 'Hand', 'H'], ['확대 도구', 'Zoom', 'Z'], ['브러시 크게 · 작게', '', '] / ['], ['기본색', 'Default Colors', 'D'], ['전경 · 배경 바꾸기', 'Switch Colors', 'X'], ['빠른 마스크', 'Quick Mask', 'Q']]]] },
+ id: { t: '인디자인', g: [
+  ['파일', [['새 문서', '새로 만들기 > 문서', '⌘N'], ['열기', '열기', '⌘O'], ['저장', '저장', '⌘S'], ['다른 이름으로 저장', '다른 이름으로 저장', '⇧⌘S'], ['가져오기 (이미지 · 글)', '가져오기', '⌘D'], ['내보내기', '내보내기', '⌘E'], ['패키지', '패키지', '⌥⇧⌘P'], ['문서 설정', '문서 설정', '⌥⌘P'], ['인쇄', '인쇄', '⌘P']]],
+  ['편집', [['실행 취소', '실행 취소', '⌘Z'], ['다시 실행', '다시 실행', '⇧⌘Z'], ['서식 없이 붙이기', '서식 없이 붙이기', '⇧⌘V'], ['안쪽에 붙이기', '안쪽에 붙이기', '⌥⌘V'], ['제자리에 붙이기', '제자리에 붙이기', '⌥⇧⌘V'], ['찾기 · 바꾸기', '찾기/바꾸기', '⌘F'], ['모두 선택', '모두 선택', '⌘A'], ['선택 해제', '모두 선택 해제', '⇧⌘A']]],
+  ['오브젝트', [['그룹', '그룹', '⌘G'], ['그룹 해제', '그룹 해제', '⇧⌘G'], ['잠그기', '잠그기', '⌘L'], ['스프레드 잠금 모두 해제', '스프레드의 모든 항목 잠금 해제', '⌥⌘L'], ['숨기기', '숨기기', '⌘3'], ['스프레드 모두 보이기', '스프레드의 모든 항목 표시', '⌥⌘3'], ['맨 앞으로', '맨 앞으로 가져오기', '⇧⌘]'], ['앞으로', '앞으로 가져오기', '⌘]'], ['뒤로', '뒤로 보내기', '⌘['], ['맨 뒤로', '맨 뒤로 보내기', '⇧⌘['], ['윤곽선 만들기 (글자)', '윤곽선 만들기', '⇧⌘O'], ['다시 변형', '다시 변형 > 다시 변형', '⌥⌘3']]],
+  ['프레임 맞춤', [['내용을 프레임에 비율 맞춤', '맞춤 > 내용을 비율에 맞게 맞추기', '⌥⇧⌘E'], ['프레임 비율로 채우기', '맞춤 > 프레임을 비율에 맞게 채우기', '⌥⇧⌘C'], ['프레임을 내용에 맞춤', '맞춤 > 프레임을 내용에 맞추기', '⌥⌘C'], ['내용을 프레임에 맞춤 (늘림)', '맞춤 > 내용을 프레임에 맞추기', '⌥⌘E'], ['내용 가운데', '맞춤 > 내용 가운데 배치', '⇧⌘E']]],
+  ['보기', [['미리 보기 · 일반 보기', '화면 모드', 'W'], ['숨겨진 문자 보기', '숨겨진 문자 표시', '⌥⌘I'], ['프레임 가장자리 보기', '프레임 가장자리 표시', '⌃⌘H', 'Ctrl + H'], ['기준선 격자 보기', '기준선 격자 표시', '⌥⌘\''], ['눈금자', '눈금자 표시', '⌘R'], ['안내선 보기', '안내선 표시', '⌘;'], ['페이지 이동', '페이지로 이동', '⌘J'], ['확대', '확대', '⌘='], ['축소', '축소', '⌘-'], ['페이지 창에 맞추기', '창에 페이지 맞추기', '⌘0'], ['스프레드 창에 맞추기', '창에 스프레드 맞추기', '⌥⌘0'], ['실제 크기', '실제 크기', '⌘1']]],
+  ['글자', [['문자 패널', '문자', '⌘T'], ['단락 패널', '단락', '⌥⌘T'], ['글자 크게', '', '⇧⌘.'], ['글자 작게', '', '⇧⌘,'], ['자간 넓게 · 좁게', '자간', '⌥→ / ⌥←'], ['행간 넓게 · 좁게', '행간', '⌥↓ / ⌥↑'], ['단락 스타일 패널', '단락 스타일', '⌘F11'], ['문자 스타일 패널', '문자 스타일', '⇧⌘F11']]],
+  ['도구 · 패널', [['선택', '선택 도구', 'V'], ['직접 선택', '직접 선택 도구', 'A'], ['문자', '문자 도구', 'T'], ['펜', '펜 도구', 'P'], ['사각형 프레임', '사각형 프레임 도구', 'F'], ['사각형', '사각형 도구', 'M'], ['원', '타원 도구', 'L'], ['선', '선 도구', '\\'], ['스포이트', '스포이드 도구', 'I'], ['간격', '간격 도구', 'U'], ['페이지', '페이지 도구', '⇧P'], ['손', '손 도구', 'H'], ['확대 도구', '확대/축소 도구', 'Z'], ['레이어 패널', '레이어', 'F7'], ['스와치 패널', '색상 견본', 'F5'], ['정렬 패널', '정렬', '⇧F7'], ['페이지 패널', '페이지', '⌘F12', 'F12']]]] },
+ acro: { t: '아크로뱃', g: [
+  ['파일 · 보기', [['열기', 'Open', '⌘O'], ['인쇄', 'Print', '⌘P'], ['문서 속성', 'Document Properties', '⌘D'], ['찾기', 'Find', '⌘F'], ['고급 검색', 'Advanced Search', '⇧⌘F'], ['페이지로 이동', 'Go to Page', '⇧⌘N'], ['확대', 'Zoom In', '⌘='], ['축소', 'Zoom Out', '⌘-'], ['페이지 전체 맞춤', 'Zoom to Page Level', '⌘0'], ['실제 크기', 'Actual Size', '⌘1'], ['너비 맞춤', 'Fit Width', '⌘2'], ['보기 회전 (시계 방향)', 'Rotate View Clockwise', '⇧⌘='], ['전체 화면', 'Full Screen Mode', '⌘L'], ['첫 페이지 · 마지막 페이지', '', 'Home / End'], ['다음 · 이전 페이지', '', '→ / ←']]]] },
+ br: { t: '브릿지', g: [
+  ['파일 · 정리', [['새 폴더', 'New Folder', '⇧⌘N'], ['열기', 'Open', '⌘O'], ['휴지통으로', 'Move to Trash', '⌘⌫', 'Delete'], ['일괄 이름 바꾸기', 'Batch Rename', '⇧⌘R'], ['파일 정보 (메타데이터)', 'File Info', '⌥⌘I'], ['찾기', 'Find', '⌘F'], ['시계 방향 회전', 'Rotate 90° Clockwise', '⌘]'], ['반시계 방향 회전', 'Rotate 90° Counterclockwise', '⌘[']]],
+  ['별점 · 레이블', [['별점 1~5', 'Rating', '⌘1 ~ ⌘5'], ['별점 없애기', 'No Rating', '⌘0'], ['빨강 레이블', 'Select', '⌘6'], ['노랑 레이블', 'Second', '⌘7'], ['초록 레이블', 'Approved', '⌘8'], ['파랑 레이블', 'Review', '⌘9']]],
+  ['보기', [['전체 화면 미리보기', 'Full Screen Preview', 'Space'], ['검토 모드', 'Review Mode', '⌘B'], ['축소판 크게 · 작게', 'Thumbnail size', '⌘+ / ⌘-']]]] }
+};
+var ORDER = ['ai', 'ps', 'id', 'acro', 'br'];
+var cur = (location.hash || '').slice(1); if (!P[cur]) cur = 'ai';
+var os = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? 'mac' : 'win';
+try { os = localStorage.getItem('keys:os') || os; } catch (e) {}
+var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+function toWin(k) { var m = { '⌘': 'Ctrl', '⌥': 'Alt', '⇧': 'Shift', '⌃': 'Ctrl', '⌫': 'Backspace' }; return k.split(' / ').map(function (one) { return one.split(' ~ ').map(function (p) { var o = [], rest = ''; for (var i = 0; i < p.length; i++) { var c = p[i]; if (m[c]) o.push(m[c]); else rest += c; } var R = { Ctrl: 0, Alt: 1, Shift: 2 }; o.sort(function (x, y) { return R[x] - R[y]; }); if (rest) o.push(rest); return o.join(' + '); }).join(' ~ '); }).join(' / '); }
+function caps(k) { return k.split(' / ').map(function (one) { return one.split(' ~ ').map(function (p) { return (os === 'mac' ? p.replace(/(⌃|⌥|⇧|⌘)/g, '$1\u0000').split('\u0000').filter(Boolean) : p.split(' + ')).map(function (x) { return '<kbd>' + esc(x.trim()) + '</kbd>'; }).join(''); }).join('<span style="color:#8b95a1;padding:0 2px">~</span>'); }).join('<span style="color:#b0b8c1;padding:0 4px">/</span>'); }
+function keyOf(r) { if (!r[2]) return ''; return os === 'mac' ? r[2] : (r[3] || toWin(r[2])); }
+function render() {
+  document.getElementById('tabs').innerHTML = ORDER.map(function (k) { return '<button type="button" data-p="' + k + '" class="' + (k === cur ? 'on' : '') + '">' + P[k].t + '</button>'; }).join('');
+  document.querySelectorAll('#os button').forEach(function (b) { b.classList.toggle('on', b.dataset.o === os); });
+  var q = document.getElementById('q').value.trim().toLowerCase(), out = '';
+  P[cur].g.forEach(function (g) {
+    var rows = g[1].filter(function (r) { return r[2] && (!q || (r[0] + ' ' + r[1] + ' ' + keyOf(r)).toLowerCase().indexOf(q) >= 0); });
+    if (!rows.length) return;
+    out += '<div class="card"><div class="gt">' + esc(g[0]) + '</div>' + rows.map(function (r) { return '<div class="r"><div class="l"><b>' + esc(r[0]) + '</b>' + (r[1] && r[1] !== r[0] ? '<em>' + esc(r[1]) + '</em>' : '') + '</div><div class="ks">' + caps(keyOf(r)) + '</div></div>'; }).join('') + '</div>';
+  });
+  document.getElementById('body').innerHTML = out || '<div class="no">찾는 단축키가 없어요</div>';
+}
+function go(k) { if (!P[k]) return; cur = k; try { history.replaceState(null, '', '#' + k); } catch (e) {} render(); window.scrollTo(0, 0); }
+window.plyshGo = go;
+document.getElementById('tabs').onclick = function (e) { var b = e.target.closest('[data-p]'); if (b) go(b.dataset.p); };
+document.getElementById('os').onclick = function (e) { var b = e.target.closest('[data-o]'); if (!b) return; os = b.dataset.o; try { localStorage.setItem('keys:os', os); } catch (er) {} render(); };
+document.getElementById('q').oninput = render;
+render();
+</script>
+</body>
+</html>
