@@ -3428,7 +3428,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261214hm727';
+var APP_VER = '20261214hm728';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4640,12 +4640,12 @@ if (!STUDY) SPACES.forEach(function (s) { if (s.k === 'name' || s.k === 'gloss')
 // 2026-12-11 실장님: PLYSH 메뉴 순서·구분선·이름 — 프로젝트 · 투두리스트 · 근태작성 / 지류 · MD · 디자인 · 파일명 · 코딩(나만) / 퀵배차 · 지출결의서작성 / 전산실 · 행정실 · 사내연락망 · 월간리포트(나만)
 if (!STUDY) (function () {
   var M = {}; SPACES.forEach(function (x) { M[x.k] = x; });
-  var O = [['pjm', 'calm', 'wlm'], ['ppm', 'mdm', 'dsm', 'fnm', 'cdm'], ['qkm', 'expm'], ['itm', 'admin', 'ctm', 'report']], out = M.home ? [M.home] : [], used = { home: 1 };
+  var O = [['pjm'], ['calm', 'wlm', 'expm'], ['qkm'], ['ppm', 'mdm'], ['dsm', 'fnm', 'cdm'], ['itm', 'admin', 'ctm'], ['report']],   // 2026-12-15 실장님: 프로젝트 / 업무일지·근태작성·지출결의서 / 퀵배차 / 지류·MD / 디자인·파일명·코딩(나만) / 전산실·행정실·연락망 / 월간리포트(2027-02-01부터 팀원도) out = M.home ? [M.home] : [], used = { home: 1 };
   O.forEach(function (g, gi) { g.forEach(function (k, i) { if (!M[k]) return; used[k] = 1; if (i === 0 && gi > 0) M[k].sep = 1; out.push(M[k]); }); });
   SPACES.forEach(function (x) { if (!used[x.k]) out.push(x); });
   SPACES = out;
-  if (M.wlm) M.wlm.t = '근태작성'; if (M.fnm) M.fnm.t = '파일명도우미'; if (M.qkm) M.qkm.t = '퀵배차'; if (M.expm) M.expm.t = '지출결의서작성';
-  if (M.cdm) M.cdm.boss = 1; if (M.report) M.report.boss = 1;
+  if (M.wlm) M.wlm.t = '근태작성'; if (M.fnm) M.fnm.t = '파일명도우미'; if (M.qkm) M.qkm.t = '퀵배차'; if (M.expm) M.expm.t = '지출결의서'; if (M.calm) M.calm.t = '업무일지';
+  if (M.cdm) M.cdm.boss = 1; if (M.report && new Date() < new Date(2027, 1, 1)) M.report.boss = 1;   // 월간리포트: 2027-02-01 전까지 실장님만
 })(); // 2026-11-29 실장님: PLYSH 메뉴에서 명칭 · 용어·견본 없앰 (공부방에만). 화면 · 파일은 그대로
 function studyOk(k) { // 공부방에서 회사 업무 화면(근태 · 프로젝트 · 캘린더 · 할 일 · 퀵 · 지출 · 연락망 · 리포트 · 전산실 · 행정실)은 열지 않음
   if (!STUDY) return true; k = String(k || '');
@@ -6846,7 +6846,7 @@ function pvfSync() {
 }
 /* 추가지시 02 R-F3: '전체' = 아래에서 올라오는 시트 (손잡이 줄로만 닫힘, 머리 고정·목록만 스크롤, 배경 안 움직임, 딤은 전체 화면) */
 function pvfAll() {
-  var G = [['업무', ['pjm', 'ppm', 'mdm', 'dsm', 'fnm', 'cdm']], ['행정', ['qkm', 'expm']], ['정보', ['itm', 'admin', 'ctm', 'report']]], vis = spVis(), h = '';
+  var G = [['업무', ['pjm', 'calm', 'wlm', 'expm', 'qkm']], ['도우미', ['ppm', 'mdm', 'dsm', 'fnm', 'cdm']], ['정보', ['itm', 'admin', 'ctm', 'report']]], vis = spVis(), h = '';
   G.forEach(function (g) {
     var L = g[1].map(function (k) { return vis.filter(function (x) { return x.k === k; })[0]; }).filter(Boolean);
     if (L.length) h += '<div class="pvg"><b>' + g[0] + '</b>' + L.map(function (sp) { return '<button type="button" data-pg="' + sp.home + '">' + navIc(sp.ic) + '<span>' + esc(sp.t) + '</span></button>'; }).join('') + '</div>';
@@ -6911,8 +6911,8 @@ function navSync() {
     // 2026-11-27 실장님: 하위 메뉴가 있는 대메뉴는 글자를 눌러도 펴고 접힘 (꺾쇠만이 아니라 줄 전체)
     $$('.ss.tgh', sd).forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); e.preventDefault(); var k = (SPACES.filter(function (sp) { return sp.home === b.dataset.ng; })[0] || {}).k; if (!k) return; if (CR && !e.target.closest('.cv, .ssv')) { SOPEN[k] = 1; soSave(); navGo(b.dataset.ng); return; }   /* 2026-11-29 실장님: 대메뉴 이름을 누르면 그 메뉴 전체 대시보드, 꺾쇠는 접기·펼치기 */ if (SOPEN[k]) SOPEN[k] = 0; else SOPEN[k] = 1; if (!SOPEN[k]) navKidsShut(k); soSave(); var y = sd.scrollTop; navSync(); var s2 = $("#nsd"); if (s2) s2.scrollTop = y; }; });
     $$('[data-sst]', sd).forEach(function (c) { c.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); var b = c.parentNode, k = (SPACES.filter(function (sp) { return sp.home === b.dataset.ng; })[0] || {}).k; if (!k) return; if (SOPEN[k]) SOPEN[k] = 0; else SOPEN[k] = 1; if (!SOPEN[k]) navKidsShut(k); soSave(); var y = sd.scrollTop; navSync(); var s2 = $("#nsd"); if (s2) s2.scrollTop = y; }, true); }); $('.sfs', sd).onclick = function () { navPal(); }; SUB.sig = ''; setTimeout(subTick, 0);
-    var T = [['wlm', 'clock', '근태 작성'], ['calm', 'todo', '투두리스트'], ['home', 'home', '홈'], ['pjm', 'proj', '프로젝트'], ['all', 'menu', '전체']];
-    if (PVF) T = [['calm', 'todo', '할 일'], ['wlm', 'clock', '근태'], ['home', 'home', '홈'], ['pjm', 'proj', '프로젝트'], ['all', 'menu', '전체']];   // 추가지시 02 R-F3   // 2026-11-29: 투두리스트(캘린더 화면) · 프로젝트   // 2026-11-29 실장님: 홈은 가운데 동그라미   // 2026-11-27 새 대메뉴에 맞춤
+    var T = [['wlm', 'clock', '근태 작성'], ['calm', 'todo', '업무일지'], ['home', 'home', '홈'], ['pjm', 'proj', '프로젝트'], ['all', 'menu', '전체']];
+    if (PVF) T = [['calm', 'todo', '업무일지'], ['wlm', 'clock', '근태'], ['home', 'home', '홈'], ['pjm', 'proj', '프로젝트'], ['all', 'menu', '전체']];   // 추가지시 02 R-F3   // 2026-11-29: 투두리스트(캘린더 화면) · 프로젝트   // 2026-11-29 실장님: 홈은 가운데 동그라미   // 2026-11-27 새 대메뉴에 맞춤
     // 2026-11-29 실장님: 공부방 아래 탭은 공부방 대메뉴로 (근태 · 캘린더 · 투두 없음)
     if (STUDY) { var spT = function (k) { var sp = SPACES.filter(function (x) { return x.k === k; })[0]; return [k, sp.ic, sp.t]; }; T = CR ? [['hlt', 'heart', '건강'], spT('hos'), ['start', 'home', '홈'], ['mon1', 'wallet', '가계부'], ['all', 'menu', '전체']]   /* 2026-12-06 실장님: 아래 메뉴 = 건강 · 병원 · 홈 · 가계부 (스케줄 뺌) */   /* 2026-11-29 실장님 메뉴 재구성: 스케줄 · 병원 · 홈 · 가계부 · 전체 */ : [spT('ppm'), ['find', 'search', '찾기'], ['start', 'home', '홈'], spT('cdm'), ['all', 'menu', '전체']]; } // 2026-11-29 실장님: 공부방 아래 메뉴 = 떠 있는 둥근 막대, 가운데 찾기
     var tb = navEl('ntb', 'nav', function (e) { document.body.appendChild(e); });
