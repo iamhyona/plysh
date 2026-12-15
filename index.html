@@ -3197,6 +3197,11 @@ body:has(#wrNote.on) .toastw { bottom:calc(164px + env(safe-area-inset-bottom));
 .t9n { font-size:12.5px; color:var(--mute); margin:4px 0 0; }
 .t9go { display:block; width:100%; height:52px; margin-top:16px; border:0; border-radius:14px; background:var(--txt); color:#fff; font:inherit; font-size:16px; font-weight:700; cursor:pointer; }
 @media (max-width:520px) { .t9r { flex-wrap:wrap; } .t9x { flex:1 1 calc(100% - 40px); } .t9t { margin-left:auto; } }
+
+/* 2026-12-16 실장님: 달력 일정 말풍선 — 흰 상자, 날짜 먼저, 아티스트(굵게) + 일정 */
+#evTip { position:fixed; z-index:9999; display:none; pointer-events:none; background:#fff; color:#191f28; border:1px solid #e5e8eb; border-radius:12px; padding:10px 12px; font-size:13px; line-height:1.5; max-width:280px; }
+#evTip small { display:block; color:#8b95a1; font-size:12px; margin-bottom:2px; }
+#evTip b { font-weight:700; }
 </style>
 <style>
 /* 2026-12-15 실장님: 프로젝트 소속사 아래 프로젝트 목록 · 근태 달력 칸 타일(추가지시 03 R-G4 A안) — 2026-12-16 실장님: 타일은 디자이너 한 명 보기에서만, 전체 달력은 예전대로 */
@@ -3685,7 +3690,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261216hm772';
+var APP_VER = '20261216hm773';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -6650,7 +6655,7 @@ function homeCal() {
         l = cont.concat(nw); prev = l.map(function (e) { return e.t; });
         return '<div class="lc ' + cls(d) + '" data-hcd="' + d + '">' + l.map(function (e) {
           var c = cont.indexOf(e) >= 0, nm = !c;
-          return '<span class="ev' + (e.k === '데드라인' || e.k === '공식' ? ' dl' : '') + (c ? ' cont' : '') + '" data-mv="' + esc(e.id) + '" style="--c:' + e.file.color + '" title="' + esc(e.file.name + ' · ' + e.t) + '"><i></i><em>' + (c ? '' : (nm ? '<b>' + esc(e.file.short) + '</b> ' : '') + esc(e.t)) + '</em></span>';
+          return '<span class="ev' + (e.k === '데드라인' || e.k === '공식' ? ' dl' : '') + (c ? ' cont' : '') + '" data-mv="' + esc(e.id) + '" data-ta="' + esc(e.file.short || e.file.name) + '" data-tt="' + esc(e.t) + '" style="--c:' + e.file.color + '" title="' + esc(e.file.name + ' · ' + e.t) + '"><i></i><em>' + (c ? '' : (nm ? '<b>' + esc(e.file.short) + '</b> ' : '') + esc(e.t)) + '</em></span>';
         }).join('') + '</div>';
       }).join('');
     });
@@ -7643,7 +7648,7 @@ function calWeeksHtml(a, b) {   // a, b = 일요일 (b 주까지)
     lanes.forEach(function (f) { var x = l0.filter(function (e) { return e.f === f; }); l = l.concat(x); for (var i = x.length; i < lmax[f]; i++) l.push(null); });
     h += '<button data-d="' + d + '" class="' + (d === TODAY ? 'td ' : '') + (d < TODAY ? 'pa ' : '') + (d.slice(0, 7) !== S.y + '-' + pad(S.m) ? 'om ' : '') + (hl ? 'hol ' : '') + (w === 0 ? 'sun ' : w === 6 ? 'sat ' : '') + (l0.length ? 'has ' : '') + (S.sel === d ? 'sel' : '') + '">' +
       '<span class="dn"><b>' + mdn(d) + '</b>' + (hl ? '<small>' + esc(hl) + '</small>' : '') + '</span>' +
-      l.map(function (e) { if (!e) return '<span class="ev evx" aria-hidden="true">&nbsp;</span>'; return '<span class="ev' + (e.k === '데드라인' || e.k === '공식' ? ' dl' : '') + (e.k === '소속사' ? ' ag' : '') + '" data-mv="' + esc(e.id) + '" title="' + esc((e.file.type === 'proj' ? e.file.short + ' ' : '') + e.t) + '" style="--c:' + e.file.color + '"><i style="background:' + e.file.color + '"></i>' + (e.file.type === 'proj' ? '<b class="ea">' + esc(e.file.short) + '</b>' : '') + esc(e.t) + '</span>'; }).join('') + '</button>';
+      l.map(function (e) { if (!e) return '<span class="ev evx" aria-hidden="true">&nbsp;</span>'; return '<span class="ev' + (e.k === '데드라인' || e.k === '공식' ? ' dl' : '') + (e.k === '소속사' ? ' ag' : '') + '" data-mv="' + esc(e.id) + '" data-ta="' + esc(e.file.type === 'proj' ? e.file.short : '') + '" data-tt="' + esc(e.t) + '" title="' + esc((e.file.type === 'proj' ? e.file.short + ' ' : '') + e.t) + '" style="--c:' + e.file.color + '"><i style="background:' + e.file.color + '"></i>' + (e.file.type === 'proj' ? '<b class="ea">' + esc(e.file.short) + '</b>' : '') + esc(e.t) + '</span>'; }).join('') + '</button>';
   }
   return h;
 }
@@ -11297,6 +11302,24 @@ function tuWrap(root) {
 })();
 
 (function(){ function hh(){ var h=document.querySelector('header'); if(h) document.documentElement.style.setProperty('--hdh',h.offsetHeight+'px'); } function st(){ hh(); var de=document.documentElement, y=window.scrollY||de.scrollTop, mx=de.scrollHeight-window.innerHeight, on=de.classList.contains('stk'), want=on?(y>16&&mx>=70):(y>60&&mx>=140); if(want!==on) de.classList.toggle('stk',want); }   /* 2026-12-15 제목 떨림: 제목이 줄어들면 화면 길이도 줄어 스크롤이 되돌아가고 다시 늘어나는 되풀이였음 → 켜는 기준(60)과 끄는 기준(16)을 달리하고, 스크롤할 길이가 충분할 때만 줄임 */ window.addEventListener('scroll',st,{passive:true}); window.addEventListener('resize',hh); try { var ro = new ResizeObserver(hh), hd0 = document.querySelector('header'); if (hd0) ro.observe(hd0, { box: 'border-box' }); } catch (e) {}   /* 2026-12-16 머리 높이가 바뀌면(날씨 · 글꼴 늦게 뜸 등) 바로 다시 잼 — 옛 값이 남으면 화면 제목이 아래로 밀려 내용 위에 겹쳤음 */ window.addEventListener('load',function(){hh();st();}); setTimeout(hh,300); setTimeout(hh,1500); })();
+
+// 2026-12-16 실장님: 달력 일정 말풍선 (마우스 쓰는 화면만)
+(function () { if (!(window.matchMedia && matchMedia('(hover:hover)').matches)) return;
+  var W = '일월화수목금토';
+  document.addEventListener('mouseover', function (e) {
+    var t = e.target.closest && e.target.closest('#main .ev[data-tt]'), b = document.getElementById('evTip');
+    if (!t) { if (b) b.style.display = 'none'; return; }
+    if (t.title) { t.dataset.tl = t.title; t.removeAttribute('title'); }
+    if (!b) { b = document.createElement('div'); b.id = 'evTip'; document.body.appendChild(b); }
+    var c = t.closest('[data-hcd],[data-d]'), d = c ? (c.dataset.hcd || c.dataset.d) : '', dt = '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d)) { var x = P(d); dt = d.slice(5, 7) + '/' + d.slice(8, 10) + '(' + W.charAt(x.getDay()) + ')'; }
+    b.innerHTML = (dt ? '<small>' + dt + '</small>' : '') + '<div>' + (t.dataset.ta ? '<b>' + esc(t.dataset.ta) + '</b> ' : '') + esc(t.dataset.tt) + '</div>';
+    var r = t.getBoundingClientRect(); b.style.display = 'block';
+    var top = r.top - b.offsetHeight - 8; if (top < 8) top = r.bottom + 8;
+    b.style.left = Math.min(innerWidth - b.offsetWidth - 8, Math.max(8, r.left + r.width / 2 - b.offsetWidth / 2)) + 'px'; b.style.top = top + 'px';
+  });
+  addEventListener('scroll', function () { var b = document.getElementById('evTip'); if (b) b.style.display = 'none'; }, true);
+})();
 </script>
 </body>
 </html>
