@@ -3228,6 +3228,15 @@ body:has(#wrNote.on) .toastw { bottom:calc(164px + env(safe-area-inset-bottom));
 .pdx .pdinfo.open .pdtg i { transform:rotate(180deg); }
 @container (max-width:759px) { .pdx .pdtg span { display:none; } .pdx .pdtg { width:36px; height:36px; padding:0; border-radius:50%; justify-content:center; } }
 </style>
+<style>
+/* 2026-12-16 hm758: 근무시간 막대 구간별 진하게 (segBar) */
+.sgb { position:relative !important; overflow:visible !important; }
+.sgb > u.sgs { position:absolute; top:0; bottom:0; text-decoration:none; }
+.sgb > u.sgs:first-child { border-radius:6px 0 0 6px; }
+.sgb > u.sgl { position:absolute; top:-3px; bottom:-3px; width:0; border-left:1px dashed #d1d6db; text-decoration:none; }
+.sgb { border-radius:6px; }
+.sgb { clip-path:inset(-4px 0 -4px 0 round 6px); }
+</style>
 </head>
 <body>
 <div class="full hide" id="pinScr">
@@ -3577,7 +3586,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261214hm757';
+var APP_VER = '20261214hm758';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -5446,7 +5455,7 @@ function pdRecalc() {
   });
   var e0 = $('#pdTot'); if (e0) e0.textContent = tot ? '전체 무게 ' + pdWt(tot) : '';
 }
-document.addEventListener('click', function (e) { if (S.pdF && !(e.target.closest && e.target.closest('.pdfw'))) { S.pdF = false; if (typeof renderWs === 'function') renderWs(); return; } var tr = e.target.closest && e.target.closest('.pdx .pdtb tbody tr'); if (!tr || S.pdEd) return; var on = tr.classList.contains('sel'); $$('.pdx .pdtb tr.sel').forEach(function (x) { x.classList.remove('sel'); }); if (!on) tr.classList.add('sel'); });   // 2026-12-16 실장님: 사양서처럼 행 누르면 색
+document.addEventListener('click', function (e) { if (S.pdF && !(e.target.closest && e.target.closest('.pdfw'))) { S.pdF = false; if (typeof renderWs === 'function') renderWs(); return; } var tr = e.target.closest && e.target.closest('.pdx .pdtb tbody tr'); if (!tr || S.pdEd) return; tr.classList.toggle('sel'); });   /* 2026-12-16 실장님: 사양서처럼 여러 행 선택, 다시 누르면 해제 */   // 2026-12-16 실장님: 사양서처럼 행 누르면 색
 // 2026-12-16 실장님(19차): 공통 리갈은 영문 한 줄, 소속사를 고르면 ○○ 자리에 소속사 영문 이름
 var PD_AGEN = { STARSHIP: 'STARSHIP Entertainment', YG: 'YG Entertainment', THEBLACKLABEL: 'THE BLACK LABEL', EDAM: 'EDAM Entertainment', WM: 'WM Entertainment', SMENTERTAINMENT: 'SM Entertainment', JYP: 'JYP Entertainment', HYBE: 'HYBE', HYBELABELS: 'HYBE LABELS', BIGHITMUSIC: 'BIGHIT MUSIC', PLEDIS: 'PLEDIS Entertainment', CUBEENTERTAINMENT: 'CUBE Entertainment', FNC: 'FNC Entertainment', KQ: 'KQ Entertainment', JELLYFISH: 'Jellyfish Entertainment', FANTAGIO: 'Fantagio', MYSTICSTORY: 'Mystic Story', PNATION: 'P NATION', RBW: 'RBW', DSP: 'DSP Media', KAKAOENTERTAINMENT: 'Kakao Entertainment', BELIFTLAB: 'BELIFT LAB', SOUNDCONTENTS: 'SOUND CONTENTS', SOUNDWAVE: 'SOUNDWAVE' };
 function pdAgEn(ag, L) {
@@ -6474,7 +6483,7 @@ function renderStart() {
   var mgCard = '<div class="wsc"><h3>이번 주 마감<button type="button" data-ng="sched">일정</button></h3>' +
     (E.length ? E.map(function (e) { return '<button type="button" class="wsr" data-wf="' + e.f + '"><span class="dd' + (e.d === TODAY ? ' td' : '') + '">' + dot(e.d).slice(3) + '</span><span class="pn">' + esc(e.file.short) + '</span><span class="tx">' + esc(e.t) + '</span></button>'; }).join('') : '<div class="emp">이번 주 마감이 없어요</div>') + '</div>';
   var dlCard = '<div class="wsc"><h3>이번 주 근무시간<button type="button" data-ng="wl">근태</button></h3><div class="wth">' +
-    WH.map(function (r) { var pc = Math.min(100, r.m / WMAX * 100); return '<div class="wtr"><span class="wtn">' + esc(r.n) + '</span><span class="wtb"><i style="width:' + pc.toFixed(1) + '%;background:' + (r.m > 52 * 60 ? '#f04452' : dcol(r.n)) + '"></i><s style="left:' + (40 / 62 * 100).toFixed(1) + '%"></s><s style="left:' + (52 / 62 * 100).toFixed(1) + '%"></s></span><b class="wtv' + (r.m > 52 * 60 ? ' ov' : '') + '">' + wlHm(r.m) + '</b><span class="wts">' + (r.k ? '평균 출근 ' + wlHm(r.ai) + ' · 퇴근 ' + wlHm(r.ao) + ' · 정시 퇴근 ' + r.ok + '/' + r.k + '일' : '이번 주 기록 없음') + '</span></div>'; }).join('') +
+    WH.map(function (r) { var pc = Math.min(100, r.m / WMAX * 100); return '<div class="wtr"><span class="wtn">' + esc(r.n) + '</span><span class="wtb sgb">' + segBar(r.m, WMAX, dcol(r.n)) + '</span><b class="wtv' + (r.m > 52 * 60 ? ' ov' : '') + '">' + wlHm(r.m) + '</b><span class="wts">' + (r.k ? '평균 출근 ' + wlHm(r.ai) + ' · 퇴근 ' + wlHm(r.ao) + ' · 정시 퇴근 ' + r.ok + '/' + r.k + '일' : '이번 주 기록 없음') + '</span></div>'; }).join('') +
     '<div class="wtl"><span style="left:' + (40 / 62 * 100).toFixed(1) + '%">40h</span><span style="left:' + (52 / 62 * 100).toFixed(1) + '%">52h</span></div></div></div>';
   // 2026-11-27 실장님: 오늘 할 일 = 팀원 모두의 데일리를 프로젝트별로 묶고, 줄 오른쪽에 담당자
   var TG = {}, TO = []; Td.forEach(function (x) { var k = x.j ? sgFix(x.j) : ''; if (!TG[k]) { TG[k] = []; TO.push(k); } TG[k].push(x); });
@@ -6760,7 +6769,7 @@ function wtCard() {
     var w = x && !x.none && !x.err ? (x.weeks || []).filter(function (w) { return w.s <= TODAY && TODAY <= w.e; })[0] : null;
     var t = w ? +w.tot || 0 : 0, c = w && (w.over > 0 || t > 52 * 60) ? 'x52' : w && (w.ot > 0 || t > 40 * 60) ? 'x40' : '';
     return '<div class="wtp" style="--pc:' + dcol(n) + '"><span class="nm">' + esc(n) + '</span><b class="' + c + '">' + (w ? hm(t) : '<small>기록 없음</small>') + '</b>' +
-      '<span class="bar"><i class="' + c + '" style="width:' + Math.min(100, t / (52 * 60) * 100).toFixed(1) + '%"></i><em style="left:' + (40 / 52 * 100).toFixed(1) + '%"></em></span>' +
+      '<span class="bar sgb">' + segBar(t, 62 * 60, dcol(n)) + '</span>' +
       // 2026-11-27 실장님: 위에 몰리지 않게 — 아래에 40시간 기준 보조 정보
       '<span class="wts">' + (function (hm) { return (!w ? '이번 주 기록 없음' : t > 40 * 60 ? '+' + hm(t - 40 * 60) + ' 초과' : t === 40 * 60 ? '40<small>시간</small> 채움' : hm(40 * 60 - t) + ' 남음'); })(function (n) { n = Math.round(+n || 0); var h = Math.floor(n / 60), m = n % 60; return (h ? h + '<small>시간</small>' : '') + (m ? (h ? ' ' : '') + m + '<small>분</small>' : '') || '0<small>분</small>'; }) + '</span></div>';
   }).join('') + '</div><p class="wtn">이번 주 · 근무표 기준 · 남음·초과는 40시간 기준</p>';
@@ -9506,6 +9515,13 @@ function wlGraph(y, m, wp, T, WT) {
     '<div class="wgcd"><span></span><div>' + cols.map(function (o) { return '<span class="' + (o.d === TODAY ? 'td' : '') + (o.w === 1 ? ' mo' : '') + '">' + P(o.d).getDate() + '<small>' + W[o.w] + '</small></span>'; }).join('') + '</div></div></div>';
   return '<div class="wgg">' + h + '</div>';
 }
+// 2026-12-16 실장님: 모든 근무시간 막대 — 한 막대 안에서 40시간까지 연하게 · 40~52시간 중간 · 52시간 넘는 부분 원래 색, 기준선은 연한 점선
+function segBar(t, MX, col) {
+  t = Math.max(0, +t || 0); var pc = function (v) { return (Math.min(v, MX) / MX * 100).toFixed(2); }, A = 40 * 60, B = 52 * 60, h = '';
+  var seg = function (a, b, bg) { if (t <= a) return; var e = Math.min(t, b); h += '<u class="sgs" style="left:' + pc(a) + '%;width:' + (pc(e) - pc(a)).toFixed(2) + '%;background:' + bg + '"></u>'; };
+  seg(0, A, 'color-mix(in srgb, ' + col + ' 38%, #fff)'); seg(A, B, 'color-mix(in srgb, ' + col + ' 70%, #fff)'); seg(B, MX, col);
+  return h + '<u class="sgl" style="left:' + pc(A) + '%"></u><u class="sgl" style="left:' + pc(B) + '%"></u>';
+}
 function renderWl() {
   wlMeInit();
   S.wy = S.wy || +TODAY.slice(0, 4); S.wm = S.wm || +TODAY.slice(5, 7);
@@ -9568,7 +9584,7 @@ function renderWl() {
     var MX = 72 * 60, pc = function (v) { return (Math.min(v, MX) / MX * 100).toFixed(1) + '%'; };
     return '<div class="wlwt wlgb"><div class="t">주별 근무시간 <small>근무표 기준 · 선 40 · 52시간</small></div>' + (x.weeks || []).map(function (w) {
       var t = +w.tot || 0, c = t > 52 * 60 ? 'x52' : t > 40 * 60 ? 'x40' : '';
-      return '<div class="wgr"><span class="wgd">' + md(w.s) + '</span><span class="wgt"><i class="wbase' + (t > 40 * 60 ? ' cut' : '') + '" style="width:' + pc(Math.min(t, 40 * 60)) + ';background:color-mix(in srgb, ' + dcol(n) + ' 38%, #fff)"></i>' + (t > 40 * 60 ? '<i class="ov" style="left:' + pc(40 * 60) + ';width:' + (parseFloat(pc(t)) - parseFloat(pc(40 * 60))).toFixed(1) + '%;background:' + dcol(n) + '"></i>' : '') + '<em style="left:' + pc(40 * 60) + '"></em><em class="e52" style="left:' + pc(52 * 60) + '"></em></span><b class="' + c + '"' + (c ? ' style="color:' + dcol(n) + '"' : '') + '>' + (t ? hmK(t) : '–') + '</b></div>';
+      return '<div class="wgr"><span class="wgd">' + md(w.s) + '</span><span class="wgt sgb">' + segBar(t, MX, dcol(n)) + '</span><b class="' + c + '"' + (c ? ' style="color:' + dcol(n) + '"' : '') + '>' + (t ? hmK(t) : '–') + '</b></div>';
     }).join('') + '</div>';
   };
   var apBtn = function (n) {
@@ -9752,7 +9768,7 @@ function renderMrep() {
       '<div><span class="ic">' + MRP_IC.tx + '</span><small>야근택시</small><b>' + A.tx + '<i>건</i></b>' + (A.fare ? '<em>' + won(A.fare) + '원</em>' : '') + '</div></div>' +
     '<div class="mrot">' + mrpRing(A.rec.length ? A.ot / A.rec.length * 100 : 0, '#f59e0b') + '<div><b>정시 퇴근 ' + A.ot + '<i>/' + A.rec.length + '일</i></b><span>18시 30분 전 퇴근 · 근태 기록이 있는 날 기준</span></div></div>' +
     '<div class="mrwk">' + (!WT ? '<div class="mr0">근무표 불러오는 중…</div>' : !wkRows.length ? '<div class="mr0">근무표에 이 달 탭이 없어요</div>' :
-      wkRows.map(function (o) { var c = o.mx > 3120 ? ' x52' : ''; return '<div class="r"><span>' + mrpMd(o.s) + '–' + mrpMd(o.e) + '</span><div class="t"><i class="' + c + '" style="width:' + gx(o.v) + '%"></i></div><b class="' + c + '">' + wlHm(o.v) + '</b></div>'; }).join('') +
+      wkRows.map(function (o) { var c = o.mx > 3120 ? ' x52' : ''; return '<div class="r"><span>' + mrpMd(o.s) + '–' + mrpMd(o.e) + '</span><div class="t sgb">' + segBar(o.v, G, '#f04452') + '</div><b class="' + c + '">' + wlHm(o.v) + '</b></div>'; }).join('') +
       '<div class="r gx"><span></span><div class="t">' + [40, 52].map(function (g) { return '<em style="left:' + gx(g * 60) + '%"><small>' + g + '</small></em>'; }).join('') + '</div><b></b></div>' +
       (p ? '' : (wkRows.some(function (o) { return o.mx > 3120; }) ? '<div class="mrnt">진한 막대 = 그 주에 52시간 넘긴 사람이 있음</div>' : ''))) + '</div></div>';
   // 퇴근 시각 분포
