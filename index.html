@@ -949,6 +949,7 @@ button.qcp.tl { margin-left:1px; color:var(--sub); }
 .pdhr b { display:block; font-size:24px; font-weight:800; letter-spacing:-.02em; line-height:1.2; white-space:nowrap; } .pdhr span { display:block; margin-top:4px; font-size:12px; color:var(--sub); white-space:nowrap; }
 @container (min-width:760px) { .pda { font-size:26px; } .pdhr b { font-size:28px; } .pdhr span { font-size:13px; } .pdhl { padding-right:22px; } .pdhr { padding-left:22px; } }
 .pdih { display:flex; align-items:center; gap:12px; width:100%; border:0; background:none; padding:0; text-align:left; font:inherit; color:inherit; cursor:pointer; min-width:0; }
+.pjb.pjfv.on { color:#191f28; } .pjb.pjfv svg { width:18px; height:18px; }
 .pdihw { display:flex; align-items:center; gap:8px; } .pdihw .pdeb { margin-left:auto; background:var(--chip); } .pdih { width:auto; gap:6px; } .pdinfo .pdsm { margin-top:10px; }
 .pdhk { display:block; font-size:12px; color:var(--mute); font-weight:600; margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .pdx .wsc h3 { justify-content:flex-start; font-size:16px; font-weight:700; margin:0 0 12px; } .pdx .wsc h3 .pdb { color:var(--txt); } @container (max-width:759px) { .pdx .pdeb span, .pdx #pdPi span { display:none; } .pdx .pdeb, .pdx #pdPi { width:36px; padding:0; justify-content:center; } } .pdx h3 .pdeb2 { margin-left:0; } .pdx h3 .pdtw2 { font-size:13px; }
@@ -3428,7 +3429,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261214hm729';
+var APP_VER = '20261214hm730';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -6778,10 +6779,12 @@ function sideHtml() {
   return '<div class="sbh"><button type="button" data-ng="start">' + APPN + '</button></div><button type="button" class="sfs">' + navIc('search') + '찾기<kbd>⌘K</kbd></button>' +
     spVis().map(function (sp) {
       // 2026-11-23 실장님: 대메뉴 오른쪽에도 접고 펴는 꺾쇠
-      var on = sp.k === sk, sub = sp.g.length || sp.k === 'proj', op = !!SOPEN[sp.k], h = (sp.sep ? '<div class="ssep"></div>' : '') + '<button type="button" class="ss' + (on ? ' on' : '') + (sp.g.length ? ' ex' : '') + (sub ? ' tgh' + (op ? ' op' : '') : '') + '" data-ng="' + sp.home + '">' + navIc(sp.ic) + esc(sp.t) + (sub ? '<span class="ssv" data-sst="1"><i class="cv"></i></span>' : '') + '</button>';
+      var on = sp.k === sk, sub = sp.g.length || sp.k === 'proj' || (sp.k === 'pjm' && !STUDY), op = !!SOPEN[sp.k], h = (sp.sep ? '<div class="ssep"></div>' : '') + '<button type="button" class="ss' + (on ? ' on' : '') + (sp.g.length ? ' ex' : '') + (sub ? ' tgh' + (op ? ' op' : '') : '') + '" data-ng="' + sp.home + '">' + navIc(sp.ic) + esc(sp.t) + (sub ? '<span class="ssv" data-sst="1"><i class="cv"></i></span>' : '') + '</button>';
       if (!sub || !op) return h;
       h += '<div class="sx">';
-      if (sp.k === 'proj') {
+      if (sp.k === 'pjm') {
+        try { h += pjAgList().map(function (x) { return '<button type="button" class="si' + (S.view === 'pj' && S.gag === x[0] ? ' on' : '') + '" data-pjag="' + esc(x[0]) + '">' + esc(x[0]) + '<small>' + x[1] + '</small></button>'; }).join(''); } catch (e) {}
+      } else if (sp.k === 'proj') {
         h += [['pj', '목록'], ['cal', '달력'], ['todo', '할 일']].map(function (x) { return '<button type="button" class="si' + (cur === x[0] && !inWs() ? ' on' : '') + '" data-ng="' + x[0] + '">' + x[1] + '</button>'; }).join('');
       } else if (sp.k === 'tool' && sp.g.length > 1) h += tgHtml(sp, 'si'); else if (sp.k === 'gloss') h += glHtml(sp, 'si'); else sp.g.forEach(function (g) { if (sp.g.length > 1) h += '<div class="sg">' + esc(g.g) + '</div>'; h += g.i.map(function (x) { var on = x.k === cur && !inWs(), hs = (/^(ref:|gl:)/.test(x.k) && !/^ref:명칭 (MD 공통 용어|책 구조)$/.test(x.k)) || /^ui-/.test(x.k) || x.k === 'pack' || x.k === 'wo';   /* 2026-11-29 실장님: 포장재 찾기 · 작업지시서 양식도 소메뉴 꺾쇠로 펴고 접기 */ return '<button type="button" class="si' + (hs ? ' tgh' + (on && !(window.SUB || {}).shut ? ' op' : '') : '') + (on ? ' on' : '') + '" data-ng="' + x.k + '">' + esc(x.t) + (hs ? '<span class="cv"></span>' : '') + '</button>'; }).join(''); });
       h += gxHtml(sp); if (sp.rg) h += glHtml({ g: sp.rg }, 'si'); // 2026-11-29 실장님: 공부방 — 명칭 · 용어·견본을 도우미 안으로
@@ -8556,6 +8559,19 @@ function pjDone() {
   if (S.D && S.D.evDone) { var srv = {}; S.D.evDone.forEach(function (x) { if (x.indexOf(PJD_N + '|') === 0) { var p = x.split('|'); srv[p.slice(2).join('|')] = p[1]; } }); d = srv; }
   return d;
 }
+/* 2026-12-15 실장님: 프로젝트 — 왼쪽 하위 메뉴는 진행 중 소속사별, 정렬(가나다·알파벳·예판·입고·납기·다음 일정), 사람별 즐겨찾기(맨 위) */
+var PJ_FAV_N = '프로젝트 즐겨찾기', PJ_NOAG = '소속사 미입력';
+var PJ_SORT = [['', '발매일 먼 순'], ['ko', '가나다순'], ['en', '알파벳순'], ['pre', '예판일순'], ['in', '입고일순'], ['due', '납기일순'], ['nx', '다음 일정순']];
+function pjNm(o) { return o.g ? o.g.f.name : (o.title || ''); }
+function pjAg(o) { var v = pkOv(pjNm(o)).ag; return v && v.v ? String(v.v).trim() : ''; }
+function pjFavs() { var me = wlMe() || '나', r = {}; ((S.D && S.D.evDone) || []).forEach(function (x) { if (x.indexOf(PJ_FAV_N + '|') !== 0) return; var p = x.split('|'); if (p[2] === me) r[p.slice(3).join('|')] = p[1]; }); return r; }
+function pjEvDate(o, re) { if (!o.g) return ''; var id = o.g.f.id, E = ((S.D && S.D.events) || []).filter(function (e) { return e.f === id && re.test(e.t); }).map(function (e) { return e.d; }).sort(); var up = E.filter(function (d) { return d >= TODAY; }); return up[0] || E[E.length - 1] || ''; }
+function pjAgList() { var DN = pjDone(), A = {}; pjMerged().forEach(function (o) { if (DN[pjDK(o)]) return; var a = pjAg(o) || PJ_NOAG; A[a] = (A[a] || 0) + 1; }); return Object.keys(A).sort(function (a, b) { return a === PJ_NOAG ? 1 : b === PJ_NOAG ? -1 : a.localeCompare(b, 'ko'); }).map(function (a) { return [a, A[a]]; }); }
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('[data-pjag]');
+  if (a) { e.stopPropagation(); e.preventDefault(); S.gag = a.dataset.pjag; if (S.view === 'pj') render(); else navGo('pj'); return; }
+  if (e.target.closest && e.target.closest('#nsd .ss[data-ng="pj"]')) S.gag = '';
+}, true);
 function renderPj() {
   if (!S.SL) { try { S.SL = JSON.parse(ls.get('d4:sl') || 'null'); } catch (e) {} }
   if (!S.SL || !S.slAt) loadSpecs().then(function () { if (S.view === 'pj') renderPj(); }).catch(function () {});
@@ -8564,12 +8580,24 @@ function renderPj() {
   var as = L.map(function (o) { return o.artist; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; }).sort(function (a, b) { return a.localeCompare(b, 'ko'); });
   var ys = L.map(function (o) { return o.year; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; }).sort().reverse();
   var q = S.gq.trim().toLowerCase().replace(/\s+/g, '');
-  var F = L.filter(function (o) { if (S.ga && o.artist !== S.ga) return false; if (S.gy && o.year !== S.gy) return false; return !q || (o.artist + o.title + (o.g ? o.g.f.name : '') + (o.sp ? o.sp.name : '')).toLowerCase().replace(/\s+/g, '').indexOf(q) >= 0; });
+  if (S.gs == null) S.gs = ls.get('d4:pjsort') || '';
+  var ags = L.map(function (o) { return pjAg(o) || PJ_NOAG; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).sort(function (a, b) { return a === PJ_NOAG ? 1 : b === PJ_NOAG ? -1 : a.localeCompare(b, 'ko'); });
+  var F = L.filter(function (o) { if (S.gag && (pjAg(o) || PJ_NOAG) !== S.gag) return false; if (S.ga && o.artist !== S.ga) return false; if (S.gy && o.year !== S.gy) return false; return !q || (o.artist + o.title + (o.g ? o.g.f.name : '') + (o.sp ? o.sp.name : '')).toLowerCase().replace(/\s+/g, '').indexOf(q) >= 0; });
   F.sort(function (a, b) {
     // 2026-12-11 실장님: 발매일이 제일 먼 프로젝트부터 (발매일 없으면 맨 아래). 되돌리기 = 다음 일정 가까운 순(x<y?-1)
     var x = a.g ? pjRelEnd(a.g.f) : '', y = b.g ? pjRelEnd(b.g.f) : '';
     return x < y ? 1 : x > y ? -1 : (b.year || '').localeCompare(a.year || '') || a.title.localeCompare(b.title, 'ko');
   });
+  if (S.gs) {
+    var RE = { pre: /예판|예약\s*판매/, in: /입고/, due: /납기/ }, key = function (o) { if (S.gs === 'nx') return o.g && o.g.next ? o.g.next.d : ''; return RE[S.gs] ? pjEvDate(o, RE[S.gs]) : ''; };
+    var nm = function (o) { return ((o.artist ? o.artist + ' ' : '') + o.title).trim(); };
+    F.sort(function (a, b) {
+      if (S.gs === 'ko' || S.gs === 'en') { var la = /^[A-Za-z0-9]/.test(nm(a)) ? 1 : 0, lb = /^[A-Za-z0-9]/.test(nm(b)) ? 1 : 0; if (la !== lb) return S.gs === 'ko' ? la - lb : lb - la; return nm(a).localeCompare(nm(b), S.gs === 'ko' ? 'ko' : 'en', { sensitivity: 'base' }); }
+      var x = key(a), y = key(b); if (!x && !y) return nm(a).localeCompare(nm(b), 'ko'); if (!x) return 1; if (!y) return -1; return x < y ? -1 : x > y ? 1 : nm(a).localeCompare(nm(b), 'ko');
+    });
+  }
+  var FV = pjFavs(); F = F.filter(function (o) { return FV[pjDK(o)]; }).concat(F.filter(function (o) { return !FV[pjDK(o)]; }));
+
   // 2026-11-20 실장님: 체크하면 완료된 프로젝트로 (이 기기에 저장)
   // 예전에 이 기기에만 저장한 완료 표시는 한 번만 시트로 옮김
   if (S.D && S.D.evDone && !ls.get('d4:pjmig')) { ls.set('d4:pjmig', '1'); try { var LOC = JSON.parse(ls.get('d4:pjdone') || '{}') || {}, SRV = pjDone(); Object.keys(LOC).forEach(function (k) { if (SRV[k]) return; S.D.evDone.push(PJD_N + '|' + LOC[k] + '|' + k); call('appEvDone', S.pin, { n: PJD_N, d: LOC[k], t: k, done: true }).catch(function () {}); }); } catch (e) {} }
@@ -8577,11 +8605,15 @@ function renderPj() {
   F = act.concat(fin);
   PJL = F;
   var h = '<div class="spf"><input id="gQ" type="search" placeholder="아티스트, 프로젝트명 검색" value="' + esc(S.gq) + '">' +
-    '<div class="sps"><select id="gY"><option value="">연도 전체</option>' + ys.map(function (y) { return '<option' + (S.gy === y ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select><select id="gA"><option value="">아티스트 전체</option>' + as.map(function (a) { return '<option' + (S.ga === a ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + '</select></div></div>';
+    '<div class="sps"><select id="gY"><option value="">연도 전체</option>' + ys.map(function (y) { return '<option' + (S.gy === y ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select><select id="gA"><option value="">아티스트 전체</option>' + as.map(function (a) { return '<option' + (S.ga === a ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + '</select>' +
+    '<select id="gAg"><option value="">소속사 전체</option>' + ags.map(function (a) { return '<option' + (S.gag === a ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + '</select>' +
+    '<select id="gS">' + PJ_SORT.map(function (x) { return '<option value="' + x[0] + '"' + (S.gs === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></div></div>';
   var row = function (o, i) {
+    var fv = !!FV[pjDK(o)], star = '<button type="button" class="pjb pjfv' + (fv ? ' on' : '') + '" data-pjfv="' + i + '" aria-label="' + (fv ? '즐겨찾기 빼기' : '즐겨찾기') + '" title="' + (fv ? '즐겨찾기 빼기' : '즐겨찾기 — 내 목록 맨 위') + '"><svg viewBox="0 0 24 24" fill="' + (fv ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg><span class="pjt">즐겨찾기</span></button>';
+
     var g = o.g, sp = o.sp, nx = g && g.next, nas = nasOf(o), dn = !!DN[pjDK(o)];
     var sub = g ? (nx ? dot(nx.d) + ' ' + esc(nx.t) : '남은 일정 없음') : '사양서만 있어요';
-    return '<div class="spi gsi pjr' + (dn ? ' dn' : '') + '"><button class="m" data-pj="' + i + '">' + artHtml(o) + '<small style="margin:3px 0 0;font-weight:500">' + sub + '</small></button><div class="pjic">' +
+    return '<div class="spi gsi pjr' + (dn ? ' dn' : '') + '"><button class="m" data-pj="' + i + '">' + artHtml(o) + '<small style="margin:3px 0 0;font-weight:500">' + sub + '</small></button><div class="pjic">' + star +
       '<button type="button" class="pjb pjck' + (dn ? ' on' : '') + '" data-pjck="' + i + '" aria-label="' + (dn ? '완료 취소' : '완료') + '" title="' + (dn ? '완료 취소' : '완료로 옮기기') + '">' + CKSVG + '<span class="pjt">' + (dn ? '완료 취소' : '완료') + '</span></button>' +
       (g ? '<button type="button" class="pjb" data-pjcal="' + i + '" aria-label="제작일정" title="제작일정 시트 열기">' + IC_CAL + '<span class="pjt">제작일정</span></button>' : '<span class="pjb off" title="제작일정 시트가 아직 없어요">' + IC_CAL + '<span class="pjt">제작일정</span></span>') +
       (sp && sp.id ? '<button type="button" class="pjb" data-pjsp="' + i + '" aria-label="사양서" title="사양서 시트 열기">' + IC_DOC + '<span class="pjt">사양서</span></button>' : '<span class="pjb off" title="사양서가 아직 없어요">' + IC_DOC + '<span class="pjt">사양서</span></span>') +
@@ -8596,6 +8628,16 @@ function renderPj() {
   qi.oninput = function () { S.gq = qi.value; renderPj(); };
   $('#gA').onchange = function () { S.ga = this.value; renderPj(); };
   $('#gY').onchange = function () { S.gy = this.value; renderPj(); };
+  $('#gAg').onchange = function () { S.gag = this.value; render(); };
+  $('#gS').onchange = function () { S.gs = this.value; ls.set('d4:pjsort', S.gs); renderPj(); };
+  $$('[data-pjfv]').forEach(function (b) { b.onclick = function () {
+    var o = PJL[+b.dataset.pjfv], k = pjDK(o), me = wlMe() || '나', F0 = pjFavs(), on = !F0[k], dd = on ? TODAY : F0[k], ek = PJ_FAV_N + '|' + dd + '|' + me + '|' + k, L2 = S.D.evDone || (S.D.evDone = []);
+    if (on) L2.push(ek); else L2.splice(L2.indexOf(ek), 1);
+    var y0 = window.scrollY; renderPj(); window.scrollTo(0, y0);
+    call('appEvDone', S.pin, { n: PJ_FAV_N, d: dd, t: me + '|' + k, done: on }).then(function () { saveCache(); })
+      .catch(function (x) { var j = L2.indexOf(ek); if (on && j >= 0) L2.splice(j, 1); if (!on && j < 0) L2.push(ek); renderPj(); toast(errMsg(x)); });
+  }; });
+
   var dh = $('#pjDh'); if (dh) dh.onclick = function () { S.pjDo = !S.pjDo; var y0 = window.scrollY; renderPj(); window.scrollTo(0, y0); };
   $$('[data-pjck]').forEach(function (b) { b.onclick = function () {
     var o = PJL[+b.dataset.pjck], k = pjDK(o), d = pjDone(), on = !d[k], dd = on ? TODAY : d[k], ek = PJD_N + '|' + dd + '|' + k, L = S.D.evDone || (S.D.evDone = []);
