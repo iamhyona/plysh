@@ -976,8 +976,8 @@ button.qcp.tl { margin-left:1px; color:var(--sub); }
   .pdtb { border-collapse:collapse; width:100%; table-layout:auto; font-size:12.5px; }
   .pdtb th:nth-child(1) { width:15%; } .pdtb th:nth-child(4) { width:11%; } .pdtb th:nth-child(7) { width:13%; } .pdtb th { height:36px; padding:0 6px; vertical-align:middle; line-height:1.3; text-align:left; font-size:12px; font-weight:600; color:var(--mute); border-bottom:1px solid #e5e8eb; white-space:nowrap; }
   .pdtb td { padding:10px 6px; overflow-wrap:anywhere; vertical-align:top; border-bottom:1px solid #f2f4f6; font-variant-numeric:tabular-nums; }
-  .pdtb td.ck { min-width:110px; } .pdtb .pdk { font-weight:700; font-size:14px; } .pdtb .pde { font-size:12px; color:var(--mute); margin-top:2px; }
-  .pdtb td.cp { font-size:13px; } .pdtb td.cd { font-size:12px; }
+  .pdtb td.pc-k { min-width:110px; } .pdtb .pdk { font-weight:700; font-size:14px; } .pdtb .pde { font-size:12px; color:var(--mute); margin-top:2px; }
+  .pdtb td.pc-p { font-size:13px; } .pdtb td.pc-d { font-size:12px; }
   .pdtb tfoot td { font-weight:800; border-top:1px solid var(--txt); border-bottom:0; padding-top:12px; }
 }
 .pdg { display:flex; align-items:center; gap:4px; } .pdg u { text-decoration:none; font-size:12px; color:var(--mute); }
@@ -3424,7 +3424,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261214hm720';
+var APP_VER = '20261214hm721';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -5231,8 +5231,8 @@ function wsDash(w, sd, E) {
     if (f === 'd') return ec('i' + n + 'd', '', 'YY/MM/DD');
     return ec('i' + n + 'dv', '', '');
   };
-  var tb = '<div class="pdtw"><table class="pdtb"><thead><tr>' + cols.map(function (c) { return '<th class="c' + c[0] + '">' + c[1] + '</th>'; }).join('') + '</tr></thead><tbody>' +
-    R.map(function (r, n) { return '<tr>' + cols.map(function (c) { return '<td class="c' + c[0] + '">' + vcell(r, items[n], c[0]) + '</td>'; }).join('') + '</tr>'; }).join('') +
+  var tb = '<div class="pdtw"><table class="pdtb"><thead><tr>' + cols.map(function (c) { return '<th class="pc-' + c[0] + '">' + c[1] + '</th>'; }).join('') + '</tr></thead><tbody>' +
+    R.map(function (r, n) { return '<tr>' + cols.map(function (c) { return '<td class="pc-' + c[0] + '">' + vcell(r, items[n], c[0]) + '</td>'; }).join('') + '</tr>'; }).join('') +
     '</tbody><tfoot><tr><td colspan="5">전체 무게 합계</td><td class="cpt2" id="pdTot">' + (tot ? pdWt(tot) : '-') + '</td><td colspan="' + (cols.length - 6) + '"></td></tr></tfoot></table></div>';
   var cards = '<div class="pdic">' + R.map(function (r, n) {
     var i = items[n];
