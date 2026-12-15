@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script>/* 승인된 팀원만: 승인 안 된 기기에서 주소로 바로 열면 PLYSH 로그인으로 보냄 */try{if(localStorage.getItem('d4:ok')!=='1')location.replace('../../')}catch(e){location.replace('../../')}</script>
+<script src="../../config.js?v=1"></script>
+<script src="../../plog.js?v=1"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>무게 예측</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<script>try { if (window.self !== window.top) document.documentElement.classList.add('emb'); } catch (e) { document.documentElement.classList.add('emb'); }</script>
+<style>
+:root { --bg:#f2f4f6; --card:#fff; --line:#e5e8eb; --txt:#191f28; --sub:#4e5968; --mute:#8b95a1; --chip:#f2f4f6; }
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+html, body { background:var(--bg); color:var(--txt); font-family:'Pretendard Variable', Pretendard, -apple-system, sans-serif; letter-spacing:-0.01em; }
+main { max-width:1040px; margin:0 auto; padding:20px 16px 80px; }
+html.emb main { max-width:none; margin:0; padding-top:6px; }
+.phd { margin:0 0 20px; } .phd b { display:block; font-size:24px; font-weight:800; letter-spacing:-0.02em; } .phd small { display:block; margin-top:6px; font-size:14px; color:#6b7684; line-height:1.5; }
+html.emb .phd { display:none; }
+.wrap { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; }
+@media (min-width:900px) { .wrap { grid-template-columns:360px minmax(0,1fr); align-items:start; } .side { position:sticky; top:0; } }
+.card { background:var(--card); border-radius:20px; padding:22px 20px; }
+.ct { font-size:16px; font-weight:800; margin:0 0 14px; }
+label { display:block; font-size:13px; font-weight:600; color:var(--sub); margin:0 0 6px; }
+.f + .f { margin-top:14px; }
+input, select { width:100%; height:52px; border:1px solid var(--line); background:#f7f8fa; border-radius:12px; padding:0 14px; font:inherit; font-size:18px; font-weight:700; color:var(--txt); font-variant-numeric:tabular-nums; }
+select { font-size:15px; font-weight:600; height:46px; }
+input:focus, select:focus { outline:none; border-color:#191f28; background:#fff; }
+.out { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+@media (min-width:640px) { .out { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+.out button { text-align:left; border:0; background:var(--chip); border-radius:12px; padding:12px 14px; min-height:64px; font:inherit; cursor:pointer; }
+.out button small { display:block; font-size:12px; font-weight:600; color:var(--mute); } .out button b { display:block; margin-top:2px; font-size:19px; font-weight:800; font-variant-numeric:tabular-nums; }
+.out button.me { background:#191f28; } .out button.me small { color:#b0b8c1; } .out button.me b { color:#fff; }
+.tbl { width:100%; border-collapse:collapse; font-size:14px; } .tbl td { padding:10px 0; border-top:1px solid var(--line); } .tbl tr:first-child td { border-top:0; } .tbl td:last-child { text-align:right; color:var(--sub); font-variant-numeric:tabular-nums; }
+.nt { font-size:13px; color:var(--mute); line-height:1.6; margin:14px 0 0; }
+.toast { position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translateX(-50%); background:#191f28; color:#fff; font-size:14px; font-weight:600; padding:12px 18px; border-radius:12px; opacity:0; transition:opacity .2s; pointer-events:none; }
+.toast.on { opacity:1; }
+.seg { display:flex; gap:6px; background:var(--chip); border-radius:12px; padding:4px; }
+.seg button { flex:1; height:36px; border:0; border-radius:9px; background:transparent; font:inherit; font-size:14px; font-weight:700; color:var(--sub); cursor:pointer; }
+.seg button.on { background:#fff; color:var(--txt); }
+.row2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.u { position:relative; } .u input { padding-right:44px; } .u i { position:absolute; right:14px; top:50%; transform:translateY(-50%); font-style:normal; font-size:14px; color:var(--mute); font-weight:600; }
+.chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; } .chips button { height:32px; padding:0 12px; border:0; border-radius:16px; background:var(--chip); font:inherit; font-size:13px; font-weight:600; color:var(--sub); cursor:pointer; }
+.big { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; } .big div { background:var(--chip); border-radius:14px; padding:14px 16px; } .big small { display:block; font-size:12px; font-weight:600; color:var(--mute); } .big b { display:block; margin-top:4px; font-size:26px; font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:-0.02em; }
+.big div.k { background:#191f28; } .big div.k small { color:#b0b8c1; } .big div.k b { color:#fff; }
+[hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+<div class="phd"><b>무게 예측</b><small>판형 · 평량 · 쪽수로 1개 무게와 전체 무게를 미리 계산해요.</small></div>
+<div class="wrap">
+<div class="side card">
+  <div class="seg" id="kind"><button data-k="sheet" class="on">낱장</button><button data-k="book">책자</button></div>
+  <div class="f" style="margin-top:16px"><label>판형 (가로 × 세로)</label><div class="row2"><div class="u"><input id="w" inputmode="decimal" value="100"><i>mm</i></div><div class="u"><input id="h" inputmode="decimal" value="148"><i>mm</i></div></div></div>
+  <div id="fSheet">
+    <div class="f"><label>평량</label><div class="u"><input id="g1" inputmode="decimal" value="300"><i>g</i></div><div class="chips" data-for="g1"></div></div>
+    <div class="f"><label>1개에 들어가는 장수</label><div class="u"><input id="n1" inputmode="numeric" value="1"><i>장</i></div></div>
+  </div>
+  <div id="fBook" hidden>
+    <div class="f"><label>표지 평량 (앞 · 뒤 한 장)</label><div class="u"><input id="gc" inputmode="decimal" value="250"><i>g</i></div><div class="chips" data-for="gc"></div></div>
+    <div class="f"><label>내지 평량</label><div class="u"><input id="gt" inputmode="decimal" value="120"><i>g</i></div><div class="chips" data-for="gt"></div></div>
+    <div class="f"><label>내지 쪽수</label><div class="u"><input id="pg" inputmode="numeric" value="80"><i>p</i></div></div>
+  </div>
+  <div class="f"><label>더할 무게 (포장 · 부속)</label><div class="u"><input id="ex" inputmode="decimal" value="0"><i>g</i></div></div>
+  <div class="f"><label>수량</label><div class="u"><input id="q" inputmode="numeric" value="1000"><i>개</i></div></div>
+</div>
+<div class="card">
+  <div class="ct">예측 무게</div>
+  <div class="big"><div><small>1개</small><b id="o1">-</b></div><div class="k"><small>전체</small><b id="o2">-</b></div></div>
+  <table class="tbl" style="margin-top:16px"><tbody id="det"></tbody></table>
+  <p class="nt">종이 무게 = 가로(m) × 세로(m) × 평량(g/㎡) × 장수. 잉크 · 코팅 · 제본 풀 · 박은 빠져 있어 실제는 조금 더 무거워요. 책자 표지는 앞 · 뒤를 한 장으로 셈하고 책등 폭은 빼고 계산해요.</p>
+</div>
+</div>
+</main>
+<script>
+var $ = function (s) { return document.querySelector(s); }, kind = 'sheet';
+var GS = [80, 100, 120, 150, 180, 200, 250, 300];
+document.querySelectorAll('.chips').forEach(function (c) { c.innerHTML = GS.map(function (g) { return '<button type="button" data-g="' + g + '">' + g + 'g</button>'; }).join(''); c.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; document.getElementById(c.dataset.for).value = b.dataset.g; calc(); }; });
+document.querySelectorAll('#kind button').forEach(function (b) { b.onclick = function () { kind = b.dataset.k; document.querySelectorAll('#kind button').forEach(function (x) { x.classList.toggle('on', x === b); }); $('#fSheet').hidden = kind !== 'sheet'; $('#fBook').hidden = kind !== 'book'; calc(); }; });
+var num = function (id) { var v = parseFloat(String($('#' + id).value).replace(/,/g, '')); return isFinite(v) && v > 0 ? v : 0; };
+var gw = function (g) { return g >= 1000 ? (Math.round(g / 100) / 10).toLocaleString('ko-KR') + 'kg' : (Math.round(g * 10) / 10).toLocaleString('ko-KR') + 'g'; };
+function calc() {
+  var a = num('w') / 1000 * num('h') / 1000, rows = [], one = 0;
+  if (kind === 'sheet') { var s1 = a * num('g1') * num('n1'); one += s1; rows.push(['종이 ' + num('n1') + '장', s1]); }
+  else { var c = a * 2 * num('gc'), t = a * num('gt') * Math.ceil(num('pg') / 2); one += c + t; rows.push(['표지', c], ['내지 ' + Math.ceil(num('pg') / 2) + '장 (' + num('pg') + 'p)', t]); }
+  var ex = num('ex'); if (ex) { one += ex; rows.push(['더할 무게', ex]); }
+  $('#o1').textContent = one ? gw(one) : '-'; $('#o2').textContent = one && num('q') ? gw(one * num('q')) : '-';
+  $('#det').innerHTML = rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + gw(r[1]) + '</td></tr>'; }).join('') + '<tr><td>수량</td><td>' + num('q').toLocaleString('ko-KR') + '개</td></tr>';
+}
+document.querySelectorAll('input').forEach(function (i) { i.oninput = calc; }); calc();
+</script>
+</body>
+</html>

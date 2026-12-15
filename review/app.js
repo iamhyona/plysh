@@ -1295,7 +1295,9 @@ var SEVN = { err: '경고', warn: '주의', info: '안내', adv: '조언' };
 function sevName(x) { return isTypo(x) ? '오탈자' : SEVN[x.sev]; }
 function sevCls(x) { return isTypo(x) ? 'err' : x.sev; }
 function sevO(x) { return isTypo(x) ? -1 : SEVO[x.sev]; }
-var UI = { tab: 'all', onlyBad: true };
+var UI = { tab: 'all', onlyBad: true, mode: '' };
+// 2026-12-15 실장님: PLYSH 검수기 메뉴(오탈자·표기법·띄어쓰기 / 인쇄파일 / 이미지 파일 / 전체)에 맞춰 결과 탭을 그 기능으로 엶
+window.rvMode = function (m) { UI.mode = m || ''; UI.tab = UI.mode || 'all'; try { if (VR && !VR.fatal) renderReport(); } catch (e) {} };
 function renderReport() {
   var I = R.issues.filter(function (x) { return !x.hidden; });
   var c = { typo: 0, err: 0, warn: 0, adv: 0, info: 0 }; I.forEach(function (x) { c[isTypo(x) ? 'typo' : x.sev]++; });
@@ -1305,7 +1307,7 @@ function renderReport() {
     '<div class="row noprint"><button class="ib" id="print">이 파일 결과지</button></div></div>' +
     '<div class="sum">' + (c.typo ? '<span class="pill err"><b>' + c.typo + '</b>오탈자</span>' : '') + '<span class="pill ' + (c.err ? 'err' : 'ok') + '"><b>' + c.err + '</b>경고</span><span class="pill warn"><b>' + c.warn + '</b>주의</span><span class="pill adv"><b>' + c.adv + '</b>조언</span><span class="pill"><b>' + c.info + '</b>안내</span></div>' +
     '<div class="note">“의심” 표시는 자동으로 추정한 거라 직접 한 번 더 봐 주세요. 색은 화면용(RGB)으로 바꿔 본 대략값이에요.</div></div>';
-  h += '<div class="tabs noprint" id="tabs">' + CATS.filter(function (t) { return t[0] === 'all' || t[0] === 'top' || I.some(function (x) { return inCat(x, t[0]); }) || (t[0] === 'face' && R.people && R.people.length); }).map(function (t) { var n = I.filter(function (x) { return inCat(x, t[0]); }).length; return '<button data-t="' + t[0] + '" class="' + (UI.tab === t[0] ? 'on' : '') + '">' + t[1] + '<em>' + n + '</em></button>'; }).join('') + '</div>';
+  h += '<div class="tabs noprint" id="tabs">' + CATS.filter(function (t) { return t[0] === 'all' || t[0] === 'top' || t[0] === UI.mode || I.some(function (x) { return inCat(x, t[0]); }) || (t[0] === 'face' && R.people && R.people.length); }).map(function (t) { var n = I.filter(function (x) { return inCat(x, t[0]); }).length; return '<button data-t="' + t[0] + '" class="' + (UI.tab === t[0] ? 'on' : '') + '">' + t[1] + '<em>' + n + '</em></button>'; }).join('') + '</div>';
   h += '<div id="tabB"></div>';
   $('#rep').innerHTML = h; $('#rep').hidden = false;
   $('#print').onclick = function () { if (window.RVB) RVB.printSheet([VR || R]); else window.print(); };
@@ -1461,7 +1463,7 @@ setupUI();
 if (window.RV2) RV2.attach({ issue: issue, MM: MM, mm: mm, toPx: toPx, toPxVp: toPxVp, overlaps: overlaps, esc: esc, tick: tick, avgPx: avgPx, pix: pix, R: function () { return R; } });
 window.PLYSH_REVIEW = {
   analyzePdf: analyzePdf, analyzeImages: analyzeImages, prog: prog, SET: SET, KIND_LABEL: KIND_LABEL, esc: esc, pl: function (r, i) { var o = R; R = r; var s = pl(i); R = o; return s; },
-  show: function (r) { VR = r; UI.tab = 'all'; if (!r || r.fatal) { $('#rep').hidden = true; return; } renderReport(); },
+  show: function (r) { VR = r; UI.tab = UI.mode || 'all'; if (!r || r.fatal) { $('#rep').hidden = true; return; } renderReport(); },
   view: function (r, pg, iss) { VR = r; openViewer(pg, iss || null); },
   abort: function (v) { ABORT = !!v; }, toPx: function (P, b) { return toPx(P, b); },
   get R() { return R; }
