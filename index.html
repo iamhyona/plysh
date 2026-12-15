@@ -3375,7 +3375,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261214hm703';
+var APP_VER = '20261214hm704';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -8870,12 +8870,12 @@ function renderWl() {
   if (wv !== 'g') {
     var WI = { fd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M18 21V3c-2.5 1.5-3.5 4.5-3.5 8H18"/></svg>', tx: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 16.5V13l2-5.5h13l2 5.5v3.5zM6 16.5v2.5M18 16.5v2.5M3.5 13h17M9.5 4.5h5"/></svg>' };
     var tmin = function (t) { var q = /^(\d{1,2}):(\d{2})$/.exec(String(t || '').trim()); return q ? +q[1] * 60 + +q[2] : -1; };
-    var otTxt = function (r) { var i = tmin(r.i), o = tmin(hmOut(r.i, r.o)); if (i < 0 || o < 0) return ''; if (o < i) o += 1440; var v = o - i - 60 - 480; if (v <= 0) return '초과 없음'; return '초과 ' + (v >= 60 ? Math.floor(v / 60) + '시간 ' : '') + (v % 60 ? (v % 60) + '분' : '').replace(/ $/, ''); };
+    var otTxt = function (r) { var i = tmin(r.i), o = tmin(hmOut(r.i, r.o)); if (i < 0 || o < 0) return ''; if (o < i) o += 1440; if (o - i > 960) return ''; var v = o - i - 60 - 480; if (v < 30) return '초과 없음'; return '초과 ' + (v >= 60 ? Math.floor(v / 60) + '시간 ' : '') + (v % 60 ? (v % 60) + '분' : '').replace(/ $/, ''); };
     var CR = M.filter(wlOdd).sort(function (x, y2) { return x.d < y2.d ? 1 : x.d > y2.d ? -1 : T.indexOf(x.p) - T.indexOf(y2.p); });
     h += '<div class="wlcards"><div class="wlcst">' + m + '월 기록 <b>' + CR.length + '</b>건</div>' + (CR.length ? CR.map(function (r) {
       var ot = otTxt(r), sh = function (t) { return String(t || '').replace(/^0(?=\d:)/, ''); };
       return '<button type="button" class="wlcrd" data-wdp="' + esc(r.d + '|' + r.p) + '" style="--pc:' + dcol(r.p) + '"><div class="wcl"><b>' + mdn(r.d) + '</b><small>' + '일월화수목금토'.charAt(P(r.d).getDay()) + '</small>' + (wp ? '' : '<span class="wcp">' + esc(r.p) + '</span>') + '<span class="wcg">' + (r.fd ? WI.fd : '') + (r.tx ? WI.tx : '') + '</span></div>' +
-        '<div class="wcm"><span>' + (r.i ? sh(r.i) + (r.o ? '–' + sh(hmOut(r.i, r.o)) : ' 출근') : '시각 없음') + '</span>' + (ot ? '<em class="' + (ot === '초과 없음' ? '' : 'ov') + '">' + ot + '</em>' : '') + '</div>' +
+        '<div class="wcm"><span>' + (r.i ? sh(r.i) + (r.o && (ot || tmin(hmOut(r.i, r.o)) - tmin(r.i) <= 960) ? '–' + sh(hmOut(r.i, r.o)) : ' 출근') : '시각 없음') + '</span>' + (ot ? '<em class="' + (ot === '초과 없음' ? '' : 'ov') + '">' + ot + '</em>' : '') + '</div>' +
         (r.rs ? '<p class="wcs">' + esc(String(r.rs).replace(/\s*\n\s*/g, ' · ')) + '</p>' : '') + '</button>';
     }).join('') : '<div class="wl0">이 달에는 9시–18시 외 기록이 없어요</div>') + '</div>';
   }
