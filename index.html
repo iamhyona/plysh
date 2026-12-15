@@ -3358,7 +3358,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261214hm697';
+var APP_VER = '20261214hm698';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -5057,7 +5057,7 @@ function renderWs() {
   var tdLeft = Td.filter(function (x) { return !x.c; }).length;
   var dd = nx ? Math.round((P(nx.d) - P(TODAY)) / 864e5) : null;
   // 위 요약 3칸
-  var h = (/[?&]pv=pinfo\b/.test(location.search) ? wsInfoPv(w) : '') + '<div class="pdsum">' +
+  var h = '<div class="pdsum">' +
     '<div class="wsc"><small>디자인 진행</small><b>' + (all.length ? nd + '<i>/' + all.length + '</i>' : '-') + '</b><div class="pdpb"><i style="width:' + pc + '%"></i></div></div>' +
     '<div class="wsc"><small>다음 일정</small><b' + (dd === 0 ? ' class="red"' : '') + '>' + (nx ? (dd === 0 ? '오늘' : 'D-' + dd) : '-') + '</b><span>' + (nx ? esc(nx.t) + ' · ' + dot(nx.d) : '남은 일정 없음') + '</span><span>일정 ' + wsEvents().length + '건</span></div>' +
     '<div class="wsc"><small>남은 할 일</small><b>' + tdLeft + '<i>건</i></b><span>' + (Td.length ? '전체 ' + Td.length + '건' : '할 일 없음') + '</span></div></div>';
@@ -5088,7 +5088,7 @@ function renderWs() {
   else if (sub === 'fb') h = '<div class="wsg pddash pdone"><div class="pdcol">' + fbCard(w) + '</div></div>';
   else if (sub === 'pk') { pkxLoad(); S.pkSd = sd; var pkx = pkxCard(w, sd); h = '<div class="wsg pddash pdone"><div class="pdcol">' + (S.pki === null && /시즌그리팅/.test(String((w.name || '') + (w.title || ''))) ? '<div class="wsc"><div class="emp">팩샷정보를 불러오는 중이에요</div></div>' : '') + pkx + (pkc || (pkx ? '' : '<div class="wsc"><h3>팩샷정보</h3><div class="emp">사양서 품목이 있으면 영문명 · 사이즈 · 구성이 여기에 모여요</div></div>')) + '</div></div>'; }
   else if (sub === 'design') h = '<div class="wsg pddash pdone"><div class="pdcol">' + ck + '</div></div>';
-  else h = '<div class="wsg pddash pdone"><div class="pdcol"><div class="wsc"><div class="emp">대시보드는 정리 중이에요</div></div></div></div>';   // 2026-12-12 실장님: 대시보드는 비우고, 디자인 체크리스트는 '디자인' 탭으로
+  else h = '<div class="wsg pddash pdone"><div class="pdcol">' + (/[?&]pv=pinfo\b/.test(location.search) ? wsInfoPv(w) : '<div class="wsc"><div class="emp">대시보드는 정리 중이에요</div></div>') + '</div></div>';   // 2026-12-12 실장님: 대시보드는 비우고, 디자인 체크리스트는 '디자인' 탭으로
   $('#main').innerHTML = h;
   bindGo($('#main'));
   $$('#main [data-wt]').forEach(function (b) { b.onclick = function () { wsTab(b.dataset.wt); }; });
