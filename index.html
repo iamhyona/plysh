@@ -3375,7 +3375,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261214hm708';
+var APP_VER = '20261214hm709';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -8872,7 +8872,7 @@ function renderWl() {
     var tmin = function (t) { var q = /^(\d{1,2}):(\d{2})$/.exec(String(t || '').trim()); return q ? +q[1] * 60 + +q[2] : -1; };
     /* 추가지시 03 (실장님 확정): 초과근무는 주(월~일) 40시간 초과분 — 그날까지 쌓은 주 근무에서 40시간을 넘긴 만큼만 그날의 초과로 센다 */
     var wkMon = function (d) { var x = P(d), g = (x.getDay() + 6) % 7; x.setDate(x.getDate() - g); return x.getFullYear() + '-' + pad(x.getMonth() + 1) + '-' + pad(x.getDate()); };
-    var workMin = function (r) { var i = tmin(r.i), o = tmin(hmOut(r.i, r.o)); if (i < 0 || o < 0) return -1; if (o < i) o += 1440; if (o - i > 960) return -1; var v = o - i; return v >= 300 ? v - 60 : v; };
+    var workMin = function (r) { var i = tmin(r.i), o = tmin(hmOut(r.i, r.o)); if (i < 0 || o < 0) return -1; if (o < i) o += 1440; if (o - i > 960) return -1; return Math.max(0, o - i - 60); };   /* 드라이브 근무표 수식 = 퇴근 − 출근 − 1:00 (항상 1시간 제외) */
     var otMap = {}, wkAcc = {};
     wlRows(function (r) { return r.d >= wkMon(first) && r.d <= last && (!wp || r.p === wp); }).sort(function (x, y2) { return x.d < y2.d ? -1 : x.d > y2.d ? 1 : 0; }).forEach(function (r) {
       var wm = workMin(r); if (wm < 0) return; var k = r.p + '|' + wkMon(r.d), prev = wkAcc[k] || 0, cur = prev + wm; wkAcc[k] = cur;
