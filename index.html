@@ -3482,7 +3482,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261214hm745';
+var APP_VER = '20261214hm746';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4235,6 +4235,7 @@ var TOOLS = [
   { g: '검수', i: [
     { k: 'review', t: '인쇄파일 검수기', s: 'PDF·AI 인쇄 파일 · 사양서', v: 'review' },
     // 2026-12-15 실장님: 검수기 대메뉴 — 기능별(같은 검수 화면, 결과 탭만 기능에 맞춰 열림)
+    { k: 'item-tee', t: '티셔츠', s: '품목 페이지 시안', f: 'tools/item/', hid: 1 },   /* 2026-12-15 품목 페이지 시안 — 메뉴에는 아직 없음 */
     { k: 'sw-rib', t: '시보리', s: '스와치', f: 'tools/swatch/', pv: 'rib', hid: 1 },
     { k: 'sw-cap', t: '모자 원단', s: '스와치', f: 'tools/swatch/', pv: 'cap', hid: 1 },
     { k: 'sw-ztape', t: '지퍼 테이프', s: '스와치', f: 'tools/swatch/', pv: 'ztape', hid: 1 },
