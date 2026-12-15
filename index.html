@@ -3348,7 +3348,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261214hm695';
+var APP_VER = '20261214hm696';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -3443,6 +3443,7 @@ function setData(d) {
     act.concat(rest).forEach(function (f, i) { f.color = PJCOL[i % PJCOL.length]; }); })();
   d.events.sort(function (a, b) { return a.d === b.d ? (a.file.type === b.file.type ? (a.s - b.s) : (a.file.type === 'proj' ? -1 : 1)) : (a.d < b.d ? -1 : 1); });
   d.todo = (d.todo || []).filter(function (x) { return !(x.k === '데일리' && /이월/.test(x.m || '')); });   /* 2026-12-11 실장님: 자동 이월본은 숨김 (오늘 작성한 것만, 지난 미완료는 '불러오기' 버튼) */ if (window.TD_PEND) d.todo.forEach(function (x) { if (x.id in TD_PEND) x.c = TD_PEND[x.id]; }); d.wl = wlFix(d.wl) || []; d.rep = (d.rep || []).sort(function (a, b) { return a.d === b.d ? rid(a.r) - rid(b.r) : (a.d < b.d ? -1 : 1); }); d.alias = d.alias || {};
+  if (typeof wckPendApply === 'function') wckPendApply(d);
   d.FM = FM; S.D = d;
 }
 function load() {
@@ -4808,11 +4809,32 @@ function wsBar() {
 /* 2026-11-29 실장님: 프로젝트 대시보드 = 디자인 체크리스트(사양서 품목) · 일정 · 할 일. 체크는 팀 모두에게 보이게 일정완료 탭(appEvDone)에 저장 */
 var WCK_N = '디자인 체크', WCK_A = '디자인 항목';
 function wckMap(n, name) { var r = {}; ((S.D && S.D.evDone) || []).forEach(function (x) { if (x.indexOf(n + '|') !== 0) return; var p = x.split('|'); if (p.slice(2, 3)[0] !== name) return; r[p.slice(3).join('|')] = p[1]; }); return r; }
+/* 2026-12-15 R-P7 디자인 체크리스트 저장: 눌러서 바뀐 칸을 모아 0.35초 뒤 서버에 한 번에(appEvDoneBatch) 보냄. 보내는 중인 칸은 WCK_PEND에 기억해 두었다가, 그 사이 데이터를 새로 받아도(setData) 체크가 되돌아가지 않게 다시 입힘. 실패하면 그 칸만 되돌리고 안내 */
+var WCK_PEND = {}, WCQ = [], WCQ_T = 0, WCQ_BUSY = 0;
+function wckPendApply(d) {
+  if (!d) return; var L = d.evDone || (d.evDone = []);
+  Object.keys(WCK_PEND).forEach(function (pk) { var p = WCK_PEND[pk]; for (var i = L.length - 1; i >= 0; i--) { var q = String(L[i]).split('|'); if (q[0] === p.n && q.slice(2).join('|') === p.t) L.splice(i, 1); } if (p.on) L.push(p.n + '|' + p.d + '|' + p.t); });
+}
+function wckFlush() {
+  if (WCQ_BUSY) { clearTimeout(WCQ_T); WCQ_T = setTimeout(wckFlush, 300); return; }
+  var list = WCQ.splice(0); if (!list.length) return; WCQ_BUSY = 1;
+  var payload = list.map(function (x) { return { n: x.n, d: x.d, t: x.t, done: x.done }; });
+  call('appEvDoneBatch', S.pin, payload).then(function () { list.forEach(function (x) { if (WCK_PEND[x.pk] === x.p) delete WCK_PEND[x.pk]; }); saveCache(); })
+    .catch(function (e) {
+      var L = S.D.evDone || (S.D.evDone = []);
+      list.forEach(function (x) { if (WCK_PEND[x.pk] === x.p) delete WCK_PEND[x.pk]; var j = L.indexOf(x.k); if (x.done && j >= 0) L.splice(j, 1); if (!x.done && j < 0) L.push(x.k); });
+      toast(errMsg(e)); if (S.view === 'ws') renderWs();
+    }).then(function () { WCQ_BUSY = 0; if (WCQ.length) wckFlush(); });
+}
+function wckQueue(n, d, t, on, k) {
+  var p = { n: n, t: t, d: d, on: on }, pk = n + '|' + t; WCK_PEND[pk] = p;
+  WCQ.push({ n: n, d: d, t: t, done: on, k: k, pk: pk, p: p }); clearTimeout(WCQ_T); WCQ_T = setTimeout(wckFlush, 350);
+}
 function wckSet(n, name, item, d, on) {
   var k = n + '|' + d + '|' + name + '|' + item, L = S.D.evDone || (S.D.evDone = []), i = L.indexOf(k);
   if (on && i < 0) L.push(k); if (!on && i >= 0) L.splice(i, 1);
-  return call('appEvDone', S.pin, { n: n, d: d, t: name + '|' + item, done: on }).then(function () { saveCache(); })
-    .catch(function (x) { var j = L.indexOf(k); if (on && j >= 0) L.splice(j, 1); if (!on && j < 0) L.push(k); toast(errMsg(x)); if (S.view === 'ws') renderWs(); });
+  wckQueue(n, d, name + '|' + item, on, k); saveCache();
+  return Promise.resolve();
 }
 // 사양서 품목 → 체크 항목: [{g: '01 포토북', it: [{k, t, s}]}]
 function wckSpec(d) {
@@ -4836,9 +4858,8 @@ function wckBulk(name, keys, DN, on, only) {   /* only = 특정 차수만 (샘�
   if (!ks.length) { toast(on ? '이미 모두 체크돼 있어요' : '체크된 항목이 없어요'); return; }
   var L = S.D.evDone || (S.D.evDone = []);
   ks.forEach(function (x) { var k = WCK_N + '|' + x[1] + '|' + name + '|' + x[0], i = L.indexOf(k); if (on && i < 0) L.push(k); if (!on && i >= 0) L.splice(i, 1); });
-  renderWs(); toast((on ? '전체 체크' : '전체 해제') + ' 저장 중이에요 (' + ks.length + '건)', 6000);
-  var fail = 0, q = ks.slice(), run = function () { var x = q.shift(); if (!x) return Promise.resolve(); return call('appEvDone', S.pin, { n: WCK_N, d: x[1], t: name + '|' + x[0], done: on }).catch(function () { fail++; }).then(run); };
-  Promise.all([run(), run(), run(), run()]).then(function () { saveCache(); toast(fail ? fail + '건을 저장하지 못했어요. 다시 눌러 주세요' : (on ? '전체 체크를 저장했어요' : '전체 해제를 저장했어요')); });
+  ks.forEach(function (x) { wckQueue(WCK_N, x[1], name + '|' + x[0], on, WCK_N + '|' + x[1] + '|' + name + '|' + x[0]); });
+  renderWs(); saveCache();   // 2026-12-15 R-P5·P7: 저장 중 안내 상자 없이 화면에 바로, 서버에는 한 번에
 }
 function wckFin(DN, k) { return !!DN[k + '::' + WSTG[3]]; }
 // 2026-11-29 실장님: 표 형태 — 한 줄에 '품목 세부' 이름, 위 머리에 단계, 행에는 체크박스만
