@@ -2503,7 +2503,7 @@ button:focus, button:focus-visible, a:focus-visible { outline:none !important; }
 @media (min-width:1024px) { #main.ctdOn .pgt { font-size:11px; } #main.ctdOn .pgx { font-size:10px !important; line-height:15px; } #main.ctdOn .pgt .pgn { width:132px; min-width:132px; max-width:132px; padding:8px 8px 8px 12px; } #main.ctdOn .pgt .pgn .pjn2 { font-size:10.5px; padding-left:12px; } #main.ctdOn .pgt .pgd { min-width:92px; width:92px; } #main.ctdOn .pgt th { font-size:11px; } }
 /* 캘린더 + 할 일 한 화면 (hm266) */
 /* 2026-11-30 실장님: 달력 글자 조금 작게 → 달력 폭 줄이고 할 일 칸 넓게 */
-@media (min-width:1024px) { #main.ctdOn .mcal .grid > button .ev:not(.evx), #main.ctdOn .mcal .grid > button .ev.evx { font-size:var(--evfs) !important; line-height:1.4 !important; white-space:normal !important; display:-webkit-box !important; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; height:auto !important; } #main.ctdOn .mcal .grid > button .dn b { font-size:13px !important; min-width:22px; height:22px; } #main.ctdOn .mcal .dn small { font-size:12px; } }   /* 2026-12-13 R-H11: 일정 글자 13px 이상·두 줄까지 */
+@media (min-width:1024px) { #main.ctdOn .mcal .grid > button .ev:not(.evx), #main.ctdOn .mcal .grid > button .ev.evx { font-size:var(--evfs) !important; line-height:1.4 !important; white-space:nowrap !important; display:block !important; overflow:hidden; text-overflow:ellipsis; height:auto !important; } #main.ctdOn .mcal .grid > button .dn b { font-size:13px !important; min-width:22px; height:22px; } #main.ctdOn .mcal .dn small { font-size:12px; } }   /* 2026-12-15 추가지시 14: 투두 달력 일정 칩도 홈처럼 한 줄(말줄임), 전체 글은 title */
 #main.ctdOn { display:grid; grid-template-columns:minmax(0, 1fr); gap:16px; }
 @media (min-width:1280px) { #main.ctdOn { grid-template-columns:minmax(0, 1fr) clamp(420px, 40%, 640px); align-items:start; } #main.ctdOn > .ctd { overflow:auto; box-sizing:border-box; } }
 .ctdL { min-width:0; }
@@ -3375,7 +3375,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261214hm705';
+var APP_VER = '20261214hm706';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -6937,7 +6937,7 @@ function calWeeksHtml(a, b) {   // a, b = 일요일 (b 주까지)
     lanes.forEach(function (f) { var x = l0.filter(function (e) { return e.f === f; }); l = l.concat(x); for (var i = x.length; i < lmax[f]; i++) l.push(null); });
     h += '<button data-d="' + d + '" class="' + (d === TODAY ? 'td ' : '') + (d < TODAY ? 'pa ' : '') + (d.slice(0, 7) !== S.y + '-' + pad(S.m) ? 'om ' : '') + (hl ? 'hol ' : '') + (w === 0 ? 'sun ' : w === 6 ? 'sat ' : '') + (l0.length ? 'has ' : '') + (S.sel === d ? 'sel' : '') + '">' +
       '<span class="dn"><b>' + mdn(d) + '</b>' + (hl ? '<small>' + esc(hl) + '</small>' : '') + '</span>' +
-      l.map(function (e) { if (!e) return '<span class="ev evx" aria-hidden="true">&nbsp;</span>'; return '<span class="ev' + (e.k === '데드라인' || e.k === '공식' ? ' dl' : '') + (e.k === '소속사' ? ' ag' : '') + '" data-mv="' + esc(e.id) + '" style="--c:' + e.file.color + '"><i style="background:' + e.file.color + '"></i>' + (e.file.type === 'proj' ? '<b class="ea">' + esc(e.file.short) + '</b>' : '') + esc(e.t) + '</span>'; }).join('') + '</button>';
+      l.map(function (e) { if (!e) return '<span class="ev evx" aria-hidden="true">&nbsp;</span>'; return '<span class="ev' + (e.k === '데드라인' || e.k === '공식' ? ' dl' : '') + (e.k === '소속사' ? ' ag' : '') + '" data-mv="' + esc(e.id) + '" title="' + esc((e.file.type === 'proj' ? e.file.short + ' ' : '') + e.t) + '" style="--c:' + e.file.color + '"><i style="background:' + e.file.color + '"></i>' + (e.file.type === 'proj' ? '<b class="ea">' + esc(e.file.short) + '</b>' : '') + esc(e.t) + '</span>'; }).join('') + '</button>';
   }
   return h;
 }
