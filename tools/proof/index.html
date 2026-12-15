@@ -2442,7 +2442,7 @@ function refCnt(p, g) {
 }
 function refDs(p, g) {
   var nm = function (r) { return String(r).replace(/\s*\([^)]*\)/g, ''); };
-  if (isN(p)) return PARTS[g] ? PARTS[g].ds : g === 'MD 공통 용어' ? '현장 말 → 표준 표기 · 생산 · 발주 · 계약 · 정산 · 치수 · 단위 · 표시 · 인증 마크' : '양장 책 부위 · 지류 › 책 구조와 같은 내용';
+  if (isN(p)) return PARTS[g] ? PARTS[g].ds : ({ 'MD 공통 용어': '현장 말 → 표준 표기 · 생산 · 발주 · 계약 · 정산 · 치수 · 단위 · 표시 · 인증 마크', '의류 공통 용어': '봉제 현장 말 · 원단 · 치수 용어', '부자재 공통 용어': '지퍼 · 아일렛 같은 부자재 현장 말', '하드커버 (양장)': '양장 책 부위 · 지류 › 책 구조와 같은 내용', '소프트커버 (무선 · PUR)': '무선 · PUR 책 부위 · 지류 › 책 구조와 같은 내용' })[g] || '';   // 2026-12-15 검수: 의류·부자재 공통 용어 카드에 '양장 책 부위' 설명이 잘못 붙던 것 고침
   if (p === '디자인' || p === '음반' || p === '부자재' || p === '포장') return kGroups(p, g).join(' · ');
   if (p === 'MD') return MKIND.map(function (kd) { return MTERMS[g].filter(function (r) { return r[0] === kd; }); }).reduce(function (a, b) { return a.concat(b); }, []).slice(0, 5).map(function (r) { return nm(r[1]); }).join(' · ');
   return REF_DS[g] || tabsOf([g]).map(sub).join(' · ');
