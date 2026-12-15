@@ -22,11 +22,11 @@ main { max-width:1040px; margin:0 auto; padding:20px 16px 80px; } html.emb main 
 section { background:#fff; border-radius:20px; padding:20px 16px; margin:0 0 12px; scroll-margin-top:60px; } @media (min-width:760px) { section { padding:22px 22px 24px; } }
 h2 { font-size:20px; font-weight:800; letter-spacing:-0.02em; margin:0 0 4px; } h2 + p { font-size:14px; color:var(--mute); line-height:1.55; margin:0 0 18px; }
 h3 { font-size:16px; font-weight:700; margin:28px 0 12px; } h3:first-of-type { margin-top:8px; }
-.st { display:grid; grid-template-columns:1fr; gap:16px; } @media (min-width:760px) { .st { grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); align-items:start; } }
+.st { display:grid; grid-template-columns:1fr; gap:16px; } @media (min-width:760px) { .st { grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); align-items:start; } }
 .figs { display:grid; grid-template-columns:1fr 1fr; gap:8px; } .fig { background:#f7f8fa; border-radius:16px; padding:10px 6px 8px; text-align:center; } .fig small { display:block; font-size:12px; font-weight:700; color:var(--mute); margin-top:2px; }
 .fig svg { width:100%; height:auto; display:block; } .fig .bd { fill:#fff; stroke:#4e5968; stroke-width:1.6; stroke-linejoin:round; } .fig .sn { fill:none; stroke:#b0b8c1; stroke-width:1; stroke-dasharray:3 2.5; } .fig .rib { fill:none; stroke:#4e5968; stroke-width:1.2; }
 .fig .pa { fill:color-mix(in srgb, var(--gd-blue) 10%, #fff); stroke:var(--gd-blue); stroke-width:1; stroke-dasharray:3 2; } .fig .lb { fill:#e5e8eb; stroke:#8b95a1; stroke-width:.8; }
-.pin { cursor:pointer; } .pin circle { fill:#191f28; } .pin text { fill:#fff; font-size:9px; font-weight:800; text-anchor:middle; dominant-baseline:central; font-family:inherit; } .pin.on circle { fill:var(--gd-blue); }
+.pin { cursor:pointer; } .pin circle { fill:#191f28; } .pin text { fill:#fff; font-size:12px; font-weight:800; text-anchor:middle; dominant-baseline:central; font-family:inherit; } .pin.on circle { fill:var(--gd-blue); }
 .pl { display:flex; flex-direction:column; } .pl button { display:grid; grid-template-columns:22px minmax(0,1fr); gap:10px; align-items:start; text-align:left; border:0; border-top:1px solid #f2f4f6; background:none; padding:11px 4px; font:inherit; color:var(--txt); cursor:pointer; border-radius:10px; } .pl button:first-child { border-top:0; }
 .pl button i { width:22px; height:22px; border-radius:50%; background:#191f28; color:#fff; font-style:normal; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; margin-top:1px; } .pl button.on { background:color-mix(in srgb, var(--gd-blue) 8%, #fff); } .pl button.on i { background:var(--gd-blue); }
 .pl b { display:block; font-size:15px; font-weight:700; } .pl b em { font-style:normal; font-size:12px; font-weight:600; color:var(--mute); margin-left:6px; } .pl span { display:block; font-size:13.5px; color:var(--sub); line-height:1.55; margin-top:2px; }
@@ -181,7 +181,7 @@ var PARTS = [
 var NS = 'http://www.w3.org/2000/svg', $ = function (s) { return document.querySelector(s); };
 PARTS.forEach(function (p, i) {
   var g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'pin'); g.dataset.i = i;
-  g.innerHTML = '<circle cx="' + p[1] + '" cy="' + p[2] + '" r="9"/><text x="' + p[1] + '" y="' + p[2] + '">' + (i + 1) + '</text>';
+  g.innerHTML = '<circle cx="' + p[1] + '" cy="' + p[2] + '" r="12"/><text x="' + p[1] + '" y="' + p[2] + '">' + (i + 1) + '</text>';
   (p[0] === 'f' ? $('#fF') : $('#fB')).appendChild(g);
 });
 $('#pl').innerHTML = PARTS.map(function (p, i) { return '<button type="button" data-i="' + i + '"><i>' + (i + 1) + '</i><div><b>' + p[3] + '<em>' + p[4] + '</em></b><span>' + p[5] + '</span></div></button>'; }).join('');
