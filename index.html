@@ -3133,6 +3133,20 @@ body:has(#wrNote.on) .toastw { bottom:calc(164px + env(safe-area-inset-bottom));
 .wlcrd .wct { margin-left:auto; font-style:normal; font-size:12px; color:#8b95a1; white-space:nowrap; font-variant-numeric:tabular-nums; } .wlcrd .wct u { text-decoration:none; color:#f04452; font-weight:700; margin-left:6px; }
 .wlcrd .wcs { margin:0; font-size:14px; line-height:1.7; color:#4e5968; }
 </style>
+<style>
+/* 2026-12-16 실장님: 일정 날짜 자간 좁게 · 숫자 작게 · 글자 전체 작게 / 제작품목은 줄바꿈 없이 가로 스크롤(사양서처럼, 모든 폭) */
+.pdx .pdn { width:92px; } .pdx .pdn b { font-size:12px; line-height:1.4; } .pdx .pdn span { font-size:13px; letter-spacing:-0.4px; font-variant-numeric:normal; } .pdx .pdn span small { font-size:10px; letter-spacing:0; margin-left:1px; } .pdx .pdn em { font-size:11px; letter-spacing:-0.2px; }
+@container (max-width:759px) { .pdx .pdn { width:80px; } .pdx .pdn b { font-size:11.5px; } .pdx .pdn span { font-size:12.5px; } }
+.pdx .pdic { display:none !important; }
+.pdx .pdtw { display:block !important; overflow-x:auto; -webkit-overflow-scrolling:touch; margin:0 -16px; padding:0 16px 4px; }
+@container (min-width:760px) { .pdx .pdtw { margin:0 -22px; padding:0 22px 4px; } }
+.pdx .pdtb { border-collapse:collapse; width:max-content !important; min-width:100%; table-layout:auto !important; font-size:12.5px; }
+.pdx .pdtb th, .pdx .pdtb td { white-space:nowrap !important; overflow-wrap:normal !important; width:auto !important; }
+.pdx .pdtb th { height:36px; padding:0 12px 0 0; vertical-align:middle; text-align:left; font-size:12px; font-weight:600; color:var(--mute); border-bottom:1px solid #e5e8eb; }
+.pdx .pdtb td { padding:10px 12px 10px 0; vertical-align:top; border-bottom:1px solid #f2f4f6; }
+.pdx .pdtb .pc-q, .pdx .pdtb .pc-p, .pdx .pdtb .pc-w { text-align:right; }
+.pdx .pdtb .pdk { font-weight:700; font-size:13px; } .pdx .pdtb .pde { font-size:11.5px; color:var(--mute); margin-top:2px; }
+</style>
 </head>
 <body>
 <div class="full hide" id="pinScr">
@@ -3482,7 +3496,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261214hm747';
+var APP_VER = '20261214hm748';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
