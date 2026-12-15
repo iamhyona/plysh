@@ -1070,6 +1070,7 @@ html[data-tdv] #ctd .tdcard { margin:0; }
   .wlcal.cmp .wlev em { flex:1 1 auto; order:-1; font-size:11px; color:color-mix(in srgb, var(--pc) 60%, #191f28); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .wlcal.cmp .wlev small { width:14px; height:14px; } .wlcal.cmp .wlev small svg { width:10px; height:10px; }
   .wlcal.one .wlev > span.emp { display:none; }
+  .wlcal.one .wlev > span { background:#fff; } .wlcal.one .wlev small { background:#f2f4f6; color:#4e5968; }   /* 2026-12-16 실장님: 개별 달력은 디자이너 색 대신 연한 회색 바탕 + 흰 칸 */
 }
 
 .wl1pv { margin-top:10px; min-height:20px; font-size:13px; color:var(--sub); line-height:1.6; }
@@ -3594,7 +3595,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261214hm761';
+var APP_VER = '20261216hm762';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -8660,7 +8661,7 @@ function tdItem(x, opt) {
   return '<div class="rpi' + (x.c ? ' done' : '') + (tdImp(x) ? ' imp' : '') + (x.tmp ? ' tmp' : '') + '" data-tdrow="' + esc(x.id) + '">' +
     '<button class="ck" data-tdck="' + esc(x.id) + '"' + (x.p ? ' style="--ckc:' + dcol(x.p) + '"' : '') + ' aria-label="완료">' + CKSVG + '</button>' +
     '<button class="rpt" data-tdx="' + esc(x.id) + '" title="' + esc((x.j ? sgFix(x.j) + ' · ' : '') + x.t) + '">' + who + '<span class="tx' + (pj ? ' tx2' : '') + '">' + pj + (tdImp(x) ? '<em class="star">' + IC_STAR + '</em>' : '') + esc(x.t) + '</span>' +
-    (tdWait(x) ? '<span class="wt">대기</span>' : '') + (x.c && x.ct ? '<span class="tdct">' + tdCt(x.ct) + '</span>' : '') + (x.w ? '<span class="tdct tdw">작성 ' + tdCt(x.w) + '</span>' : '') + '</button>' +
+    (tdWait(x) ? '<span class="wt">대기</span>' : '') + (x.c && x.ct ? '<span class="tdct">' + tdCt(x.ct) + '</span>' : '') + (!x.c && x.w ? '<span class="tdct tdw">작성 ' + tdCt(x.w) + '</span>' : '')   /* 2026-12-16 실장님: 기본은 작성 시각, 완료되면 완료 시각만 */ + '</button>' +
     (opt.drag && !x.tmp ? '<span class="tdgrip" data-tdo="' + esc(tdoKey(x)) + '" aria-label="끌어서 순서 바꾸기 · 눌러서 수정·삭제" title="끌어서 순서 바꾸기 · 눌러서 수정·삭제"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>' : '') + '</div>';
 }
 // 완료 시각 표시: 2026-10-28 14:05 → 26.10.28(수) 14:05 (2026-10-28)
