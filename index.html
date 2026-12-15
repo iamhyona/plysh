@@ -3186,7 +3186,7 @@ body:has(#wrNote.on) .toastw { bottom:calc(164px + env(safe-area-inset-bottom));
 .pdk16 { display:flex; align-items:center; gap:8px; }
 .pdk16 .pdhb { display:inline-flex; align-items:center; gap:8px; margin-left:auto; flex:none; }
 .pdk16 .pdhb .pdb { background:var(--card,#fff); }
-.pdsg { display:inline-flex; padding:3px; border-radius:12px; background:var(--chip); min-width:0; }
+.pdsg { display:inline-flex; padding:3px; border-radius:12px; background:var(--line); min-width:0; }
 .pdsg button { height:34px; padding:0 14px; border:0; border-radius:9px; background:none; font:inherit; font-size:14px; font-weight:600; color:var(--mute); cursor:pointer; white-space:nowrap; }
 .pdsg button.on { background:var(--card,#fff); color:var(--txt); }
 .pdsg .s { display:none; }
@@ -3577,7 +3577,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261214hm754';
+var APP_VER = '20261214hm755';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
