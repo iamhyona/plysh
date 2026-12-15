@@ -3667,7 +3667,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261216hm769';
+var APP_VER = '20261216hm770';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -9635,7 +9635,7 @@ function renderWl() {
   if (wv === 'g') h += wlGraph(y, m, wp, T, wtLoad(y + '-' + pad(m), 'wl'));
   else { h += '<div class="mcal wlcal' + (wp ? ' one' : wcd ? ' cmp' : '') + '"><div class="wd">' + WEN.map(function (w) { return '<div>' + w + '</div>'; }).join('') + '</div><div class="grid">';
   for (var d = start; d <= end; d = addD(d, 1)) {
-    var L = wlRows(function (r) { return r.d === d && (!wp || r.p === wp) && wlOdd(r); }).sort(function (a, b) { return T.indexOf(a.p) - T.indexOf(b.p); }), w = P(d).getDay(), hl = hol(d);
+    var L = wlRows(function (r) { return r.d === d && (!wp || r.p === wp) && (wp ? !!(r.i || r.o) : wlOdd(r)); })   /* 11차: 내 기록은 기록 있는 날 전부 */.sort(function (a, b) { return T.indexOf(a.p) - T.indexOf(b.p); }), w = P(d).getDay(), hl = hol(d);
     h += '<button data-wd="' + d + '" class="' + (d.slice(0, 7) !== first.slice(0, 7) ? 'out ' : '') + (d === TODAY ? 'td ' : '') + (hl ? 'hol ' : '') + (w === 0 ? 'sun ' : w === 6 ? 'sat ' : '') + '">' +
       '<span class="dn"><b>' + mdn(d) + '</b>' + (hl ? '<small>' + esc(hl) + '</small>' : '') + '</span>' +
       (L.length ? '<span class="wlmo" data-d="' + d + '" data-p="' + esc(L.map(function (r) { return r.p; }).join(',')) + '"><em class="wmh"></em><span class="wmi">' + (L.some(function (r) { return r.fd; }) ? WLIC.fd : '') + (L.some(function (r) { return r.tx; }) ? WLIC.tx : '') + '</span></span>' : '') +
@@ -9651,12 +9651,12 @@ function renderWl() {
     /* 추가지시 03 (실장님 확정): 초과근무는 주(월~일) 40시간 초과분 — 그날까지 쌓은 주 근무에서 40시간을 넘긴 만큼만 그날의 초과로 센다 */
     var wkMon = function (d) { var x = P(d), g = (x.getDay() + 6) % 7; x.setDate(x.getDate() - g); return x.getFullYear() + '-' + pad(x.getMonth() + 1) + '-' + pad(x.getDate()); };
     var workMin = function (r) { var i = tmin(r.i), o = tmin(r.wt ? r.o : hmOut(r.i, r.o)); if (i < 0 || o < 0) return null; if (o < i) o += 1440; if (!r.wt && o - i > 960) return null; return o - i - 60 - (+r.dn || 0); };   /* 근무표 수식과 같게: 퇴근 − 출근 − 1:00 − 야근식사(시트 dn). 24시 넘는 퇴근(25:30 등)·음수도 시트처럼 그대로 더한다 */
-    var otMap = {}, wkAcc = {};
+    var otMap = {}, wkAcc = {}, wmMap = {};
     wlRows(function (r) { return r.d >= wkMon(first) && r.d <= last && (!wp || r.p === wp); }).sort(function (x, y2) { return x.d < y2.d ? -1 : x.d > y2.d ? 1 : 0; }).forEach(function (r) {
-      var wm = workMin(r); if (wm == null) return; var k = r.p + '|' + wkMon(r.d), prev = wkAcc[k] || 0, cur = prev + wm; wkAcc[k] = cur;
+      var wm = workMin(r); if (wm == null) return; wmMap[r.d + '|' + r.p] = wm; var k = r.p + '|' + wkMon(r.d), prev = wkAcc[k] || 0, cur = prev + wm; wkAcc[k] = cur;
       otMap[r.d + '|' + r.p] = Math.max(0, cur - 2400) - Math.max(0, prev - 2400);
     });
-    h = h.replace(/(<span class="wlmo" data-d="([\d-]+)" data-p="([^"]*)">)<em class="wmh"><\/em>/g, function (m0, pre, dd, pp) { var t = 0; pp.split(',').forEach(function (n) { t += otMap[dd + '|' + n.replace(/&amp;/g, '&')] || 0; }); var np = 0; pp.split(',').forEach(function (n) { if ((otMap[dd + '|' + n.replace(/&amp;/g, '&')] || 0) >= 1) np++; }); return pre + (t >= 1 ? '<em class="wmh ov">' + (wp ? (t / 60).toFixed(1) + 'h' : np + '명') + '</em>' : '<em class="wmh"></em>'); });
+    h = h.replace(/(<span class="wlmo" data-d="([\d-]+)" data-p="([^"]*)">)<em class="wmh"><\/em>/g, function (m0, pre, dd, pp) { var t = 0; pp.split(',').forEach(function (n) { t += otMap[dd + '|' + n.replace(/&amp;/g, '&')] || 0; }); var np = 0; pp.split(',').forEach(function (n) { if ((otMap[dd + '|' + n.replace(/&amp;/g, '&')] || 0) >= 1) np++; }); if (wp) { var wv1 = wmMap[dd + '|' + wp]; return pre + (wv1 != null ? '<em class="wmh' + (t >= 1 ? ' ov' : '') + '">' + (Math.round(wv1 / 6) / 10) + 'h</em>' : '<em class="wmh"></em>'); } return pre + (t >= 1 ? '<em class="wmh ov">' + np + '명</em>' : '<em class="wmh"></em>'); });
     var otTxt = function (r) { var v = otMap[r.d + '|' + r.p]; if (v == null) return ''; if (v < 1) return '초과 없음'; return '초과 ' + (v >= 60 ? Math.floor(v / 60) + '시간 ' : '') + (v % 60 ? (v % 60) + '분' : '').replace(/ $/, ''); };
     var CR = M.filter(wlOdd).sort(function (x, y2) { return x.d < y2.d ? 1 : x.d > y2.d ? -1 : T.indexOf(x.p) - T.indexOf(y2.p); });
     h += '<!--WLST-->';
