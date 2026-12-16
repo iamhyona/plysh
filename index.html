@@ -4395,7 +4395,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261216hm821';
+var APP_VER = '20261216hm822';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -9717,7 +9717,7 @@ function tdPaint(id, c) {
 // 2026-12-16 실장님(이혜선 체크 누락): 예전엔 한 줄씩 차례로 보냈는데, 첫 저장 뒤 서버가 줄을 다시 정렬해 번호(id)가 바뀌면 남은 체크를 못 찾아 버려졌음.
 // 이제 체크는 내용(날짜·사람·글·작성 시각) 기준으로 기억하고, 0.5초 모아 한 번에(appTodoBatch) 보냄. 보내기 전 창을 닫아도 이 기기에 남겨 두었다가 다음에 다시 보냄.
 var TDQ = [], TDQ_RUN = false, TDQ_RES = null, TDQ_T = 0, TDB_T = 0, TDB_BUSY = 0;
-function tdKey(x) { return [x.d, x.p, x.t, x.w || ''].join('|'); }
+function tdKey(x) { var b = [x.d, x.p, x.t, x.w || ''].join('|'), n = 0; (S.D.todo || []).forEach(function (y) { if (y !== x && !y.tmp && y.d === x.d && y.p === x.p && y.t === x.t && (y.w || '') === (x.w || '') && rid(y.id) < rid(x.id)) n++; }); return b + '#' + n; }   // 똑같은 할 일이 여럿이면 순서 번호로 구분
 function tdByKey(k) { return (S.D.todo || []).filter(function (x) { return !x.tmp && tdKey(x) === k; })[0]; }
 function tdPendSave() { try { ls.set('d4:tdpend2', JSON.stringify(TD_PEND)); } catch (e) {} }
 function tdPendApply() { Object.keys(TD_PEND).forEach(function (k) { var y = tdByKey(k); if (y) y.c = TD_PEND[k].c; }); }
