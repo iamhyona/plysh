@@ -4362,7 +4362,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261216hm809';
+var APP_VER = '20261216hm810';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -9312,7 +9312,7 @@ function tdCarryDo(n, d) {
 function tdFoot(n, d, has) { var ed = S.tdEdit === n, cy = null; /* 2026-12-15 실장님: 불러오기는 '할 일 추가' 창 안으로 */ return '<div class="tdqf"><button type="button" class="tdqb" data-tdq="' + esc(n) + '|' + d + '">' + IC_PS + '할 일 추가</button>' + (cy ? '<button type="button" class="tdqb tdqc" data-tdcarry="' + esc(n) + '|' + d + '" aria-label="불러오기 ' + cy.items.length + '건" title="불러오기 ' + cy.items.length + '건">' + IC_CARRY + '불러오기 ' + cy.items.length + '</button>' : '') + (has ? '<button type="button" class="tdqb tdqe' + (ed ? ' on' : '') + '" data-ted="' + esc(n) + '">' + (ed ? '수정 끝' : '수정') + '</button>' : '') + '</div>'; }
 /* 2026-12-16 실장님 업무일지 9차: 목록 옆 타임라인 — 끝낸 시각 순 → 지금 → 남은 일 (시각만) */
 function td9Tl(L) {
-  var art = function (x) { var j = x.j ? sgFix(x.j) : ''; return j ? '<em>[' + esc(j.split(/\s+/)[0]) + ']</em> ' : ''; };
+  var art = function (x) { var j = x.j ? sgFix(x.j) : '', a = j ? j.split(/\s+/)[0] : ''; if (a && String(x.t || '').replace(/\s+/g, '').indexOf(a.replace(/\s+/g, '')) >= 0) return ''; return a ? '<em>[' + esc(a) + ']</em> ' : ''; };   /* 2026-12-16 실장님: 할 일에 프로젝트 이름을 이미 썼으면 [이름] 안 붙임 */
   var D = L.filter(function (x) { return x.c; }).sort(function (a, b) { return String(a.ct || '') < String(b.ct || '') ? -1 : 1; }), U = L.filter(function (x) { return !x.c; });
   var row = function (t, x, cls) { return '<div class="t9i ' + (cls || '') + '"><span class="tt">' + t + '</span><span class="td"><i></i></span><div class="tx">' + (x ? art(x) + esc(x.t) : '') + '</div></div>'; };
   return '<div class="bd tdd t9c"><div class="t9h"><b>타임라인</b><small>끝낸 시각 순</small></div>' + (L.length ? D.map(function (x) { var m = /(\d{1,2}:\d{2})/.exec(String(x.ct || '')); return row(m ? ('0' + m[1]).slice(-5) : '', x); }).join('') + '<div class="t9i now"><span class="tt">지금</span><span class="td"><i></i></span><div class="tx">남은 할 일 ' + U.length + '건</div></div>' + U.map(function (x) { return row('', x, 'todo'); }).join('') : '<div class="empty2">아직 없어요</div>') + '</div>';
