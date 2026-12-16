@@ -584,6 +584,13 @@ select:focus, input:focus, button:focus, textarea:focus { outline:none !importan
   html.emb #out > .card.rw2 > * { grid-column:auto; }
   html.emb #out > .card.rw2 > .rh, html.emb #out > .card.rw2 > :not(.fr) { grid-column:1 / -1; }
 }
+.ptdl { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; background:#fff; border-radius:20px; padding:14px 20px; margin:0 0 12px; }
+.ptdl > b { font-size:15px; font-weight:700; color:#191f28; } .ptdl > b small { font-size:12.5px; font-weight:500; color:#8b95a1; margin-left:6px; }
+.ptdl > span { display:flex; gap:6px; flex-wrap:wrap; }
+.ptdl button { display:inline-flex; align-items:center; gap:6px; height:36px; padding:0 14px; border:0; border-radius:12px; background:#f2f4f6; color:#191f28; font:inherit; font-size:14px; font-weight:600; cursor:pointer; white-space:nowrap; }
+.ptdl button svg { width:16px; height:16px; } .ptdl button small { font-size:12px; font-weight:500; color:#8b95a1; }
+.ptdl button:hover { background:#e5e8eb; }
+@media (max-width:699px) { .ptdl { padding:14px 16px; } .ptdl > span { width:100%; } .ptdl button { flex:1 1 auto; justify-content:center; } }
 </style>
 <script>try { if (window.parent !== window && window.parent.plyshSync) document.documentElement.classList.add('emb'); } catch (e) {}</script>
 </head>
@@ -3024,6 +3031,23 @@ function aseBlob(name, L) {
   var n = L.length + 2, head = [65, 83, 69, 70].concat(u16(1), u16(0), u32(n));
   return new Blob([new Uint8Array(head.concat(all))], { type: 'application/octet-stream' });
 }
+var IC_DL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg>';
+function aseBlobG(G) {   // G = [[그룹 이름, 색 목록], ...] → 그룹별로 나뉜 한 파일
+  var u16 = function (v) { return [v >> 8 & 255, v & 255]; }, u32 = function (v) { return [v >>> 24, v >> 16 & 255, v >> 8 & 255, v & 255]; };
+  var f32 = function (v) { var b = new DataView(new ArrayBuffer(4)); b.setFloat32(0, v, false); return [b.getUint8(0), b.getUint8(1), b.getUint8(2), b.getUint8(3)]; };
+  var nm = function (t) { var a = u16(t.length + 1); for (var i = 0; i < t.length; i++) a = a.concat(u16(t.charCodeAt(i))); return a.concat([0, 0]); };
+  var out = [], n = 0, push = function (type, body) { out.push(new Uint8Array(u16(type).concat(u32(body.length), body))); n++; };
+  G.forEach(function (g) { if (!g[1].length) return; push(0xC001, nm(g[0])); g[1].forEach(function (c) { push(0x0001, nm(ptName(c)).concat([76, 65, 66, 32], f32(c.lab0[0] / 100), f32(c.lab0[1]), f32(c.lab0[2]), u16(1))); }); push(0xC002, []); });
+  return new Blob([new Uint8Array([65, 83, 69, 70].concat(u16(1), u16(0), u32(n)))].concat(out), { type: 'application/octet-stream' });
+}
+function ptDlFam(all) {
+  var libs = all ? Object.keys(PTLIB).filter(function (k) { return PT.L[k]; }) : [PT.lib], G = [], tot = 0;
+  var hue = function (a, b) { return a.fam === 'gray' || b.fam === 'gray' ? (a.fam === 'gray') - (b.fam === 'gray') || a.hsl[2] - b.hsl[2] : a.hsl[0] - b.hsl[0] || a.hsl[2] - b.hsl[2]; };
+  libs.forEach(function (lib) { FAMS.forEach(function (f) { if (!f[0]) return; var L = PT.L[lib].filter(function (c) { return c.fam === f[0]; }).slice().sort(hue); tot += L.length; G.push(['PANTONE ' + PTLIB[lib][0] + ' · ' + f[1], L]); }); });
+  var a = document.createElement('a'); a.href = URL.createObjectURL(aseBlobG(G)); a.download = all ? 'PANTONE_전체_패밀리별.ase' : 'PANTONE_' + PTLIB[PT.lib][0].replace(/[^0-9A-Za-z가-힣]+/g, '_') + '_패밀리별.ase';
+  document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+  toast(tot.toLocaleString() + '색을 ' + G.filter(function (g) { return g[1].length; }).length + '개 그룹으로 내려받았어요');
+}
 function ptDl(list, label) {
   if (!list.length) return toast('내려받을 색이 없어요');
   var b = aseBlob('PANTONE ' + PTLIB[PT.lib][0], list), a = document.createElement('a');
@@ -3040,7 +3064,7 @@ function renderPt() {
   var L = PT.L[PT.lib], q = PT.q.trim(), hx = q.replace('#', '').match(/^[0-9a-fA-F]{6}$/) ? '#' + q.replace('#', '') : '';
   var h = '<div class="phd"><b>팬톤</b><small>PANTONE+ ' + Object.keys(PT.L).reduce(function (s, k) { return s + PT.L[k].length; }, 0).toLocaleString() + '색 · 화면 색은 근사치라 최종 확인은 실물 컬러칩으로</small></div>';
   var side = '<aside class="ptside"><div class="pgrp"><div class="plb">종류</div><div class="pch">' + Object.keys(PTLIB).map(function (k) { return '<button data-lib="' + k + '"' + (k === PT.lib ? ' class="on"' : '') + '>' + PTLIB[k][0] + '<small>' + PTLIB[k][1] + '</small></button>'; }).join('') + '</div></div>';
-  h += '<div class="ptwrap"><div class="ptmain"><div class="card ptm"><div class="ct">색으로 찾기<small>가까운 팬톤 추천 (ΔE2000)</small></div><div class="ptin"><input type="color" id="ptC" value="' + (PT.tgt || '#d3162c') + '"><input id="ptH" class="pkq" placeholder="HEX (예: D3162C) 또는 번호·이름" value="' + esc(PT.q) + '"><label class="ptimg">사진에서<input type="file" id="ptF" accept="image/*" hidden></label></div><canvas id="ptCv" style="display:none"></canvas>';
+  h += '<div class="ptwrap"><div class="ptmain"><!--PTDL--><div class="card ptm"><div class="ct">색으로 찾기<small>가까운 팬톤 추천 (ΔE2000)</small></div><div class="ptin"><input type="color" id="ptC" value="' + (PT.tgt || '#d3162c') + '"><input id="ptH" class="pkq" placeholder="HEX (예: D3162C) 또는 번호·이름" value="' + esc(PT.q) + '"><label class="ptimg">사진에서<input type="file" id="ptF" accept="image/*" hidden></label></div><canvas id="ptCv" style="display:none"></canvas>';
   var tgt = hx || PT.tgt;
   if (tgt) { var lab = rgb2lab(hex2rgb(tgt)), nn = nearest(lab, PT.lib, 12); h += '<div class="ptt"><span style="background:' + tgt + '"></span><b>' + tgt.toUpperCase() + '</b><small>와 가까운 ' + PTLIB[PT.lib][0] + '</small><button id="ptClr">지우기</button></div><div class="ptg near">' + nn.map(function (x) { return sw(x[1], '<small>ΔE ' + x[0].toFixed(1) + ' · ' + deLb(x[0]) + '</small>'); }).join('') + '</div>'; }
   h += '</div>';
@@ -3056,16 +3080,20 @@ function renderPt() {
   side += '<div class="pgrp pgs"><div class="plb">정렬</div><div class="pch">' + ['번호순', '색상순', '밝은순'].map(function (x) { return '<button data-srt="' + x + '"' + (x === srt ? ' class="on"' : '') + '>' + x + '</button>'; }).join('') + '</div></div>';
   side += '<div class="pgrp pgs"><div class="plb">보기</div><div class="pch">' + ['그리드', '리스트'].map(function (x) { return '<button data-vm="' + x + '"' + ((PT.mode === 'grid') === (x === '그리드') ? ' class="on"' : '') + '>' + x + '</button>'; }).join('') + '</div></div>' +
     (PT.mode === 'grid' ? '<div class="pgrp pgs ptszg"><div class="plb">크기</div><label class="ptsz"><span>크기</span><input type="range" id="ptSz" min="40" max="140" step="2" value="' + PT.sz + '" aria-label="스와치 크기"></label></div>' : '') +
-    '<div class="pgrp pgs"><div class="plb">스와치</div><div class="pch"><button data-dl="all">스와치 받기 (.ase)<small>' + list.length.toLocaleString() + '</small></button>' + (PT.fav.length ? '<button data-dl="fav">즐겨찾기만 받기<small>' + PT.fav.filter(function (k) { return k.indexOf(PT.lib + ':') === 0; }).length + '</small></button>' : '') + '</div></div></aside>';
+    '</aside>';
   h += '<div class="ptcnt">' + PTLIB[PT.lib][0] + ' · ' + list.length.toLocaleString() + '색</div>';
   h += PT.mode === 'grid' ? '<div class="ptg ptgz' + (PT.sz < 72 ? ' xs' : '') + '" id="ptGrid" style="--ptw:' + PT.sz + 'px">' + list.map(function (c) { return sw(c); }).join('') + '</div>' : '<div class="card ptl">' + list.slice(0, 400).map(function (c) { return swl(c); }).join('') + (list.length > 400 ? '<div class="empty2">400개까지 보여요 · 검색이나 색 계열로 좁혀보세요</div>' : '') + '</div>';
   if (!list.length) h += '<div class="empty2">없어요</div>';
   h += '</div>' + side + '</div>';
+  // 2026-12-16 실장님: 스와치 받기를 위로, 패밀리별로 한 번에(.ase 그룹)
+  var famN = FAMS.filter(function (f) { return f[0]; }).length, favN = PT.fav.filter(function (k) { return k.indexOf(PT.lib + ':') === 0; }).length;
+  h = h.replace('<!--PTDL-->', '<div class="ptdl"><b>스와치 받기 <small>.ase · 일러스트·인디자인·포토샵</small></b><span><button type="button" data-dl="all">' + IC_DL + '지금 목록<small>' + list.length.toLocaleString() + '색</small></button><button type="button" data-dlf="lib">' + IC_DL + PTLIB[PT.lib][0] + ' 패밀리별 전체<small>' + famN + '개 그룹</small></button><button type="button" data-dlf="all">' + IC_DL + '모든 종류 · 패밀리별<small>' + Object.keys(PT.L).length + '종류</small></button>' + (favN ? '<button type="button" data-dl="fav">' + IC_DL + '즐겨찾기<small>' + favN + '색</small></button>' : '') + '</span></div>');
   $('#main').innerHTML = h;
   $$('[data-lib]').forEach(function (b) { b.onclick = function () { PT.lib = b.dataset.lib; ls.set('pr:ptlib', PT.lib); renderPt(); }; });
   $$('[data-fam]').forEach(function (b) { b.onclick = function () { PT.fam = b.dataset.fam; PT.favOnly = false; renderPt(); }; });
   $('[data-favo]').onclick = function () { PT.favOnly = !PT.favOnly; renderPt(); };
   if ($('#ptSz')) $('#ptSz').oninput = function () { PT.sz = +this.value; ls.set('pr:ptsz', PT.sz); var g = $('#ptGrid'); if (g) { g.style.setProperty('--ptw', PT.sz + 'px'); g.classList.toggle('xs', PT.sz < 72); } };
+  $$('[data-dlf]').forEach(function (b) { b.onclick = function () { ptDlFam(b.dataset.dlf === 'all'); }; });
   $$('[data-dl]').forEach(function (b) { b.onclick = function () { if (b.dataset.dl === 'fav') ptDl(L.filter(function (c) { return PT.fav.indexOf(c.lib + ':' + c.n) >= 0; }), '즐겨찾기'); else ptDl(list, PT.fam ? (FAMS.filter(function (f) { return f[0] === PT.fam; })[0] || [0, ''])[1] : ''); }; });
   $$('[data-srt]').forEach(function (b) { b.onclick = function () { PT.sort = { '번호순': 'no', '색상순': 'hue', '밝은순': 'lt' }[b.dataset.srt]; renderPt(); }; });
   $$('[data-vm]').forEach(function (b) { b.onclick = function () { PT.mode = b.dataset.vm === '그리드' ? 'grid' : 'list'; ls.set('pr:ptmode', PT.mode); renderPt(); }; });
