@@ -3737,7 +3737,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261216hm781';
+var APP_VER = '20261216hm782';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -9763,7 +9763,7 @@ function renderWl() {
     '<div class="arw">' + (wlShUrl(wlMe()) ? '<a class="wlshm" href="' + esc(wlShUrl(wlMe())) + '" target="_blank" rel="noopener" title="내 근무표 시트 열기" aria-label="내 근무표 시트 열기">' + SHIC + '</a>' : '') + '<button class="tod" id="wlQ">빠른 입력</button>' + (isCur ? '' : '<button class="tod" id="wlT">이번 달</button>') + '<button id="wlPv">' + IC_L + '</button><button id="wlNx">' + IC_R + '</button></div></div>';
   /* 2026-12-16 실장님 근태 11차: 보기는 '전체 · 내 기록' 둘만, 단추 줄 안 (이름별 칩 · 달력/그래프 전환 없앰) */
   var wme = wlMe() && T.indexOf(wlMe()) >= 0 ? wlMe() : ''; var wbs = (function () { try { return wlBoss(); } catch (e) { return false; } })(); if (wp && wp !== wme && !wbs) wp = wme && wp ? wme : '';   /* 2026-12-16 실장님: 실장님은 팀원별로도 봄 */
-  var wlSeg = '<div class="wl11s" id="wlP"><button data-n="" class="' + (wp ? '' : 'on') + '">전체</button>' + (wme ? '<button data-n="' + esc(wme) + '" class="' + (wp && wp === wme ? 'on' : '') + '">내 기록</button>' : '') + (wbs ? T.filter(function (n) { return n !== wme; }).map(function (n) { return '<button data-n="' + esc(n) + '" class="' + (wp === n ? 'on' : '') + '">' + esc(n) + '</button>'; }).join('') : '') + '</div>';
+  var wlSeg = '<div class="wl11s" id="wlP">' + (wme ? '<button data-n="' + esc(wme) + '" class="' + (wp && wp === wme ? 'on' : '') + '">내 기록</button>' : '') + '<button data-n="" class="' + (wp ? '' : 'on') + '">전체</button>' + (wbs ? T.filter(function (n) { return n !== wme; }).map(function (n) { return '<button data-n="' + esc(n) + '" class="' + (wp === n ? 'on' : '') + '">' + esc(n) + '</button>'; }).join('') : '') + '</div>';
   h = h.replace('<div class="arw">', wlSeg + '<div class="arw">');
   var wv = 'c';   /* 2026-12-16 근태 11차: 그래프는 달력 아래 통계로 */
   var wcd = window.innerWidth < 1024;   // 2026-11-27 실장님: 간략히/자세히 단추 없이 창 크기로 자동 (넓으면 자세히)
