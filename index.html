@@ -4444,7 +4444,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261216hm829';
+var APP_VER = '20261216hm830';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -6450,7 +6450,7 @@ function wsDash(w, sd, E) {
     return ec('i' + n + 'dv', '', '');
   };
   var tb = '<div class="pdtw"><table class="pdtb' + (HASG ? ' pdgt' : '') + '"><thead><tr>' + cols.map(function (c) { return '<th class="pc-' + c[0] + '">' + c[1] + '</th>'; }).join('') + '</tr></thead><tbody>' +
-    R.map(function (r, n) { if (pdHid(w, n)) return ''; var sc0 = g('i' + n + 'sec', items[n].sec || ''), gh = ''; if (HASG && sc0 !== R._ls) { R._ls = sc0; gh = '<tr class="pdgr pdgh">' + cols.map(function (c, ci) { return ci ? '<td class="pc-' + c[0] + '">' + c[1] + '</td>' : '<td class="pc-' + c[0] + '"><b>' + esc(sc0 ? sc0 + ' 버전' : '추가 품목') + '</b><em>' + items.filter(function (x, k) { return !pdHid(w, k) && g('i' + k + 'sec', x.sec || '') === sc0; }).length + '</em></td>'; }).join('') + '</tr>';   /* 2026-12-16 실장님: 대분류가 있으면 '상품명' 자리에 대분류 이름, 버전마다 열머리 */ } return gh + '<tr>' + cols.map(function (c) { return '<td class="pc-' + c[0] + '">' + vcell(r, items[n], c[0]) + '</td>'; }).join('') + '</tr>'; }).join('') +
+    R.map(function (r, n) { if (pdHid(w, n)) return ''; var sc0 = g('i' + n + 'sec', items[n].sec || ''), gh = ''; if (HASG && sc0 !== R._ls) { R._ls = sc0; gh = '<tr class="pdgr pdgh">' + cols.map(function (c, ci) { return ci ? '<td class="pc-' + c[0] + '">' + c[1] + '</td>' : '<td class="pc-' + c[0] + '"><b>' + esc(sc0 ? sc0 + (/^(포토북|쥬얼|플브|플랫폼|디지팩|LP|키트)$/.test(sc0) ? ' 버전' : '') : '추가 품목') + '</b><em>' + items.filter(function (x, k) { return !pdHid(w, k) && g('i' + k + 'sec', x.sec || '') === sc0; }).length + '</em></td>'; }).join('') + '</tr>';   /* 2026-12-16 실장님: 대분류가 있으면 '상품명' 자리에 대분류 이름, 버전마다 열머리 */ } return gh + '<tr>' + cols.map(function (c) { return '<td class="pc-' + c[0] + '">' + vcell(r, items[n], c[0]) + '</td>'; }).join('') + '</tr>'; }).join('') +
     '</tbody></table></div>';
   var cards = '<div class="pdic">' + R.map(function (r, n) {
     var i = items[n]; if (pdHid(w, n)) return '';
