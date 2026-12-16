@@ -3709,7 +3709,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261216hm778';
+var APP_VER = '20261216hm779';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -5259,12 +5259,12 @@ function pkOvSet(n, key, val) {
 }
 // 2026-12-16 실장님: 프로젝트 화면에서 올린 소속사·아티스트 로고(드라이브 05_LOGO/99_플리쉬업로드)도 로고 목록에 같이
 function lgUpItems() { return (S.lgUp || []).map(function (x) { var ext = (String(x.fn || '').match(/\.([a-z0-9]+)$/i) || [0, ''])[1].toUpperCase(); return { n: x.n, c: x.c, b: x.n, k: x.k || '', d: 0, f: 'https://drive.google.com/uc?export=download&id=' + x.id, s: 'https://drive.google.com/thumbnail?id=' + x.id + '&sz=w600', w: 0, up: 1, ext: ext || 'FILE' }; }); }
-function lgUpLoad(cb) { if (lgUpLoad.b) return; if (!S.pin) return; lgUpLoad.b = 1; call('appLogoList', S.pin).then(function (r) { if (r && r.ok) { S.lgUp = r.data || []; if (cb) cb(); } }).catch(function () { lgUpLoad.b = 0; }); }
+function lgUpLoad(cb) { if (lgUpLoad.b) return; if (!S.pin) return; lgUpLoad.b = 1; call('appLogoList', S.pin).then(function (r) { S.lgUp = Array.isArray(r) ? r : (r && r.data) || []; if (cb) cb(); }).catch(function () { lgUpLoad.b = 0; }); }
 function lgUpPick(c, n) {
   var inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.ai,.eps,.svg,.pdf,.png,.jpg,.jpeg';
   inp.onchange = function () { var f = inp.files && inp.files[0]; if (!f) return; if (f.size > 15 * 1024 * 1024) { toast('파일이 너무 커요 (15MB까지)'); return; }
     var r = new FileReader(); r.onload = function () { toast('로고 올리는 중…');
-      call('appLogoAdd', S.pin, { c: c, n: n, fname: f.name, mime: f.type || 'application/octet-stream', b64: String(r.result).split(',')[1] }).then(function (res) { if (!res || !res.ok) throw new Error(res && res.error || '실패'); S.lgUp = res.data || []; toast('로고를 올렸어요 · 디자인 자료 > 로고에도 보여요'); if (S.view === 'ws' && S.ws) renderWs(); }).catch(function (e) { toast('로고를 올리지 못했어요 · ' + (e.message || e)); }); };
+      call('appLogoAdd', S.pin, { c: c, n: n, fname: f.name, mime: f.type || 'application/octet-stream', b64: String(r.result).split(',')[1] }).then(function (res) { S.lgUp = Array.isArray(res) ? res : (res && res.data) || []; toast('로고를 올렸어요 · 디자인 자료 > 로고에도 보여요'); if (S.view === 'ws' && S.ws) renderWs(); }).catch(function (e) { toast('로고를 올리지 못했어요 · ' + (e.message || e)); }); };
     r.readAsDataURL(f); };
   inp.click();
 }
