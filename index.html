@@ -3920,6 +3920,21 @@ html body #main .pdx .pdtb tr.pdgr .pdgrb b { font-size:14px; font-weight:700; c
 html body #main .pdx .pdtb tr.pdgr .pdgrb em { font-size:12.5px; font-weight:600; color:#8b95a1; margin:0; }
 html body #main #pe22i .pegr { display:flex; align-items:center; height:40px; padding:0 14px; border-radius:10px; background:#f2f4f6; border:0 !important; font-size:14px; font-weight:700; color:#191f28; margin:24px 0 8px !important; }
 html body #main #pe22i .ie > .pegr:first-child { margin-top:8px !important; }
+/* 2026-12-16 실장님: 할 일 추가 — 날짜 고르기(오늘·내일·다른 날), 추가 단추는 늘 검정 */
+#tq #tqH { display:flex; align-items:baseline; gap:8px; }
+#tq #tqH .tqwho { font-size:14px; font-weight:600; color:#8b95a1; }
+#tq .tqdt { display:flex; align-items:center; gap:6px; margin:0 0 12px; flex-wrap:wrap; }
+#tq .tqdl { font-size:13px; font-weight:600; color:#8b95a1; margin-right:4px; }
+#tq .tqdb { position:relative; display:inline-flex; align-items:center; height:36px; padding:0 14px; border:0; border-radius:10px; background:#f2f4f6; color:#4e5968; font:inherit; font-size:14px; font-weight:600; cursor:pointer; white-space:nowrap; }
+#tq .tqdb.on { background:#191f28; color:#fff; }
+#tq .tqdp input { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; }
+#tq #tqS, #tq #tqS:disabled { background:#191f28 !important; color:#fff !important; opacity:1 !important; }
+/* 2026-12-16 실장님: 카드 안 단추(펼치기·수정·필터·상품정보·되돌리기·취소·저장)를 위 일정 시트·폴더·전체 수정 단추와 같은 크기로 (36px · 12.5px) */
+html body #main .pdx .wsc .pdb, html body #main .pdx .pdinfo .pdb { height:36px !important; padding:0 12px !important; font-size:12.5px !important; font-weight:600 !important; border-radius:10px !important; gap:5px !important; }
+html body #main .pdx .wsc .pdb svg { width:14px !important; height:14px !important; }
+html body #main :is(#pe22p,#pe22d,#pe22i) > div.hd2 > div.foot.ftop.f19 > button.btn, html body #main #pe22k > h3 > div.foot.ftop.f19 > button.btn { height:36px !important; min-width:64px !important; padding:0 12px !important; font-size:12.5px !important; border-radius:10px !important; }
+/* 일정 시트 · 폴더 · 전체 수정은 대시보드 세그먼트와 같은 줄 오른쪽 */
+@media (min-width:760px) { #nws:has(> .wtab) { position:relative; } #nws:has(> .wtab) > .wh .wl { position:absolute; right:40px; bottom:19px; } }
 </style>
 <style>
 /* 2026-12-15 실장님: 프로젝트 소속사 아래 프로젝트 목록 · 근태 달력 칸 타일(추가지시 03 R-G4 A안) — 2026-12-16 실장님: 타일은 디자이너 한 명 보기에서만, 전체 달력은 예전대로 */
@@ -4156,13 +4171,14 @@ html body #main #pe22i .ie > .pegr:first-child { margin-top:8px !important; }
 <!-- 2026-11-27 실장님: 할 일 줄글 추가 -->
 <div class="bs" id="tq">
   <h3 id="tqH">할 일 추가</h3>
+  <div class="tqdt" id="tqDt"></div>
   <div id="tqCy"></div>
   <div class="tqj" id="tqJw"></div>
   <textarea id="tqX" rows="7" placeholder="줄마다 할 일 하나씩 적거나 그대로 붙여 넣으세요&#10;&#10;프로젝트를 안 골랐다면 이렇게 써도 알아서 나눠요&#10;[크래비티] 2027 시즌그리팅&#10;박 샘플 확인&#10;내지 2차 수정&#10;[예나] 팩샷 정리"></textarea>
   <ul class="tqhelp"><li>줄바꿈마다 할 일 하나로 나눠요</li><li>프로젝트를 고르지 않으면 [아티스트] 프로젝트명 줄 아래 할 일을 그 프로젝트로 묶어요</li><li>글 속 아티스트 이름으로도 찾아요</li><li>앞의 '-', '1.' 같은 표시는 빼고 저장해요</li></ul>
   <label class="bkpic" id="tqPic"><input type="file" id="tqImg" accept="image/*" hidden>플래너 사진으로 읽기</label>
   <div id="tqPv"></div>
-  <div class="acts"><button class="save" id="tqS" disabled>추가</button></div>
+  <div class="acts"><button class="save" id="tqS">추가</button></div>
 </div>
 
 <!-- 팩샷 텍스트 미리보기 -->
@@ -4408,7 +4424,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261216hm825';
+var APP_VER = '20261216hm826';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -11803,11 +11819,19 @@ function tqCyDraw() {
   };
 }
 function openTdq(p, d) {
-  TQ = { p: p, d: d || TODAY }; $('#tqH').textContent = p + ' · ' + dw(TQ.d) + ' 할 일 추가'; $('#tqX').value = '';
+  TQ = { p: p, d: d || TODAY }; $('#tqH').innerHTML = '할 일 추가' + (p && p !== hmMe() ? '<small class="tqwho">' + esc(p) + '</small>' : ''); $('#tqX').value = '';   /* 2026-12-16 실장님: 제목엔 이름·날짜 대신 '할 일 추가'만, 날짜는 아래에서 골라 미래 할 일도 쓰게 */
+  tqDtDraw();
   $('#tqJw').innerHTML = '<select id="tqJ">' + tdProjOpts().replace('>프로젝트 선택<', '>프로젝트 고르지 않기 (글에서 찾기)<').replace(/ selected/g, '') + '</select>';
   $('#tqJ').onchange = function () { if (this.value === '__own') { $('#tqJw').insertAdjacentHTML('beforeend', '<input id="tqJx" placeholder="프로젝트 이름" maxlength="40">'); $('#tqJx').oninput = tqDraw; $('#tqJx').focus(); } else if ($('#tqJx')) $('#tqJx').remove(); tqDraw(); };
   tqDraw(); TQ.cyOpen = false; tqCyDraw();
   var was = !!$('.bs.open'); closeBs(); setTimeout(function () { openBs('#tq'); setTimeout(function () { $('#tqX').focus(); }, 250); }, was ? 230 : 0);
+}
+function tqDtDraw() {
+  var tm = addD(TODAY, 1), w = $('#tqDt'); if (!w) return;
+  var on = function (d) { return TQ.d === d ? ' on' : ''; }, other = TQ.d !== TODAY && TQ.d !== tm;
+  w.innerHTML = '<span class="tqdl">날짜</span><button type="button" class="tqdb' + on(TODAY) + '" data-tqd="' + TODAY + '">오늘</button><button type="button" class="tqdb' + on(tm) + '" data-tqd="' + tm + '">내일</button><label class="tqdb tqdp' + (other ? ' on' : '') + '"><span>' + (other ? TQ.d.slice(5).replace('-', '/') + '(' + '일월화수목금토'.charAt(P(TQ.d).getDay()) + ')' : '날짜 고르기') + '</span><input type="date" id="tqD" value="' + TQ.d + '"></label>';
+  $$('#tqDt [data-tqd]').forEach(function (b) { b.onclick = function () { TQ.d = b.dataset.tqd; tqDtDraw(); }; });
+  $('#tqD').onchange = function () { if (this.value) { TQ.d = this.value; tqDtDraw(); } };
 }
 function tqProj(line) {
   var k = pnorm(line.replace(/[:：]$/, '')); if (!k) return '';
@@ -11834,7 +11858,7 @@ function tqDraw() {
   var R = tqParse($('#tqX').value), g = {}, o = [];
   R.forEach(function (r) { if (!g[r.j]) { g[r.j] = []; o.push(r.j); } g[r.j].push(r.t); });
   $('#tqPv').innerHTML = R.length ? o.map(function (j) { var known = S.D.files.some(function (f) { return f.type === 'proj' && pnorm(f.name) === pnorm(j); }); return '<div class="tqg"><div class="tqh">' + esc(j || '프로젝트 없음') + (known ? '' : '<small>새 이름</small>') + '</div>' + g[j].map(function (t) { return '<div class="tqi"><span class="ck"></span>' + esc(t) + '</div>'; }).join('') + '</div>'; }).join('') : '';
-  $('#tqS').disabled = !R.length; $('#tqS').textContent = R.length ? R.length + '개 추가' : '추가';
+  $('#tqS').disabled = false; $('#tqS').textContent = R.length ? R.length + '개 추가' : '추가';
 }
 $('#tqX').oninput = tqDraw;
 // 2026-12-11 실장님: 손글씨 플래너 사진 → 글 읽기 → 아래 미리보기에서 확인 후 추가
@@ -11848,7 +11872,7 @@ $('#tqImg').onchange = function () {
     .catch(function (e) { toast(errMsg(e)); }).then(function () { b.classList.remove('busy'); });
 };
 $('#tqS').onclick = function () {
-  var R = tqParse($('#tqX').value); if (!R.length) return;
+  var R = tqParse($('#tqX').value); if (!R.length) { $('#tqX').focus(); return toast('할 일을 적어 주세요'); }
   var arr = R.map(function (r) { return { d: TQ.d, k: '데일리', p: TQ.p, j: r.j, t: r.t, c: false, m: '' }; }), tmps = arr.map(function (o, i) { return Object.assign({ id: 'tmp|' + Date.now() + i, tmp: 1 }, o); });
   S.D.todo = S.D.todo.concat(tmps); closeBs(); render();
   bgSave(call('appTodoAdd', S.pin, arr).then(function (res) { if (!tdMerge(res)) return load(); })
