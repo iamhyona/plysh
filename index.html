@@ -3994,6 +3994,18 @@ html body #main .srow.qksr > .qkq { order:2; flex:0 1 280px !important; margin-l
 html body #main .srow.qksr > .qksh { order:3; width:40px; height:40px; border-radius:12px; }
 html body #main .srow.qksr > .qkadd2 { order:4; height:40px; border-radius:12px; padding:0 16px 0 12px; }
 @media (max-width:759px) { html body #main .srow.qksr > .qkq { order:5; flex:1 1 100% !important; margin-left:0 !important; } html body #main .srow.qksr > .qksh { margin-left:auto; } }
+/* 2026-12-16 실장님: 할 일 수정 창 — 체크로 완료, 완료일 때만 시각, 아래 되돌리기 · 저장 */
+#td9m .t9c { flex:none; width:22px; height:22px; border:1.5px solid #b0b8c1; border-radius:4px; background:#fff; display:inline-flex; align-items:center; justify-content:center; padding:0; color:transparent; cursor:pointer; }
+#td9m .t9c svg { width:14px; height:14px; } #td9m .t9c.on { background:#191f28; border-color:#191f28; color:#fff; }
+#td9m .t9tm { flex:none; width:64px; height:36px; border:1px solid #e5e8eb; border-radius:10px; text-align:center; font:inherit; font-size:14px; font-weight:600; font-variant-numeric:tabular-nums; color:#191f28; background:#fff; outline:0; box-sizing:border-box; }
+#td9m .t9r.ch .t9x { font-weight:700; }
+#td9m .t9r.t9del .t9x { text-decoration:line-through; color:#b0b8c1; }
+#td9m .t9r.t9del .t9d { color:#f04452; }
+#td9m .t9ft { display:grid; grid-template-columns:1fr 2fr; gap:8px; margin-top:16px; }
+#td9m .t9ft button { height:52px; border:0; border-radius:14px; font:inherit; font-size:16px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; }
+#td9m .t9ft .t9rv { background:#f2f4f6; color:#4e5968; } #td9m .t9ft .t9rv svg { width:18px; height:18px; }
+#td9m .t9ft .t9go { margin:0; width:auto; background:#191f28; color:#fff; }
+#td9m .t9ft button:disabled { opacity:.4; cursor:default; }
 </style>
 <style>
 /* 2026-12-15 실장님: 프로젝트 소속사 아래 프로젝트 목록 · 근태 달력 칸 타일(추가지시 03 R-G4 A안) — 2026-12-16 실장님: 타일은 디자이너 한 명 보기에서만, 전체 달력은 예전대로 */
@@ -4483,7 +4495,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261216hm839';
+var APP_VER = '20261216hm840';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -9459,36 +9471,53 @@ function td9Cal(on) { var m = $('#main'); if (!m) return; S.c9on = !!on; m.class
 function td9Top(L) { try { var td = L && ($('.mcal .grid > button.td', L) || $('.mcal .grid > button[data-d="' + TODAY + '"]', L)); if (!td) return; var g = $('.mcal .grid', L); if (!g) return; var off = td.getBoundingClientRect().top - g.getBoundingClientRect().top + g.scrollTop, need = off + g.clientHeight - g.scrollHeight + (parseFloat(g.style.paddingBottom) || 0); g.style.paddingBottom = Math.max(0, need) + 'px'; g.scrollTop = off; }   /* 달 끝이라 아래 주가 모자라면 아래에 빈 자리를 둬서 오늘 주가 맨 위에 오게 */ catch (e) {} }   /* 2026-12-16: 머리는 고정, 날짜 칸만 스크롤 */
 /* 2026-12-16 실장님 업무일지 9차: '수정' 창 — 프로젝트 띠 · 앞 손잡이로 순서 · 할 일 글 · 완료 시각 고치기(서버 v120 ct) · 회색 휴지통 */
 var TD9 = null;
-function td9Ed(n) { TD9 = { n: n, d: S.ctd || TODAY }; td9EdDraw(); }
+function td9Ed(n) { TD9 = { n: n, d: S.ctd || TODAY, dr: {}, ord: {} }; td9EdDraw(); }   /* 2026-12-16 실장님: 수정 창은 고친 내용을 모아 두고 저장 때 한 번에, 되돌리기·취소 */
 function td9EdClose() { var m = $('#td9m'); if (m) m.remove(); var b = $('#td9mb'); if (b) b.remove(); TD9 = null; }
+function td9Dirty() { if (!TD9) return false; return Object.keys(TD9.dr).length > 0 || Object.keys(TD9.ord).length > 0; }
 function td9EdDraw() {
-  if (!TD9) return; var n = TD9.n, d = TD9.d;
+  if (!TD9) return; var n = TD9.n, d = TD9.d, DR = TD9.dr;
   var L = tdRows(function (x) { return x.k === '데일리' && x.p === n && x.d === d; }).sort(tdSort), G = [], M = {};
   L.forEach(function (x) { var j = x.j ? sgFix(x.j) : '기타'; if (!M[j]) { M[j] = { j: j, L: [] }; G.push(M[j]); } M[j].L.push(x); });
+  G.forEach(function (g) { var o = TD9.ord[g.j]; if (o) g.L.sort(function (a, b) { return o.indexOf(a.id) - o.indexOf(b.id); }); });
   var tr = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>';
   var gp = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
+  var ck = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   var tm = function (x) { var q = /(\d{1,2}:\d{2})/.exec(String(x.ct || '')); return q ? ('0' + q[1]).slice(-5) : ''; };
+  var V = function (x) { var e = DR[x.id] || {}; return { t: e.t != null ? e.t : x.t, c: e.c != null ? e.c : !!x.c, tm: e.tm != null ? e.tm : tm(x), del: !!e.del }; };
+  var dirty = td9Dirty();
   var h = '<div class="t9mh"><b>' + esc(n) + ' 할 일 수정</b><button type="button" class="t9mx" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
-    (L.length ? G.map(function (g, gi) { return '<div class="t9g" data-gi="' + gi + '"><div class="t9j"><b>' + esc(g.j) + '</b><small>' + g.L.length + '건</small></div>' + g.L.map(function (x) {
-      return '<div class="t9r" data-id="' + esc(x.id) + '"><span class="t9hd" aria-label="끌어서 순서 바꾸기" title="끌어서 순서 바꾸기">' + gp + '</span><input class="t9x" value="' + esc(x.t) + '" maxlength="120"><label class="t9t' + (x.c ? '' : ' off') + '"><small>' + (x.c ? '완료' : '미완료') + '</small><input class="t9tm" inputmode="numeric" maxlength="5" placeholder="—" value="' + (x.c ? tm(x) : '') + '"' + (x.c ? '' : ' disabled') + '></label><button type="button" class="t9d" aria-label="삭제" title="삭제">' + tr + '</button></div>'; }).join('') + '</div>'; }).join('') : '<div class="empty2">이날 할 일이 없어요</div>') +
-    '<p class="t9n">완료 시각은 24시간으로 적어요(예: 14:05). 고치면 타임라인 순서도 바로 바뀌어요.</p><button type="button" class="t9go">수정 완료</button>';
-  var m = $('#td9m'); if (!m) { var b = document.createElement('div'); b.id = 'td9mb'; b.onclick = td9EdClose; document.body.appendChild(b); m = document.createElement('div'); m.id = 'td9m'; document.body.appendChild(m); }
+    (L.length ? G.map(function (g) { return '<div class="t9g" data-j="' + esc(g.j) + '"><div class="t9j"><b>' + esc(g.j) + '</b><small>' + g.L.length + '건</small></div>' + g.L.map(function (x) { var v = V(x), ch = DR[x.id] ? ' ch' : '';
+      return '<div class="t9r' + (v.del ? ' t9del' : '') + ch + '" data-id="' + esc(x.id) + '"><span class="t9hd" aria-label="끌어서 순서 바꾸기" title="끌어서 순서 바꾸기">' + gp + '</span><button type="button" class="t9c' + (v.c ? ' on' : '') + '" aria-label="' + (v.c ? '완료 취소' : '완료') + '">' + ck + '</button><input class="t9x" value="' + esc(v.t) + '" maxlength="120"' + (v.del ? ' disabled' : '') + '>' + (v.c ? '<input class="t9tm" inputmode="numeric" maxlength="5" placeholder="00:00" value="' + v.tm + '" title="완료 시각 (24시간)">' : '') + '<button type="button" class="t9d" aria-label="' + (v.del ? '삭제 취소' : '삭제') + '" title="' + (v.del ? '삭제 취소' : '삭제') + '">' + tr + '</button></div>'; }).join('') + '</div>'; }).join('') : '<p class="t9n">할 일이 없어요</p>') +
+    '<div class="t9ft"><button type="button" class="t9rv"' + (dirty ? '' : ' disabled') + '><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>되돌리기</button><button type="button" class="t9go"' + (dirty ? '' : ' disabled') + '>저장</button></div>';
+  var m = $('#td9m'); if (!m) { var b = document.createElement('div'); b.id = 'td9mb'; b.onclick = function () { if (td9Dirty()) return toast('저장하거나 되돌린 뒤 닫아 주세요'); td9EdClose(); }; document.body.appendChild(b); m = document.createElement('div'); m.id = 'td9m'; document.body.appendChild(m); }
   var st = m.scrollTop; m.innerHTML = h; m.scrollTop = st;
-  m.querySelector('.t9mx').onclick = td9EdClose; m.querySelector('.t9go').onclick = function () { td9EdClose(); ctdPaint(); };
-  var after = function (res) { if (!tdMerge(res)) return load(); ctdPaint(); td9EdDraw(); };
-  var fail = function (e) { toast(errMsg(e)); td9EdDraw(); };
+  m.querySelector('.t9mx').onclick = td9EdClose;
+  var set = function (x, k, v) { var e = DR[x.id] || (DR[x.id] = {}); e[k] = v; var o = { t: x.t, c: !!x.c, tm: tm(x), del: false }; if (Object.keys(e).every(function (q) { return e[q] === o[q]; })) delete DR[x.id]; td9EdDraw(); };
+  m.querySelector('.t9rv').onclick = function () { TD9.dr = {}; TD9.ord = {}; td9EdDraw(); toast('처음 상태로 되돌렸어요'); };
+  m.querySelector('.t9go').onclick = function () {
+    var ops = [];
+    Object.keys(DR).forEach(function (id) { var x = tdFind(id), e = DR[id]; if (!x) return; var old = { d: x.d, p: x.p, t: x.t };
+      if (e.del) { ops.push({ id: x.id, old: old, del: true }); return; }
+      var o = { id: x.id, old: old, d: x.d, k: x.k, p: x.p, j: x.j, t: e.t != null ? e.t : x.t, m: x.m }, c = e.c != null ? e.c : !!x.c; o.c = c;
+      if (c) { var hm = e.tm != null ? e.tm : tm(x); var day = /^\d{4}-\d{2}-\d{2}/.test(String(x.ct || '')) ? String(x.ct).slice(0, 10) : x.d; if (hm) o.ct = day + ' ' + hm; }
+      ops.push(o); });
+    var ord = TD9.ord; Object.keys(ord).forEach(function (j) { tdoSave(ord[j].map(function (id) { var y = tdFind(id); return y ? tdoKey(DR[id] && DR[id].t ? { d: y.d, p: y.p, t: DR[id].t } : y) : ''; }).filter(Boolean)); });
+    td9EdClose(); ctdPaint(); if (!ops.length) return;
+    var run = function (i) { if (i >= ops.length) { toast('저장했어요'); return load(); } return call('appTodoEdit', S.pin, ops[i]).then(function (res) { tdMerge(res); ctdPaint(); return run(i + 1); }); };
+    bgSave(run(0), '할 일 ' + ops.length + '개');
+  };
   $$('.t9r', m).forEach(function (r) {
     var x = tdFind(r.dataset.id); if (!x) return;
-    var base = function () { return { id: x.id, old: { d: x.d, p: x.p, t: x.t }, d: x.d, k: x.k, p: x.p, j: x.j, t: x.t, m: x.m }; };
-    var ti = r.querySelector('.t9x'); ti.onchange = function () { var t = ti.value.trim(); if (!t || t === x.t) { ti.value = x.t; return; } var o = base(); o.t = t; r.classList.add('busy'); call('appTodoEdit', S.pin, o).then(function (res) { toast('저장했어요'); after(res); }).catch(fail); };
-    var tt = r.querySelector('.t9tm'); tt.onchange = function () { var v = tt.value.trim().replace(/^(\d)(\d{2})$/, '0$1:$2').replace(/^(\d{2})(\d{2})$/, '$1:$2'); if (!/^([01]?\d|2[0-3]):[0-5]\d$/.test(v)) { toast('시각은 14:05처럼 적어 주세요'); tt.value = tm(x); return; } v = ('0' + v).slice(-5); if (v === tm(x)) return; var o = base(); o.ct = String(x.ct || '').slice(0, 10).match(/^\d{4}-\d{2}-\d{2}$/) ? String(x.ct).slice(0, 10) + ' ' + v : x.d + ' ' + v; r.classList.add('busy'); call('appTodoEdit', S.pin, o).then(function (res) { toast('완료 시각을 바꿨어요'); after(res); }).catch(fail); };
-    var db = r.querySelector('.t9d'); db.onclick = function () { if (!db.classList.contains('sure')) { db.classList.add('sure'); db.title = '한 번 더 누르면 삭제'; toast('한 번 더 누르면 삭제돼요'); setTimeout(function () { db.classList.remove('sure'); }, 2500); return; } r.classList.add('busy'); call('appTodoEdit', S.pin, { id: x.id, old: { d: x.d, p: x.p, t: x.t }, del: true }).then(function (res) { toast('삭제했어요'); after(res); }).catch(fail); };
+    var ti = r.querySelector('.t9x'); ti.onchange = function () { var t = ti.value.trim(); if (!t) { ti.value = V(x).t; return; } set(x, 't', t); };
+    r.querySelector('.t9c').onclick = function () { var v = V(x); set(x, 'c', !v.c); if (!v.c && !V(x).tm) { var nw = new Date(); DR[x.id].tm = ('0' + nw.getHours()).slice(-2) + ':' + ('0' + nw.getMinutes()).slice(-2); td9EdDraw(); } };
+    var tt = r.querySelector('.t9tm'); if (tt) tt.onchange = function () { var v = tt.value.trim().replace(/^(\d)(\d{2})$/, '0$1:$2').replace(/^(\d{2})(\d{2})$/, '$1:$2'); if (!/^([01]?\d|2[0-3]):[0-5]\d$/.test(v)) { toast('시각은 14:05처럼 적어 주세요'); tt.value = V(x).tm; return; } set(x, 'tm', ('0' + v).slice(-5)); };
+    r.querySelector('.t9d').onclick = function () { set(x, 'del', !V(x).del); };
   });
   $$('.t9hd', m).forEach(function (hd) { hd.onpointerdown = function (e) {
     e.preventDefault(); var row = hd.closest('.t9r'), grp = row.parentElement; row.classList.add('drg');
     var mv = function (ev) { var rows = [].filter.call(grp.querySelectorAll('.t9r'), function (q) { return q !== row; }), af = null; for (var i = 0; i < rows.length; i++) { var bb = rows[i].getBoundingClientRect(); if (ev.clientY < bb.top + bb.height / 2) { af = rows[i]; break; } } grp.insertBefore(row, af); };
     var up = function () { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up); row.classList.remove('drg');
-      var ks = [].map.call(grp.querySelectorAll('.t9r'), function (q) { var y = tdFind(q.dataset.id); return y ? tdoKey(y) : ''; }).filter(Boolean); tdoSave(ks); ctdPaint(); };
+      TD9.ord[grp.dataset.j] = [].map.call(grp.querySelectorAll('.t9r'), function (q) { return q.dataset.id; }); td9EdDraw(); };
     document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up); }; });
 }
 function ctdPaint() {
