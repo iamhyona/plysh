@@ -3044,7 +3044,7 @@ function ptDlFam(all) {
   var libs = all ? Object.keys(PTLIB).filter(function (k) { return PT.L[k]; }) : [PT.lib], G = [], tot = 0;
   var hue = function (a, b) { return a.fam === 'gray' || b.fam === 'gray' ? (a.fam === 'gray') - (b.fam === 'gray') || a.hsl[2] - b.hsl[2] : a.hsl[0] - b.hsl[0] || a.hsl[2] - b.hsl[2]; };
   libs.forEach(function (lib) { FAMS.forEach(function (f) { if (!f[0]) return; var L = PT.L[lib].filter(function (c) { return c.fam === f[0]; }).slice().sort(hue); tot += L.length; G.push(['PANTONE ' + PTLIB[lib][0] + ' · ' + f[1], L]); }); });
-  var a = document.createElement('a'); a.href = URL.createObjectURL(aseBlobG(G)); a.download = all ? 'PANTONE_전체_패밀리별.ase' : 'PANTONE_' + PTLIB[PT.lib][0].replace(/[^0-9A-Za-z가-힣]+/g, '_') + '_패밀리별.ase';
+  var a = document.createElement('a'); a.href = URL.createObjectURL(aseBlobG(G)); a.download = all ? 'PANTONE_전체.ase' : 'PANTONE_' + PTLIB[PT.lib][0].replace(/[^0-9A-Za-z가-힣]+/g, '_') + '_패밀리별.ase';
   document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 800);
   toast(tot.toLocaleString() + '색을 ' + G.filter(function (g) { return g[1].length; }).length + '개 그룹으로 내려받았어요');
 }
@@ -3086,8 +3086,7 @@ function renderPt() {
   if (!list.length) h += '<div class="empty2">없어요</div>';
   h += '</div>' + side + '</div>';
   // 2026-12-16 실장님: 스와치 받기를 위로, 패밀리별로 한 번에(.ase 그룹)
-  var famN = FAMS.filter(function (f) { return f[0]; }).length, favN = PT.fav.filter(function (k) { return k.indexOf(PT.lib + ':') === 0; }).length;
-  h = h.replace('<!--PTDL-->', '<div class="ptdl"><b>스와치 받기 <small>.ase · 일러스트·인디자인·포토샵</small></b><span><button type="button" data-dl="all">' + IC_DL + '지금 목록<small>' + list.length.toLocaleString() + '색</small></button><button type="button" data-dlf="lib">' + IC_DL + PTLIB[PT.lib][0] + ' 패밀리별 전체<small>' + famN + '개 그룹</small></button><button type="button" data-dlf="all">' + IC_DL + '모든 종류 · 패밀리별<small>' + Object.keys(PT.L).length + '종류</small></button>' + (favN ? '<button type="button" data-dl="fav">' + IC_DL + '즐겨찾기<small>' + favN + '색</small></button>' : '') + '</span></div>');
+    h = h.replace('<!--PTDL-->', '<div class="ptdl"><b>스와치 받기 <small>.ase · 일러스트·인디자인·포토샵</small></b><span><button type="button" data-dlf="all">' + IC_DL + '모든 팬톤 스와치 받기<small>' + Object.keys(PT.L).reduce(function (s0, k) { return s0 + PT.L[k].length; }, 0).toLocaleString() + '색</small></button></span></div>');
   $('#main').innerHTML = h;
   $$('[data-lib]').forEach(function (b) { b.onclick = function () { PT.lib = b.dataset.lib; ls.set('pr:ptlib', PT.lib); renderPt(); }; });
   $$('[data-fam]').forEach(function (b) { b.onclick = function () { PT.fam = b.dataset.fam; PT.favOnly = false; renderPt(); }; });
