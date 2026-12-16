@@ -3626,6 +3626,11 @@ html body #pk22 .trow { transition:transform .12s; }
 @media (max-width:699px) { html body #pk22 .mdim > .mbox { left:0 !important; right:0 !important; bottom:0 !important; top:auto !important; transform:none !important; width:auto !important; max-width:none !important; max-height:88vh !important; border-radius:20px 20px 0 0 !important; } }
 html body #pk22 .mbox > .trn { font-size:12px !important; font-weight:600 !important; color:#4e5968 !important; padding:10px 22px 0 !important; display:flex !important; gap:8px !important; align-items:center !important; } html body #pk22 .trn span { font-weight:500 !important; color:#8b95a1 !important; }
 @media (max-width:699px) { html body #pk22 .mbox > .trn { padding:10px 16px 0 !important; } }
+html body #pk22 button { width:auto !important; min-width:0 !important; max-width:100% !important; }
+html body #pk22 .mtools .ted, html body #pk22 .mft .mbig, html body #pk22 .tsel, html body #pk22 .tsel .cdb, html body #pk22 .vsw.lgs > button, html body #pk22 .vsw.fpc > button { width:100% !important; }
+html body #pk22 .mft.row .mbig { width:auto !important; flex:1 1 auto !important; }
+html body #pk22 .mtools.t3 { box-sizing:border-box !important; width:100% !important; }
+html body #pk22 .mtools.t3 > * , html body #pk22 .mtools.t3 .mt2 > *, html body #pk22 .mtools.t3 .mt1 > * { min-width:0 !important; }
 </style>
 <style>
 /* 2026-12-15 실장님: 프로젝트 소속사 아래 프로젝트 목록 · 근태 달력 칸 타일(추가지시 03 R-G4 A안) — 2026-12-16 실장님: 타일은 디자이너 한 명 보기에서만, 전체 달력은 예전대로 */
@@ -4114,7 +4119,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261216hm798';
+var APP_VER = '20261216hm799';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
