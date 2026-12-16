@@ -3205,10 +3205,10 @@ body:has(#wrNote.on) .toastw { bottom:calc(164px + env(safe-area-inset-bottom));
 #evTip b { font-weight:700; }
 
 /* 2026-12-16 실장님: 근태 11차 내 기록 달력 — 기록 있는 날만 회색 칸, 빈 날 흰 칸 + 연한 테두리, 시각 · 근무시간(9시간 넘으면 빨강) · 식사·택시 */
-.wlcal.one .grid > button { background:#fff !important; box-shadow:inset 0 0 0 1px #f2f4f6; }
-.wlcal.one .grid > button.w11has { background:#f2f4f6 !important; box-shadow:none; }
-.wlcal.one .grid > button.out { box-shadow:none; }
-.wlcal.one .grid > button.td { box-shadow:inset 0 0 0 1px #8b95a1; }
+html body #main .wlcal.one .grid > button { background:#fff !important; box-shadow:inset 0 0 0 1px #f2f4f6; }
+html body #main .wlcal.one .grid > button.w11has { background:#f2f4f6 !important; box-shadow:none; }
+html body #main .wlcal.one .grid > button.out { box-shadow:none; background:none !important; }
+html body #main .wlcal.one .grid > button.td { box-shadow:inset 0 0 0 1px #8b95a1; }
 .w11r { display:flex; flex-direction:column; gap:1px; width:100%; min-width:0; margin-top:6px; text-align:left; }
 .w11t { font-style:normal; font-size:11.5px; color:#8b95a1; white-space:nowrap; font-variant-numeric:tabular-nums; letter-spacing:-.01em; overflow:hidden; text-overflow:ellipsis; }
 .w11h { font-size:15px; font-weight:700; color:#191f28; white-space:nowrap; letter-spacing:-.02em; }
@@ -3709,7 +3709,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261216hm777';
+var APP_VER = '20261216hm778';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
