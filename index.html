@@ -3862,6 +3862,12 @@ html body #main #pe22 .ug > .u { position:absolute !important; right:14px !impor
 html body #main #pe22 .selw, html body #main #pe22 .ms, html body #main #pe22 .f { position:relative !important; }
 html body #main #pe22 .ppe > .btn { justify-self:start !important; width:auto !important; }
 html body #main #pe22 .pop.cdp { width:auto !important; }
+html body #main #pe22 .pop.cdp { background:#fff !important; z-index:40 !important; max-height:300px !important; overflow:auto !important; border-radius:16px !important; padding:8px !important; border:1px solid #e5e8eb !important; box-shadow:0 8px 24px rgba(0,0,0,.08) !important; }
+html body #main #pe22 .pop.cdp > .opt { display:flex !important; align-items:center !important; justify-content:space-between !important; gap:10px !important; height:40px !important; padding:0 10px !important; border-radius:10px !important; cursor:pointer !important; font-size:15px !important; font-weight:400 !important; color:#191f28 !important; white-space:nowrap !important; line-height:normal !important; }
+html body #main #pe22 .pop.cdp > .opt.on { font-weight:600 !important; }
+html body #main #pe22 .pop.cdp > .opt .t { overflow:hidden; text-overflow:ellipsis; }
+html body #main #pe22 .pop.cdp > .opt .ck svg { width:16px !important; height:16px !important; display:none !important; }
+html body #main #pe22 .pop.cdp > .opt.on .ck svg { display:block !important; }
 </style>
 <style>
 /* 2026-12-15 실장님: 프로젝트 소속사 아래 프로젝트 목록 · 근태 달력 칸 타일(추가지시 03 R-G4 A안) — 2026-12-16 실장님: 타일은 디자이너 한 명 보기에서만, 전체 달력은 예전대로 */
@@ -4350,7 +4356,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261216hm806';
+var APP_VER = '20261216hm807';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
