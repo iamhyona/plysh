@@ -3897,6 +3897,16 @@ html body #main :is(#pe22p,#pe22d,#pe22i) > div.hd2 > div.foot.ftop.f19 > button
 #nws .wl > .pdab { display:contents; }
 #nws .wl > .pdab > button { justify-content:center; min-width:72px; }
 #nws .wl > .pdab > .pdabs { background:#191f28 !important; color:#fff !important; }
+/* 2026-12-16 실장님: 드롭다운 꺾쇠는 오른쪽 끝, 칸 어디를 눌러도 열림 */
+html body #main :is(#pe22p,#pe22d,#pe22i) svg.chev { left:auto !important; right:14px !important; top:50% !important; bottom:auto !important; margin:0 !important; transform:translateY(-50%) !important; pointer-events:none !important; }
+html body #main :is(#pe22p) .selw.cbx > svg.chev { pointer-events:auto !important; cursor:pointer; }
+html body #main :is(#pe22p) .ms > .inp, html body #main :is(#pe22p) .selw > .cdb { cursor:pointer; padding-right:40px !important; }
+/* 앨범 버전 묶음 */
+html body #main .pdx .pdtb tr.pdgr > td { padding:18px 0 8px !important; border-bottom:1px solid #e5e8eb !important; background:#fff !important; position:static !important; }
+html body #main .pdx .pdtb tr.pdgr > td b { font-size:14px; font-weight:700; color:#191f28; } html body #main .pdx .pdtb tr.pdgr > td em { font-style:normal; font-size:13px; font-weight:600; color:#8b95a1; margin-left:6px; }
+html body #main .pdx .pdtb tbody tr.pdgr:first-child > td { padding-top:6px !important; }
+html body #main #pe22i .pegr { font-size:15px; font-weight:700; color:#191f28; margin:22px 0 4px; padding-bottom:8px; border-bottom:1.5px solid #191f28; }
+html body #main #pe22i .ie > .pegr:first-child { margin-top:4px; }
 </style>
 <style>
 /* 2026-12-15 실장님: 프로젝트 소속사 아래 프로젝트 목록 · 근태 달력 칸 타일(추가지시 03 R-G4 A안) — 2026-12-16 실장님: 타일은 디자이너 한 명 보기에서만, 전체 달력은 예전대로 */
@@ -4385,7 +4395,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261216hm819';
+var APP_VER = '20261216hm820';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -5925,7 +5935,7 @@ function pkxFromSpec(w, sd) {
   var L = pkList(sd); if (!L.length) return null;
   var tk = String(w.name || '').split(/\s+/).filter(Boolean), md = !pkIsSet(w, sd);
   return { spec: 1, artist: tk[0] || '', label: tk.length > 2 ? tk.slice(1, -1).join(' ') : '', title: tk.length > 1 ? tk[tk.length - 1] : '', barcode: '', weight: '', note: '',
-    items: L.map(function (o, i) { return { qty: String(o.qty || ''), no: String(i + 1), ko: String(o.ko || '').split('\n')[0], en: pkEn(o.ko), size: pkSize(o.size) || '', comp: pkCnt(o.qty) || '', qn: String(o.qn || ''), cs: String(o.cs || ''), mat: md || o.mat ? String(o.mat || '') : '' }; }) };   // 2026-12-15 검수: 대시보드 수량 = 사양서 수량 열, 구성 = 구성 열(국문). qty·comp는 팩샷·상품정보용 그대로
+    items: L.map(function (o, i) { return { qty: String(o.qty || ''), no: String(i + 1), ko: String(o.ko || '').split('\n')[0], en: pkEn(o.ko), size: pkSize(o.size) || '', comp: pkCnt(o.qty) || '', qn: String(o.qn || ''), cs: String(o.cs || ''), mat: md || o.mat ? String(o.mat || '') : '', sec: String(o.sec || '') }; }) };   // 2026-12-15 검수: 대시보드 수량 = 사양서 수량 열, 구성 = 구성 열(국문). qty·comp는 팩샷·상품정보용 그대로
 }
 var IC_UPL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>', IC_DNL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg>';
 var PK_CG = '<colgroup><col style="width:132px"><col style="width:24%"><col style="width:16%"><col style="width:16%"><col style="width:17%"><col></colgroup>', IC_PEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM14 6l4 4"/></svg>', IC_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -6363,6 +6373,7 @@ function wsDash(w, sd, E) {
     return { n: n, ko: g('i' + n + 'k', i.ko), en: g('i' + n + 'e', i.en), q: q, qv: g('i' + n + 'q', i.qty || ''), comp: i.comp, size: i.size, mat: i.mat, wg: wg, tw: tw };
   };
   var R = items.map(rowv);
+  var HASG = items.some(function (x) { return x.sec; }) && items.map(function (x, k) { return g('i' + k + 'sec', x.sec || ''); }).filter(function (v, k, a) { return a.indexOf(v) === k; }).length > 1;   // 2026-12-16 실장님: 앨범은 포토북 · 쥬얼 · 플브 버전별로 나눠 보이게
   var cell = function (n, f, orig, cls) { return ec('i' + n + f, orig, ''); };
   var cols = [['k', '상품명'], ['q', '수량'], ['c', '구성'], ['s', '사이즈'], ['m', '소재'], ['o', '제조국'], ['b', '바코드'], ['p', '판매단가'], ['pk', '포장방식'], ['w', '개별 무게'], ['d', '납기일'], ['dv', '납품처']];   // 2026-12-15 실장님: 개별 무게만 납기일 앞, 전체 무게는 제목 옆
   var SETP = /시즌그리팅|시그|앨범(?!팝업)/.test(String(w.name || '') + ' ' + String(w.title || '')), k16 = g('k16', ''); if (k16) SETP = k16 === 'set';   // 2026-12-16 실장님(16차): 세그먼트로 직접 고름   // 2026-12-16 실장님: 앨범 · 시즌그리팅은 제조국 · 바코드 · 판매단가 · 개별 무게 · 납기일 · 납품처 빼고, 위에 전체 무게 · 전체 판매단가
@@ -6390,7 +6401,7 @@ function wsDash(w, sd, E) {
     return ec('i' + n + 'dv', '', '');
   };
   var tb = '<div class="pdtw"><table class="pdtb"><thead><tr>' + cols.map(function (c) { return '<th class="pc-' + c[0] + '">' + c[1] + '</th>'; }).join('') + '</tr></thead><tbody>' +
-    R.map(function (r, n) { if (pdHid(w, n)) return ''; return '<tr>' + cols.map(function (c) { return '<td class="pc-' + c[0] + '">' + vcell(r, items[n], c[0]) + '</td>'; }).join('') + '</tr>'; }).join('') +
+    R.map(function (r, n) { if (pdHid(w, n)) return ''; var sc0 = g('i' + n + 'sec', items[n].sec || ''), gh = ''; if (HASG && sc0 !== R._ls) { R._ls = sc0; gh = '<tr class="pdgr"><td colspan="' + cols.length + '"><b>' + esc(sc0 ? sc0 + ' 버전' : '추가 품목') + '</b><em>' + items.filter(function (x, k) { return !pdHid(w, k) && g('i' + k + 'sec', x.sec || '') === sc0; }).length + '</em></td></tr>'; } return gh + '<tr>' + cols.map(function (c) { return '<td class="pc-' + c[0] + '">' + vcell(r, items[n], c[0]) + '</td>'; }).join('') + '</tr>'; }).join('') +
     '</tbody></table></div>';
   var cards = '<div class="pdic">' + R.map(function (r, n) {
     var i = items[n]; if (pdHid(w, n)) return '';
@@ -6527,12 +6538,14 @@ function renderWs() {
   if ($('#pkEd')) $('#pkEd').onclick = function () { S.pkEd = !S.pkEd; renderWs(); };
   if ($('#pdEd')) $('#pdEd').onclick = function () { S.pdEd = !S.pdEd; renderWs(); };
   var pdSnap = function () { var o = pkOv(w.name), m = {}; Object.keys(o).forEach(function (k) { m[k] = o[k].v; }); S.pdSnap = { n: w.name, m: m }; };
-  (function () {   // 2026-12-16 실장님: 전체 수정 단추는 위 '일정 시트 · 폴더' 옆 (대시보드 위 빈 줄 없앰)
+  var pdHdr = function () {   // 2026-12-16 실장님: 전체 수정 단추는 위 '일정 시트 · 폴더' 옆 (대시보드 위 빈 줄 없앰) · 수정 중엔 같은 자리에 되돌리기 · 취소 · 저장
     ['pdAll', 'pdAllBar'].forEach(function (id) { var o0 = document.getElementById(id); if (o0) o0.remove(); }); if (!$('#main .pdx')) return;
     var f = [].slice.call(document.querySelectorAll('#nws .wl > a, #nws .wl > button')).pop(); if (!f) return;
     if (S.pdEd === 'all') { var sp = document.createElement('span'); sp.id = 'pdAllBar'; sp.className = 'pdab'; sp.innerHTML = '<button type="button" class="' + f.className + '" data-pe="revert">되돌리기</button><button type="button" class="' + f.className + '" data-pe="cancel">취소</button><button type="button" class="' + f.className + ' pdabs" data-pe="save">저장</button>'; f.parentNode.appendChild(sp); return; }
     var b0 = document.createElement('button'); b0.type = 'button'; b0.id = 'pdAll'; b0.className = f.className; b0.innerHTML = PD_IC.pen + '<span>전체 수정</span>'; f.parentNode.appendChild(b0);
-  })();
+    peBindAll(w);
+  };
+  pdHdr(); setTimeout(pdHdr, 0); setTimeout(pdHdr, 400);   // 위 머리는 대시보드보다 늦게 그려질 수 있음
   $$('#main [data-pded]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); var g2 = b.dataset.pded; S.pdPick = null; S.peDs = {}; S.peOs = {}; if (g2 === 'k' || g2 === '1') { pdSnap(); S.pdEd = 'k'; S.peD = S.peO = null; } else { peStart(w, g2, pdAug(w, pkxFind(w) || pkxFromSpec(w, sd) || { items: [] }), wsEvents()); S.pdEd = g2; } renderWs(); }; });
   peBind(w);
   (function () { var kc = $('#pe22k'); if (!kc) return; kc.querySelectorAll('[data-pe]').forEach(function (b) { b.onclick = function () {
@@ -12265,7 +12278,9 @@ function peStart(w, g, t, E) {   // 수정 시작: 지금 값으로 초안(D)과
   } else if (g === 'i') {
     var items = (t && t.items) || [];
     D = { tp: gv('tp', ''), it: [] };
-    items.forEach(function (i, n) { if (pdHid(w, n)) return; var o = { n: n, v: {} }; PE_IF.concat(PE_IP).forEach(function (f) { if (f[0] === 'tw') return; o.v[f[0]] = gv('i' + n + f[0], peItemOrig(i, f[0])); }); D.it.push(o); });
+    var ovs = function (n) { return gv('i' + n + 'sec', items[n].sec || ''); };
+    D.hasg = items.some(function (x) { return x.sec; });
+    items.forEach(function (i, n) { if (pdHid(w, n)) return; var o = { n: n, v: {}, sec: ovs(n) }; PE_IF.concat(PE_IP).forEach(function (f) { if (f[0] === 'tw') return; o.v[f[0]] = gv('i' + n + f[0], peItemOrig(i, f[0])); }); D.it.push(o); });
   }
   S.peDs = S.peDs || {}; S.peOs = S.peOs || {};
   S.peOs[g] = JSON.parse(JSON.stringify(D)); S.peDs[g] = D; S.peD = D; S.peO = S.peOs[g];
@@ -12297,12 +12312,13 @@ function peCardD(w) {
     '<button type="button" class="btn addd" data-pe-dadd="1">' + PE_SV.plus + '일정 추가</button>' + peBar(0) + '</div>';
 }
 function peCardI(w) {
-  var D = S.peD = S.peDs.i, tot = 0;
+  var D = S.peD = S.peDs.i, tot = 0; D._ls = null;
   D.it.forEach(function (o) { if (!o.del) tot += pdNum(o.v.q) * pdNum(o.v.w); });
   var no = 0;
   return '<div class="wsc pe22 pe-i" id="pe22i" data-g="i"><div class="hd2"><b>제작품목<em>' + D.it.filter(function (o) { return !o.del; }).length + '</em><em class="wt16"><small>전체 무게</small><span data-pe-wall="1">' + (tot ? pdWt(tot) : '-') + '</span></em><em class="wt16"><small>전체 판매단가</small>' + peInp('tp', D.tp, '예) 39,000', { cls: 'sp16', im: 'numeric' }) + '<u>원</u></em></b>' + peBar(1) + '</div><div class="ie">' +
     D.it.map(function (o, x) {
       if (o.del) return ''; no++;
+      var gh = ''; if (D.hasg && o.sec !== D._ls) { D._ls = o.sec; gh = '<div class="pegr">' + esc(o.sec ? o.sec + ' 버전' : '추가 품목') + '</div>'; }
       var fld = function (f) {
         var k = f[0], lb = '<label>' + f[1] + '</label>';
         if (k === 'w') return '<div class="f ">' + lb + '<div class="ug">' + peInp('it.' + x + '.w', o.v.w, PE_PH.w, { im: 'decimal' }) + '<span class="u">g</span></div></div>';
@@ -12310,7 +12326,7 @@ function peCardI(w) {
         if (k === 'd') return '<div class="f ">' + lb + peInp('it.' + x + '.d', /^\d{4}-\d\d-\d\d$/.test(o.v.d) ? o.v.d : '', '', { type: 'date' }) + '</div>';
         return '<div class="f' + (f[2] ? ' ' + f[2] : ' ') + '">' + lb + peInp('it.' + x + '.' + k, o.v[k], PE_PH[k] || f[1], f[3] ? { im: f[3] } : null) + '</div>';
       };
-      return '<div class="blk" data-ix="' + x + '"><div class="no"><span>품목 ' + no + '</span><button type="button" class="x x19w" data-pe-idel="' + x + '" aria-label="품목 삭제">' + PE_SV.tr + '<span>삭제</span></button></div><div class="ig">' + PE_IF.map(fld).join('') + '</div>' +
+      return gh + '<div class="blk" data-ix="' + x + '"><div class="no"><span>품목 ' + no + '</span><button type="button" class="x x19w" data-pe-idel="' + x + '" aria-label="품목 삭제">' + PE_SV.tr + '<span>삭제</span></button></div><div class="ig">' + PE_IF.map(fld).join('') + '</div>' +
         '<div class="pkel">상품정보</div><div class="ig">' + PE_IP.map(fld).join('') + '</div></div>';
     }).join('') + '</div><button type="button" class="btn" data-pe-iadd="1" style="margin-top:12px">' + PE_SV.plus + '품목 추가</button>' + peBar(0) + '</div>';
 }
