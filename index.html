@@ -3216,6 +3216,11 @@ body:has(#wrNote.on) .toastw { bottom:calc(164px + env(safe-area-inset-bottom));
 .w11h.ov { color:#f04452; } .w11h.ov u { color:color-mix(in srgb, #f04452 70%, #fff); }
 .w11i { display:flex; gap:6px; color:#8b95a1; margin-top:4px; } .w11i svg { width:15px; height:15px; display:block; }
 @media (max-width:1023px) { .w11r { display:none; } }
+
+/* 2026-12-16 실장님: 프로젝트 로고 칸 — 로고가 없으면 올리기 버튼 */
+.pklr .pkup { display:inline-flex; align-items:center; gap:8px; height:36px; padding:0 16px; border:0; border-radius:10px; background:#f2f4f6; color:#4e5968; font:inherit; font-size:13px; font-weight:700; cursor:pointer; white-space:nowrap; }
+.pklr .pkup svg { width:16px; height:16px; flex:none; }
+.pklr .pkup:active { background:#e5e8eb; }
 </style>
 <style>
 /* 2026-12-15 실장님: 프로젝트 소속사 아래 프로젝트 목록 · 근태 달력 칸 타일(추가지시 03 R-G4 A안) — 2026-12-16 실장님: 타일은 디자이너 한 명 보기에서만, 전체 달력은 예전대로 */
@@ -3704,7 +3709,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261216hm776';
+var APP_VER = '20261216hm777';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4370,7 +4375,7 @@ function lgNorm(t) { return String(t || '').toLowerCase().replace(/[\s_\-().·]/
 function renderLogo() {
   if (!LG.list) {
     $('#main').innerHTML = '<div class="ld">로고 불러오는 중…</div>';
-    fetch('logo/logos.json?t=' + Date.now()).then(function (r) { return r.json(); }).then(function (d) { d.forEach(function (x) { if (x.c === 'actor') x.c = 'agency'; }); LG.list = d; if (LG.tab === 'actor') LG.tab = 'agency'; if (S.view === 'logo') renderLogo(); }, function () { $('#main').innerHTML = '<div class="ld">로고 목록을 불러오지 못했어요</div>'; });
+    fetch('logo/logos.json?t=' + Date.now()).then(function (r) { return r.json(); }).then(function (d) { d.forEach(function (x) { if (x.c === 'actor') x.c = 'agency'; }); LG.list = d; LG.base = d; if (LG.tab === 'actor') LG.tab = 'agency'; if (S.view === 'logo') renderLogo(); }, function () { $('#main').innerHTML = '<div class="ld">로고 목록을 불러오지 못했어요</div>'; });
     return;
   }
   var ic = { grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M12 3.5v17M3.5 12h17"/></svg>', list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/></svg>' };
@@ -4383,6 +4388,7 @@ function renderLogo() {
   lgBody();
 }
 function lgBody() {
+  if (LG.base) { LG.list = LG.base.concat(lgUpItems()); if (!S.lgUp) lgUpLoad(function () { if (S.view === 'logo' && $('#lgB')) lgBody(); }); }
   var qs = LG.q.trim().split(/\s+/).filter(Boolean).map(lgNorm);
   var L = LG.list.filter(function (x) {
     if (LG.grp && LG_GRP[LG.grp].indexOf(x.c) < 0) return false;
@@ -4403,7 +4409,7 @@ function lgBody() {
   function card(x) {
     var nm = x.n.replace(/^Laundry_/, '').replace(/_/g, ' ');
     var p = '<div class="lgp' + (x.d ? ' dk' : '') + '"><img loading="lazy" src="' + esc(x.s) + '" alt="' + esc(x.n) + '"></div>';
-    var m = '<div class="lgm"><div><b>' + esc(nm) + '</b><small>' + esc(x.k || x.b) + '</small></div><a class="lgd" href="' + esc(x.f) + '" download="' + esc(x.f.split('/').pop()) + '" title=".ai 다운로드">AI</a></div>';
+    var m = '<div class="lgm"><div><b>' + esc(nm) + '</b><small>' + esc(x.k || x.b) + '</small></div><a class="lgd" href="' + esc(x.f) + '"' + (x.up ? ' target="_blank" rel="noopener" title="받기">' + esc(x.ext) : ' download="' + esc(x.f.split('/').pop()) + '" title=".ai 다운로드">AI') + '</a></div>';
     return LG.vw === 'grid' ? '<div class="lgc">' + p + m + '</div>' : '<div class="lgr">' + p + m + '</div>';
   }
   var h = '<div class="lgn">' + (qs.length ? '검색 결과 ' : (cat[LG.tab] + ' ')) + L.length + '개</div>', last = null, buf = [];
@@ -5251,9 +5257,21 @@ function pkOvSet(n, key, val) {
   if (val !== null) { var it = key + '=' + val; L.push('팩샷수정|' + TODAY + '|' + n + '|' + it); p = p.then(function () { return call('appEvDone', S.pin, { n: '팩샷수정', d: TODAY, t: n + '|' + it, done: true }); }); }
   return p.then(function () { saveCache(); });
 }
+// 2026-12-16 실장님: 프로젝트 화면에서 올린 소속사·아티스트 로고(드라이브 05_LOGO/99_플리쉬업로드)도 로고 목록에 같이
+function lgUpItems() { return (S.lgUp || []).map(function (x) { var ext = (String(x.fn || '').match(/\.([a-z0-9]+)$/i) || [0, ''])[1].toUpperCase(); return { n: x.n, c: x.c, b: x.n, k: x.k || '', d: 0, f: 'https://drive.google.com/uc?export=download&id=' + x.id, s: 'https://drive.google.com/thumbnail?id=' + x.id + '&sz=w600', w: 0, up: 1, ext: ext || 'FILE' }; }); }
+function lgUpLoad(cb) { if (lgUpLoad.b) return; if (!S.pin) return; lgUpLoad.b = 1; call('appLogoList', S.pin).then(function (r) { if (r && r.ok) { S.lgUp = r.data || []; if (cb) cb(); } }).catch(function () { lgUpLoad.b = 0; }); }
+function lgUpPick(c, n) {
+  var inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.ai,.eps,.svg,.pdf,.png,.jpg,.jpeg';
+  inp.onchange = function () { var f = inp.files && inp.files[0]; if (!f) return; if (f.size > 15 * 1024 * 1024) { toast('파일이 너무 커요 (15MB까지)'); return; }
+    var r = new FileReader(); r.onload = function () { toast('로고 올리는 중…');
+      call('appLogoAdd', S.pin, { c: c, n: n, fname: f.name, mime: f.type || 'application/octet-stream', b64: String(r.result).split(',')[1] }).then(function (res) { if (!res || !res.ok) throw new Error(res && res.error || '실패'); S.lgUp = res.data || []; toast('로고를 올렸어요 · 디자인 자료 > 로고에도 보여요'); if (S.view === 'ws' && S.ws) renderWs(); }).catch(function (e) { toast('로고를 올리지 못했어요 · ' + (e.message || e)); }); };
+    r.readAsDataURL(f); };
+  inp.click();
+}
 // 팩샷정보 로고: logo/logos.json(LOGO 메뉴와 같은 목록)에서 아티스트·소속사·유통사·제작업체(FSC)를 이름으로 찾아 .ai 바로 받기
 function pkLogos() {
-  if (S.lgList) return S.lgList;
+  lgUpLoad(function () { if (S.view === 'ws' && S.ws) renderWs(); });
+  if (S.lgList) return S.lgList.concat(lgUpItems());
   if (!pkLogos.b) { pkLogos.b = 1; fetch('logo/logos.json?t=' + Date.now()).then(function (r) { return r.json(); }).then(function (d) { S.lgList = d; }).catch(function () { S.lgList = []; }).then(function () { if (S.view === 'ws' && S.ws) renderWs(); }); }
   return null;
 }
@@ -5265,9 +5283,11 @@ function pkLogoBlock(t, ov) {
   var mk = g('mk'), fsc = [];
   if (nz(mk).length >= 2) { var toks = String(mk).split(/[\s,/]+/).filter(function (v) { return nz(v).length >= 2; }); fsc = L.filter(function (x) { return x.c === 'print' && /FSC/.test(x.n) && toks.some(function (v) { return nz(x.k).indexOf(nz(v)) >= 0; }); }); }
   var sw = L.filter(function (x) { return x.n === 'Soundwave'; }), soy = L.filter(function (x) { return /^SoyInk/.test(x.n); });
-  var G = [['아티스트', art, '아티스트명으로 찾았어요'], ['소속사', ag, '소속사를 입력하면 로고가 나와요'], ['사운드웨이브', sw], ['유통사', ds, '유통사를 입력하면 로고가 나와요'], ['FSC', fsc, '제작업체(다보·타라·투데이·예인)를 입력하면 그 인쇄소 FSC 로고가 나와요'], ['소이잉크', soy]];
+  var anm = artSplit(g('a', t.artist), t.title || '')[0] || g('a', t.artist), gnm = g('ag');
+  var upB = function (c, n) { return n ? '<button type="button" class="pkup" data-lgc="' + c + '" data-lgn="' + esc(n) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>' + (c === 'agency' ? '소속사' : '아티스트') + ' 로고 올리기</button>' : ''; };
+  var G = [['아티스트', art, '아티스트명으로 찾았어요', upB('artist', anm)], ['소속사', ag, '소속사를 입력하면 로고가 나와요', upB('agency', gnm)], ['사운드웨이브', sw], ['유통사', ds, '유통사를 입력하면 로고가 나와요'], ['FSC', fsc, '제작업체(다보·타라·투데이·예인)를 입력하면 그 인쇄소 FSC 로고가 나와요'], ['소이잉크', soy]];
   return '<div class="pklg"><h3>로고 다운로드</h3>' + G.map(function (r) {
-    return '<div class="pklr"><b>' + r[0] + '</b><div>' + (r[1].length ? r[1].map(function (x) { return '<a href="' + esc(x.f) + '" download="' + esc(x.f.split('/').pop()) + '">' + esc(x.n) + '<em>AI</em></a>'; }).join('') : '<span>' + esc(r[2] || '') + '</span>') + '</div></div>';
+    return '<div class="pklr"><b>' + r[0] + '</b><div>' + (r[1].length ? r[1].map(function (x) { return '<a href="' + esc(x.f) + '"' + (x.up ? ' target="_blank" rel="noopener"' : ' download="' + esc(x.f.split('/').pop()) + '"') + '>' + esc(x.n) + '<em>' + (x.up ? x.ext : 'AI') + '</em></a>'; }).join('') : (r[3] || '<span>' + esc(r[2] || '') + '</span>')) + '</div></div>';
   }).join('') + '</div>';
 }
 // 2026-12-14 실장님: 리갈의 P·C 기호를 ℗ ©로 통일, 제품번호는 리갈 아래 따로 (앨범일 때만)
@@ -11337,6 +11357,8 @@ function tuWrap(root) {
   });
   addEventListener('scroll', function () { var b = document.getElementById('evTip'); if (b) b.style.display = 'none'; }, true);
 })();
+
+document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('button.pkup[data-lgc]'); if (!b) return; e.preventDefault(); e.stopPropagation(); lgUpPick(b.dataset.lgc, b.dataset.lgn); }, true);
 </script>
 </body>
 </html>
