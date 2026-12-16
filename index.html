@@ -4483,7 +4483,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261216hm838';
+var APP_VER = '20261216hm839';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -11885,8 +11885,9 @@ function tqCyDraw() {
 function openTdq(p, d) {
   TQ = { p: p, d: d || TODAY }; $('#tqH').innerHTML = '할 일 추가' + (p && p !== hmMe() ? '<small class="tqwho">' + esc(p) + '</small>' : ''); $('#tqX').value = '';   /* 2026-12-16 실장님: 제목엔 이름·날짜 대신 '할 일 추가'만, 날짜는 아래에서 골라 미래 할 일도 쓰게 */
   tqDtDraw();
-  $('#tqJw').innerHTML = '<select id="tqJ">' + tdProjOpts().replace('>프로젝트 선택<', '>프로젝트 고르지 않기 (글에서 찾기)<').replace(/ selected/g, '') + '</select>';
-  $('#tqJ').onchange = function () { if (this.value === '__own') { $('#tqJw').insertAdjacentHTML('beforeend', '<input id="tqJx" placeholder="프로젝트 이름" maxlength="40">'); $('#tqJx').oninput = tqDraw; $('#tqJx').focus(); } else if ($('#tqJx')) $('#tqJx').remove(); tqDraw(); };
+  $('#tqJw').innerHTML = '<select id="tqJ">' + tdProjOpts().replace('>프로젝트 선택<', '>프로젝트 추가 (고르면 글 칸에 프로젝트 줄이 들어가요)<').replace(/ selected/g, '') + '</select>';
+  $('#tqJ').onchange = function () { if (this.value && this.value !== '__own') { var x = $('#tqX'), v = x.value.replace(/\s+$/, ''); x.value = (v ? v + '\n\n' : '') + this.value + '\n- '; this.value = ''; if ($('#tqJx')) $('#tqJx').remove(); x.focus(); x.setSelectionRange(x.value.length, x.value.length); tqDraw(); return; }   /* 2026-12-16 실장님: 프로젝트를 고르면 글 칸에 그 프로젝트 줄을 넣고, 또 골라 여러 프로젝트를 이어 쓰기 */
+    if (this.value === '__own') { $('#tqJw').insertAdjacentHTML('beforeend', '<input id="tqJx" placeholder="프로젝트 이름" maxlength="40">'); $('#tqJx').oninput = tqDraw; $('#tqJx').focus(); } else if ($('#tqJx')) $('#tqJx').remove(); tqDraw(); };
   tqDraw(); TQ.cyOpen = false; tqCyDraw();
   var was = !!$('.bs.open'); closeBs(); setTimeout(function () { openBs('#tq'); setTimeout(function () { $('#tqX').focus(); }, 250); }, was ? 230 : 0);
 }
