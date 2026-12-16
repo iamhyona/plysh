@@ -3955,6 +3955,14 @@ html body #main .pdx .pdtb tr.pdgh > td em { font-style:normal; font-size:12.5px
 html body #main .pdx .pdtb tbody tr.pdgh:not(:first-child) > td { border-top:28px solid #fff !important; }
 html body #main .pdx .pdtb tr.pdgh > td { padding-right:12px !important; }
 html body #main .pdx .pdtb.pdgt tbody tr:not(.pdgh) > td:first-child { padding-left:12px !important; }
+/* 2026-12-16 실장님: 버전 열머리 — 색 없이, 같은 줄 맞춤, 이름은 상품명보다 크게, 구분선 위아래 여백 */
+html body #main .pdx .pdtb tr.pdgh > td { background:transparent !important; border-radius:0 !important; height:auto !important; padding-top:0 !important; padding-bottom:12px !important; vertical-align:bottom !important; line-height:20px !important; border-bottom:1px solid #191f28 !important; }
+html body #main .pdx .pdtb tr.pdgh > td:first-child { padding-left:0 !important; }
+html body #main .pdx .pdtb.pdgt tbody tr:not(.pdgh) > td:first-child { padding-left:0 !important; }
+html body #main .pdx .pdtb tr.pdgh > td b { font-size:17px; line-height:20px; }
+html body #main .pdx .pdtb tr.pdgh > td em { font-size:13px; }
+html body #main .pdx .pdtb tbody tr.pdgh:not(:first-child) > td { border-top:36px solid #fff !important; }
+html body #main .pdx .pdtb tr.pdgh + tr > td { padding-top:14px !important; }
 </style>
 <style>
 /* 2026-12-15 실장님: 프로젝트 소속사 아래 프로젝트 목록 · 근태 달력 칸 타일(추가지시 03 R-G4 A안) — 2026-12-16 실장님: 타일은 디자이너 한 명 보기에서만, 전체 달력은 예전대로 */
@@ -4444,7 +4452,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261216hm830';
+var APP_VER = '20261216hm831';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -6410,7 +6418,7 @@ function wsDash(w, sd, E) {
   var ev = E.slice(), tn = { d: TODAY, t: '오늘', today: 1 }; var ix = 0; while (ix < ev.length && ev[ix].d < TODAY) ix++; ev.splice(ix, 0, tn);
   var nxi = ev.indexOf(tn) + 1;
   h += peOn('d') ? peCardD(w) : '<div class="wsc pdsch"><h3>제작일정<em class="pdte">' + E.length + '</em>' + ebf('d') + '</h3><div class="pdtl" id="pdTl"><div class="pdtn">' + ev.map(function (e, i) {
-    var red = !e.today && /예판|납기|발매/.test(e.t), cls = (e.today ? ' td' : '') + (i === nxi ? ' nx' : '') + (e.d < TODAY ? ' ps' : '') + (red ? ' rd' : '');
+    var red = !e.today && /예판|예약\s*판매|납기|발매|본발주|입고|MD\s*리스트|공지/i.test(e.t),   /* 2026-12-16 실장님: 본발주·팩샷 예판·입고·MD리스트·공지도 붉은색 */ cls = (e.today ? ' td' : '') + (i === nxi ? ' nx' : '') + (e.d < TODAY ? ' ps' : '') + (red ? ' rd' : '');
     var dn = Math.round((P(e.d) - P(TODAY)) / 864e5);
     return '<div class="pdn' + cls + '"' + (e.today ? ' data-today="1"' : '') + '><i></i><b>' + esc(e.t) + '</b><span>' + e.d.slice(5).replace('-', '/') + '<small>' + PD_DOW.charAt(P(e.d).getDay()) + '</small></span>' + (!e.today ? '<em>' + (dn === 0 ? 'D-DAY' : dn > 0 ? 'D-' + dn : 'D+' + (-dn)) + '</em>' : '') + '</div>';
   }).join('') + '</div></div></div>';
