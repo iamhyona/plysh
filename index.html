@@ -3985,6 +3985,15 @@ html body .tdct.tdw .tct { font-weight:500; }
 #tq .tqdp:not(.tqdx) { width:36px; padding:0; justify-content:center; }
 #tq .tqpic { display:inline-flex !important; align-items:center; justify-content:center; gap:6px; width:auto !important; min-height:0 !important; height:40px !important; padding:0 16px !important; margin:10px 0 0 !important; border:0 !important; border-radius:10px !important; background:#f2f4f6 !important; color:#4e5968 !important; font-size:13.5px !important; font-weight:600 !important; }
 #tq .tqpic svg { width:18px; height:18px; }
+/* 2026-12-16 실장님: 퀵배차 툴바 — 소속사·거래처는 세그먼트, 오른쪽에 검색(짧게)·시트·연락처 추가, 세그먼트와 거리 두기 */
+html body #main .srow.qksr { gap:8px !important; align-items:center !important; }
+html body #main .srow.qksr > #qkK { order:1; display:flex !important; height:40px; padding:3px !important; gap:0 !important; border-radius:12px; background:#e5e8eb; }
+html body #main .srow.qksr > #qkK button { height:34px !important; min-height:0 !important; padding:0 18px !important; border:0 !important; border-radius:9px !important; background:none !important; color:#4e5968 !important; font-size:14px !important; font-weight:600 !important; box-shadow:none !important; }
+html body #main .srow.qksr > #qkK button.on { background:#fff !important; color:#191f28 !important; font-weight:700 !important; }
+html body #main .srow.qksr > .qkq { order:2; flex:0 1 280px !important; margin-left:auto !important; height:40px !important; }
+html body #main .srow.qksr > .qksh { order:3; width:40px; height:40px; border-radius:12px; }
+html body #main .srow.qksr > .qkadd2 { order:4; height:40px; border-radius:12px; padding:0 16px 0 12px; }
+@media (max-width:759px) { html body #main .srow.qksr > .qkq { order:5; flex:1 1 100% !important; margin-left:0 !important; } html body #main .srow.qksr > .qksh { margin-left:auto; } }
 </style>
 <style>
 /* 2026-12-15 실장님: 프로젝트 소속사 아래 프로젝트 목록 · 근태 달력 칸 타일(추가지시 03 R-G4 A안) — 2026-12-16 실장님: 타일은 디자이너 한 명 보기에서만, 전체 달력은 예전대로 */
@@ -4474,7 +4483,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261216hm836';
+var APP_VER = '20261216hm838';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -5246,6 +5255,10 @@ var TOOLS = [
     { k: 'keys-id', t: '인디자인 단축키', s: '단축키', f: 'tools/keys/', pv: 'id', hid: 1 },
     { k: 'keys-acro', t: '아크로뱃 단축키', s: '단축키', f: 'tools/keys/', pv: 'acro', hid: 1 },
     { k: 'keys-br', t: '브릿지 단축키', s: '단축키', f: 'tools/keys/', pv: 'br', hid: 1 },
+    { k: 'keys-fig', t: '피그마 단축키', s: '단축키', f: 'tools/keys/', pv: 'fig', hid: 1 },
+    { k: 'keys-sys', t: '컴퓨터 기본 단축키', s: '단축키', f: 'tools/keys/', pv: 'sys', hid: 1 },
+    { k: 'keys-chrome', t: '크롬 단축키', s: '단축키', f: 'tools/keys/', pv: 'chrome', hid: 1 },
+    { k: 'keys-gs', t: '구글 시트 단축키', s: '단축키', f: 'tools/keys/', pv: 'gs', hid: 1 },
     { k: 'rv-text', t: '문자 검수', s: '오탈자 · 표기법 · 띄어쓰기 · 외국어 표기 — 글자만', v: 'review', rm: 'text', hid: 1 },
     { k: 'rv-print', t: '인쇄 파일 검수', s: '재단 여분 · 안전 여백 · 색 · 아웃라인 · 오버프린트 · 쪽수 등 파일 자체의 인쇄 문제', v: 'review', rm: 'print', hid: 1 },
     { k: 'rv-img', t: '이미지 파일 검수', s: '밝기 · 해상도 · 색 공간 · 멤버 중복 · 가름선·재단선에 걸리는 얼굴 · 잘림', v: 'review', rm: 'img', hid: 1 },
@@ -5780,7 +5793,7 @@ if (!STUDY) (function () {
     { t: '부위 명칭', c: [L('ref:명칭 책 구조', '책 구조'), L('ref:명칭 의류', '의류'), L('ref:명칭 모자·양말', '모자 · 양말'), L('ref:명칭 가방', '가방'), L('ref:명칭 부자재', '부자재'), L('ref:명칭 굿즈·소품', '굿즈 · 소품')] }] });
   var bd = add({ k: 'bdz', t: '기초 디자인', d: '프로그램 셋팅 · 단축키 · 인쇄 데이터 · 코드·마크 · 상품별 디자인 · 팩샷·촬영', home: 'gd:g.html?id=illustrator', ic: 'book', tree: [
     { t: '프로그램 셋팅', c: [G('illustrator', '일러스트'), G('photoshop', '포토샵'), G('indesign', '인디자인'), G('acrobat', '아크로뱃'), G('bridge', '브릿지')] },
-    { t: '단축키', c: [L('keys-ai', '일러스트레이터'), L('keys-ps', '포토샵'), L('keys-id', '인디자인'), L('keys-acro', '아크로뱃'), L('keys-br', '브릿지')] },
+    { t: '단축키', c: [L('keys-ai', '일러스트레이터'), L('keys-ps', '포토샵'), L('keys-id', '인디자인'), L('keys-acro', '아크로뱃'), L('keys-br', '브릿지'), L('keys-fig', '피그마'), L('keys-sys', '컴퓨터 기본'), L('keys-chrome', '크롬'), L('keys-gs', '구글 시트')] },
     { t: '인쇄 데이터 만들기', c: [G('printbase', '인쇄 데이터 기본'), G('overprint', '녹아웃 · 오버프린트 · 트랩'), G('presscheck', '인쇄 감리')] },
     { t: '코드 · 마크 디자인', c: [G('barcode', '바코드'), G('qr', 'QR코드'), G('fsc', 'FSC'), G('recycle', '분리배출 표시'), G('marks', '표시사항 · 인증 마크'), G('soyink', '소이잉크'), G('komca', '콤카 증지')] },
     { t: '상품별 디자인', c: [{ t: '지류 · 카드', c: [G('photocard', '포토카드'), G('label', '상품 라벨 스티커'), G('card', '카드(멤버십)')] }, { t: '아크릴 · 금속', c: [G('acrylic', '아크릴 굿즈'), G('canbadge', '캔뱃지'), G('metalbadge', '메탈 뱃지'), G('tin', '틴케이스')] }, { t: '봉제', c: [G('plush', '봉제 인형 · 봉제류'), G('sewlabel', '봉제 라벨'), G('wappen', '와펜'), G('socks', '양말')] }, { t: '가죽 · 잡화', c: [G('leather', '인조가죽'), G('magsafe', '맥세이프 카드지갑')] }, { t: '음반', c: [G('disc', 'CD 알판'), G('lp', 'LP')] }] },
@@ -5799,7 +5812,7 @@ function treeHtml(sp) {
   var go = function (L, lv, pre) { return L.map(function (n, i) {
     if (n.boss && !boss) return '';
     var cls = lv ? 'si3' : 'si';
-    if (!n.c) return '<button type="button" class="' + cls + (isOn(n) ? ' on' : '') + '" data-ng="' + esc(n.k) + '">' + esc(n.t) + '</button>';
+    if (!n.c) { var sk = false; try { sk = /^ref:/.test(n.k) || !!JSON.parse(ls.get('d4:subk') || '{}')[n.k]; } catch (e) {} return '<button type="button" class="' + cls + (isOn(n) ? ' on' : '') + (sk && !isOn(n) ? ' tgs' : '') + '" data-ng="' + esc(n.k) + '">' + esc(n.t) + (sk && !isOn(n) ? '<span class="cv"></span>' : '') + '</button>'; }   /* 2026-12-16 실장님: 하위 목차가 있는 메뉴는 늘 꺾쇠 (부자재 꺾쇠가 보였다 안 보였다 하던 것) */
     var key = pre + '|' + n.t, op = tgo[key] != null ? tgo[key] : (has(n) || (n.k && n.k === cur));
     return '<button type="button" class="' + cls + ' tgh' + (op ? ' op' : '') + (n.k && n.k === cur && !inWs() ? ' on' : '') + '" data-tg="' + esc(key) + '"' + (n.k ? ' data-tgk="' + esc(n.k) + '"' : '') + '>' + esc(n.t) + '<span class="cv"></span></button><div class="stg"' + (op ? '' : ' hidden') + '>' + go(n.c, lv + 1, key) + '</div>';
   }).join(''); };
@@ -7912,6 +7925,7 @@ function subPaint(box, cur, cls) {
   w.innerHTML = L.map(function (x, i) { return x.h ? '<b class="s3h">' + esc(x.h) + '</b>' : '<button type="button" data-s3="' + i + '" class="' + (x.part === 2 ? 's4 pt2' + (x.open ? ' op' : '') : x.part ? 'pt' + (x.open ? ' op' : '') : x.lv === 2 ? 's5' + (x.on ? ' on' : '') : x.lv ? 's4' + (x.on ? ' on' : '') : (x.on ? 'on' : '')) + '">' + esc(x.t) + (x.part ? '<i class="cv"></i>' : '') + (x.n ? '<small>' + esc(x.n) + '</small>' : '') + '</button>'; }).join('');
   on.parentNode.insertBefore(w, on.nextSibling);
   /* 2026-12-16 실장님: 작업지시서 양식처럼 하위가 붙는 중메뉴도 다른 메뉴와 같은 꺾쇠로 접고 펴기 */
+  try { var SK = JSON.parse(ls.get('d4:subk') || '{}'); if (!SK[navCur()]) { SK[navCur()] = 1; ls.set('d4:subk', JSON.stringify(SK)); } } catch (e) {}   /* 2026-12-16 실장님: 하위가 있는 메뉴는 열지 않았을 때도 꺾쇠가 보이게 기억 */
   if (!on.classList.contains('tgh') && !$('.cv', on)) { var cvx = document.createElement('span'); cvx.className = 'cv'; on.appendChild(cvx); on.classList.add('tgs'); if (SUB.shutK !== navCur()) { SUB.shutK = navCur(); SUB.shut = false; } w.hidden = !!SUB.shut; on.classList.toggle('op', !SUB.shut);
     var tgF = function (ev) { ev.stopPropagation(); ev.stopImmediatePropagation(); ev.preventDefault(); SUB.shut = !SUB.shut; w.hidden = SUB.shut; on.classList.toggle('op', !SUB.shut); }; cvx.onclick = tgF; on.addEventListener('click', tgF, true); }
   if (on.classList.contains('tgh')) { if (SUB.shutK !== navCur()) { SUB.shutK = navCur(); SUB.shut = false; } w.hidden = !!SUB.shut; on.classList.toggle('op', !SUB.shut);
