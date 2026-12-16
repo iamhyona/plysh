@@ -3258,7 +3258,7 @@ html body #main .wlcal.one .grid > button .dn b { font-size:11px !important; fon
 html body #main .wlcal.one .grid > button.td .dn b { color:#191f28 !important; }
 html body #main .wlcal.one .grid > button.td { box-shadow:inset 0 0 0 1px #8b95a1 !important; background:#fff !important; }
 html body #main .wlcal.one .grid > button.td.w11has { background:#f2f4f6 !important; }
-html body #main .wlcal.one .w11r { margin:5px 0 0; padding:0; flex:1 1 auto; gap:1px; }
+html body #main .wlcal.one .w11r { margin:5px 0 0; padding:0; flex:none; gap:1px; } html body #main .wlcal.one .w11r + .w11r { margin-top:8px; }
 html body #main .wlcal.one .w11t { font-size:11.5px; color:#8b95a1; }
 html body #main .wlcal.one .w11h { font-size:15px; margin-top:1px; line-height:1.25; }
 html body #main .wlcal.one .w11i { margin-top:auto; padding-top:6px; gap:6px; } html body #main .wlcal.one .w11i svg { width:16px; height:16px; }
@@ -3292,6 +3292,17 @@ html body #main .wlcal.one .grid > button.out .w11r { opacity:.5; }
   html[data-tdv="j"] body #main.ctdOn > #ctd > .tdcard { break-inside:avoid; display:block; margin:0 0 12px !important; width:100%; }
 }
 @media (min-width:1500px) { html[data-tdv="j"] body #main.ctdOn > #ctd { column-count:3; } }
+
+/* 2026-12-16 실장님: 업무일지 9차 시안 수치 맞춤 — 체크 22px · 줄 왼쪽 여백 0 · 이름 줄 높이 24 · 타임라인 시각 52 · 점 칸 20 · 제목 16/800 */
+html body #main.td9 #ctd .td9p .rpi { padding:0 !important; }
+html body #main.td9 #ctd .td9p .rpi .ck { width:22px !important; height:22px !important; min-width:22px; border:1.5px solid #b0b8c1 !important; border-radius:50% !important; }
+html body #main.td9 #ctd .td9p .rpi.done .ck { border-color:var(--ckc, #191f28) !important; background:var(--ckc, #191f28) !important; }
+html body #main.td9 #ctd .td9p .rpi .ck svg { width:13px; height:13px; }
+html body #main.td9 #ctd .td9p .bdh { min-height:24px !important; }
+html body #main.td9 #ctd .td9p .tdcn { font-weight:700; }
+html body #main.td9 #ctd .t9c .t9h b { font-size:16px; font-weight:800; }
+html body #main.td9 #ctd .t9c .t9i .tt { width:52px !important; flex:0 0 52px !important; }
+html body #main.td9 #ctd .t9c .t9i .td { width:20px !important; flex:0 0 20px !important; }
 </style>
 <style>
 /* 2026-12-15 실장님: 프로젝트 소속사 아래 프로젝트 목록 · 근태 달력 칸 타일(추가지시 03 R-G4 A안) — 2026-12-16 실장님: 타일은 디자이너 한 명 보기에서만, 전체 달력은 예전대로 */
@@ -3780,7 +3791,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261216hm783';
+var APP_VER = '20261216hm784';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
