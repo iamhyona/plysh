@@ -3690,7 +3690,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261216hm774';
+var APP_VER = '20261216hm775';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -7195,8 +7195,9 @@ function glHtml(sp, cls) { var cur = navCur(); NAV.tgo = NAV.tgo || {}; return s
 function navKidsShut(k) {
   var sp = SPACES.filter(function (x) { return x.k === k; })[0]; if (!sp) return;
   NAV.tgo = NAV.tgo || {}; NAV.flo = NAV.flo || {};
+  if (k === 'pjm') { S.gag = ''; S.ga = ''; if (S.view === 'pj') setTimeout(render, 0); }
   (sp.g || []).forEach(function (g) { NAV.tgo[g.g] = false; NAV.tgo['ref|' + (g.gk || g.g)] = false; });
-  Object.keys(NAV.tgo).forEach(function (z) { if (z.indexOf(k + '|') === 0) NAV.tgo[z] = false; });
+  Object.keys(NAV.tgo).forEach(function (z) { if (z.indexOf(k + '|') === 0 || (k === 'pjm' && z.indexOf('pjag|') === 0)) NAV.tgo[z] = false; });   /* 2026-12-16 실장님: 프로젝트 대메뉴를 닫으면 소속사 펼침도 처음으로 */
   (sp.gx || []).forEach(function (sec) { var q = sp.k + '|' + sec.t; Object.keys(NAV.flo).forEach(function (z) { if (z.indexOf(q) === 0) NAV.flo[z] = false; }); NAV.flo[q] = false; gxDocs(sec).forEach(function (d) { if (d.c2) NAV.flo[q + '|' + d.c2] = false; }); });
   if (spOf() === k) { SUB.shutK = navCur(); SUB.shut = true; }
 }
@@ -7238,7 +7239,7 @@ function sideHtml() {
       if (!sub || !op) return h;
       h += '<div class="sx">';
       if (sp.k === 'calm') {
-        h += [['p', '개인별'], ['j', '프로젝트별'], ['all', '전체보기']].map(function (x) { return '<button type="button" class="si' + (S.view === 'month' && tdBy() === x[0] ? ' on' : '') + '" data-tdby="' + x[0] + '">' + x[1] + '</button>'; }).join('');
+        h += [['p', '개인별'], ['j', '프로젝트별']].map(function (x) { return '<button type="button" class="si' + (S.view === 'month' && tdBy() === x[0] ? ' on' : '') + '" data-tdby="' + x[0] + '">' + x[1] + '</button>'; }).join('');
       } else if (sp.k === 'pjm') {
         try { var DNs = pjDone(), PJM = pjMerged().filter(function (o) { return !DNs[pjDK(o)]; }); window.PJSB = PJM; NAV.tgo = NAV.tgo || {};   /* 2026-12-15 실장님: 소속사(중메뉴) 아래 프로젝트(세메뉴)도 꺾쇠로 펼침 */
           h += pjAgList().map(function (x) { var key = 'pjag|' + x[0], op = NAV.tgo[key] != null ? NAV.tgo[key] : (S.view === 'pj' && S.gag === x[0]);
@@ -7374,7 +7375,7 @@ function navSync() {
     var sd = navEl('nsd', 'aside', function (e) { document.body.appendChild(e); });
     sd.innerHTML = sideHtml(); bindGo(sd); tgBind(sd); flBind(sd); crWkGroup(sd, 0);
     // 2026-11-27 실장님: 하위 메뉴가 있는 대메뉴는 글자를 눌러도 펴고 접힘 (꺾쇠만이 아니라 줄 전체)
-    $$('.ss.tgh', sd).forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); e.preventDefault(); var k = (SPACES.filter(function (sp) { return sp.home === b.dataset.ng; })[0] || {}).k; if (!k) return; if (CR && !e.target.closest('.cv, .ssv')) { SOPEN[k] = 1; soSave(); navGo(b.dataset.ng); return; }   /* 2026-11-29 실장님: 대메뉴 이름을 누르면 그 메뉴 전체 대시보드, 꺾쇠는 접기·펼치기 */ if (SOPEN[k]) SOPEN[k] = 0; else SOPEN[k] = 1; if (!SOPEN[k]) navKidsShut(k); soSave(); var y = sd.scrollTop; navSync(); var s2 = $("#nsd"); if (s2) s2.scrollTop = y; }; });
+    $$('.ss.tgh', sd).forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); e.preventDefault(); var k = (SPACES.filter(function (sp) { return sp.home === b.dataset.ng; })[0] || {}).k; if (!k) return; if (!e.target.closest('.cv, .ssv')) { SOPEN[k] = 1; soSave(); if (k === 'calm') { S.tdBy = 'p'; try { ls.set('d4:tdby', 'p'); } catch (x) {} } if (navCur() === b.dataset.ng) { render(); navSync(); } else navGo(b.dataset.ng); return; }   /* 2026-12-16 실장님: PLYSH도 대메뉴 이름 = 하위 메뉴 펼침 + 첫 화면(업무일지 = 개인별), 꺾쇠 = 접기 */   /* 2026-11-29 실장님: 대메뉴 이름을 누르면 그 메뉴 전체 대시보드, 꺾쇠는 접기·펼치기 */ if (SOPEN[k]) SOPEN[k] = 0; else SOPEN[k] = 1; if (!SOPEN[k]) navKidsShut(k); soSave(); var y = sd.scrollTop; navSync(); var s2 = $("#nsd"); if (s2) s2.scrollTop = y; }; });
     $$('[data-sst]', sd).forEach(function (c) { c.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); var b = c.parentNode, k = (SPACES.filter(function (sp) { return sp.home === b.dataset.ng; })[0] || {}).k; if (!k) return; if (SOPEN[k]) SOPEN[k] = 0; else SOPEN[k] = 1; if (!SOPEN[k]) navKidsShut(k); soSave(); var y = sd.scrollTop; navSync(); var s2 = $("#nsd"); if (s2) s2.scrollTop = y; }, true); }); $('.sfs', sd).onclick = function () { navPal(); }; SUB.sig = ''; setTimeout(subTick, 0);
     var T = [['wlm', 'clock', '근태 작성'], ['calm', 'todo', '업무일지'], ['home', 'home', '홈'], ['pjm', 'proj', '프로젝트'], ['all', 'menu', '전체']];
     if (PVF) T = [['calm', 'todo', '업무일지'], ['wlm', 'clock', '근태'], ['home', 'home', '홈'], ['pjm', 'proj', '프로젝트'], ['all', 'menu', '전체']];   // 추가지시 02 R-F3   // 2026-11-29: 투두리스트(캘린더 화면) · 프로젝트   // 2026-11-29 실장님: 홈은 가운데 동그라미   // 2026-11-27 새 대메뉴에 맞춤
@@ -8530,7 +8531,7 @@ function tdCount(L) { var n = L.filter(function (x) { return x.c; }).length; ret
 // 2026-11-27 실장님: 캘린더 + 할 일 한 화면 — 달력을 보면서 할 일 쓰기. PC = 오른쪽 패널, 모바일 = 달력 아래. 날짜를 누르면 그날 일정 · 할 일
 
 /* 2026-12-15 실장님: 업무일지 하위 메뉴 = 개인별(사람 카드) · 프로젝트별(프로젝트 카드) · 전체보기(할 일 + 달력) */
-function tdBy() { var v = S.tdBy || ls.get('d4:tdby') || 'all'; return ['p', 'j', 'all'].indexOf(v) >= 0 ? v : 'all'; }
+function tdBy() { var v = S.tdBy || ls.get('d4:tdby') || 'p'; return v === 'j' ? 'j' : 'p'; }   /* 2026-12-16 실장님: 전체보기 없앰 — 개인별 = 9차 목록·타임라인·달력 창 */
 document.addEventListener('click', function (e) {
   var a = e.target.closest && e.target.closest('button[data-tdby]'); if (!a) return;
   e.stopPropagation(); e.preventDefault(); S.tdBy = a.dataset.tdby; try { ls.set('d4:tdby', S.tdBy); } catch (x) {}
@@ -8544,14 +8545,14 @@ function ctdHtml() {
   var h = '<div class="ctdh"><b>' + (+d.slice(5, 7)) + '.' + (+d.slice(8, 10)) + ' <em class="hwd">' + W[P(d).getDay()] + '</em>' + (hl ? '<em class="hwd">' + esc(hl) + '</em>' : '') + '</b><span class="ctdnv"><button type="button" class="ctdn" id="ctdP" aria-label="전날" title="전날">' + IC_L + '</button><button type="button" class="ctdn" id="ctdN" aria-label="다음 날" title="다음 날">' + IC_R + '</button><button type="button" class="ctdtd" id="ctdT">오늘 보기</button></span></div>';   // 2026-12-13 실장님: 달력 머리와 같은 모양(날짜 · 화살표 · 오늘 보기)
   // 2026-11-29 실장님: 캘린더 옆 패널은 투두리스트(할 일)만 — 일정 섹션 뺌
   // 2026-11-29 실장님: 할 일 보기 = 전체 보기 / 사람 한 명 (드롭다운, 이 기기에 기억)
-  var who = '', td9 = tdBy() === 'all'; try { var w0 = ls.get('d4:ctdwho'); who = w0 == null && td9 ? (me || '') : (w0 || ''); } catch (x) {} if (who && TT.indexOf(who) < 0) who = '';   /* 2026-12-16 실장님 업무일지 9차: 기본은 내 할 일만 */
+  var who = '', td9 = tdBy() === 'p'; try { var w0 = ls.get('d4:ctdwho'); who = w0 == null && td9 ? (me || '') : (w0 || ''); } catch (x) {} if (who && TT.indexOf(who) < 0) who = '';   /* 2026-12-16 실장님 업무일지 9차: 기본은 내 할 일만 */
   if (who) { TT = [who]; R = R.filter(function (x) { return x.p === who; }); }
   var wsel = '<select class="ctdw" id="ctdW" aria-label="할 일 보기"><option value="">전체 보기</option>' + T.map(function (n) { return '<option value="' + esc(n) + '"' + (n === who ? ' selected' : '') + '>' + esc(n) + (n === me ? ' (나)' : '') + '</option>'; }).join('') + '</select>';
   // 2026-11-29 실장님: 캘린더 옆 할 일 = 투두리스트 메뉴와 같은 사람별 카드 (이름 · 아직 없어요 · + 할 일 추가)
   if (td9) h += '<div class="ctdst td9b"><button type="button" class="td9cal" id="td9Cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>달력</span></button><div class="td9w" id="td9W"><button type="button" data-w="' + esc(me || '') + '" class="' + (who ? 'on' : '') + '">내 할 일</button><button type="button" data-w="" class="' + (who ? '' : 'on') + '">팀 전체</button></div></div>';
   else h += '<div class="ctdst">할 일<small>' + R.filter(function (x) { return x.c; }).length + ' / ' + R.length + '</small>' + wsel + '</div>';
   h = '<div class="ctdtop">' + h + '</div>';
-  document.documentElement.setAttribute('data-tdv', tdBy());
+  document.documentElement.setAttribute('data-tdv', tdBy() === 'p' ? 'all' : tdBy());
   if (tdBy() === 'j') {
     var JS = []; R.forEach(function (x) { var j = x.j ? sgFix(x.j) : '기타'; if (JS.indexOf(j) < 0) JS.push(j); });
     JS.sort(function (a, b) { return a === '기타' ? 1 : b === '기타' ? -1 : a.localeCompare(b, 'ko'); });
@@ -8657,7 +8658,7 @@ function ctdMount() {
   var gw0 = $('.pjs1 .pgw', m), sl = gw0 ? gw0.scrollLeft : 0, y0 = window.scrollY;
   var L = document.createElement('div'); L.className = 'ctdL'; while (m.firstChild) L.appendChild(m.firstChild);
   var A = document.createElement('aside'); A.className = 'ctd'; A.id = 'ctd';
-  m.appendChild(L); m.appendChild(A); m.classList.add('ctdOn'); m.classList.toggle('td9', tdBy() === 'all'); m.classList.remove('cal9'); var ob = $('#c9bg'); if (ob) ob.remove(); ctdPaint(); ctdSel();
+  m.appendChild(L); m.appendChild(A); m.classList.add('ctdOn'); m.classList.toggle('td9', tdBy() === 'p'); m.classList.remove('cal9'); var ob = $('#c9bg'); if (ob) ob.remove(); ctdPaint(); ctdSel();
   if (gw0) { gw0.scrollLeft = sl; var th = [].filter.call(gw0.querySelectorAll('[data-gd]'), function (x) { return x.dataset.gd >= TODAY; })[0], nm = gw0.querySelector('.pgn'); if (!sl && th && nm) gw0.scrollLeft = Math.max(0, th.offsetLeft - nm.offsetWidth); }
   window.scrollTo(0, y0);
   // 날짜를 누르면 오른쪽(아래) 할 일이 그날로 — 세로형 칸 · 가로형 날짜 머리
