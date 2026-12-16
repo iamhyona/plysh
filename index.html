@@ -3631,6 +3631,20 @@ html body #pk22 .mtools .ted, html body #pk22 .mft .mbig, html body #pk22 .tsel,
 html body #pk22 .mft.row .mbig { width:auto !important; flex:1 1 auto !important; }
 html body #pk22 .mtools.t3 { box-sizing:border-box !important; width:100% !important; }
 html body #pk22 .mtools.t3 > * , html body #pk22 .mtools.t3 .mt2 > *, html body #pk22 .mtools.t3 .mt1 > * { min-width:0 !important; }
+
+/* 2026-12-16 실장님: 근태 작성 창 정리 — 머리 아이콘 보이게(닫기와 안 겹치게), 체크 단추 같은 너비 · 눈 편하게, 삭제·저장 같은 너비 */
+#wl > div:has(> h3) { padding-right:52px; }
+#wl .spgo2 svg { display:block !important; width:18px !important; height:18px !important; }
+#wl .spgo2 { width:36px !important; height:36px !important; display:inline-flex !important; align-items:center; justify-content:center; border-radius:10px; background:#f2f4f6; color:#4e5968; }
+#wl .wlck { display:grid !important; grid-template-columns:repeat(4, minmax(0, 1fr)) !important; gap:8px !important; }
+#wl .wlck button { width:100% !important; min-width:0 !important; justify-content:center !important; height:44px !important; padding:0 8px !important; gap:6px !important; background:#fff !important; box-shadow:inset 0 0 0 1px #e5e8eb !important; color:#8b95a1 !important; font-weight:600 !important; white-space:nowrap; }
+#wl .wlck button.on { background:#f2f4f6 !important; box-shadow:inset 0 0 0 1.5px #4e5968 !important; color:#191f28 !important; }
+#wl .wlck button.on .cbx { background:#191f28 !important; color:#fff !important; }
+#wl .wlck button svg:not(.cbx svg) { width:16px; height:16px; }
+@media (max-width:420px) { #wl .wlck { grid-template-columns:repeat(2, minmax(0, 1fr)) !important; } }
+#wl .acts { display:grid !important; grid-template-columns:1fr 1fr !important; gap:8px !important; }
+#wl .acts button { width:100% !important; min-width:0 !important; }
+#wl .acts .del { background:#f2f4f6 !important; color:#f04452 !important; }
 </style>
 <style>
 /* 2026-12-15 실장님: 프로젝트 소속사 아래 프로젝트 목록 · 근태 달력 칸 타일(추가지시 03 R-G4 A안) — 2026-12-16 실장님: 타일은 디자이너 한 명 보기에서만, 전체 달력은 예전대로 */
@@ -4119,7 +4133,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261216hm799';
+var APP_VER = '20261216hm800';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -10552,9 +10566,9 @@ function wlLoad() {
 function wlDraw() {
   var me = hmMe(), boss = wlBoss();
   $('#wlP2').style.display = $('#wlP2').previousElementSibling.style.display = me && !boss ? 'none' : '';
-  $('#wlP2').innerHTML = (boss ? '<button data-n="" class="' + (WLS.p ? '' : 'on') + '">전체보기</button>' : '') + teamX().map(function (n) { return '<button data-n="' + esc(n) + '" class="' + (WLS.p === n ? 'on' : '') + '">' + esc(n) + '</button>'; }).join('');
+  $('#wlP2').innerHTML = (boss ? '<button data-n="" class="' + (WLS.p ? '' : 'on') + '">전체보기</button>' : '') + (function () { var T0 = teamX(), m0 = hmMe(); return m0 && T0.indexOf(m0) >= 0 ? [m0].concat(T0.filter(function (n) { return n !== m0; })) : T0; })().map(function (n) { return '<button data-n="' + esc(n) + '" class="' + (WLS.p === n ? 'on' : '') + '">' + esc(n) + '</button>'; }).join('');
   $('#wlForm').style.display = WLS.p ? '' : 'none'; $('#wlForm0').style.display = WLS.p ? 'none' : '';
-  if (WLS.p) $('#wlFT').innerHTML = '<b style="color:' + dcol(WLS.p) + '">' + esc(WLS.p) + '</b> 기록 쓰기';
+  $('#wlFT').style.display = 'none';
   $$('#wlP2 button').forEach(function (b) { b.onclick = function () { WLS.p = b.dataset.n; WLS.d = $('#wlD').value || WLS.d; wlLoad(); }; });
   $('#wlK').innerHTML = WLK.map(function (k) { return '<button data-k="' + k[0] + '" class="' + (WLS.k[k[0]] ? 'on' : '') + '"><i class="cbx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>' + WLIC[k[0]] + '<span>' + k[1] + '</span></button>'; }).join('');
   $('#wl .wlfd').style.display = WLS.k.fd ? '' : 'none';
@@ -10562,7 +10576,7 @@ function wlDraw() {
   $('#wlDn').value = String(+WLS.dn || 0); if ($('#wlDn').value === '') { $('#wlDn').insertAdjacentHTML('beforeend', '<option value="' + WLS.dn + '">' + WLS.dn + '분</option>'); $('#wlDn').value = String(WLS.dn); }
   $('#wl .wlex').style.display = WLS.k.ex ? '' : 'none';
   $('#wl .wltx').style.display = WLS.k.tx ? '' : 'none';
-  var T = teamX(), names = WLS.p ? [WLS.p] : boss ? T : [];
+  var T = teamX(), names = WLS.p ? [] : boss ? T : [];   /* 2026-12-16 실장님: 사람을 고르면 위 기록 줄은 빼고 입력 칸만 (중복) */
   $('#wlDay').innerHTML = !names.length ? '' : '<div class="fl" style="margin-top:14px">' + dw(WLS.d) + ' 기록</div>' + names.map(function (n) {
     var x = wlRows(function (r) { return r.d === WLS.d && r.p === n; })[0];
     var line = x ? [x.i && x.o ? x.i + '–' + x.o : x.i || x.o, x.dn ? '저녁 ' + x.dn + '분' : ''].concat(wlTags(x)).filter(String).join(' · ') : '';
