@@ -4362,7 +4362,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261216hm810';
+var APP_VER = '20261216hm811';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -9524,7 +9524,7 @@ function tdItem(x, opt) {
   var who = opt.who ? '<span class="who">' + esc(dshort(x.p || '')) + '</span>' : '';
   return '<div class="rpi' + (x.c ? ' done' : '') + (tdImp(x) ? ' imp' : '') + (x.tmp ? ' tmp' : '') + '" data-tdrow="' + esc(x.id) + '">' +
     '<button class="ck" data-tdck="' + esc(x.id) + '"' + (x.p ? ' style="--ckc:' + dcol(x.p) + '"' : '') + ' aria-label="완료">' + CKSVG + '</button>' +
-    '<button class="rpt" data-tdx="' + esc(x.id) + '" title="' + esc((x.j ? sgFix(x.j) + ' · ' : '') + x.t) + '">' + who + '<span class="tx' + (pj ? ' tx2' : '') + '">' + pj + (tdImp(x) ? '<em class="star">' + IC_STAR + '</em>' : '') + esc(x.t) + '</span>' +
+    '<button class="rpt" data-tdx="' + esc(x.id) + '" title="' + esc((x.j ? sgFix(x.j) + ' · ' : '') + x.t) + '">' + who + '<span class="tx' + (pj ? ' tx2' : '') + '">' + pj + (tdImp(x) ? '<em class="star">' + IC_STAR + '</em>' : '') + esc(opt.noPj && x.j ? tdStripPj(x.j, x.t) : x.t) + '</span>' +
     (tdWait(x) ? '<span class="wt">대기</span>' : '') + (x.c && x.ct ? '<span class="tdct">' + tdCt(x.ct) + '</span>' : '') + (!x.c && x.w ? '<span class="tdct tdw">' + tdCt(x.w) + '</span>' : '')   /* 2026-12-16 실장님: 기본은 작성 시각, 완료되면 완료 시각만 */ + '</button>' +
     (opt.drag && !x.tmp ? '<span class="tdgrip" data-tdo="' + esc(tdoKey(x)) + '" aria-label="끌어서 순서 바꾸기 · 눌러서 수정·삭제" title="끌어서 순서 바꾸기 · 눌러서 수정·삭제"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>' : '') + '</div>';
 }
@@ -12348,6 +12348,14 @@ function peBind(w) {
 }
 function peFilter(i) { var p = i.parentNode.querySelector('.pop'); if (!p) return; var q = String(i.value || '').replace(/\s+/g, '').toLowerCase(), n = 0; p.querySelectorAll('.opt').forEach(function (o) { var hit = !q || String(o.dataset.po).replace(/\s+/g, '').toLowerCase().indexOf(q) >= 0; o.style.display = hit ? '' : 'none'; if (hit) n++; }); p.classList.toggle('on', n > 0 && document.activeElement === i); i.classList.toggle('open', n > 0 && document.activeElement === i); }
 
+// 2026-12-16 실장님: 프로젝트 아래 목록에서 할 일 글 앞에 프로젝트 이름(아티스트·미니 앨범·시그 등)을 또 쓴 경우 화면에서만 뗌 (시트 글은 그대로)
+function tdStripPj(j, t) {
+  t = String(t || ''); var pn = String(sgFix(j) || j || '').replace(/\s+/g, '').toLowerCase(); if (!pn) return t;
+  var GEN = /^(미니|앨범|미니앨범|정규|정규앨범|싱글|시그|시즌그리팅|시즌송|md|굿즈|팝업|콘서트|\d{4}|\d+집|미니\d+집)$/i;
+  var w = t.split(/\s+/), i = 0, hitArt = false;
+  while (i < w.length - 1) { var k = w[i].replace(/[\[\]()·,:-]/g, '').toLowerCase(); if (!k) { i++; continue; } if (pn.indexOf(k) >= 0) { if (i === 0) hitArt = true; i++; continue; } if (hitArt && GEN.test(k)) { i++; continue; } break; }
+  return hitArt && i > 0 ? w.slice(i).join(' ') : t;
+}
 </script>
 </body>
 </html>
