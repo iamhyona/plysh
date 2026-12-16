@@ -3885,6 +3885,13 @@ html body #main .pdx .pdallbar button.primary { background:#191f28; color:#fff; 
 @media (max-width:699px) { html body #main .pdx .pdallbar { flex-wrap:wrap; } html body #main .pdx .pdallbar > span { width:100%; } html body #main .pdx .pdallbar button { flex:1 1 0; min-width:0; } }
 html body #main .pdx .pdphs.pe-k > div.foot.f19 { display:none !important; }
 body:has(#toast .toast) #wrNote { display:none !important; }   /* 알림 상자는 한 번에 하나 */
+/* 2026-12-16 실장님: 수정 중 단추(되돌리기·취소·저장)를 기존 수정·펼치기 단추와 같은 크기로 (높이 40 · 좌우 16 · 14px) */
+html body #main .pdx .pe22 > div.hd2 > div.foot.ftop.f19 > button, html body #main .pdx .pdphs.pe-k > h3 > div.foot.ftop.f19 > button, html body #main .pdx .pdallbar button { height:40px !important; min-width:72px !important; padding:0 16px !important; border-radius:12px !important; font-size:14px !important; font-weight:600 !important; }
+html body #main .pdx .pe22 > div.hd2 > div.foot.ftop.f19, html body #main .pdx .pdallbar > span { gap:8px !important; }
+/* 상단은 검색 아이콘 하나만 */
+html[data-nav="t"] #nfs, html[data-navc] #nfs { flex:none !important; width:36px !important; height:36px !important; padding:0 !important; border-radius:50% !important; justify-content:center !important; max-width:none !important; color:#4e5968 !important; }
+#nfs span, #nfs kbd { display:none !important; }
+#nfs svg { width:18px !important; height:18px !important; }
 </style>
 <style>
 /* 2026-12-15 실장님: 프로젝트 소속사 아래 프로젝트 목록 · 근태 달력 칸 타일(추가지시 03 R-G4 A안) — 2026-12-16 실장님: 타일은 디자이너 한 명 보기에서만, 전체 달력은 예전대로 */
@@ -4373,7 +4380,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261216hm816';
+var APP_VER = '20261216hm817';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -12263,11 +12270,12 @@ function peCardP(w, ct) {
   if (D.ag && agL.indexOf(D.ag) < 0) agL.unshift(D.ag);
   var ppe = function (g) { return '<div class="f"><label>담당자</label><div class="ppe">' + D['c' + g].map(function (p, i) { return '<div class="pr2" data-pi="' + i + '">' + peInp('c' + g + '.' + i + '.0', p[0], '이름 · 직함') + '<button type="button" class="x x19" data-pe-pdel="' + g + '.' + i + '" aria-label="담당자 삭제">' + PE_SV.tr + '</button>' + peInp('c' + g + '.' + i + '.1', p[1], '연락처', { cls: 'full', im: 'tel' }) + peInp('c' + g + '.' + i + '.2', p[2], '메일', { cls: 'full', im: 'email' }) + '</div>'; }).join('') + '<button type="button" class="btn sm" data-pe-padd="' + g + '">' + PE_SV.plus + '담당자 추가</button></div></div>'; };
   var addr = function (g) { return '<div class="f"><label>주소</label>' + peInp('a' + g, D['a' + g], '업체를 고르면 자동으로 불러옵니다') + '</div>'; };
-  var pm = ct.ppl.map(function (p) { return p.n.replace(/^PM\d+\s*/i, ''); }).filter(Boolean).join(', ');
+  var pm = ct.ppl.filter(function (p) { return /^PM\d*\s/i.test(p.n); }).map(function (p) { return p.n.replace(/^PM\d*\s*/i, ''); }).filter(Boolean).join(', '), dz = ct.ppl.filter(function (p) { return !/^PM\d*\s/i.test(p.n); }).map(function (p) { return p.n; }).filter(Boolean).join(', ');
+  var pk = function (k, lb, v, ph) { return '<div class="f pdco"><label>' + lb + '</label><div class="ms"><div class="inp' + (S.pdPick === k ? ' open' : '') + '" data-pe-pm="' + k + '" tabindex="0"><span class="val' + (v ? '' : ' ph') + '">' + esc(v || ph) + '</span></div>' + PE_SV.chev + '</div>' + (S.pdPick === k ? pdPickHtml(ct.raw) : '') + '<span class="pke" data-k="csc" hidden>' + esc(ct.raw) + '</span></div>'; };   /* 2026-12-16 실장님: PM · 디자이너 따로 */
   return '<div class="wsc pe22 pe-p" id="pe22p" data-g="p"><div class="hd2"><b class="it20">기본정보</b>' + peBar(1) + '</div><div class="ig3w e">' +
     '<div class="ig3"><div class="fg1"><div class="f "><label>소속사<span class="req">*</span></label><div class="selw" data-cdd="1"><div class="inp cdb" tabindex="0" data-pe-dd="ag"><span class="val' + (D.ag ? '' : ' ph') + '">' + esc(D.ag || '소속사 선택') + '</span></div>' + PE_SV.chev + peOpts('ag', D.ag, agL) + '</div></div>' + addr('ag') + ppe('ag') + '</div></div>' +
     '<div class="ig3"><div class="fg1"><div class="f "><label>제작업체</label><div class="selw cbx" data-cdd="1">' + peInp('mk', D.mk, '선택 또는 직접 입력') + PE_SV.chev + peOpts('mk', D.mk, mkL) + '</div></div>' + addr('mk') + ppe('mk') + '</div></div>' +
-    '<div class="ig3"><div class="fg1"><div class="f"><label>업체명</label><input class="inp" value="사운드컨텐츠" readonly tabindex="-1"></div>' + addr('sc') + '<div class="f pdco"><label>PM</label><div class="ms"><div class="inp" data-pe-pm="1" tabindex="0"><span class="val' + (pm ? '' : ' ph') + '">' + esc(pm || 'PM 선택') + '</span></div>' + PE_SV.chev + '</div>' + (S.pdPick ? pdPickHtml(ct.raw) : '') + '<span class="pke" data-k="csc" hidden>' + esc(ct.raw) + '</span></div><div class="hint2">여러 팀 PM을 고를 수 있고, 연락처·메일은 연락망에서 자동으로 붙습니다</div></div></div>' +
+    '<div class="ig3"><div class="fg1"><div class="f"><label>업체명</label><input class="inp" value="사운드컨텐츠" readonly tabindex="-1"></div>' + addr('sc') + pk('pm', 'PM', pm, 'PM 선택') + pk('ds', '디자이너', dz, '디자이너 선택') + '<div class="hint2">여러 팀 PM·디자이너를 고를 수 있고, 연락처·메일은 연락망에서 자동으로 붙습니다</div></div></div>' +
     '</div>' + peBar(0) + '</div>';
 }
 function peCardD(w) {
@@ -12365,7 +12373,7 @@ function peBind1(w, card, g) {
   var mk = card.querySelector('[data-pv="mk"]'); if (mk) { mk.onfocus = function () { U(); var p = mk.parentNode.querySelector('.pop'); closeAll(p); peFilter(mk); }; var ch = mk.parentNode.querySelector('svg.chev'); if (ch) { ch.style.pointerEvents = 'auto'; ch.onclick = function (e) { U(); e.stopPropagation(); var p = mk.parentNode.querySelector('.pop'); var on = !p.classList.contains('on'); closeAll(); if (on) { p.querySelectorAll('.opt').forEach(function (o) { o.style.display = ''; }); p.classList.add('on'); mk.classList.add('open'); } }; } }
   card.querySelectorAll('.pop[data-pop] .opt').forEach(function (o) { o.onmousedown = function (e) { U(); e.preventDefault(); }; o.onclick = function (e) { U(); e.stopPropagation(); pick(o.parentNode.dataset.pop, o.dataset.po); }; });
   if (!peBind.doc) { peBind.doc = 1; document.addEventListener('click', function (e) { if (e.target.closest('.selw')) return; document.querySelectorAll('#main .pe22')[0] && document.querySelectorAll('#main .pe22 .pop.on').forEach(function (p) { p.classList.remove('on'); var b = p.parentNode.querySelector('.cdb,.inp'); if (b) b.classList.remove('open'); }); if (0) document.querySelectorAll('.pop.on').forEach(function (p) { p.classList.remove('on'); var b = p.parentNode.querySelector('.cdb,.inp'); if (b) b.classList.remove('open'); }); }); }
-  var pm = card.querySelector('[data-pe-pm]'); if (pm) pm.onclick = function (e) { U(); e.stopPropagation(); S.pdPick = S.pdPick ? null : 'pm'; S.pdPkH = ''; S.pdPkT = ''; S.pdPkO = null; if (!S.ct && typeof ctLoad === 'function') ctLoad().then(renderWs, function () {}); renderWs(); };
+  card.querySelectorAll('[data-pe-pm]').forEach(function (pm) { pm.onclick = function (e) { U(); e.stopPropagation(); var k0 = pm.dataset.pePm; S.pdPick = S.pdPick === k0 ? null : k0; S.pdPkH = ''; S.pdPkT = ''; S.pdPkO = null; if (!S.ct && typeof ctLoad === 'function') ctLoad().then(renderWs, function () {}); renderWs(); }; });
   card.querySelectorAll('[data-pe-padd]').forEach(function (b) { b.onclick = function () { U(); S.peD['c' + b.dataset.pePadd].push(['', '', '']); renderWs(); var L = $$('#pe22p [data-pv^="c' + b.dataset.pePadd + '."]'); if (L.length) L[L.length - 3].focus(); }; });
   card.querySelectorAll('[data-pe-pdel]').forEach(function (b) { b.onclick = function () { U(); var p = b.dataset.pePdel.split('.'); S.peD['c' + p[0]].splice(+p[1], 1); renderWs(); }; });
   card.querySelectorAll('[data-pe-ddel]').forEach(function (b) { b.onclick = function () { U(); var e = S.peD.ev[+b.dataset.peDdel]; if (e.id == null) S.peD.ev.splice(+b.dataset.peDdel, 1); else e.del = 1; renderWs(); }; });
