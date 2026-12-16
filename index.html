@@ -3945,6 +3945,14 @@ html body #main .pjdh.pjdh2 small { color:#b0b8c1; }
 html body #main .pjfin .pjr.dn { background:#fafbfc; }
 html body #main .pjfin .pjr.dn .m { opacity:.5; }
 html body #main .pjfin .pjr.dn .pjic .pjb:not(.pjck) { opacity:.55; }
+/* 2026-12-16 실장님: 대분류 = 버전마다 열머리, 첫 칸에 버전 이름 */
+html body #main .pdx .pdtb.pdgt > thead { display:none !important; }
+html body #main .pdx .pdtb tr.pdgh > td { height:40px !important; padding-top:0 !important; padding-bottom:0 !important; background:#f9fafb !important; border-top:0 !important; border-bottom:1px solid #e5e8eb !important; font-size:12px !important; font-weight:600 !important; color:#8b95a1 !important; vertical-align:middle !important; white-space:nowrap; }
+html body #main .pdx .pdtb tr.pdgh > td:first-child { padding-left:12px !important; border-radius:10px 0 0 0; }
+html body #main .pdx .pdtb tr.pdgh > td:last-child { border-radius:0 10px 0 0; }
+html body #main .pdx .pdtb tr.pdgh > td b { font-size:15px; font-weight:700; color:#191f28; }
+html body #main .pdx .pdtb tr.pdgh > td em { font-style:normal; font-size:12.5px; font-weight:600; color:#8b95a1; margin-left:6px; }
+html body #main .pdx .pdtb tbody tr.pdgh:not(:first-child) > td { border-top:28px solid #fff !important; }
 </style>
 <style>
 /* 2026-12-15 실장님: 프로젝트 소속사 아래 프로젝트 목록 · 근태 달력 칸 타일(추가지시 03 R-G4 A안) — 2026-12-16 실장님: 타일은 디자이너 한 명 보기에서만, 전체 달력은 예전대로 */
@@ -4434,7 +4442,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261216hm827';
+var APP_VER = '20261216hm828';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -6439,8 +6447,8 @@ function wsDash(w, sd, E) {
     if (f === 'd') return ec('i' + n + 'd', '', 'YY/MM/DD');
     return ec('i' + n + 'dv', '', '');
   };
-  var tb = '<div class="pdtw"><table class="pdtb"><thead><tr>' + cols.map(function (c) { return '<th class="pc-' + c[0] + '">' + c[1] + '</th>'; }).join('') + '</tr></thead><tbody>' +
-    R.map(function (r, n) { if (pdHid(w, n)) return ''; var sc0 = g('i' + n + 'sec', items[n].sec || ''), gh = ''; if (HASG && sc0 !== R._ls) { R._ls = sc0; gh = '<tr class="pdgr"><td colspan="' + cols.length + '"><span class="pdgrb"><b>' + esc(sc0 ? sc0 + ' 버전' : '추가 품목') + '</b><em>' + items.filter(function (x, k) { return !pdHid(w, k) && g('i' + k + 'sec', x.sec || '') === sc0; }).length + '개 품목</em></span></td></tr>'; } return gh + '<tr>' + cols.map(function (c) { return '<td class="pc-' + c[0] + '">' + vcell(r, items[n], c[0]) + '</td>'; }).join('') + '</tr>'; }).join('') +
+  var tb = '<div class="pdtw"><table class="pdtb' + (HASG ? ' pdgt' : '') + '"><thead><tr>' + cols.map(function (c) { return '<th class="pc-' + c[0] + '">' + c[1] + '</th>'; }).join('') + '</tr></thead><tbody>' +
+    R.map(function (r, n) { if (pdHid(w, n)) return ''; var sc0 = g('i' + n + 'sec', items[n].sec || ''), gh = ''; if (HASG && sc0 !== R._ls) { R._ls = sc0; gh = '<tr class="pdgr pdgh">' + cols.map(function (c, ci) { return ci ? '<td class="pc-' + c[0] + '">' + c[1] + '</td>' : '<td class="pc-' + c[0] + '"><b>' + esc(sc0 ? sc0 + ' 버전' : '추가 품목') + '</b><em>' + items.filter(function (x, k) { return !pdHid(w, k) && g('i' + k + 'sec', x.sec || '') === sc0; }).length + '</em></td>'; }).join('') + '</tr>';   /* 2026-12-16 실장님: 대분류가 있으면 '상품명' 자리에 대분류 이름, 버전마다 열머리 */ } return gh + '<tr>' + cols.map(function (c) { return '<td class="pc-' + c[0] + '">' + vcell(r, items[n], c[0]) + '</td>'; }).join('') + '</tr>'; }).join('') +
     '</tbody></table></div>';
   var cards = '<div class="pdic">' + R.map(function (r, n) {
     var i = items[n]; if (pdHid(w, n)) return '';
