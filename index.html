@@ -3963,6 +3963,13 @@ html body #main .pdx .pdtb tr.pdgh > td b { font-size:17px; line-height:20px; }
 html body #main .pdx .pdtb tr.pdgh > td em { font-size:13px; }
 html body #main .pdx .pdtb tbody tr.pdgh:not(:first-child) > td { border-top:36px solid #fff !important; }
 html body #main .pdx .pdtb tr.pdgh + tr > td { padding-top:14px !important; }
+/* 2026-12-16 실장님: 프로젝트 목록 필터 줄을 아래 카드 2단 격자에 맞춤 (6칸: 연도·아티스트·소속사 | 정렬·검색 2칸) */
+@media (min-width:760px) {
+  html body #main .spf:has(#gAg) { display:grid !important; grid-template-columns:repeat(6, minmax(0,1fr)) !important; gap:10px !important; align-items:center; }
+  html body #main .spf:has(#gAg) > .sps { display:contents !important; }
+  html body #main .spf:has(#gAg) select { width:100% !important; min-width:0 !important; height:40px !important; margin:0 !important; }
+  html body #main .spf:has(#gAg) > #gQ { grid-column:5 / span 2; order:9; width:100% !important; height:40px !important; margin:0 !important; min-width:0 !important; }
+}
 </style>
 <style>
 /* 2026-12-15 실장님: 프로젝트 소속사 아래 프로젝트 목록 · 근태 달력 칸 타일(추가지시 03 R-G4 A안) — 2026-12-16 실장님: 타일은 디자이너 한 명 보기에서만, 전체 달력은 예전대로 */
@@ -4452,7 +4459,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261216hm831';
+var APP_VER = '20261216hm832';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -4608,8 +4615,8 @@ function renderSpecList() {
   });
   var h = phd('', '사양서');
   h += '<div class="spf"><input id="spQ" type="search" placeholder="아티스트, 프로젝트명 검색" value="' + esc(S.sq) + '">' +
-    '<div class="sps"><select id="spY"><option value="">연도 · 전체</option>' + ys.map(function (y) { return '<option value="' + y + '"' + (S.sy === y ? ' selected' : '') + '>연도 · ' + y + '</option>'; }).join('') + '</select>' +
-    '<select id="spA"><option value="">아티스트 · 전체</option>' + as.map(function (a) { return '<option value="' + esc(a) + '"' + (S.sa === a ? ' selected' : '') + '>아티스트 · ' + esc(a) + '</option>'; }).join('') + '</select></div></div>';
+    '<div class="sps"><select id="spY"><option value="">연도</option>' + ys.map(function (y) { return '<option value="' + y + '"' + (S.sy === y ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select>' +
+    '<select id="spA"><option value="">아티스트</option>' + as.map(function (a) { return '<option value="' + esc(a) + '"' + (S.sa === a ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + '</select></div></div>';
   if (!S.SL) h += '<div class="ld">불러오는 중…</div>';
   else h += '<div class="bd spl">' + (F.length ? F.map(function (o) {
     return '<button class="spi" data-sp="' + o.id + '"><span class="m gsi">' + artHtml(o) + '</span><span class="d">' + dot(o.at) + '</span></button>';
@@ -8708,7 +8715,7 @@ function renderSheetList() {
   var SH = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>';
   var h = phd('', '제작일정 시트');
   h += '<div class="spf"><input id="gQ" type="search" placeholder="아티스트, 프로젝트명 검색" value="' + esc(S.gq) + '">' +
-    '<div class="sps"><select id="gY"><option value="">연도 · 전체</option>' + ys.map(function (y) { return '<option value="' + y + '"' + (S.gy === y ? ' selected' : '') + '>연도 · ' + y + '</option>'; }).join('') + '</select><select id="gA"><option value="">아티스트 · 전체</option>' + as.map(function (a) { return '<option value="' + esc(a) + '"' + (S.ga === a ? ' selected' : '') + '>아티스트 · ' + esc(a) + '</option>'; }).join('') + '</select></div></div>';
+    '<div class="sps"><select id="gY"><option value="">연도</option>' + ys.map(function (y) { return '<option value="' + y + '"' + (S.gy === y ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select><select id="gA"><option value="">아티스트</option>' + as.map(function (a) { return '<option value="' + esc(a) + '"' + (S.ga === a ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + '</select></div></div>';
   h += '<div class="bd spl">' + (F.length ? F.map(function (o) {
     var f = o.f, per = f.from ? dot(f.from) + ' – ' + dot(f.to || f.from) : '';
     return '<div class="spi gsi"><button class="m" data-gp="' + f.id + '">' + artHtml(o) + '' +
@@ -9981,8 +9988,8 @@ function renderPj() {
   F = act.concat(fin);
   PJL = F;
   var h = '<div class="spf"><input id="gQ" type="search" placeholder="아티스트, 프로젝트명 검색" value="' + esc(S.gq) + '">' +
-    '<div class="sps"><select id="gY"><option value="">연도 · 전체</option>' + ys.map(function (y) { return '<option value="' + y + '"' + (S.gy === y ? ' selected' : '') + '>연도 · ' + y + '</option>'; }).join('') + '</select><select id="gA"><option value="">아티스트 · 전체</option>' + as.map(function (a) { return '<option value="' + esc(a) + '"' + (S.ga === a ? ' selected' : '') + '>아티스트 · ' + esc(a) + '</option>'; }).join('') + '</select>' +
-    '<select id="gAg"><option value="">소속사 · 전체</option>' + ags.map(function (a) { return '<option value="' + esc(a) + '"' + (S.gag === a ? ' selected' : '') + '>소속사 · ' + esc(a) + '</option>'; }).join('') + '</select>' +
+    '<div class="sps"><select id="gY"><option value="">연도</option>' + ys.map(function (y) { return '<option value="' + y + '"' + (S.gy === y ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select><select id="gA"><option value="">아티스트</option>' + as.map(function (a) { return '<option value="' + esc(a) + '"' + (S.ga === a ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + '</select>' +
+    '<select id="gAg"><option value="">소속사</option>' + ags.map(function (a) { return '<option value="' + esc(a) + '"' + (S.gag === a ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + '</select>' +
     '<select id="gS">' + PJ_SORT.map(function (x) { return '<option value="' + x[0] + '"' + (S.gs === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></div></div>';
   var row = function (o, i) {
     var fv = !!FV[pjDK(o)], star = '<button type="button" class="pjb pjfv' + (fv ? ' on' : '') + '" data-pjfv="' + i + '" aria-label="' + (fv ? '즐겨찾기 빼기' : '즐겨찾기') + '" title="' + (fv ? '즐겨찾기 빼기' : '즐겨찾기 — 내 목록 맨 위') + '"><svg viewBox="0 0 24 24" fill="' + (fv ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg><span class="pjt">즐겨찾기</span></button>';
