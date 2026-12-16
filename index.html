@@ -3303,6 +3303,30 @@ html body #main.td9 #ctd .td9p .tdcn { font-weight:700; }
 html body #main.td9 #ctd .t9c .t9h b { font-size:16px; font-weight:800; }
 html body #main.td9 #ctd .t9c .t9i .tt { width:52px !important; flex:0 0 52px !important; }
 html body #main.td9 #ctd .t9c .t9i .td { width:20px !important; flex:0 0 20px !important; }
+
+/* 2026-12-16 실장님: 업무일지 달력 창 = 9차 시안 — 흰 창 · 제목 · 회색 상자 없음 · 일정 칩은 위에서부터 차곡차곡(빈 줄 없음) · 주마다 연한 선 · 이번 달은 글자 단추 · 주말 접기는 모바일만 */
+#main.ctdOn.td9.cal9 > .ctdL { padding:28px 30px 24px !important; }
+#main.cal9 .ctdL > .c9t { display:block; font-size:20px; font-weight:800; color:#191f28; margin:2px 0 18px; line-height:28px; }
+#main.cal9 .ctdL > .c9x { top:22px !important; right:24px !important; }
+#main.cal9 .ctdL .mcal { background:none !important; padding:0 !important; border-radius:0 !important; box-shadow:none !important; }
+#main.cal9 .ctdL .mcal > .hm2 { position:sticky; top:-28px; z-index:3; background:#fff; margin:0 !important; padding:0 0 14px !important; }
+#main.cal9 .ctdL .mcal > .wd { position:sticky; top:46px; z-index:3; background:#fff; border-bottom:1px solid #f2f4f6; padding-bottom:8px; }
+#main.cal9 .ctdL .mcal > .wd > div { text-align:left !important; padding-left:6px !important; font-size:12px; font-weight:600; }
+#main.cal9 .ctdL .mcal .grid { gap:0 !important; background:none !important; }
+#main.cal9 .ctdL .mcal .grid > button { min-height:120px !important; height:auto !important; padding:10px 6px 12px !important; border:0 !important; border-bottom:1px solid #f2f4f6 !important; border-radius:0 !important; background:none !important; align-items:stretch !important; text-align:left !important; gap:4px !important; }
+#main.cal9 .ctdL .mcal .grid > button .dn { justify-content:flex-start !important; padding:0 0 4px !important; height:auto !important; }
+#main.cal9 .ctdL .mcal .grid > button .dn b { font-size:15px !important; font-weight:700 !important; letter-spacing:-.02em; }
+#main.cal9 .ctdL .mcal .grid > button.td .dn b { background:#191f28 !important; color:#fff !important; border-radius:12px !important; padding:1px 9px !important; }
+#main.cal9 .ctdL .mcal .grid > button .ev.evx { display:none !important; }
+#main.cal9 .ctdL .mcal .grid > button .ev { height:22px !important; line-height:22px !important; border-radius:5px !important; font-size:12.5px !important; margin:0 !important; }
+#main.cal9 .ctdL .mcal .grid > button.om { opacity:1; } #main.cal9 .ctdL .mcal .grid > button.om .dn b { color:#c4cad1 !important; }
+#main.cal9 .ctdL #nT { background:none !important; color:#191f28 !important; font-weight:700; padding:0 8px !important; }
+@media (min-width:760px) { #main.cal9 .ctdL #mFold { display:none !important; } }
+
+/* 2026-12-16 실장님: 업무일지 머리 줄 — 날짜·화살표·오늘 보기는 왼쪽, 달력·내 할 일/팀 전체는 오른쪽, 가운데 정렬 없음 */
+html body #main.td9 #ctd > .ctdtop { display:flex !important; flex-wrap:wrap !important; justify-content:space-between !important; align-items:center !important; row-gap:10px; text-align:left !important; }
+html body #main.td9 #ctd > .ctdtop > .ctdh { margin:0 auto 0 0 !important; justify-content:flex-start !important; flex:0 1 auto !important; width:auto !important; }
+html body #main.td9 #ctd > .ctdtop > .ctdst { margin-left:auto !important; flex:0 0 auto !important; width:auto !important; justify-content:flex-end !important; }
 </style>
 <style>
 /* 2026-12-15 실장님: 프로젝트 소속사 아래 프로젝트 목록 · 근태 달력 칸 타일(추가지시 03 R-G4 A안) — 2026-12-16 실장님: 타일은 디자이너 한 명 보기에서만, 전체 달력은 예전대로 */
@@ -3791,7 +3815,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261216hm784';
+var APP_VER = '20261216hm785';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -8728,7 +8752,9 @@ function td9Tl(L) {
   var row = function (t, x, cls) { return '<div class="t9i ' + (cls || '') + '"><span class="tt">' + t + '</span><span class="td"><i></i></span><div class="tx">' + (x ? art(x) + esc(x.t) : '') + '</div></div>'; };
   return '<div class="bd tdd t9c"><div class="t9h"><b>타임라인</b><small>끝낸 시각 순</small></div>' + (L.length ? D.map(function (x) { var m = /(\d{1,2}:\d{2})/.exec(String(x.ct || '')); return row(m ? ('0' + m[1]).slice(-5) : '', x); }).join('') + '<div class="t9i now"><span class="tt">지금</span><span class="td"><i></i></span><div class="tx">남은 할 일 ' + U.length + '건</div></div>' + U.map(function (x) { return row('', x, 'todo'); }).join('') : '<div class="empty2">아직 없어요</div>') + '</div>';
 }
-function td9Cal(on) { var m = $('#main'); if (!m) return; m.classList.toggle('cal9', !!on); var L = $('.ctdL', m); if (on && L && !$('.c9x', L)) L.insertAdjacentHTML('afterbegin', '<button type="button" class="c9x" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'); var bg = $('#c9bg'); if (on && !bg) { bg = document.createElement('div'); bg.id = 'c9bg'; document.body.appendChild(bg); bg.onclick = function () { td9Cal(false); }; } if (!on && bg) bg.remove(); if (on) { var x = $('.c9x', L); if (x) x.onclick = function () { td9Cal(false); }; setTimeout(function () { try { ctdWeek(); var g = $('.mcal .grid', L); if (g) g._inf = 0; } catch (e) {} }, 30); } }
+function td9Cal(on) { var m = $('#main'); if (!m) return; m.classList.toggle('cal9', !!on); var L = $('.ctdL', m); if (on && L && !$('.c9t', L)) L.insertAdjacentHTML('afterbegin', '<b class="c9t">업무일지 달력</b>'); if (on && L && !$('.c9x', L)) L.insertAdjacentHTML('afterbegin', '<button type="button" class="c9x" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'); var bg = $('#c9bg'); if (on && !bg) { bg = document.createElement('div'); bg.id = 'c9bg'; document.body.appendChild(bg); bg.onclick = function () { td9Cal(false); }; } if (!on && bg) bg.remove(); if (on) { var x = $('.c9x', L); if (x) x.onclick = function () { td9Cal(false); }; setTimeout(function () { try { ctdWeek(); var g = $('.mcal .grid', L); if (g) g._inf = 0; } catch (e) {} td9Top(L); }, 30); } }
+/* 2026-12-16 실장님: 업무일지 달력은 오늘이 있는 주가 맨 위(첫 주)로 보이게 — 머리(제목 · 달 · 요일)는 위에 붙어 있음 */
+function td9Top(L) { try { var td = L && ($('.mcal .grid > button.td', L) || $('.mcal .grid > button[data-d="' + TODAY + '"]', L)); if (!td) return; var hd = $('.c9hd', L), wd = $('.mcal .wd', L), off = (wd ? wd.getBoundingClientRect().bottom : L.getBoundingClientRect().top) - L.getBoundingClientRect().top; L.scrollTop += td.getBoundingClientRect().top - L.getBoundingClientRect().top - off; } catch (e) {} }
 /* 2026-12-16 실장님 업무일지 9차: '수정' 창 — 프로젝트 띠 · 앞 손잡이로 순서 · 할 일 글 · 완료 시각 고치기(서버 v120 ct) · 회색 휴지통 */
 var TD9 = null;
 function td9Ed(n) { TD9 = { n: n, d: S.ctd || TODAY }; td9EdDraw(); }
