@@ -457,6 +457,8 @@ function go(k, quiet) {
     placeS(1); document.getElementById('app').innerHTML = cs ? cardView(cs, k) : STAGES.map(stageSec).join(''); markMore(); window.scrollTo(0, 0); spy(); placeS();
     cur = k; try { history.replaceState(null, '', '#' + cur); } catch (e) {}
     if (!quiet) try { if (window.parent !== window && window.parent.plyshSync) window.parent.plyshSync(B.file, k); } catch (e) {}
+    /* 12-22 23:05 실장님 '아크릴 밑에 하위메뉴': 왼쪽 메뉴 항목 밑에 그 항목의 내용 구분(종류 · 가공 방식 · 작업 용어)을 알려 줌 */
+    try { if (window.parent !== window && window.parent.plyshSubs) window.parent.plyshSubs(B.file, k, BY[k] ? boxes(k).map(function (z) { return [k + '-b' + z.q, z.t]; }) : []); } catch (e) {}
     return; }
   spy.want = BY[k] ? k : '';
   var s = ST[k] || STOF[k], tgt = BY[k] ? k : (s ? s[3][0] : '');
@@ -480,6 +482,7 @@ function placeS(top) { if (LAY !== 'card') return; var q = document.getElementBy
   else if (sb && sb.nextElementSibling !== rs) app.parentNode.insertBefore(sb, rs);
   if (fo && document.activeElement !== q) { q.focus(); try { q.setSelectionRange(q.value.length, q.value.length); } catch (e) {} } }
 window.addEventListener('resize', function () { clearTimeout(placeS._t); placeS._t = setTimeout(placeS, 150); });
+window.plyshTo = function (id) { var el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 window.plyshGo = function (k) { spy.want = BY[k] ? k : ''; spy.k = ''; go(k, true); pendingGo(); };
 ['wheel', 'touchstart', 'keydown'].forEach(function (ev) { window.addEventListener(ev, function () { spy.want = ''; }, { passive: true }); });
 document.addEventListener('click', function (e) {
