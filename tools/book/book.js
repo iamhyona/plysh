@@ -350,6 +350,12 @@ function cdModal(v, k) {   /* 2026-12-22 실장님 5차: 설명(정의 · 특징
     if (c === 'o') wk.push(['발주 표기', tx]); else if (c === 'p') wk.push(['실무', tx]); else if (c === 'i') wk.push(['인쇄', tx]); else if (c === 'x') { var xl = /두께|\dT\b|μm/.test(tx) ? '두께' : /평량|\dg\b/.test(tx) ? '평량' : /유광|무광|광택|코팅/.test(tx) ? '표면' : /지름|크기|높이|길이|폭|×|cm|mm|호\b|재단/.test(tx) ? '크기' : /색/.test(tx) ? '색' : /소재|재질|PET|PS|PVC/.test(tx) ? '소재' : '종류', xe = spec.find(function (z) { return z[0] === xl; }); if (xe) xe[1] = [].concat(xe[1], tx); else spec.push([xl, tx]); } else if (c === 'r') mv.push(['추천', tx, 0, 's']); else if (c === 'f') wf.push(tx); });
     return keep.length ? ['주의', keep.length > 1 ? keep : keep[0]] : null; }).filter(Boolean);
   if (wf.length) { var fi = desc.findIndex(function (z) { return z[0] === '특징'; }); if (fi < 0) desc.splice(Math.min(1, desc.length), 0, ['특징', wf.length > 1 ? wf : wf[0]]); else desc[fi] = ['특징', [].concat(desc[fi][1], wf)]; }
+  /* 12-22 21:00 실장님 '카드를 처음부터 끝까지 읽고 정리': 한 장씩 다시 쓴 정리본(BOOK.RW)이 있으면 칸을 통째로 그것으로 — 공통 작업 줄(OO류 공통)만 그대로 */
+  var RW = (B.RW || {})[v + '|' + k] || (B.RW || {})[v];
+  if (RW) { if (RW.n) com = []; var og = spec.filter(function (q) { return q[0] === '원판'; });
+    desc = [['정의', RW.d]].concat(RW.f && RW.f.length ? [['특징', RW.f.length > 1 ? RW.f : RW.f[0]]] : []).concat(RW.w && RW.w.length ? [['주의', RW.w.length > 1 ? RW.w : RW.w[0]]] : []);
+    spec = og.concat(RW.x || []); al = (RW.a || []).slice(); mv = (RW.u || []).map(function (t) { return ['추천', t, 0, 's']; });
+    wk = [].concat((RW.p || []).map(function (t) { return Array.isArray(t) ? t : ['실무', t]; }), (RW.i || []).map(function (t) { return ['인쇄', t]; }), (RW.s || []).map(function (t) { return ['지정 방법', t]; }), (RW.o || []).map(function (t) { return ['발주 표기', t]; })); }
   if (al.length) desc = desc.map(function (q) { return q[0] === '정의' ? ['정의', q[1], q[2], al] : q; });
   var nest = function (lab, a) { if (!a.length) return null; if (a.length === 1 && (a[0][0] === lab)) return [lab, a[0][1], 1]; return [lab, { sub: a.map(function (q) { return [q[0] === lab ? '' : q[0], q[1]]; }) }]; };
   var gq = nest('규격', spec); spec = [];
