@@ -225,3 +225,107 @@ html.swmon, html.swmon body { overflow:hidden; }
 #swm .mph { max-width:320px; margin-top:16px; }
 @media (max-width:759px) { .cgl { grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; } .cd > b { margin:10px 12px 0; font-size:15px; } .cd .cs { margin:4px 12px 0; font-size:13.5px; } .cd .cb { margin:8px 12px 0; } }
 .bxh + .cg { margin-top:16px; }
+/* ===== 2026-12-22 실장님 2차: 카드형 — 4단 · 짧은 카드 · 위계 (항목 > 칸 > 묶음 > 카드) · 검색은 오른쪽 ===== */
+html.lay-card .hd h1 { font-size:26px; }
+html.lay-card .bx { border:0; border-radius:0; padding:0; margin-top:40px; }
+html.lay-card .bx::before { content:''; display:block; height:1px; background:var(--line); margin-bottom:28px; }
+html.lay-card .bxh { font-size:20px; font-weight:700; }
+html.lay-card .cg + .cg { margin-top:24px; } html.lay-card .bxh + .cg { margin-top:16px; }
+html.lay-card .cgt { display:flex; align-items:baseline; gap:6px; font-size:14px; font-weight:700; color:var(--sub); margin:0 0 10px; }
+html.lay-card .cgt em { font-style:normal; font-size:13px; font-weight:600; color:var(--mute); }
+html.lay-card .cgl { grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; }
+html.lay-card .cd { padding:14px 16px; gap:0; border-radius:14px; background:#fff; }
+html.lay-card .cd > b { margin:0; font-size:15px; line-height:1.45; }
+html.lay-card .cd .cs { margin:4px 0 0; font-size:13.5px; line-height:1.5; color:var(--sub); }
+html.lay-card .cd .cdots { display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin-top:10px; }
+html.lay-card .cd .cdots .chip { width:14px; height:14px; border-radius:7px; flex:none; }
+html.lay-card .cd .cdots small { font-size:12px; color:var(--mute); margin-left:2px; }
+html.lay-card .cd .cb { margin:10px 0 0; padding-top:0; } html.lay-card .cd .cb { margin-top:auto; padding-top:10px; }
+html.lay-card .cd .cb em { font-size:12px; padding:2px 7px; }
+html.lay-card .xrh { margin-top:24px; }
+@media (min-width:760px) {
+  html.lay-card .dl { grid-template-columns:minmax(0,1fr) 240px; }
+  html.lay-card .rn #sbar { background:none; padding:0; margin:0 0 16px; width:auto; max-width:none; border-radius:0; }
+  html.lay-card .rn #sbar .sbi input { height:40px; font-size:14px; border-radius:10px; padding-left:38px; }
+  html.lay-card .rn #sbar .sbi svg { top:10px; left:12px; }
+}
+@media (max-width:1100px) and (min-width:760px) { html.lay-card .cgl { grid-template-columns:repeat(3, minmax(0,1fr)); } }
+@media (max-width:759px) { html.lay-card .cgl { grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px; } html.lay-card .cd { padding:12px 14px; } html.lay-card .bx { margin-top:32px; } html.lay-card .bx::before { margin-bottom:20px; } }
+/* 상세 창 위계 */
+#swm .m-sum { font-size:17px; font-weight:600; line-height:1.55; color:var(--txt); margin:18px 0 0; }
+#swm .m-desc { font-size:15px; line-height:1.65; color:var(--sub); margin:8px 0 0; }
+#swm .m-tbl { margin:20px 0 0; border-top:1px solid var(--line); }
+#swm .m-tbl > div { display:grid; grid-template-columns:112px minmax(0,1fr); gap:12px; padding:11px 0; border-bottom:1px solid var(--soft); }
+#swm .m-tbl dt { font-size:13.5px; font-weight:700; color:var(--sub); line-height:1.6; } #swm .m-tbl dd { margin:0; font-size:14.5px; line-height:1.6; color:var(--txt); }
+#swm .m-tbl .w dt { color:#f04452; }
+#swm .cdh { font-size:16px; font-weight:700; margin:32px 0 0; color:var(--txt); }
+#swm .cdh + .gt, #swm .cdh + .mdx .gt:first-child { margin-top:12px; }
+#swm .gt { font-size:13.5px; color:var(--sub); margin:20px 0 10px; }
+#swm .m-note { font-size:12.5px; line-height:1.6; color:var(--mute); margin:16px 0 0; }
+#swm .swm-buy { margin-top:32px; }
+#app[hidden] { display:none !important; }
+html.lay-card #sres:not([hidden]) { width:calc(100% - 32px); max-width:1008px; margin:0 auto 12px; box-sizing:border-box; } html.lay-card.emb #sres { max-width:none; width:auto; }
+@media (max-width:759px) { #swm .m-tbl > div { grid-template-columns:84px minmax(0,1fr); } }
+/* 3차: 상세 창 여백 · 표 두 개 · 스와치 정사각형 같은 크기 */
+@media (min-width:760px) { #swm .swm-h { padding:20px 20px 20px 32px; } #swm .swm-b { padding:8px 32px 32px; } }
+#swm .m-sum { font-size:17px; margin:20px 0 0; }
+#swm .cdh { display:flex; align-items:baseline; gap:6px; font-size:16px; font-weight:700; margin:32px 0 10px; } #swm .cdh em { font-style:normal; font-size:13px; font-weight:600; color:var(--mute); }
+#swm .m-tbl { margin:0; border-top:1px solid var(--line); }
+#swm .m-tbl > div { grid-template-columns:96px minmax(0,1fr); gap:16px; padding:12px 0; }
+#swm .m-tbl .w dt { color:var(--sub); }
+#swm .m-gt { font-size:13.5px; font-weight:700; color:var(--sub); margin:18px 0 10px; } #swm .cdh + .m-gt { margin-top:0; }
+#swm .m-sw { display:grid; grid-template-columns:repeat(8, minmax(0,1fr)); gap:16px 10px; align-items:start; }
+#swm .m-sw button { display:flex; flex-direction:column; align-items:stretch; gap:0; padding:0; border:0; background:none; text-align:left; cursor:pointer; min-width:0; font:inherit; }
+#swm .m-sw .m-chip { display:block; width:100%; aspect-ratio:1/1; }
+#swm .m-sw .m-chip .chip { width:100% !important; height:100% !important; aspect-ratio:auto !important; margin:0 !important; border-radius:10px; }
+#swm .m-sw b { display:block; font-size:13px; font-weight:700; line-height:1.4; margin-top:6px; color:var(--txt); word-break:keep-all; }
+#swm .m-sw small { display:block; font-size:12px; line-height:1.4; color:var(--mute); min-height:17px; word-break:keep-all; }
+@media (max-width:759px) { #swm .m-sw { grid-template-columns:repeat(4, minmax(0,1fr)); gap:14px 8px; } #swm .m-tbl > div { grid-template-columns:80px minmax(0,1fr); gap:12px; } }
+@media (max-width:759px) { #swm .m-tbl > div { grid-template-columns:88px minmax(0,1fr); } #swm .m-tbl dt { word-break:keep-all; } }
+/* 4차: 상세 창 위계 — 요약(큰 글) / 묶음 사이 8px 회색 띠 / 묶음 제목 17 굵게 / 항목명 14 회색 / 내용 15 진하게 */
+#swm .swm-h b { font-size:20px; font-weight:800; letter-spacing:-0.3px; }
+#swm .m-sum { font-size:18px; font-weight:700; line-height:1.5; color:var(--txt); margin:24px 0 28px; letter-spacing:-0.2px; }
+#swm .m-sec, #swm .swm-buy { border-top:8px solid #f2f4f6; margin:0 -32px; padding:28px 32px; }
+#swm .m-sec + .swm-buy { margin-top:0; }
+#swm .m-sec .cdh, #swm .swm-buy h3 { font-size:17px; font-weight:800; color:var(--txt); margin:0 0 14px; letter-spacing:-0.2px; }
+#swm .m-tbl { border-top:0; }
+#swm .m-tbl > div { padding:10px 0; border-bottom:0; }
+#swm .m-tbl > div + div { border-top:1px solid #f2f4f6; }
+#swm .m-tbl dt { font-size:14px; font-weight:500; color:#8b95a1; }
+#swm .m-tbl dd { font-size:15px; font-weight:500; color:#191f28; }
+#swm .m-gt { font-size:14px; font-weight:600; color:#4e5968; margin:22px 0 10px; } #swm .cdh + .m-gt { margin-top:0; }
+#swm .m-note { margin:18px 0 0; }
+#swm .swm-buy .smls { border-top:0; }
+@media (max-width:759px) { #swm .m-sec, #swm .swm-buy { margin:0 -16px; padding:24px 16px; } #swm .m-sum { font-size:17px; margin:20px 0 24px; } }
+/* 5차: 제목 22 · 얇은 구분선(안쪽 여백 안) · 항목 선 조금 진하게 */
+#swm .swm-h b { font-size:22px; }
+#swm .m-sec, #swm .swm-buy { border-top:1px solid #e5e8eb; margin:0; padding:24px 0; }
+#swm .m-sec:first-child { border-top:0; padding-top:20px; }
+#swm .swm-buy { margin-top:0; }
+#swm .m-sec .cdh, #swm .swm-buy h3 { font-size:17px; font-weight:800; margin:0 0 8px; }
+#swm .m-tbl > div { padding:9px 0; }
+#swm .m-tbl > div + div { border-top:1px solid #eceef1; }
+#swm .m-tbl .w dt, #swm .m-tbl .w dd { color:#f04452; }
+#swm .m-tbl .w dd { color:#191f28; }
+#swm .cdh + .m-sw { margin-top:12px; }
+@media (max-width:759px) { #swm .m-sec, #swm .swm-buy { margin:0; padding:20px 0; } }
+/* 6차 (12-22 19:58 실장님): 구획 위 선을 줄 선보다 확실히 진하게 · 이름 칸을 좁혀 이름과 내용이 한 줄로 읽히게 */
+#swm .m-sec, #swm .swm-buy { border-top:1px solid #c9cfd6; }
+#swm .m-sec:first-child { border-top:0; }
+#swm .m-tbl > div { grid-template-columns:72px minmax(0,1fr); gap:12px; }
+#swm .m-tbl dt { font-size:14px; font-weight:600; color:#6b7684; line-height:1.6; padding-top:1px; word-break:keep-all; }
+@media (max-width:759px) { #swm .m-tbl > div { grid-template-columns:64px minmax(0,1fr); gap:10px; } }
+/* 이름 칸 너비 = 표 안에서 가장 긴 이름에 맞춤(최대 160px) → 모든 줄 내용 시작 위치 같고 이름 칸이 헐겁지 않게 */
+#swm .m-tbl { display:grid; grid-template-columns:fit-content(160px) minmax(0,1fr); column-gap:20px; }
+#swm .m-tbl > div { display:contents; }
+#swm .m-tbl dt, #swm .m-tbl dd { padding:9px 0; }
+#swm .m-tbl dt { min-width:44px; }
+#swm .m-tbl > div + div > dt, #swm .m-tbl > div + div > dd { border-top:1px solid #eceef1; }
+@media (max-width:759px) { #swm .m-tbl { grid-template-columns:fit-content(104px) minmax(0,1fr); column-gap:14px; } }
+#swm .m-tbl { column-gap:0; } #swm .m-tbl dt { padding-right:20px; }
+@media (max-width:759px) { #swm .m-tbl { column-gap:0; } #swm .m-tbl dt { padding-right:14px; } }
+/* 7차 (12-22 20:04 실장님): 제목 아래 선도 본문 구획 선처럼 양옆 여백을 두고 진하게 */
+#swm .swm-h { position:relative; border-bottom:0; }
+#swm .swm-h::after { content:''; position:absolute; left:32px; right:32px; bottom:0; height:1px; background:#c9cfd6; }
+@media (max-width:759px) { #swm .swm-h::after { left:16px; right:16px; } }
+#swm .swm-h::after { background:#b0b8c1; } #swm .m-sec, #swm .swm-buy { border-top-color:#b0b8c1; } #swm .m-sec:first-child { border-top:0; }
