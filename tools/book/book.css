@@ -204,3 +204,24 @@ html.swmon, html.swmon body { overflow:hidden; }
 }
 #swm .sml span { grid-column:2; } @media (max-width:759px) { #swm .sml span { grid-column:1; } }
 .tb > div.a { align-content:center; row-gap:6px; }
+/* ===== 2026-12-22 시안: 종류 카드 (?lay=card) ===== */
+.cg + .cg { margin-top:28px; } .cg:first-child { margin-top:16px; }
+.cgt { font-size:15.5px; font-weight:700; color:var(--txt); margin:0 0 12px; }
+.cgl { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px; }
+.cd { display:flex; flex-direction:column; align-items:stretch; text-align:left; background:#fff; border:1px solid var(--line); border-radius:16px; overflow:hidden; padding:0 0 14px; cursor:pointer; font:inherit; color:inherit; }
+.cd:hover { border-color:#b0b8c1; }
+.cd .cv2 { position:relative; display:block; aspect-ratio:1/1; background:#f9fafb; border-bottom:1px solid var(--soft); }
+.cd .cv2 img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.cd:not(.noi) .cv2 .cch, .cd:not(.noi) .cv2 .cic { display:none; }
+.cd .cch { position:absolute; inset:16px; display:grid; grid-template-columns:repeat(4,1fr); gap:8px; align-content:center; }
+.cd .cch .chip { width:100%; height:auto; aspect-ratio:1/1; border-radius:10px; }
+.cd .cic { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#b0b8c1; } .cd .cic svg { width:44px; height:44px; }
+.cd > b { display:block; font-size:15.5px; font-weight:700; margin:12px 14px 0; line-height:1.4; color:var(--txt); }
+.cd .cs { display:block; font-size:14px; color:var(--sub); margin:4px 14px 0; line-height:1.5; }
+.cd .cb { display:flex; flex-wrap:wrap; gap:6px; margin:10px 14px 0; } .cd .cb:empty { display:none; }
+.cd .cb em { font-style:normal; font-size:12.5px; font-weight:600; color:var(--sub); background:var(--soft); border-radius:6px; padding:3px 8px; } .cd .cb em.cw { color:#8b95a1; background:#fff; border:1px solid var(--line); }
+#swm .cdd { font-size:15px; line-height:1.65; color:var(--txt); margin:16px 0 0; } #swm .cdw { font-size:14px; line-height:1.6; color:var(--sub); margin:10px 0 0; padding:12px 14px; background:#f9fafb; border-radius:12px; } #swm .cdw b { display:block; font-size:13px; color:var(--txt); margin-bottom:2px; }
+#swm .cdh { font-size:16px; font-weight:700; margin:28px 0 0; color:var(--txt); }
+#swm .mph { max-width:320px; margin-top:16px; }
+@media (max-width:759px) { .cgl { grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; } .cd > b { margin:10px 12px 0; font-size:15px; } .cd .cs { margin:4px 12px 0; font-size:13.5px; } .cd .cb { margin:8px 12px 0; } }
+.bxh + .cg { margin-top:16px; }

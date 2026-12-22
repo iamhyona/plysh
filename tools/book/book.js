@@ -42,7 +42,8 @@ function item(k) {
   h += swHeadP(k);
   boxes(k).forEach(function (z) {
     h += '<div class="bx" id="' + k + '-b' + z.q + '"><h2 class="bxh">' + z.t + '</h2>';
-    if (z.g.length) h += '<div class="tb th"><div>' + '이름' + '</div><div>특징</div><div>주의 · 기재</div></div>' + z.g.map(function (y, yi) { return tbl(y.g, y.id, yi === 0 && (y.g[0] === '종류' || y.g[0] === z.t || (z.g.length === 1 && /용어/.test(y.g[0]) && z.q === 't'))); }).join('')  /* 2026-12-22 실장님: 열 머리 '종류'와 묶음 띠 '종류'가 두 번 나오지 않게 */;
+    if (z.g.length && z.q === 'k' && LAY === 'card') h += z.g.map(function (y) { return cards(y.g, y.id, k); }).join('');
+    else if (z.g.length) h += '<div class="tb th"><div>' + '이름' + '</div><div>특징</div><div>주의 · 기재</div></div>' + z.g.map(function (y, yi) { return tbl(y.g, y.id, yi === 0 && (y.g[0] === '종류' || y.g[0] === z.t || (z.g.length === 1 && /용어/.test(y.g[0]) && z.q === 't'))); }).join('')  /* 2026-12-22 실장님: 열 머리 '종류'와 묶음 띠 '종류'가 두 번 나오지 않게 */;
     /* 가공 메뉴에서 이 소재에 쓰는 가공 (누르면 가공 메뉴 그 항목으로) */
     if (z.xr && z.xr.length) h += '<p class="xrh">가공 메뉴에서 이 소재에 쓰는 가공</p><div class="xr">' + z.xr.map(function (r) { return '<button type="button" data-xp="proc|' + r[0] + '"><b>' + esc(r[1]) + '</b><span>' + esc(r[2]) + '</span><i class="ar"></i></button>'; }).join('') + '</div>';
     /* 2026-12-22 실장님: 길거나 따로 보는 용어(부위 명칭 · 박 품번 · 용지 도감)는 견본처럼 접어 두고 눌러야 펼침 */
@@ -233,20 +234,39 @@ function shopFor(v, k) { var keys = []; var m = v.match(/^(.*?)\s*\((.*)\)\s*$/)
   [main].concat(par.split(/[·,]/)).forEach(function (t) { t = t.replace(/\s+/g, ''); if (t.length >= 2 && !SHOP_STOP[t] && !/^\d+[a-z]*$/i.test(t)) keys.push(t); });
   if (!keys.length) return []; var hit = shopAll().filter(function (o) { var n = o.r[0].replace(/\s+/g, ''); return keys.some(function (q) { return n.indexOf(q) >= 0; }); });
   hit.sort(function (a, b) { return (a.k === k ? 0 : 1) - (b.k === k ? 0 : 1); }); return hit.slice(0, 12); }
-function swModal(v, sk, k) {
-  var body = '', ttl;
+function swModal(v, sk, k, pre) {
+  var body = pre || '', ttl;
   if (sk) { ttl = window.SWT[sk].t; body = swSet(sk); }
+  else if (pre) ttl = v;
   else { ttl = v; if (((MD.GL_SW || {})[v] || []).length) body += mediaHtml(v, 'sw'); (swRow(v) || []).forEach(function (q) { body += swSet(q[0], q[1]); }); }
-  var L = sk ? { buy: [], chart: [], sup: [] } : links(v), sh = sk ? [] : shopFor(v, k), lk = [];
-  [['buy', '구매'], ['chart', '공식 색표'], ['sup', '제조사']].forEach(function (d) { (L[d[0]] || []).forEach(function (a) { lk.push('<a class="sml" href="' + esc(a[0]) + '" target="_blank" rel="noopener"><b>' + d[1] + '</b><span>' + esc(a[1]) + '</span><i class="ar"></i></a>'); }); });
+  var L = sk ? { buy: [], chart: [], sup: [], spec: [], src: [] } : links(v), sh = sk ? [] : shopFor(v, k), lk = [];
+  [['buy', '구매'], ['chart', '공식 색표'], ['spec', '사양서'], ['sup', '제조사']].concat(pre ? [['src', '사진 · 자료 출처']] : []).forEach(function (d) { (L[d[0]] || []).forEach(function (a) { lk.push('<a class="sml" href="' + esc(a[0]) + '" target="_blank" rel="noopener"><b>' + d[1] + '</b><span>' + esc(a[1]) + '</span><i class="ar"></i></a>'); }); });
   sh.forEach(function (o) { var b2 = (LK[o.r[0]] || {}).buy; if (b2 && b2.length) lk.push('<a class="sml" href="' + esc(b2[0][0]) + '" target="_blank" rel="noopener"><b>' + esc(o.r[1]) + '</b><span>' + esc(o.r[0]) + '</span>' + (o.r[2] && o.r[2] !== '옵션 없음' ? '<em>' + esc(o.r[2]) + '</em>' : '') + '<i class="ar"></i></a>'); });
-  var h = '<div class="swm-h"><b>' + esc(ttl) + '</b><span>스와치</span><button type="button" class="swm-x" data-swx="1" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="swm-b">' + body +
-    '<div class="swm-buy"><h3>구매처</h3>' + (lk.length ? '<div class="smls">' + lk.join('') + '</div>' : '<p class="nt"><b class="unv">연결된 구매처 없음</b> 판매처 상세 페이지를 찾는 대로 채워요. 발주는 생산업체에 색 이름 · 번호로 지정하세요.</p>') + '</div></div>';
+  var h = '<div class="swm-h"><b>' + esc(ttl) + '</b><span>' + (pre ? esc(BY[k] ? BY[k][1] : '') : '스와치') + '</span><button type="button" class="swm-x" data-swx="1" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="swm-b">' + body +
+    '<div class="swm-buy"><h3>' + (pre ? '구매처 · 링크' : '구매처') + '</h3>' + (lk.length ? '<div class="smls">' + lk.join('') + '</div>' : '<p class="nt"><b class="unv">연결된 구매처 없음</b> 판매처 상세 페이지를 찾는 대로 채워요. 발주는 생산업체에 색 이름 · 번호로 지정하세요.</p>') + '</div></div>';
   var o = document.getElementById('swm'); if (!o) { o = document.createElement('div'); o.id = 'swm'; o.innerHTML = '<div class="swm-d" data-swx="1"></div><div class="swm-s" role="dialog" aria-modal="true"></div>'; document.body.appendChild(o); }
   o.querySelector('.swm-s').innerHTML = h; o.querySelector('.swm-b').scrollTop = 0; o.classList.add('on'); document.documentElement.classList.add('swmon');
 }
 function swClose() { var o = document.getElementById('swm'); if (o) o.classList.remove('on'); document.documentElement.classList.remove('swmon'); }
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') swClose(); });
+/* ===== 2026-12-22 시안: 종류를 카드로 (?lay=card) — 카드 = 사진 + 이름 + 한 줄 + 표시, 누르면 상세 창 ===== */
+var LAY = (location.search.match(/lay=(\w+)/) || [])[1] || '';
+function thumb(v) { var x = (!(MD.GL_IMG || {})[v] || (MD.GL_BAD || {})[v]) && (MD.GL_EXT || {})[v]; if (x) return 'https://tse1.mm.bing.net/th/id/' + x[0] + '?w=400&h=400&c=7';
+  var g = (MD.GL_IMG || {})[v]; if (g) return 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(g[0].replace(/ /g, '_')) + '?width=400'; return ''; }
+function swChips(v) { var a = ((MD.GL_SW || {})[v] || []).filter(function (c) { return !/^§/.test(c[0]); }); (swRow(v) || []).forEach(function (q) { var d = window.SWT[q[0]]; d.g.forEach(function (g) { if (!q[1] || q[1].indexOf(g[0]) >= 0) a = a.concat(g[2]); }); }); return a; }
+function cards(g, id, k) { var ic0 = BY[k][3];
+  return '<div class="cg" id="' + id + '">' + (g[0] && g[0] !== '종류' ? '<div class="cgt">' + esc(g[0]) + '</div>' : '') + '<div class="cgl">' + g[1].map(function (r) {
+    var src = thumb(r[0]), ch = swChips(r[0]), nb = shopFor(r[0], k).length + ((LK[r[0]] || {}).buy || []).length;
+    var vis = src ? '<img loading="lazy" referrerpolicy="no-referrer" src="' + esc(src) + '" alt="" onerror="this.closest(\'.cd\').classList.add(\'noi\');this.remove()">' : '';
+    var fb = ch.length ? '<span class="cch">' + ch.slice(0, 8).map(function (c) { return chip(c); }).join('') + '</span>' : '<span class="cic">' + ic(ic0) + '</span>';
+    return '<button type="button" class="cd' + (src ? '' : ' noi') + '" data-cd="' + esc(r[0]) + '" data-cdk="' + k + '"><span class="cv2">' + vis + fb + '</span><b>' + esc(r[0]) + '</b><span class="cs">' + esc(cut(r[1], 34)[0]) + '</span><span class="cb">' +
+      (ch.length ? '<em>스와치 ' + ch.length + '색</em>' : '') + (nb ? '<em>구매처 ' + nb + '</em>' : '') + (r[2] ? '<em class="cw">주의</em>' : '') + '</span></button>'; }).join('') + '</div></div>'; }
+function rowOf(k, v) { var x = BY[k], o = null; x[5].concat((B.ADD || {})[k] || []).forEach(function (g) { g[1].forEach(function (r) { if (r[0] === v) o = r; }); }); return o; }
+function cdModal(v, k) { var r = rowOf(k, v) || [v, '', '', ''], full = r[3] && r[3].replace(/\.$/, '') !== r[1].replace(/\.$/, '') ? r[3] : r[1];
+  var body = (thumb(v) ? photo(v) : '') + '<p class="cdd">' + esc(full) + '</p>' + (r[2] ? '<p class="cdw"><b>주의 · 기재</b>' + esc(r[2]) + '</p>' : '');
+  var sp = (MD.GL_SPEC || {})[v]; if (sp && sp.length) body += '<div class="spec">' + sp.map(function (q) { return '<span><b>' + esc(q[0]) + '</b>' + esc(q[1]) + '</span>'; }).join('') + '</div>';
+  if (((MD.GL_SW || {})[v] || []).length) body += '<h3 class="cdh">스와치</h3>' + mediaHtml(v, 'sw'); (swRow(v) || []).forEach(function (q, i) { body += (i || ((MD.GL_SW || {})[v] || []).length ? '' : '<h3 class="cdh">스와치</h3>') + swSet(q[0], q[1]); });
+  swModal(v, '', k, body); }
 function swKeys(k) { return (B.SW && B.SW[k] && window.SWT) ? B.SW[k].filter(function (sk) { return window.SWT[sk] && !window.SWT[sk].un; }) : []; }
 function chip(x) {
   var bg = x[1], kk = x[3] || '';
@@ -295,6 +315,7 @@ document.addEventListener('click', function (e) {
   var sh = e.target.closest('[data-sw]'); if (sh) { swOpen(sh.parentNode, sh.parentNode.querySelector('.swc').hidden); return; }
   var to = e.target.closest('[data-to]'); if (to) { var el = document.getElementById(to.dataset.to); if (el) { if (el.classList.contains('swb')) swOpen(el, true); el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
   var sx = e.target.closest('[data-swx]'); if (sx) { swClose(); return; }
+  var cdb = e.target.closest('[data-cd]'); if (cdb) { cdModal(cdb.dataset.cd, cdb.dataset.cdk); return; }
   var sm = e.target.closest('[data-swm]'); if (sm) { var it = sm.closest('.ih'); swModal(sm.dataset.swm, '', it ? it.id.slice(2) : ''); return; }
   var ss = e.target.closest('[data-sws]'); if (ss) { swModal('', ss.dataset.sws, ss.dataset.swk); return; }
   var sp = e.target.closest('[data-swp]'); if (sp) { var pn = document.getElementById(sp.dataset.swp); if (pn) { pn.hidden = !pn.hidden; sp.classList.toggle('on', !pn.hidden); } return; }
