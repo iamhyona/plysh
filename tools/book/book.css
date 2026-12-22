@@ -160,3 +160,18 @@ main { max-width:1040px; margin:0 auto; padding:20px 16px 80px; display:flex; fl
 .sgc { grid-template-columns:repeat(auto-fill, minmax(min(132px, 100%), 1fr)); }
 .xr button { min-height:0; height:46px; }
 .pkb { display:inline-flex; align-items:center; gap:8px; height:40px; padding:0 16px; margin-top:10px; border-radius:20px; background:var(--soft); font-size:14px; font-weight:600; color:var(--txt); white-space:nowrap; } .pkb svg { width:18px; height:18px; flex:none; } .pkb:hover { background:#e5e8eb; }
+/* 2026-12-22 실장님: 검색 박스 밑 여백 (앱 안에서도 박스 사이 12) */
+#sbar { margin-bottom:12px !important; } #sbar + main { padding-top:0 !important; }
+/* 2026-12-22 실장님: 견본은 줄 옆 '스와치' 버튼 · 제목 옆 버튼으로 (따로 칸 없음) */
+.pkb + .pkb { margin-left:8px; } .swhb.on { background:var(--txt); color:#fff; }
+.tb > div.a .swr { display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 12px; margin-left:10px; border-radius:16px; background:var(--soft); font-size:13px; font-weight:600; color:var(--sub); white-space:nowrap; vertical-align:middle; flex:none; }
+.tb > div.a .swr svg { width:16px; height:16px; } .tb > div.a .swr:hover { background:#e5e8eb; color:var(--txt); }
+.tb > div.a.op .swr { background:var(--txt); color:#fff; }
+.sws { margin-top:16px; padding-top:16px; border-top:1px solid #f2f4f6; } .sws .sd b { display:block; font-size:15px; font-weight:700; color:var(--txt); margin-bottom:6px; }
+.swp { border:1px solid var(--line); border-radius:16px; padding:4px 20px 20px; margin:0 0 12px; } .swp .sws { border-top:0; }
+/* 2026-12-22 실장님: 구매 가능 상품 줄은 이름이 잘리지 않게 넓히고 두 줄까지 */
+.tb.shp > div.a, .tb.shp > div.b, .tb.shp > div.c { height:auto; min-height:48px; padding-top:12px; padding-bottom:12px; line-height:1.45; }
+.tb.shp > div.a { white-space:normal; word-break:keep-all; overflow-wrap:anywhere; }
+@media (min-width:760px) { .dl .tb.shp { --c1:44%; grid-template-columns:var(--c1) minmax(0,.8fr) minmax(0,1fr); } }
+.tb.shp > div .bt { white-space:normal; overflow:visible; text-overflow:clip; word-break:keep-all; overflow-wrap:anywhere; }
+.pkb { max-width:100%; overflow:hidden; text-overflow:ellipsis; } .hd > div { min-width:0; }
