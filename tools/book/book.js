@@ -9,8 +9,8 @@ P.forEach(function (x) { BY[x[0]] = x; if (B.ADD && B.ADD[x[0]]) x[5] = x[5].con
 STAGES.forEach(function (s) { ST[s[0]] = s; s[3].forEach(function (k) { STOF[k] = s; }); });
 var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 var ic = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; };
-function card(k) { var x = BY[k]; return '<button type="button" class="pc" data-go="' + k + '"><span class="pi">' + ic(x[3]) + '</span><b>' + esc(x[1]) + '</b><small>' + esc(x[2]) + '</small></button>'; }
-function stageSec(s) { return '<section class="sec"><div class="cmsh"><b>' + esc(s[1]) + '</b><span>' + esc(s[2]) + '</span></div><div class="gr">' + s[3].map(card).join('') + '</div></section>'; }
+function card(k) { var x = BY[k]; return '<button type="button" class="pc" data-go="' + k + '"><span class="pi">' + ic(x[3]) + '</span><b>' + esc(x[1]) + '</b></button>'; }   /* 12-22 23:01 실장님: 카드는 이름만 (한 줄 설명 안 씀) */
+function stageSec(s) { return '<section class="sec"><div class="cmsh"><b>' + esc(s[1]) + '</b></div><div class="gr">' + s[3].map(card).join('') + '</div></section>'; }
 /* 2026-12-22 실장님: 구획(합성 소재 등)은 아크릴 · 플라스틱 … 을 한 화면에 이어 붙여 스크롤로 쭉 보기. 오른쪽 네비 = 항목 바로가기 + 지금 보는 항목의 색인 */
 /* 2026-12-22 실장님: 소재 하나 = 큰 박스, 안에 박스 3개(종류 · 가공 방식 · 작업 용어). 섞여 있던 '가공 · 용어' 줄은 하나씩 나눔 */
 var RC = { /* 줄 이름 → k 종류 · p 가공 · t 용어 (묶음 기본값보다 우선) */
@@ -41,7 +41,6 @@ function item(k) {
     swHead(k) +
     (MYBK === 'pkg' && PKF[k] ? '<button type="button" class="pkb" data-pk="' + PKF[k][0] + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>포장재 규격 찾기 · ' + PKF[k][1] + '</button>' : '') + '</div></div>';
   h += swHeadP(k);
-  if (LAY === 'card') h += treeBox(k);
   boxes(k).forEach(function (z) {
     h += '<div class="bx" id="' + k + '-b' + z.q + '"><h2 class="bxh">' + z.t + '</h2>';
     if (z.g.length && LAY === 'card') h += (/종류/.test(z.t) ? cmpBtn(k) : '') + z.g.map(function (y) { return cards(y.g, y.id, k); }).join('');
@@ -63,16 +62,31 @@ function item(k) {
   /* 2026-12-22 실장님: '쓰는 아이템' 칸은 눌러도 연결되는 곳이 없어 뺌 */
   return h + '</section>';
 }
+/* 12-22 23:00 실장님: 구획 항목을 이어 붙여 스크롤로 넘기지 말고, 항목은 왼쪽 메뉴에서 하나씩 고름.
+   중메뉴(구획) = 구조도 한 화면, 항목 = 그 항목만. 오른쪽 사이드바 = 그 항목의 내용 구분(종류 · 가공 방식 · 작업 용어 > 묶음) */
+function cardView(s, k) {
+  if (!BY[k]) {
+    var nv = '<div class="rw"><nav class="rn"><div class="rt">' + esc(s[1]) + '</div>' + s[3].map(function (n) { return '<button type="button" class="r1" data-go="' + n + '">' + esc(BY[n][1]) + '</button>'; }).join('') + '</nav></div>';
+    var tr = secTree(s);
+    return tr ? '<div class="stw">' + tr + '</div>' : '<div class="dl"><div class="dm"><section class="sec"><div class="gr">' + s[3].map(card).join('') + '</div></section></div>' + nv + '</div>';   /* 구조도는 넓게: 오른쪽 사이드바 없이 (항목은 왼쪽 메뉴) */
+  }
+  var nav = '<div class="rw"><nav class="rn"><div class="rt">' + esc(BY[k][1]) + '</div>' + boxes(k).map(function (z) {
+    var sub = z.g.filter(function (y) { return y.g[0] && y.g[0] !== z.t; });
+    return '<button type="button" class="r1" data-to="' + k + '-b' + z.q + '">' + z.t + '</button>' + (sub.length > 1 ? '<div class="r2 op">' + sub.map(function (y) { return '<button type="button" data-to="' + y.id + '">' + esc(y.g[0]) + '</button>'; }).join('') + '</div>' : '');
+  }).join('') + '</nav></div>';
+  return '<div class="dl"><div class="dm">' + item(k) + '</div>' + nav + '</div>';
+}
 function stageView(s) {
-  var nav = '<div class="rw"><nav class="rn"><div class="rt">' + esc(s[1]) + '</div>' + s[3].map(function (n) {
+  var nav = '<div class="rw"><nav class="rn"><div class="rt">' + esc(s[1]) + '</div>' + (LAY === 'card' && s[3].some(function (n) { return (B.TREE || {})[n]; }) ? '<button type="button" class="r1" data-to="st-' + s[0] + '">구조</button>' : '') + s[3].map(function (n) {
     var y = BY[n];
     return '<button type="button" class="r1" data-to="i-' + n + '" data-k="' + n + '">' + esc(y[1]) + '</button>' +
       '<div class="r2" data-k="' + n + '">' + boxes(n).map(function (z) { return '<button type="button" data-to="' + n + '-b' + z.q + '">' + z.t + '</button>'; }).join('') + '</div>';
   }).join('') + '</nav></div>';
-  return '<div class="dl"><div class="dm">' + s[3].map(item).join('') + '</div>' + nav + '</div>';
+  return '<div class="dl"><div class="dm">' + (LAY === 'card' ? secTree(s) : '') + s[3].map(item).join('') + '</div>' + nav + '</div>';
 }
 /* 스크롤 위치에 맞춰 오른쪽 네비의 지금 항목을 켬 */
 function spy() {
+  if (LAY === 'card') { var bs = document.querySelectorAll('.rn [data-to]'), on = null; bs.forEach(function (b) { var el = document.getElementById(b.dataset.to); if (el && el.getBoundingClientRect().top <= 90) on = b; }); if (!on && bs.length) on = bs[0]; bs.forEach(function (b) { b.classList.toggle('on', b === on); }); return; }
   var hs = document.querySelectorAll('.ih'); if (!hs.length) return;
   if (!document.documentElement.clientHeight || !hs[0].getBoundingClientRect().height) return;   /* 2026-12-22 실장님: 숨은 화면에서 잘못 잰 항목(플라스틱 → 아크릴)으로 메뉴가 바뀌지 않게 */
   var k = hs[0].id.slice(2), y = 90;
@@ -269,21 +283,28 @@ function cards(g, id, k) {   /* 2026-12-22 실장님 2차: 4단 · 사진 없는
       '<span class="cb">' + (ch.length ? '<em>스와치 ' + ch.length + '</em>' : '') + (nb ? '<em>구매처 ' + nb + '</em>' : '') + '</span></button>'; }).join('') + '</div></div>'; }
 /* 12-22 20:38 실장님: 대메뉴(예: 아크릴)에서 종류끼리 한눈에 비교하는 표 — B.CMP[k] = {t, cols, rows:[[이름, 값…]], note} */
 /* 12-22 22:25 실장님 '소재에서 폴더 트리처럼 가지치고 구조화되는 게 있으면 그걸 그리자': B.TREE[k] = 가지 목록. 노드 = '카드 이름'(누르면 상세) | '~글자'(누르지 않는 말) | [가지 이름, [노드…]] */
-function treeBox(k) { var T = (B.TREE || {})[k]; if (!T) return '';
+function treeParts(k, off) { var T = (B.TREE || {})[k]; if (!T) return null;
   var leaf = function (n) { if (n.charAt(0) === '~') return '<span class="tl tx">' + esc(n.slice(1)) + '</span>';
     return '<button type="button" class="tl" data-cd="' + esc(n) + '" data-cdk="' + k + '">' + esc(n.replace(/ 아크릴$/, '')) + '</button>'; };
   var node = function (n) { if (typeof n === 'string') return ''; var lv = n[1].filter(function (c) { return typeof c === 'string'; }), br = n[1].filter(function (c) { return typeof c !== 'string'; });
     return '<li>' + (n[2] ? '<button type="button" class="tb2 tbb" data-cd="' + esc(n[2]) + '" data-cdk="' + k + '">' + esc(n[0]) + '</button>' : '<span class="tb2">' + esc(n[0]) + '</span>') + (lv.length ? '<div class="tls">' + lv.map(leaf).join('') + '</div>' : '') + (br.length ? '<ul>' + br.map(node).join('') + '</ul>' : '') + '</li>'; };
-  /* 12-22 22:55 실장님 '이런 조직도 구조도로' (조직도 예시): 맨 위 소재 이름 → 가로 줄 → 1단 가지가 칸(열)으로 나란히 → 칸 안에 2단 이름 + 그 아래 종류가 세로로. 휴대폰은 칸이 한 줄에 하나 */
-  var lv = function (n) { return typeof n === 'string' ? leaf(n) : ''; };
-  var sub = function (n) { if (typeof n === 'string') return '<div class="ocl">' + leaf(n) + '</div>';
-    var lab = n[2] ? '<button type="button" class="och2 tbb" data-cd="' + esc(n[2]) + '" data-cdk="' + k + '">' + esc(n[0]) + '</button>' : '<span class="och2">' + esc(n[0]) + '</span>';
-    return '<div class="ocg">' + lab + '<div class="ocv">' + n[1].map(sub).join('') + '</div></div>'; };
-  var cn = Math.min(T.length, 4), ci = 0;
-  var col = function (n) { var r2 = ci++ >= cn; if (typeof n === 'string') n = [n.replace(/ 아크릴$/, ''), [n]];
-    var lab = n[2] ? '<button type="button" class="och tbb" data-cd="' + esc(n[2]) + '" data-cdk="' + k + '">' + esc(n[0]) + '</button>' : '<span class="och">' + esc(n[0]) + '</span>';
-    return '<div class="occ' + (r2 ? ' r2' : '') + '">' + lab + '<div class="ocv">' + n[1].map(sub).join('') + '</div></div>'; };
-  return '<div class="bx tree" id="' + k + '-btree"><h2 class="bxh">구조</h2><div class="oc"><div class="oc0"><span>' + esc(BY[k][1]) + '</span></div><div class="ocs" style="--n:' + T.length + '">' + T.map(col).join('') + '</div></div></div>';
+  /* 12-22 22:58 실장님 '뻗어나가는 형태 · 가지치기로, 톤앤매너는 유지': 왼쪽에서 오른쪽으로 단계마다 가는 선으로 가지가 뻗음. 휴대폰(760 미만)은 같은 가지를 위 → 아래 들여쓰기로 */
+  var mm = function (n, d) { if (typeof n === 'string') return '<div class="mr">' + leaf(n) + '</div>';
+    var lab = n[2] ? '<button type="button" class="mn d' + d + ' tbb" data-cd="' + esc(n[2]) + '" data-cdk="' + k + '">' + esc(n[0]) + '</button>' : '<span class="mn d' + d + '">' + esc(n[0]) + '</span>';
+    return '<div class="mr">' + lab + '<div class="mk">' + n[1].map(function (c) { return mm(c, d + 1); }).join('') + '</div></div>'; };
+  return { m: T.map(function (c) { return mm(c, 1 + off); }).join(''), u: T.map(node).join('') }; }
+function treeBox(k) { var t = treeParts(k, 0); if (!t) return '';
+  return '<div class="bx tree" id="' + k + '-btree"><h2 class="bxh">구조</h2><div class="mmw"><div class="mm"><span class="mn d0">' + esc(BY[k][1]) + '</span><div class="mk">' + t.m + '</div></div></div><div class="tvw"><div class="tr0"><b>' + esc(BY[k][1]) + '</b></div><ul>' + t.u + '</ul></div></div>';
+}
+/* 12-22 23:00 실장님 '중메뉴를 누르면 구조도가 보이게': 구획(단단한 합성 소재 등) 맨 위 = 구획 → 소재(아크릴 · 플라스틱) → 종류 가지. 소재 이름을 누르면 그 소재 상세로. 같은 구조를 소재마다 또 그리지 않음 */
+function secTree(s) { var any = 0;
+  var m = s[3].map(function (k) { var t = treeParts(k, 1); if (t) any = 1;
+    var lab = '<button type="button" class="mn d1" data-to="i-' + k + '">' + esc(BY[k][1]) + '</button>';
+    return '<div class="mr">' + lab + (t ? '<div class="mk">' + t.m + '</div>' : '') + '</div>'; }).join('');
+  var u = s[3].map(function (k) { var t = treeParts(k, 1);
+    return '<li><button type="button" class="tb2 tbb" data-to="i-' + k + '">' + esc(BY[k][1]) + '</button>' + (t ? '<ul>' + t.u + '</ul>' : '') + '</li>'; }).join('');
+  if (!any) return '';
+  return '<section class="sec bx tree stt" id="st-' + s[0] + '"><h2 class="bxh">구조</h2><div class="mmw"><div class="mm"><span class="mn d0">' + esc(s[1]) + '</span><div class="mk">' + m + '</div></div></div><div class="tvw"><div class="tr0"><b>' + esc(s[1]) + '</b></div><ul>' + u + '</ul></div></section>';
 }
 /* 12-22 22:53 실장님 '판 종류 한눈에 보기는 구조로 볼 수 있어 빼라' → 구조 트리가 있는 항목은 비교 버튼 숨김 (B.CMP 데이터는 그대로) */
 function cmpBtn(k) { var c = (B.CMP || {})[k]; return c && !(B.TREE || {})[k] ? '<button type="button" class="cmpb" data-cmp="' + k + '"><i class="ic-t"></i>' + esc(c.t) + '</button>' : ''; }
@@ -432,6 +453,11 @@ window.addEventListener('resize', function () { clearTimeout(markMore._t); markM
 var cur = '';
 function go(k, quiet) {
   if (!BY[k] && !ST[k]) k = 'all';
+  if (LAY === 'card') { var cs = ST[k] || STOF[k]; spy.s = cs; spy.k = ''; spy.want = '';
+    placeS(1); document.getElementById('app').innerHTML = cs ? cardView(cs, k) : STAGES.map(stageSec).join(''); markMore(); window.scrollTo(0, 0); spy(); placeS();
+    cur = k; try { history.replaceState(null, '', '#' + cur); } catch (e) {}
+    if (!quiet) try { if (window.parent !== window && window.parent.plyshSync) window.parent.plyshSync(B.file, k); } catch (e) {}
+    return; }
   spy.want = BY[k] ? k : '';
   var s = ST[k] || STOF[k], tgt = BY[k] ? k : (s ? s[3][0] : '');
   if (s && document.querySelector('#i-' + tgt) && spy.s === s) { var el = document.getElementById('i-' + tgt); if (ST[k]) window.scrollTo(0, 0); else el.scrollIntoView({ block: 'start' }); spy.k = ''; spy(); }
