@@ -874,7 +874,12 @@ html.qkv button.fab { display:none; }
 .qgb > section { padding:0 20px; border-left:1px solid #e5e8eb; } .qgb > section:first-child { padding-left:0; border-left:0; } .qgb > section:last-child { padding-right:0; }
 .qgb h4 { margin:0 0 8px; font-size:15.5px; font-weight:700; color:#191f28; } .qgb ul + h4, .qgb ol + h4 { margin-top:18px; }
 .qgb ol, .qgb ul { margin:0; padding:0 0 0 18px; font-size:15px; line-height:1.6; color:#4e5968; word-break:keep-all; } .qgb ul { list-style:disc; } .qgb ol { list-style:decimal; } .qgb li + li { margin-top:4px; } .qgb li::marker { color:#8b95a1; }
-.qr { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:20px 28px; }
+.qk2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; align-items:start; } .qk2 > div { min-width:0; } .qk2 .qkc { margin-bottom:12px; }
+.qr { display:grid; grid-template-columns:minmax(0,1fr); gap:20px; margin:0; }
+.qk2 .kqr { flex-direction:column; align-items:stretch; gap:20px; border-radius:20px; padding:20px; margin:0 0 12px; } .qk2 .kqt b { font-size:18px; line-height:32px; } .qk2 .kqb { height:52px; border-radius:14px; font-size:16px; }
+html body #main .qk2 .srow.qksr > .qkq { order:5; flex:1 1 100% !important; margin-left:0 !important; } html body #main .qk2 .srow.qksr > .qksh { margin-left:auto; } html body #main .qk2 .srow.qksr { row-gap:12px !important; }
+@media (min-width:760px) { .qk2 .qrf .n, .qk2 .qrf .t { grid-column:span 3; } .qk2 .qrf, .qk2 .qro { grid-template-columns:repeat(6,minmax(0,1fr)); } }
+@media (max-width:1099px) { .qk2 { grid-template-columns:minmax(0,1fr); } }
 .qrh { grid-column:1 / -1; display:flex; align-items:center; justify-content:space-between; gap:12px; } .qrh h3 { margin:0; font-size:18px; font-weight:700; color:#191f28; }
 .qrh button { height:32px; padding:0 16px; border:0; border-radius:10px; background:#f2f4f6; color:#4e5968; font:inherit; font-size:13px; font-weight:600; white-space:nowrap; cursor:pointer; }
 .qrf { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:18px 12px; align-content:start; }
@@ -885,11 +890,12 @@ html body #main .qrf textarea { padding:11px 14px; line-height:24px; resize:none
 .qrl { display:none; position:absolute; z-index:30; left:0; right:0; top:100%; margin-top:4px; max-height:300px; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; background:#fff; border:1px solid #e5e8eb; border-radius:14px; padding:6px; } .qrl::-webkit-scrollbar { display:none; } .qrl.on { display:block; }
 .qrl button { display:block; width:100%; border:0; border-radius:10px; background:none; padding:10px; font:inherit; text-align:left; color:#191f28; cursor:pointer; } .qrl button.cur, .qrl button:hover { background:#f2f4f6; }
 .qrl b { font-size:15px; font-weight:700; } .qrl i { font-style:normal; font-size:14px; color:#4e5968; margin-left:8px; } .qrl small { display:block; margin-top:2px; font-size:13px; line-height:1.5; color:#8b95a1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .qrl p { margin:0; padding:12px 10px; font-size:14px; color:#8b95a1; }
+.qrk { display:flex; align-items:center; gap:8px; height:36px; margin:8px 0 0; padding:0; border:0; background:none; font:inherit; font-size:15px; font-weight:600; color:#191f28; cursor:pointer; } .qrk i { flex:none; display:flex; align-items:center; justify-content:center; width:20px; height:20px; border:1.5px solid #b0b8c1; border-radius:3px; background:#fff; color:transparent; } .qrk i svg { width:14px; height:14px; } .qrk.on i { background:#191f28; border-color:#191f28; color:#fff; }
+.qro { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:18px 12px; } .qro[hidden] { display:none; }
 .qrm { margin:8px 0 0; font-size:13px; line-height:1.5; color:#f04452; word-break:keep-all; } .qrm:empty { display:none; }
 .qrp { display:flex; flex-direction:column; gap:12px; min-width:0; } .qrp pre { flex:1; margin:0; padding:18px 20px; border-radius:16px; background:#f2f4f6; font:inherit; font-size:16px; line-height:1.75; color:#191f28; white-space:pre-wrap; overflow-wrap:anywhere; } .qrp pre i { font-style:normal; color:#b0b8c1; }
 .qrc { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; height:52px; border:0; border-radius:14px; background:#191f28; color:#fff; font:inherit; font-size:16px; font-weight:700; cursor:pointer; } .qrc svg { width:20px; height:20px; }
-@media (max-width:899px) { .qr { grid-template-columns:minmax(0,1fr); } }
-@media (max-width:759px) { html body #main .qrf textarea { min-height:70px; } .qrf .qrd { grid-column:1 / -1; } .qg, .qr { padding:16px; } .qg.open .qgb { grid-template-columns:minmax(0,1fr); gap:18px; margin-top:16px; padding-top:16px; } .qgb > section, .qgb > section:first-child, .qgb > section:last-child { padding:0; border-left:0; } }
+@media (max-width:759px) { html body #main .qrf textarea { min-height:70px; } .qk2 { grid-template-columns:minmax(0,1fr); } .qrf .qrd { grid-column:1 / -1; } .qg, .qr, .qk2 .kqr { padding:16px; } .qg.open .qgb { grid-template-columns:minmax(0,1fr); gap:18px; margin-top:16px; padding-top:16px; } .qgb > section, .qgb > section:first-child, .qgb > section:last-child { padding:0; border-left:0; } }
 /* 퀵 카드 (2026-11-20 실장님): 태그 · 인원은 줄바꿈 금지, 이름은 단어 단위로 줄바꿈, 닫힌 카드 높이는 가장 긴 카드에 맞춤 */
 .qkc h4 em, .qkn, .qki { flex:none; white-space:nowrap; } .qkt { flex:0 1 auto; word-break:keep-all; overflow-wrap:anywhere; } .qkc .ad { word-break:keep-all; overflow-wrap:anywhere; }
 .qkc:not(.open) { min-height:var(--qkch, 0); }
@@ -4524,7 +4530,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261222hm845';
+var APP_VER = '20261222hm846';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -11461,7 +11467,7 @@ function ctList() {
   $$('[data-cc]', L).forEach(function (b) { b.onclick = function () { cp(b.dataset.cc, b.dataset.cm || '메일 주소를 복사했어요'); }; });
 }
 function kqHtml() { // 퀵 배차 맨 위: 카카오 T 퀵 주문 (2026-11-20 실장님: 연락처와 합침)
-  return '<div class="kqr"><div class="kqt"><b>카카오 T 퀵으로 배차</b><span>카카오는 다른 사이트 안에서 주문·로그인을 열 수 없게 막아 두어서 새 탭(늘 같은 탭 하나)에서 열려요</span></div>' +
+  return '<div class="kqr"><div class="kqt"><b>외부퀵</b><span>내부퀵이 불가로 확인된 건만 카카오 T 퀵으로 배차합니다. 카카오는 다른 사이트 안에서 주문·로그인을 열 수 없게 막아 두어서 새 탭(늘 같은 탭 하나)에서 열려요</span></div>' +
     '<a class="kqb" href="' + KQ_URL + '" target="kakaoquick" rel="noopener">카카오 T 퀵 주문 열기</a></div>';
 }
 /* 2026-12-22 실장님: 퀵 이용 안내 + 내부퀵 요청 문구 (카톡 내부퀵방에 붙여넣기). 요청하는 사람 = 로그인한 사람(이름·휴대전화는 연락망에서), 도착 = 퀵 연락처에서 고르기 */
@@ -11483,62 +11489,58 @@ function qrMe() {
   var r = (e && R.filter(function (x) { return [x.gm, x.ap, x.e].some(function (m) { return String(m || '').trim().toLowerCase() === e; }); })[0]) || (n && R.filter(function (x) { return x.n === n && ctTeamRow(x); })[0]);
   return { n: r ? r.n : n || w.join(' '), t: r ? r.m || r.l || '' : '' };
 }
-function qrNew() { return { day: F(new Date()), d: '', pj: '', it: '', fa: null, fn: null, ft: null, q: '', dt: '', tt: '', memo: '' }; }   // null = 직접 고치지 않은 기본값
+function qrNew() { return { day: F(new Date()), d: '', at: '', pj: '', it: '', fa: null, fn: null, ft: null, q: '', sel: null, dir: false, ta: '', tn: '', tt: '' }; }   // null = 직접 고치지 않은 기본값
 function qrGet() {
   if (!S.qr) { try { S.qr = JSON.parse(ls.get('d4:qr') || 'null'); } catch (e) {} }
   if (!S.qr || S.qr.day !== F(new Date())) S.qr = qrNew();   // 쓰던 내용은 그날만 남김
-  if (S.qr.dt == null) S.qr.dt = S.qr.ta ? (S.qr.tn ? ' / ' + S.qr.tn + ' / ' : '') + S.qr.ta : '';   // hm844에서 쓰던 칸(주소 · 이름 따로)을 한 칸으로
+  if (S.qr.at == null) {   // hm844 · 845에서 쓰던 칸을 지금 칸으로 옮김
+    var x = S.qr, m = /^\[([^\]]+)\]\s*(.*)$/.exec(x.pj || ''), a = x.dt ? x.dt.split('/').map(function (t) { return t.trim(); }) : [x.ta || ''];
+    x.at = m ? m[1] : x.pj || ''; x.pj = m ? m[2] : '';
+    if (x.dt) { x.tn = a.length > 2 ? a[1] : ''; x.ta = [a.length > 2 ? a.slice(2).join('/') : a[a.length - 1], a.length > 1 ? a[0] : ''].filter(String).join(' '); }
+    x.ta = x.ta || ''; x.tn = x.tn || ''; x.tt = x.tt || ''; x.sel = null; x.dir = !!(x.ta || x.tn || x.tt); x.q = '';
+  }
   return S.qr;
 }
 function qrVal() {
-  var o = qrGet(), me = qrMe(), or = function (v, d) { return v == null ? d : v; };
-  return { d: o.d || o.day, pj: o.pj, it: o.it, fa: or(o.fa, QR_FROM), fn: or(o.fn, me.n), ft: or(o.ft, me.t), dt: o.dt, tt: o.tt };
+  var o = qrGet(), me = qrMe(), or = function (v, d) { return v == null ? d : v; }, to = (o.dir ? o : o.sel) || { ta: '', tn: '', tt: '' };
+  return { d: o.d || o.day, at: o.at, pj: o.pj, it: o.it, fa: or(o.fa, QR_FROM), fn: or(o.fn, me.n), ft: or(o.ft, me.t), ta: to.ta, tn: to.tn, tt: to.tt };
 }
 function qrWho(n, t) { n = String(n || '').trim(); t = String(t || '').trim(); return n && t ? n + ' (' + t + ')' : n || t; }
-// '소속사 / 담당자 / 주소' 나누기. 두 칸만 있으면 뒤가 주소 모양인지 보고, 한 칸이면 주소로 봄
-function qrSplit(x) {
-  var a = String(x || '').replace(/\s+/g, ' ').split('/').map(function (t) { return t.trim(); });
-  if (a.length === 1) return { c: '', p: '', a: a[0] };
-  if (a.length === 2) return /\d|[시구군동로길]( |$)/.test(a[1]) ? { c: a[0], p: '', a: a[1] } : { c: a[0], p: a[1], a: '' };
-  return { c: a[0], p: a[1], a: a.slice(2).join('/') };
-}
-// 받는 쪽 주소 줄: 주소 + 업체명 (업체명이 주소에 이미 있으면 두 번 적지 않음)
-function qrTo(d) { return [d.a, d.a && d.c && qkNorm(d.a).indexOf(qkNorm(d.c)) < 0 ? d.c : ''].filter(String).join(' '); }
-// 아티스트 · 프로젝트: '[온앤오프] 시즌그리팅'처럼 쓴 그대로. 한 단어만 쓰면 대괄호를 붙임
-function qrPj(x) { return x && !/[\[\]\s]/.test(x) ? '[' + x + ']' : x; }
 function qrDay(d) { return d.slice(5).replace('-', '/') + '(' + W[P(d).getDay()] + ')'; }
 // ph: 미리보기용 — 아직 안 적은 자리는 흐린 글자로
 function qrText(ph) {
-  var v = qrVal(), T = function (x) { return ph ? esc(x) : x; }, E = function (x) { return ph ? '<i>' + x + '</i>' : ''; }, L = [], pj = v.pj.trim(), it = v.it.trim(), fw = qrWho(v.fn, v.ft), to = qrSplit(v.dt), ta = qrTo(to), tw = qrWho(to.p, v.tt);
+  var v = qrVal(), T = function (x) { return ph ? esc(x) : x; }, E = function (x) { return ph ? '<i>' + x + '</i>' : ''; }, L = [], at = v.at.trim().replace(/^\[|\]$/g, ''), pj = v.pj.trim(), it = v.it.trim(), fw = qrWho(v.fn, v.ft), ta = v.ta.trim(), tw = qrWho(v.tn, v.tt);
   L.push('본부장님 안녕하세요. ', (v.d === F(new Date()) ? '금일' : qrDay(v.d)) + ' 퀵 배송 요청드립니다.', '——', qrDay(v.d));
-  L.push([pj ? T(qrPj(pj)) : E('[아티스트] 프로젝트'), it ? T(it) : E('보내는 사유')].filter(String).join(' '));
+  L.push([at ? T('[' + at + ']') : E('[아티스트]'), pj ? T(pj) : E('프로젝트명'), it ? T(it) : E('보내는 사유')].filter(String).join(' '));
   L.push('', '#출발', T(v.fa.trim()) || E('주소')); if (fw || ph) L.push(T(fw) || E('이름 (연락처)'));
   L.push('', '#도착', T(ta) || E('주소 소속사')); if (tw || ph) L.push(T(tw) || E('이름 (연락처)'));
   return L.join('\n');
 }
-// 연락처 한 줄 → 도착 칸 값
+// 연락처 한 줄 → 도착 칸 값. 주소 뒤에 업체명을 붙이되, 이미 주소에 있으면 두 번 적지 않음
 function qrDest(r) {
   var a = /미확인/.test(r.a || '') ? '' : r.a, raw = String(a || r.a2 || ''), ad = qkSeoul(qkPlain(raw)), c = String(r.c || '').trim();
   var memo = raw.split(/\n/).filter(function (x) { return /^\s*※/.test(x); }).map(function (x) { return x.replace(/^\s*※\s*/, '').trim(); }).concat(r.m || []).filter(String).join(' ');
   var p = [r.p, r.j].map(function (x) { return String(x || '').trim(); }).filter(String).join(' ');
-  return { dt: (p ? [c, p, ad] : [c, ad]).join(' / '), tt: String(r.t || '').trim(), memo: memo };
+  return { ta: [ad, c && qkNorm(ad).indexOf(qkNorm(c)) < 0 ? c : ''].filter(String).join(' '), tn: p, tt: String(r.t || '').trim(), memo: memo };
 }
 function qrHtml() {
   var o = qrGet(), v = qrVal();
   var f = function (k, lb, ph, cls, at) { return '<div class="fd ' + (cls || '') + '"><label for="qr_' + k + '">' + lb + '</label><input id="qr_' + k + '" data-r="' + k + '" value="' + esc(v[k]) + '" placeholder="' + ph + '" autocomplete="off" ' + (at || '') + '></div>'; };
-  return '<div class="qr" id="qkR"><div class="qrh"><h3>내부퀵 요청</h3><button type="button" id="qrX">비우기</button></div><div class="qrf">' +
-    f('d', '날짜', '', 'n qrd', 'type="date"') + f('pj', '아티스트 · 프로젝트', '예) [온앤오프] 시즌그리팅', 't qrd') + f('it', '보내는 사유', '예) 응원봉 샘플 전달', 'w') +
+  return '<div class="qr" id="qkR"><div class="qrh"><h3>내부퀵</h3><button type="button" id="qrX">비우기</button></div><div class="qrf">' +
+    f('d', '날짜', '', 'n qrd', 'type="date"') + f('at', '아티스트', '예) 온앤오프', 't qrd') + f('pj', '프로젝트명', '예) 시즌그리팅', 'n qrd') + f('it', '보내는 사유', '예) 응원봉 샘플 전달', 't qrd') +
     f('fa', '출발 주소', '주소', 'w') + f('fn', '요청하는 사람', '이름', 'n') + f('ft', '연락처', '전화번호', 't', 'inputmode="tel"') +
-    '<div class="fd w"><label for="qrQ">도착지 고르기</label><input id="qrQ" value="' + esc(o.q) + '" placeholder="클릭하여 선택" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="qrL"><div class="qrl" id="qrL" role="listbox"></div><p class="qrm" id="qrM">' + esc(o.memo) + '</p></div>' +
-    '<div class="fd w"><label for="qr_dt">도착지 직접작성(소속사 / 담당자 / 주소)</label><textarea id="qr_dt" data-r="dt" rows="1" placeholder="예) KI엔터 / 박현아 / 서울시 마포구 독막로3길 3층" autocomplete="off">' + esc(v.dt) + '</textarea></div>' + f('tt', '받는 사람 연락처', '전화번호', 'w', 'inputmode="tel"') +
+    '<div class="fd w"><label for="qrQ">도착지 고르기</label><input id="qrQ" value="' + esc(o.q) + '" placeholder="클릭하여 선택" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="qrL"><div class="qrl" id="qrL" role="listbox"></div><p class="qrm" id="qrM"></p>' +
+      '<button type="button" class="qrk" id="qrK" role="checkbox"><i>' + CKSVG + '</i>도착지 직접작성</button></div>' +
+    '<div class="qro w" id="qrO"><div class="fd w"><label for="qr_ta">도착 주소</label><textarea id="qr_ta" data-r="ta" rows="1" placeholder="예) 서울시 마포구 독막로3길 3층 KI엔터" autocomplete="off">' + esc(o.ta) + '</textarea></div>' + f('tn', '받는 사람', '이름', 'n') + f('tt', '연락처', '전화번호', 't', 'inputmode="tel"') + '</div>' +
     '</div><div class="qrp"><pre id="qrT"></pre><button type="button" class="qrc" id="qrC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>요청 문구 복사</button></div></div>';
 }
 // 칸 값·흐림·미리보기를 지금 상태로 맞춤 (쓰고 있는 칸은 건드리지 않음)
 function qrSync() {
   if (!$('#qkR')) return; var o = qrGet(), v = qrVal();
-  $$('#qkR [data-r]').forEach(function (i) { var k = i.dataset.r; if (i !== document.activeElement && i.value !== v[k]) i.value = v[k]; });
-  var A = $('#qr_dt'); A.style.height = ''; if (A.value) A.style.height = Math.max(A.offsetHeight, A.scrollHeight) + 'px';
-  $('#qrM').textContent = o.memo; $('#qrT').innerHTML = qrText(true);
+  $$('#qkR [data-r]').forEach(function (i) { var k = i.dataset.r; var x = /^t[ant]$/.test(k) ? o[k] : v[k]; if (i !== document.activeElement && i.value !== x) i.value = x; });
+  $('#qrO').hidden = !o.dir; $('#qrK').classList.toggle('on', o.dir); $('#qrK').setAttribute('aria-checked', o.dir);
+  var A = $('#qr_ta'); A.style.height = ''; if (A.value) A.style.height = Math.max(A.offsetHeight, A.scrollHeight) + 'px';
+  $('#qrM').textContent = (o.sel && o.sel.memo) || ''; $('#qrT').innerHTML = qrText(true);
 }
 function qrBind() {
   if (!$('#qkR')) return;
@@ -11552,11 +11554,11 @@ function qrBind() {
     hit = ((S.qk && S.qk.rows) || []).filter(function (r) { return r.c && (!q || qkNorm([r.c, r.p, r.j, r.t, r.a, r.a2].join(' ')).indexOf(q) >= 0); })
       .sort(function (a, b) { return String(a.c).localeCompare(String(b.c), 'ko'); });
     cur = q && hit.length ? 0 : -1;
-    B.innerHTML = hit.map(function (r, i) { var d = qrSplit(qrDest(r).dt); return '<button type="button" role="option" data-i="' + i + '"><b>' + esc(r.c) + '</b>' + (d.p ? '<i>' + esc(d.p) + '</i>' : '') + '<small>' + esc(d.a || '주소 없음') + '</small></button>'; }).join('') || '<p>찾는 곳이 없어요. 아래 칸에 직접 적어 주세요</p>';
+    B.innerHTML = hit.map(function (r, i) { var d = qrDest(r); return '<button type="button" role="option" data-i="' + i + '"><b>' + esc(r.c) + '</b>' + (d.tn ? '<i>' + esc(d.tn) + '</i>' : '') + '<small>' + esc(d.ta || '주소 없음') + '</small></button>'; }).join('') || '<p>찾는 곳이 없어요. 아래 도착지 직접작성을 눌러 적어 주세요</p>';
     $$('button', B).forEach(function (b) { b.onmousedown = function (e) { e.preventDefault(); }; b.onclick = function () { pick(hit[+b.dataset.i]); }; });
     B.classList.add('on'); Q.setAttribute('aria-expanded', 'true'); mark();
   }
-  function pick(r) { Object.assign(o, qrDest(r)); o.q = [r.c, qrSplit(o.dt).p].filter(String).join(' · '); Q.value = o.q; Q.blur(); hide(); keep(); }
+  function pick(r) { var d = o.sel = qrDest(r); o.ta = d.ta; o.tn = d.tn; o.tt = d.tt; o.q = [r.c, d.tn].filter(String).join(' · '); Q.value = o.q; Q.blur(); hide(); keep(); }
   Q.onfocus = function () { Q.select(); show(true); };
   Q.oninput = function () { show(); };
   Q.onblur = function () { hide(); Q.value = o.q; };
@@ -11566,10 +11568,11 @@ function qrBind() {
     else if (e.key === 'Enter') { e.preventDefault(); if (hit[cur]) pick(hit[cur]); }
     else if (e.key === 'Escape') Q.blur();
   };
+  $('#qrK').onclick = function () { o.dir = !o.dir; keep(); if (o.dir && !o.ta) $('#qr_ta').focus(); };
   $('#qrX').onclick = function () { S.qr = qrNew(); ls.set('d4:qr', ''); o = S.qr; Q.value = ''; qrSync(); };
   $('#qrC').onclick = function () {
-    var v = qrVal(), no = [['it', '보내는 사유를 적어 주세요'], ['fa', '출발 주소를 적어 주세요'], ['fn', '요청하는 사람을 적어 주세요'], ['dt', '도착지를 고르거나 주소까지 적어 주세요']].filter(function (x) { return !(x[0] === 'dt' ? qrSplit(v.dt).a : v[x[0]].trim()); })[0];
-    if (no) { toast(no[1]); $(no[0] === 'dt' && !v.dt.trim() ? '#qrQ' : '#qr_' + no[0]).focus(); return; }
+    var v = qrVal(), no = [['it', '보내는 사유를 적어 주세요'], ['fa', '출발 주소를 적어 주세요'], ['fn', '요청하는 사람을 적어 주세요'], ['ta', o.dir ? '도착 주소를 적어 주세요' : '도착지를 골라 주세요']].filter(function (x) { return !v[x[0]].trim(); })[0];
+    if (no) { toast(no[1]); $(no[0] === 'ta' && !o.dir ? '#qrQ' : '#qr_' + no[0]).focus(); return; }
     copyText(qrText(), '요청 문구를 복사했어요');
   };
   qrSync();
@@ -11609,12 +11612,12 @@ function renderQk() {
   if (S.view === 'kq') S.view = 'qk';
   if (!D) { $('#main').innerHTML = qgHtml() + kqHtml() + '<div class="ld">연락처 불러오는 중…</div>'; qgBind(); qkLoad().then(function () { if (S.view === 'qk') render(); }, function (e) { if (S.view === 'qk') $('#main').innerHTML = '<div class="ld">' + esc(errMsg(e)) + '</div>'; }); return; }
   var k = qkCur(), q = S.qkq || '';
-  var h = qgHtml() + qrHtml() + kqHtml() + '<div class="srow qksr">';
+  var h = qgHtml() + '<div class="qk2"><div>' + qrHtml() + '</div><div>' + kqHtml() + '<div class="srow qksr">';
   h += '<div class="tabs2" id="qkK">' + QKT.map(function (x) { return '<button data-k="' + x + '" class="' + (k === x ? 'on' : '') + '">' + x + '</button>'; }).join('') + '</div>';
   h += '<button type="button" class="qkadd2" id="qkAdd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>연락처 추가</button>';
   if (D.url) h += '<a class="qksh" href="' + esc(D.url) + '" target="_blank" rel="noopener" title="연락처 시트 열기" aria-label="연락처 시트 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>';
   h += '<label class="qkq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="qkQ" type="search" placeholder="업체 · 담당자 · 주소 검색" value="' + esc(q) + '"></label></div>';
-  h += '<div id="qkL"></div>';
+  h += '<div id="qkL"></div></div></div>';
   $('#main').innerHTML = h;
   qgBind(); qrBind();
   qkList();
