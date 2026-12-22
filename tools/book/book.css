@@ -357,3 +357,8 @@ html.lay-card #sres:not([hidden]) { width:calc(100% - 32px); max-width:1008px; m
 #swm .swm-h b { font-size:24px; line-height:40px; }
 #swm .swm-h span { line-height:40px; align-self:center; }
 #swm .swm-h b, #swm .swm-h span { position:relative; top:1px; }
+/* 18차 위계 통일: 모든 표의 이름 단추 너비를 한 값으로(구획마다 들쭉날쭉 X) */
+#swm .m-tbl { grid-template-columns:88px minmax(0,1fr); }
+#swm .m-tbl dt { white-space:normal; word-break:keep-all; padding:2px 6px; }
+@media (max-width:759px) { #swm .m-tbl { grid-template-columns:76px minmax(0,1fr); } }
+#swm .m-use { margin:0; font-size:15px; line-height:1.7; color:#191f28; } #swm .m-use .vb { display:inline-block; width:1px; height:12px; margin:0 10px; background:#b0b8c1; vertical-align:-1px; }

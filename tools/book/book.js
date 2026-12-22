@@ -278,8 +278,18 @@ function cdModal(v, k) {   /* 2026-12-22 실장님 5차: 설명(정의 · 특징
   var tbl = function (a, bar) { return '<dl class="m-tbl">' + a.map(function (q) { return '<div' + (q[0] === '주의' ? ' class="w"' : '') + '><dt>' + esc(q[0]) + '</dt><dd>' + (Array.isArray(q[1]) ? (q[1].length > 1 ? '<ul class="m-ul">' + q[1].map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : esc(q[1][0])) : (bar && typeof q[1] === 'string' && q[1].split(' · ').length > 1 && q[1].split(' · ').every(function (t) { return t.length <= 12; }) ? esc(q[1]).split(' · ').join('<i class="vb"></i>') : esc(q[1]))) + '</dd></div>'; }).join('') + '</dl>'; };
   var sec = function (t, h) { return '<section class="m-sec"><h3 class="cdh">' + t + '</h3>' + h + '</section>'; };
   var body = '';
+  /* 12-22 실장님 '위계 통일': 칸을 성격대로 모음 — 쓰임 → 용도 구획, 피부 · 알레르기 · 주의 → 설명의 주의, 나머지는 규격 · 작업 기준 */
+  var USE = { '쓰이는 MD': '용도', '쓰임': '용도', '용도': '용도', '기성 예': '기성품', '굿즈 기준': '굿즈', '많이 쓰는 조합': '조합', '예': '예' }, WRN = { '주의': 1, '피부': 1, '알레르기': 1 };
+  var use = [], wadd = [], pick = function (a) { return a.filter(function (q) { if (USE[q[0]]) { use.push([USE[q[0]], q[1]]); return false; } if (WRN[q[0]]) { wadd.push(cl(q[1])); return false; } return true; }); };
+  spec = pick(spec); com = pick(com);
+  /* 겹침 정리: 작업 기준에 이미 있는 내용(항목이 모두 들어 있는 줄)은 규격에서 뺌 · 작업 기준 '표기'는 발주 표기 */
+  var comTxt = com.map(function (q) { return String(q[1]); }).join(' | ');
+  spec = spec.filter(function (q) { var p = String(q[1]).split(' · ').map(function (t) { return t.trim(); }); return !(p.length > 1 && p.every(function (t) { return comTxt.indexOf(t) >= 0; })); });
+  com = com.map(function (q) { return q[0] === '표기' ? ['발주 표기', q[1]] : q; });
+  if (wadd.length) { var wq = desc.filter(function (q) { return q[0] === '주의'; })[0]; if (!wq) { wq = ['주의', []]; desc.push(wq); } wq[1] = [].concat(wq[1]).concat(wadd).filter(Boolean); if (wq[1].length === 1) wq[1] = wq[1][0]; }
   if (desc.length) body += sec('설명', tbl(desc));
   if (spec.length) body += sec('규격', tbl(spec, 1));
+  if (use.length) body += sec('용도', use.length === 1 && use[0][0] === '용도' ? '<p class="m-use">' + esc(use[0][1]).split(' · ').join('<i class="vb"></i>') + '</p>' : tbl(use, 1));
   if (com.length) body += sec('작업 기준<em>(' + esc((BY[k] || [0, ''])[1]) + '류 공통)</em>', tbl(com, 1));
   var sw = ((MD.GL_SW || {})[v] || []), grp = [], cur0 = null;
   sw.forEach(function (c) { if (/^§/.test(c[0])) { cur0 = { t: c[0].replace(/^§\s*/, ''), c: [] }; grp.push(cur0); return; } if (!cur0) { cur0 = { t: '', c: [] }; grp.push(cur0); } cur0.c.push({ n: v + ' ' + c[0], ch: '<i class="chip" style="background:' + esc(c[1]) + '"></i>', nm: c[0], ds: c[2] }); });
