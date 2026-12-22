@@ -12,16 +12,21 @@ function card(k) { var x = BY[k]; return '<button type="button" class="pc" data-
 function stageSec(s) { return '<section class="sec"><div class="sh"><b>' + esc(s[1]) + '</b><span>' + esc(s[2]) + '</span></div><div class="gr">' + s[3].map(card).join('') + '</div></section>'; }
 function detail(k) {
   var x = BY[k], s = STOF[k];
-  var h = '<section class="sec"><div class="bc"><button type="button" data-go="all">' + esc(B.name) + '</button><span>&gt;</span><button type="button" data-go="' + s[0] + '">' + esc(s[1]) + '</button></div>' +
-    (s[3].length > 1 ? '<div class="tabs">' + s[3].map(function (n) { return '<button type="button" class="tab' + (n === k ? ' on' : '') + '" data-go="' + n + '">' + esc(BY[n][1]) + '</button>'; }).join('') + '</div>' : '<div class="tabs nt"></div>') +
+  /* 2026-12-22 실장님: 위 경로 줄 · 밑줄 탭은 없애고, 같은 구획 항목 · 이 화면 색인은 오른쪽 네비게이션으로 */
+  var h = '<section class="sec">' +
     '<div class="hd"><span class="pi">' + ic(x[3]) + '</span><div><h1>' + esc(x[1]) + '</h1><p>' + esc(x[4]) + '</p></div></div>' +
     '<div class="tb th"><div>종류</div><div>특징</div><div>주의 · 기재</div></div>' +
-    x[5].map(function (g) { return '<div class="tb"><div class="tg">' + esc(g[0]) + '</div>' + g[1].map(function (r) { var full = r[3] && r[3].replace(/\.$/, '') !== r[1] ? r[3] : '';
+    x[5].map(function (g, gi) { return '<div class="tb" id="g' + gi + '"><div class="tg">' + esc(g[0]) + '</div>' + g[1].map(function (r) { var full = r[3] && r[3].replace(/\.$/, '') !== r[1] ? r[3] : '';
       /* 칸이 넘치면 한 줄로 줄이고, 누르면 아래에 전체 설명 · 주의를 펼침 (넘치는지는 그린 뒤 markMore 가 잼) */
       return '<div class="a" title="' + esc(r[0]) + '">' + esc(r[0]) + '</div><div class="b" title="' + esc(full || r[1]) + '"><span class="bt">' + esc(r[1]) + '</span><i class="cv"></i></div><div class="c" title="' + esc(r[2] || '') + '"><span class="bt">' + esc(r[2] || '-') + '</span></div>' +
         '<div class="f" hidden' + (full ? ' data-full="1"' : '') + '><b>' + esc(r[0]) + '</b>' + esc(full || r[1]) + (r[2] ? '<em>' + esc(r[2]) + '</em>' : '') + '</div>'; }).join('') + '</div>'; }).join('') + '</section>';
-  if (x[6] && x[6].length) h += '<section class="sec"><div class="st">' + esc(B.uses) + '</div><div class="it">' + x[6].map(function (i) { return '<div><b>' + esc(i[0]) + '</b><span>' + esc(i[1]) + '</span></div>'; }).join('') + '</div></section>';
-  return h;
+  if (x[6] && x[6].length) h += '<section class="sec" id="gu"><div class="st">' + esc(B.uses) + '</div><div class="it">' + x[6].map(function (i) { return '<div><b>' + esc(i[0]) + '</b><span>' + esc(i[1]) + '</span></div>'; }).join('') + '</div></section>';
+  var nav = '<nav class="rn"><div class="rt">' + esc(s[1]) + '</div>' + s[3].map(function (n) {
+    var on = n === k, y = BY[n];
+    return '<button type="button" class="r1' + (on ? ' on' : '') + '" data-go="' + n + '">' + esc(y[1]) + '</button>' +
+      (on ? '<div class="r2">' + y[5].map(function (g, gi) { return '<button type="button" data-to="g' + gi + '">' + esc(g[0]) + '</button>'; }).join('') + (y[6] && y[6].length ? '<button type="button" data-to="gu">' + (B.navUses || '쓰는 아이템') + '</button>' : '') + '</div>' : '');
+  }).join('') + '</nav>';
+  return '<div class="dl"><div class="dm">' + h + '</div>' + nav + '</div>';
 }
 function markMore() {
   document.querySelectorAll('.tb > div.f').forEach(function (f) {
@@ -46,6 +51,7 @@ function go(k, quiet) {
 window.plyshGo = function (k) { go(k, true); };
 document.addEventListener('click', function (e) {
   var t = e.target.closest('[data-go]'); if (t) { go(t.dataset.go); return; }
+  var to = e.target.closest('[data-to]'); if (to) { var el = document.getElementById(to.dataset.to); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   var m = e.target.closest('[data-mo]'); if (m) { var f = m; while (f && !(f.classList && f.classList.contains('f'))) f = f.nextElementSibling; if (f) { f.hidden = !f.hidden; var on = !f.hidden, a = m.classList.contains('a') ? m : m.classList.contains('b') ? m.previousElementSibling : m.previousElementSibling.previousElementSibling; [a, a.nextElementSibling, a.nextElementSibling.nextElementSibling].forEach(function (x) { x.classList.toggle('op', on); }); } }
 });
 window.addEventListener('hashchange', function () { var k = location.hash.slice(1); if (k && k !== cur) go(k, true); });
