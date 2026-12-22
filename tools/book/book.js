@@ -263,15 +263,25 @@ function cards(g, id, k) {   /* 2026-12-22 실장님 2차: 4단 · 사진 없는
       (ch.length ? '<span class="cdots">' + ch.slice(0, 10).map(function (c) { return chip(c); }).join('') + (ch.length > 10 ? '<small>+' + (ch.length - 10) + '</small>' : '') + '</span>' : '') +
       '<span class="cb">' + (ch.length ? '<em>스와치 ' + ch.length + '</em>' : '') + (nb ? '<em>구매처 ' + nb + '</em>' : '') + '</span></button>'; }).join('') + '</div></div>'; }
 function rowOf(k, v) { var x = BY[k], o = null; x[5].concat((B.ADD || {})[k] || []).forEach(function (g) { g[1].forEach(function (r) { if (r[0] === v) o = r; }); }); return o; }
+function grpOf(k, v) { var x = BY[k], o = ''; if (!x) return ''; x[5].concat((B.ADD || {})[k] || []).forEach(function (g) { g[1].forEach(function (r) { if (r[0] === v) o = g[0]; }); }); return o; }
+function shopModal(v, k, r) {   /* 12-22: 구매 상품 = 상품 정보(판매처 · 판매가 · 옵션 · 확인일)만 — 정의 · 특징 · 주의 칸에 넣지 않음 */
+  var p = String(r[1] || '').split(' · '), m = String(r[3] || '').match(/([^.:]+):\s*(.+?)\s*\(가격 · 옵션은 (\S+) 확인/), rows = [];
+  if (p[0]) rows.push(['판매처', p[0]]); if (p[1]) rows.push(['판매가', p[1]]); if (r[2]) rows.push(['옵션 수', r[2]]);
+  var body = '<section class="m-sec"><h3 class="cdh">상품 정보</h3><dl class="m-tbl">' + rows.map(function (q) { return '<div><dt>' + esc(q[0]) + '</dt><dd>' + esc(q[1]) + '</dd></div>'; }).join('') + '</dl></section>';
+  if (m) body += '<section class="m-sec"><h3 class="cdh">옵션<em>' + esc(m[1].trim()) + '</em></h3><p class="m-use">' + esc(m[2]).split(/,\s*/).join('<i class="vb"></i>') + '</p><p class="m-note">가격 · 옵션은 ' + esc(m[3]) + ' 확인, 바뀔 수 있음</p></section>';
+  swModal(v, '', k, body); }
 function cdModal(v, k) {   /* 2026-12-22 실장님 5차: 설명(정의 · 특징 · 주의) → 규격 → 소재 작업 기준 → 스와치 → 구매처. 얇은 구분선 */
+  if (/^구매 가능 상품/.test(grpOf(k, v))) return shopModal(v, k, rowOf(k, v) || [v, '', '', '']);
   var r = rowOf(k, v) || [v, '', '', ''], sets = swRow(v) || [], gs = ((MD.GL_SPEC || {})[v] || []), seen = {};
   var cl = function (t) { return String(t || '').replace(/\s*\.\s*$/, '').trim(); };
   var feat = gs.filter(function (q) { return q[0] === '특징'; }).map(function (q) { return q[1]; })[0] || rest(r[3], r[1]);
-  var warn = [r[2]].concat(gs.filter(function (q) { return q[0] === '주의'; }).map(function (q) { return q[1]; })).filter(Boolean).map(cl).join(' · ');
+  var warn = [r[2]].concat(gs.filter(function (q) { return q[0] === '주의'; }).map(function (q) { return q[1]; })).filter(Boolean).map(cl).join(' · ').split(' · ').filter(function (t, i, A) { t = t.trim(); return t && A.findIndex(function (u) { return u.trim() === t; }) === i && !A.some(function (u, j) { return j !== i && u.trim().length > t.length && u.indexOf(t) >= 0; }); }).join(' · ');
   var o = (B.CD || {})[v];   /* 상세 창용 정리본(정의 · 특징 · 주의 + 다른 칸)이 있으면 그것을 씀 — 원문 줄은 그대로 */
   var desc = o ? [['정의', o.d], ['특징', o.f], ['주의', o.w]] : [['정의', cl(r[1])], ['특징', cl(feat)], ['주의', warn]]; desc = desc.filter(function (q) { return q[1]; });
+  var dfn = String((desc.filter(function (q) { return q[0] === '정의'; })[0] || [0, ''])[1]);
+  desc = desc.map(function (q) { if (q[0] !== '특징' || typeof q[1] !== 'string') return q; var f = q[1].split(/\.\s+/).filter(function (t) { t = cl(t); return t && dfn.indexOf(t) < 0 && t.indexOf(dfn) < 0; }).join('. '); return ['특징', f]; }).filter(function (q) { return q[1] && q[1].length; });
   /* 12-22 실장님: 긴 특징 · 주의는 항목별 블릿 — ' / ' 또는 문장 끝(. )으로 나눔 */
-  desc.forEach(function (q) { if (typeof q[1] !== 'string' || q[1].length <= 34) return; var p = q[1].split(/\.\s+(?:\/\s+)?/); if (p.length < 2) { var d = q[1].split(' · '); if (d.length > 1 && d.every(function (t) { return t.trim().length >= 6; })) p = d; } p = p.map(cl).filter(Boolean); if (p.length > 1) q[1] = p; });
+  desc.forEach(function (q) { if (typeof q[1] !== 'string' || q[1].length <= 34) return; var p = q[1].split(/\.\s+(?:\/\s+)?/); if (p.length < 2) { var d = [], bf = ''; q[1].split(' · ').forEach(function (t) { t = t.trim(); bf = bf ? bf + ' · ' + t : t; if (bf.replace(/\s/g, '').length >= 5 && !/^[^ ]{1,3}$/.test(t)) { d.push(bf); bf = ''; } }); if (bf) { if (d.length) d[d.length - 1] += ' · ' + bf; else d.push(bf); } if (d.length > 1) p = d; } p = p.map(cl).filter(Boolean); if (p.length > 1) q[1] = p; });
   var spec = (o && o.x ? o.x : []).concat(gs.filter(function (q) { return q[0] !== '특징' && q[0] !== '주의'; }).map(function (q) { return [q[0], cl(q[1])]; }));
   spec.forEach(function (q) { seen[q[0] + q[1]] = 1; });
   var com = []; sets.forEach(function (q) { ((window.SWT[q[0]] || {}).spec || []).forEach(function (z) { if (!seen[z[0] + z[1]]) { seen[z[0] + z[1]] = 1; com.push([z[0], cl(z[1])]); } }); });
@@ -286,6 +296,12 @@ function cdModal(v, k) {   /* 2026-12-22 실장님 5차: 설명(정의 · 특징
   var comTxt = com.map(function (q) { return String(q[1]); }).join(' | ');
   spec = spec.filter(function (q) { var p = String(q[1]).split(' · ').map(function (t) { return t.trim(); }); return !(p.length > 1 && p.every(function (t) { return comTxt.indexOf(t) >= 0; })); });
   com = com.map(function (q) { return q[0] === '표기' ? ['발주 표기', q[1]] : q; });
+  var RN = { '확인': '확인 사항', '지정': '지정 방법', '참고': '참고', '앤틱': '앤틱 도금', '유광 · 무광': '광택', '최소': '최소 수량', '같이 정할 것': '함께 정할 것', '같이 볼 것': '함께 볼 것', '보임': '보이는 모습', '느낌': '촉감' };
+  spec = spec.map(function (q) { return [RN[q[0]] || q[0], q[1]]; }); com = com.map(function (q) { return [RN[q[0]] || q[0], q[1]]; });
+  var sl = {}; spec.forEach(function (q) { sl[q[0]] = 1; }); com = com.map(function (q) { return sl[q[0]] ? [q[0] + ' 기준', q[1]] : q; });
+  var ORD = ['소재', '종류', '구조', '조직', '혼용', '두께', '평량', '굵기', '지름', '크기', '길이', '폭', '높이', '색', '촉감', '신축', '표면', '인쇄', '단위', '재고', '별칭'];
+  var oi = function (l) { var i = ORD.indexOf(l); return i < 0 ? 99 : i; };
+  spec = spec.map(function (q, i) { return [q, i]; }).sort(function (a, b) { return oi(a[0][0]) - oi(b[0][0]) || a[1] - b[1]; }).map(function (x) { return x[0]; });
   if (wadd.length) { var wq = desc.filter(function (q) { return q[0] === '주의'; })[0]; if (!wq) { wq = ['주의', []]; desc.push(wq); } wq[1] = [].concat(wq[1]).concat(wadd).filter(Boolean); if (wq[1].length === 1) wq[1] = wq[1][0]; }
   if (desc.length) body += sec('설명', tbl(desc));
   if (spec.length) body += sec('규격', tbl(spec, 1));
