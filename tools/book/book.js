@@ -289,7 +289,12 @@ function cdModal(v, k) {   /* 2026-12-22 실장님 5차: 설명(정의 · 특징
   var spec = (o && o.x ? o.x : []).concat(gs.filter(function (q) { return q[0] !== '특징' && q[0] !== '주의'; }).map(function (q) { return [q[0], cl(q[1])]; }));
   spec.forEach(function (q) { seen[q[0] + q[1]] = 1; });
   var com = []; sets.forEach(function (q) { ((window.SWT[q[0]] || {}).spec || []).forEach(function (z) { if (!seen[z[0] + z[1]]) { seen[z[0] + z[1]] = 1; com.push([z[0], cl(z[1])]); } }); });
-  var tbl = function (a, bar) { return '<dl class="m-tbl">' + a.map(function (q) { return '<div' + (q[0] === '주의' ? ' class="w"' : '') + '><dt>' + esc(q[0]) + '</dt><dd>' + (Array.isArray(q[1]) ? (q[1].length > 1 ? '<ul class="m-ul">' + q[1].map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : esc(q[1][0])) : ((bar || q[2]) && typeof q[1] === 'string' && dotSplit(q[1]).length > 1 && dotSplit(q[1]).every(function (t) { return t.length <= (q[2] ? 20 : 12); }) ? dotSplit(q[1]).map(esc).join('<i class="vb"></i>') : esc(q[1]))) + (q[3] ? '<small class="m-al">별칭 ' + q[3].map(esc).join(' / ') + '</small>' : '') + '</dd></div>'; }).join('') + '</dl>'; };
+  /* 소제목 작은 표: 짧은 값이 많으면(번호 · 호수 등) 여러 칸으로 */
+  var subV = function (v) { return Array.isArray(v) ? (v.length > 1 ? '<ul class="m-ul">' + v.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : esc(v[0])) : (dotSplit(v).length > 1 && dotSplit(v).every(function (t) { return t.length <= 20; }) ? dotSplit(v).map(esc).join('<i class="vb"></i>') : esc(v)); };
+  /* 같은 머리말로 나뉘는 값(안지름 · 안둘레 · US …)이 4줄 이상이면 머리줄 있는 표로 */
+  var subTab = function (a) { if (a.length < 4) return ''; var hd = null, rows = []; var ok = a.every(function (q) { if (typeof q[1] !== 'string' || !q[0]) return false; var p = dotSplit(q[1]).map(function (t) { return /^(\D+?)\s+(\S.*)$/.exec(t.trim()); }); if (p.some(function (m) { return !m; })) return false; var h = p.map(function (m) { return m[1]; }); if (!hd) hd = h; else if (h.join('|') !== hd.join('|')) return false; rows.push([q[0]].concat(p.map(function (m) { return m[2]; }))); return true; }); if (!ok || !hd || hd.length < 2) return ''; return '<table class="m-tab"><thead><tr><th></th>' + hd.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function (r) { return '<tr>' + r.map(function (c, i) { return (i ? '<td>' : '<th>') + esc(c) + (i ? '</td>' : '</th>'); }).join('') + '</tr>'; }).join('') + '</tbody></table>'; };
+  var subT = function (a) { var tb = subTab(a); if (tb) return tb; var g = a.length >= 6 && a.every(function (q) { return typeof q[1] === 'string' && q[1].length <= 14 && q[0].length <= 8; }); return '<dl class="m-sub' + (g ? ' g' : '') + '">' + a.map(function (q) { return '<div>' + (q[0] ? '<dt>' + esc(q[0]) + '</dt>' : '') + '<dd>' + subV(q[1]) + '</dd></div>'; }).join('') + '</dl>'; };
+  var tbl = function (a, bar) { return '<dl class="m-tbl">' + a.map(function (q) { return '<div' + (q[0] === '주의' ? ' class="w"' : '') + '><dt>' + esc(q[0]) + '</dt><dd>' + (q[1] && Array.isArray(q[1].sub) ? subT(q[1].sub) : Array.isArray(q[1]) ? (q[1].length > 1 ? '<ul class="m-ul">' + q[1].map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : esc(q[1][0])) : ((bar || q[2]) && typeof q[1] === 'string' && dotSplit(q[1]).length > 1 && dotSplit(q[1]).every(function (t) { return t.length <= (q[2] ? 20 : 12); }) ? dotSplit(q[1]).map(esc).join('<i class="vb"></i>') : esc(q[1]))) + (q[3] ? '<small class="m-al">별칭 ' + q[3].map(esc).join(' / ') + '</small>' : '') + '</dd></div>'; }).join('') + '</dl>'; };
   var sec = function (t, h) { return '<section class="m-sec"><h3 class="cdh">' + t + '</h3>' + h + '</section>'; };
   var body = '';
   /* 12-22 실장님 '위계 통일': 칸을 성격대로 모음 — 쓰임 → 용도 구획, 피부 · 알레르기 · 주의 → 설명의 주의, 나머지는 규격 · 작업 기준 */
@@ -311,16 +316,24 @@ function cdModal(v, k) {   /* 2026-12-22 실장님 5차: 설명(정의 · 특징
   if (use.length) { var wi = desc.findIndex(function (q) { return q[0] === '주의'; }); if (wi < 0) wi = desc.length; desc.splice.apply(desc, [wi, 0].concat(use.map(function (q) { return [q[0] === '용도' ? '추천' : q[0], q[1], 1]; }))); use = []; }
   if (desc.length) body += sec('설명', tbl(desc));
   spec.forEach(function (q) { splitL(q, 50); }); com.forEach(function (q) { splitL(q, 50); });
-  /* 12-22 실장님: 규격 구획 없앰 → 이 소재만의 정보는 설명 안(특징 다음, 추천 · 주의 앞) */
-  if (spec.length) { var si = desc.findIndex(function (q) { return q[0] === '추천' || q[0] === '주의'; }); if (si < 0) si = desc.length; desc.splice.apply(desc, [si, 0].concat(spec.map(function (q) { return [q[0], q[1], 1]; }))); spec = []; body = sec('설명', tbl(desc)); }
-  if (use.length) body += sec('용도', use.length === 1 && use[0][0] === '용도' ? '<p class="m-use">' + dotSplit(use[0][1]).map(esc).join('<i class="vb"></i>') + '</p>' : tbl(use, 1));
-  /* 12-22 20:29 실장님: 별칭은 정의 밑에 · 추천(용도)은 '작업' 구획으로, 실무와 겹치는 항목은 뺌 · '작업 기준' → '작업' */
+  /* 12-22 20:30 실장님 '위계 · 카테고리 맞게': 칸 이름 고정 — 설명 = 정의(밑에 별칭) · 특징 · 규격 · 주의 / 작업 = 추천 · 실무 · 인쇄 · 지정 방법 · 발주 표기.
+     그 밖의 칸 이름은 '규격'(설명) · '실무'(작업) 안 작은 표의 소제목으로 들어감. 원문 값은 그대로 */
+  if (use.length) { desc = desc.concat(use.map(function (q) { return [q[0] === '용도' ? '추천' : q[0], q[1], 1]; })); use = []; }
   var al = [], UL = { '추천': 1, '기성품': 1, '굿즈': 1, '조합': 1, '예': 1 }, mv = [];
-  desc = desc.filter(function (q) { var m = /^(?:(.+) )?(?:별칭|다른 이름)$/.exec(q[0]); if (m) { al.push((m[1] ? m[1] + ': ' : '') + [].concat(q[1]).join(' · ')); return false; } if (UL[q[0]]) { mv.push(q); return false; } return true; });
+  var isAl = function (l) { return /^(?:(.+) )?(?:별칭|다른 이름)$/.exec(l); };
+  spec = spec.filter(function (q) { var m = isAl(q[0]); if (m) { al.push((m[1] ? m[1] + ': ' : '') + [].concat(q[1]).join(' · ')); return false; } return true; });
+  desc = desc.filter(function (q) { var m = isAl(q[0]); if (m) { al.push((m[1] ? m[1] + ': ' : '') + [].concat(q[1]).join(' · ')); return false; } if (UL[q[0]]) { mv.push(q); return false; } return true; });
   if (al.length) desc = desc.map(function (q) { return q[0] === '정의' ? ['정의', q[1], q[2], al] : q; });
+  var nest = function (lab, a) { if (!a.length) return null; if (a.length === 1 && (a[0][0] === lab)) return [lab, a[0][1], 1]; return [lab, { sub: a.map(function (q) { return [q[0] === lab ? '' : q[0], q[1]]; }) }]; };
+  var gq = nest('규격', spec); spec = [];
+  if (gq) { var gi = desc.findIndex(function (q) { return q[0] === '주의'; }); if (gi < 0) gi = desc.length; desc.splice(gi, 0, gq); }
+  var CK = { '추천': '추천', '실무': '실무', '자주 쓰는 두께': '실무', '자주 쓰는 원단': '실무', '인쇄': '인쇄', '지정 방법': '지정 방법', '색 지정': '지정 방법', '발주 표기': '발주 표기', '표기': '발주 표기' }, CO = ['추천', '실무', '인쇄', '지정 방법', '발주 표기'];
   var cn = com.length, ct = com.map(function (q) { return [].concat(q[1]).join(' | '); }).join(' | ');
-  mv = mv.map(function (q) { var p = dotSplit([].concat(q[1]).join(' · ')).filter(function (t) { t = t.trim(); return t && ct.indexOf(t) < 0; }); return p.length ? [q[0], p.join(' · '), 1] : null; }).filter(Boolean);
-  com = mv.concat(com);
+  mv = mv.map(function (q) { var p = dotSplit([].concat(q[1]).join(' · ')).filter(function (t) { t = t.trim(); return t && ct.indexOf(t) < 0; }); return p.length ? [q[0], p.join(' · ')] : null; }).filter(Boolean);
+  var bk = {}; CO.forEach(function (c) { bk[c] = []; });
+  mv.forEach(function (q) { bk['추천'].push([q[0] === '추천' ? '추천' : q[0], q[1]]); });
+  com.forEach(function (q) { var c = CK[q[0].replace(/ 기준$/, '')] || '실무'; bk[c].push([q[0] === c || q[0] === '표기' ? c : q[0], q[1]]); });
+  com = CO.map(function (c) { return nest(c, bk[c]); }).filter(Boolean);
   body = desc.length ? sec('설명', tbl(desc)) : '';
   if (com.length) body += sec('작업' + (cn ? '<em>(' + esc((BY[k] || [0, ''])[1]) + '류 공통)</em>' : ''), tbl(com, 1));
   var sw = ((MD.GL_SW || {})[v] || []), grp = [], cur0 = null;

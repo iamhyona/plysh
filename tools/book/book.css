@@ -364,3 +364,21 @@ html.lay-card #sres:not([hidden]) { width:calc(100% - 32px); max-width:1008px; m
 #swm .m-use { margin:0; font-size:15px; line-height:1.7; color:#191f28; } #swm .m-use .vb { display:inline-block; width:1px; height:12px; margin:0 10px; background:#b0b8c1; vertical-align:-1px; }
 /* 12-22 별칭 = 정의 밑 작은 회색 줄 */
 .m-tbl .m-al{display:block;margin-top:2px;font-size:13px;line-height:1.5;color:#8b95a1}
+/* 12-22 20:30 규격 · 실무 안 소제목 작은 표 */
+#swm .m-sub{margin:0;display:grid;row-gap:4px}
+#swm .m-sub>div{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:baseline}
+#swm .m-sub dt{background:none!important;padding:0!important;height:auto!important;width:auto!important;font-size:13px;font-weight:600;color:#8b95a1;white-space:nowrap;text-align:left;display:block}
+#swm .m-sub dt::after{content:''}
+#swm .m-sub dd{margin:0}
+#swm .m-sub.g{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:16px}
+@media (max-width:759px){#swm .m-sub.g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 소제목 열 맞춤(같은 너비) + 머리줄 표 */
+#swm .m-sub{grid-template-columns:max-content minmax(0,1fr);column-gap:12px}
+#swm .m-sub>div{display:contents}
+#swm .m-sub>div>dd:only-child{grid-column:1 / -1}
+#swm .m-sub.g{grid-template-columns:repeat(3,max-content minmax(0,1fr))}
+@media (max-width:759px){#swm .m-sub.g{grid-template-columns:repeat(2,max-content minmax(0,1fr))}}
+#swm .m-tab{border-collapse:collapse;font-size:14px;line-height:1.5;width:auto}
+#swm .m-tab th,#swm .m-tab td{padding:3px 16px 3px 0;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}
+#swm .m-tab thead th{font-size:13px;font-weight:600;color:#8b95a1}
+#swm .m-tab tbody th{font-size:13px;font-weight:600;color:#4e5968}
