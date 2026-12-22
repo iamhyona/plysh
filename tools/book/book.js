@@ -71,7 +71,7 @@ function mediaHtml(v) {
       if (/^§/.test(c[0])) { if (open) h += '</div>'; h += '<div class="gt">' + esc(c[0].replace(/^§\s*/, '')) + '</div><div class="sw">'; open = true; return; }
       if (!open) { h += '<div class="sw">'; open = true; }
       h += '<button type="button" data-n="' + esc(v + ' ' + c[0]) + '"><i class="chip" style="background:' + esc(c[1]) + '"></i><span class="nm">' + esc(c[0]) + '</span>' + (c[2] ? '<span class="ds">' + esc(c[2]) + '</span>' : '') + '</button>'; });
-    if (open) h += '</div>'; h += '<p class="nt"><b class="unv">' + (/마라톤|MARATHON/i.test(v) ? '번호 · 이름: 마라톤 공식 · 화면 색: 참고 근사치' : '화면 참고색 · 공식 색 코드 아님') + '</b> 실제 색은 모니터와 달라요. 발주는 공식 색표 번호로 확정하세요. 색을 누르면 이름이 복사돼요.</p></div>'; }
+    if (open) h += '</div>'; h += '<p class="nt"><b class="unv">' + ((window.SWNOTE || {})[v] ? esc(window.SWNOTE[v]) : /마라톤|MARATHON/i.test(v) ? '번호 · 이름: 마라톤 공식 · 화면 색: 참고 근사치' : '화면 참고색 · 공식 색 코드 아님') + '</b> 실제 색은 모니터와 달라요. 발주는 공식 색표 번호로 확정하세요. 색을 누르면 이름이 복사돼요.</p></div>'; }
   var si = SIP[v]; if (si) h += '<div class="msi">' + si.map(function (k) { var e = MD.GL_SI[k], a = e[1] || []; return a.length ? fig('https://www.bing.com/images/search?q=' + encodeURIComponent(e[0]), 'https://tse1.mm.bing.net/th/id/' + a[0][0] + '?w=240&h=240&c=7', k.split('|')[1], '<b>' + esc(k.split('|').slice(1).join('|')) + '</b>출처 ' + esc((a[0][1] || '').replace(/^www\./, ''))) : ''; }).join('') + '</div>';
   return h + '</div>';
 }
