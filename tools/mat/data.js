@@ -154,3 +154,6 @@ BOOK.EN = {
   for (var k in C) (C[k].x || []).forEach(function (q) { if (R[q[0]]) q[0] = R[q[0]]; }); })(BOOK.CD);
 /* 12-22 실장님 '두께 겹침': 투명 아크릴 두께는 작업 기준 실무(아크릴류 공통)로 합침, 표기 → 단위 */
 BOOK.CD['투명 아크릴'].x = [['단위', 'T = mm (3T = 3mm)']];
+/* 12-22 실장님 '왜 재고?' → 업체마다 다른 것을 확인하라는 뜻이라 '업체 확인' */
+BOOK.CD['아스텔 아크릴'].x = BOOK.CD['아스텔 아크릴'].x.filter(function (q) { return q[0] !== '재고'; }).concat([['업체 확인', '색 이름 · 판매하는 두께(3T · 4T)가 업체마다 다름']]);
+BOOK.CD['투명 컬러 아크릴'].x = BOOK.CD['투명 컬러 아크릴'].x.filter(function (q) { return q[0] !== '재고'; }).concat([['업체 확인', '색마다 판매하는 두께가 다름']]);
