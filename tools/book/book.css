@@ -99,3 +99,30 @@ main { max-width:1040px; margin:0 auto; padding:20px 16px 80px; display:flex; fl
 .mph { margin:0; max-width:360px; } .mph img { display:block; width:100%; max-height:280px; object-fit:contain; background:#f9fafb; border-radius:12px; } .mph figcaption { font-size:12.5px; color:var(--mute); margin-top:6px; }
 .mph.pp { margin:12px 0; }
 .msi { display:grid; grid-template-columns:repeat(auto-fill, minmax(120px, 1fr)); gap:12px; } .msi .mph img { aspect-ratio:1; object-fit:cover; max-height:none; } .msi figcaption b { display:block; font-size:13px; color:var(--txt); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+/* 2026-12-22 실장님 1단계: 통합 검색 · 필터 */
+#sbar { background:#fff; border-radius:20px; padding:16px; margin-bottom:12px; } @media (min-width:760px) { #sbar { padding:16px 22px; } }
+.sbi { position:relative; } .sbi svg { position:absolute; left:14px; top:13px; width:20px; height:20px; color:var(--mute); }
+.sbi input { width:100%; height:46px; border:1px solid var(--line); border-radius:12px; padding:0 14px 0 42px; font:inherit; font-size:15px; color:var(--txt); background:#fff; outline:none; } .sbi input:focus { border-color:var(--sub); }
+.sbi input::placeholder { color:var(--faint, #b0b8c1); }
+.sfl { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:12px; }
+.sfl button { height:36px; padding:0 16px; border-radius:18px; border:1px solid var(--line); background:#fff; font:inherit; font-size:14px; color:var(--sub); white-space:nowrap; cursor:pointer; }
+.sfl button.on { background:var(--txt); border-color:var(--txt); color:#fff; } .sfl .sdv { width:1px; height:20px; background:var(--line); margin:0 4px; }
+.sfl .tg2 { display:inline-flex; align-items:center; gap:8px; } .sfl .tg2 .ck { width:14px; height:14px; border:1.5px solid var(--faint, #b0b8c1); border-radius:3px; background:#fff; }
+.sfl .tg2.on .ck { border-color:#fff; background:#fff; box-shadow:inset 0 0 0 3px var(--txt); }
+#sres { background:#fff; border-radius:20px; padding:16px; } @media (min-width:760px) { #sres { padding:20px 22px; } }
+.sh2 { display:flex; gap:12px; align-items:baseline; margin-bottom:8px; } .sh2 b { font-size:16px; } .sh2 span { font-size:13px; color:var(--mute); }
+.srl { display:grid; grid-template-columns:1fr; } @media (min-width:760px) { .srl { grid-template-columns:1fr 1fr; column-gap:16px; } } @media (min-width:1100px) { .srl { grid-template-columns:1fr 1fr 1fr; } }
+.sr { display:flex; flex-direction:column; align-items:flex-start; gap:2px; width:100%; min-height:40px; padding:10px 8px; border:0; border-bottom:1px solid #f2f4f6; background:none; text-align:left; font:inherit; cursor:pointer; border-radius:0; }
+.sr:hover { background:#f9fafb; } .sr b { font-size:15px; color:var(--txt); } .sr .sp { font-size:12.5px; color:var(--mute); } .sr .sd2 { font-size:13.5px; color:var(--sub); }
+.sr b, .sr .sp, .sr .sd2 { max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tb > div.a.hi { background:#fff3c4; }
+/* 출처 링크 아이콘 5종: 늘 같은 자리, 없는 것은 흐리게 */
+.lkb { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.lk { display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 12px; border-radius:16px; background:#fff; border:1px solid var(--line); font-size:12px; font-weight:600; letter-spacing:.02em; color:var(--txt); text-decoration:none; white-space:nowrap; }
+.lk svg { width:16px; height:16px; } .lk:hover { border-color:var(--sub); } .lk.off { color:var(--faint, #b0b8c1); border-style:dashed; cursor:default; }
+.unv { font-size:12.5px; color:var(--mute); margin:8px 0 0; font-weight:600; } .nt .unv { display:block; margin:0 0 2px; color:var(--sub); }
+/* 이미지 1:1 규격 통일: 형태가 중요한 부자재 · 포장 · 가공 = 전체가 보이게(흰 바탕), 질감인 소재 = 칸을 채움 */
+.mph { width:100%; max-width:240px; } .mph img { aspect-ratio:1/1; width:100%; height:auto; max-height:none; object-fit:contain; background:#fff; border:1px solid var(--line); border-radius:12px; padding:8px; box-sizing:border-box; }
+.bk-mat .mph img { object-fit:cover; padding:0; }
+.mph figcaption { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.msi { grid-template-columns:repeat(auto-fill, minmax(120px, 160px)); } .msi .mph img { object-fit:contain; padding:6px; } .bk-mat .msi .mph img { object-fit:cover; padding:0; }
