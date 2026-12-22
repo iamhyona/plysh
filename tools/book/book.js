@@ -71,7 +71,7 @@ function cardView(s, k) {
     return tr ? '<div class="stw">' + tr + '</div>' : '<div class="dl"><div class="dm"><section class="sec"><div class="gr">' + s[3].map(card).join('') + '</div></section></div>' + nv + '</div>';   /* 구조도는 넓게: 오른쪽 사이드바 없이 (항목은 왼쪽 메뉴) */
   }
   var nav = '<div class="rw"><nav class="rn"><div class="rt">' + esc(BY[k][1]) + '</div>' + boxes(k).map(function (z) {
-    var sub = z.g.filter(function (y) { return y.g[0] && y.g[0] !== z.t; });
+    var sub = z.g.filter(function (y) { return y.g[0] && y.g[0] !== z.t && (LAY !== 'card' || cards(y.g, y.id, k)); });
     return '<button type="button" class="r1" data-to="' + k + '-b' + z.q + '">' + z.t + '</button>' + (sub.length > 1 ? '<div class="r2 op">' + sub.map(function (y) { return '<button type="button" data-to="' + y.id + '">' + esc(y.g[0]) + '</button>'; }).join('') + '</div>' : '');
   }).join('') + '</nav></div>';
   return '<div class="dl"><div class="dm">' + item(k) + '</div>' + nav + '</div>';
@@ -274,8 +274,10 @@ function thumb(v) { var x = (!(MD.GL_IMG || {})[v] || (MD.GL_BAD || {})[v]) && (
 function swChips(v) { var a = ((MD.GL_SW || {})[v] || []).filter(function (c) { return !/^§/.test(c[0]); }); (swRow(v) || []).forEach(function (q) { var d = window.SWT[q[0]]; d.g.forEach(function (g) { if (!q[1] || q[1].indexOf(g[0]) >= 0) a = a.concat(g[2]); }); }); return a; }
 /* 12-22 22:30 겹치는 카드 묶기: B.MERGE[k] = {'묶음|짧은 이름' 또는 '짧은 이름': 긴 이름} → 카드 목록에서 짧은 쪽은 숨기고(데이터는 그대로), 짧은 이름으로 열면 긴 카드로 */
 function mto(k, v, g) { var M = (B.MERGE || {})[k]; return M ? (g != null && M[g + '|' + v]) || M[v] || '' : ''; }
+/* 12-22 23:22 실장님: 캐스트 · 압출처럼 구조도의 가지(상위 개념) 카드는 종류 카드 목록 · 왼쪽 하위 메뉴에서 빼고 구조도에서 눌렀을 때만 */
+function upper(k) { var o = {}, w = function (a) { (a || []).forEach(function (n) { if (typeof n !== 'string') { if (n[2]) o[n[2]] = 1; w(n[1]); } }); }; w((B.TREE || {})[k]); return o; }
 function cards(g, id, k) {   /* 2026-12-22 실장님 2차: 4단 · 사진 없는 빈 그림 칸 없이 짧게 (대표 사진은 실장님 확인 후 한꺼번에) */
-  var cb = '', gl = g[1].filter(function (r) { return !((B.CD || {})[r[0]] || {}).hide && !mto(k, r[0], g[0]); }); if (!gl.length) return '';
+  var cb = '', up = upper(k), gl = g[1].filter(function (r) { return !((B.CD || {})[r[0]] || {}).hide && !mto(k, r[0], g[0]) && !up[r[0]]; }); if (!gl.length) return '';
   return cb + '<div class="cg" id="' + id + '">' + (g[0] && g[0] !== '종류' ? '<div class="cgt">' + esc(g[0]) + '<em>' + gl.length + '</em></div>' : '') + '<div class="cgl">' + gl.map(function (r) {
     var ch = swChips(r[0]), nb = shopFor(r[0], k).length + ((LK[r[0]] || {}).buy || []).length, ph = !!thumb(r[0]);
     return '<button type="button" class="cd" data-cd="' + esc(r[0]) + '" data-cdk="' + k + '"><b>' + esc(r[0]) + '</b><span class="cs">' + esc(cut(r[1], 40)[0]) + '</span>' +

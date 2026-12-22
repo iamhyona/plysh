@@ -339,3 +339,36 @@ BOOK.STREE.paper = [
   BOOK.FILL['레진 비즈'] = { s: [['Perles & Co 에폭시 레진 비즈 만들기', 'https://www.perlesandco.co.uk/tutorials/t8711-epoxy-resin-bead-with-inclusion-of-miyuki-pearls.html']] };
   BOOK.FILL['폴리머 클레이 비즈'] = { x: [['굽는 온도', 'FIMO 기준 110°C · 30분 (STAEDTLER 공식)']], s: [['Polymer clay (위키백과)', 'https://en.wikipedia.org/wiki/Polymer_clay'], ['STAEDTLER FIMO 굽기 안내', 'https://www.staedtler.com/uk/en/discover/fimo-5-steps-before-getting-started/']] };
 })();
+/* 12-22 23:23 실장님 '필름이랑 스티커 구분' · '패브릭은 덩치가 커서 한 번 더 나눠 원단 소재 하위 메뉴로' → 항목을 나눔. 원래 패브릭 항목 데이터는 지우지 않고 구획에서만 뺌 */
+(function () {
+  var P = BOOK.P, by = {}; P.forEach(function (x) { by[x[0]] = x; });
+  var gp = function (x, n) { return (x[5].filter(function (g) { return g[0] === n; })[0] || [n, []]); };
+  var f = by.film; if (f) {
+    var sg = gp(f, '스티커지');
+    P.splice(P.indexOf(f) + 1, 0, ['sticker', '스티커', '점착 스티커지', f[3], '종이 · 필름에 점착제와 이형지를 붙인 스티커 소재.', [['종류', sg[1]]], (f[6] || []).slice(0, 4)]);
+    f[1] = '필름'; f[2] = '투명 필름 · 합성지'; f[4] = '투명 필름과 합성지 · 특수 용지.'; f[5] = f[5].filter(function (g) { return g !== sg; }); f[6] = (f[6] || []).slice(4);
+  }
+  var fb = by.fabric; if (fb) {
+    var mk = function (k, t, s, d, names) { return [k, t, s, fb[3], d, names.map(function (n) { var g = gp(fb, n); return [n === '용어' ? '용어' : '종류', g[1]]; }), fb[6] || []]; };
+    var add = [
+      mk('weave', '원단 기초', '짜임 · 원단 용어', '원단을 만드는 방법(짜임 · 뜨기 · 엉키기)과 봉제 원단 공통 용어.', ['짜임', '용어']),
+      mk('cotton', '면 · 마 원단', '면 · 린넨 계열', '면 · 마(린넨) 실로 만든 원단.', ['면 · 마']),
+      mk('synth', '합성 원단', '폴리 · 나일론 계열', '폴리에스터 · 나일론 같은 합성 섬유 원단.', ['합성']),
+      mk('fur', '털 원단', '보아 · 극세사 · 퍼', '표면에 털(파일)이 있는 원단.', ['털']),
+      mk('sheer', '얇은 원단', '오간자 · 시폰 · 레이스', '비치는 얇은 천과 장식용 천.', ['얇은 천 · 장식']),
+      mk('etcfab', '그 밖 원단', '펠트 · 부직포 · 립', '펠트 · 부직포 · 시보리처럼 위 묶음에 들지 않는 원단.', ['그 밖'])];
+    var at = P.indexOf(fb) + 1; add.forEach(function (x, i) { P.splice(at + i, 0, x); });
+    BOOK.STAGES.forEach(function (s) { if (s[0] === 'cloth') s[3] = ['weave', 'cotton', 'synth', 'fur', 'sheer', 'etcfab', 'leather']; });
+    BOOK.SW = BOOK.SW || {}; BOOK.SW.cotton = ['sew']; BOOK.SW.etcfab = ['rib'];
+  }
+  BOOK.STAGES.forEach(function (s) { if (s[0] === 'thin') s[3] = ['film', 'sticker']; });
+  BOOK.TREE = BOOK.TREE || {};
+  BOOK.TREE.sticker = [['종이', ['아트지 스티커', '모조지 스티커', '크라프트 스티커']], ['필름 · 합성지', ['유포 스티커', 'PET 스티커', '홀로 스티커']], ['점착', ['리무버블 스티커']]];
+  BOOK.TREE.film = [['필름', ['PET', 'PP', '렌티큘러']], ['합성지', ['유포지']], ['종이', ['트레이싱지', '인화지', '화지']]];
+  BOOK.TREE.weave = [['짠 것 (직물)', ['평직', '능직', '주자직', '바스켓직', '립스탑', '파일직']], ['뜬 것 (편물)', ['니트 (편직)']], ['엉킨 것', ['부직']]];
+  BOOK.TREE.cotton = ['면 (코튼)', '캔버스', '저지', '쭈리', '데님', '린넨', '테리', '와플', '코듀로이', '융 (플란넬)'];
+  BOOK.TREE.synth = ['폴리에스터', '나일론', '옥스포드', '스판', '타프타', '메쉬', '피치 스킨', '새틴'];
+  BOOK.TREE.fur = ['미니소프트', '극세사', '쉐르파', '장모 보아', '벨보아', '벨벳', '플리스', '인조 퍼', '부클레'];
+  BOOK.TREE.sheer = ['오간자', '시폰', '튤', '레이스', '프릴 · 러플', '트림 · 장식 테이프'];
+  BOOK.TREE.etcfab = ['펠트', '부직포', '립 (시보리 원단)', '니트', 'PVC 원단', '기모 (기모 가공)'];
+})();
