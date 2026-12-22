@@ -263,6 +263,7 @@ function cards(g, id, k) {   /* 2026-12-22 실장님 2차: 4단 · 사진 없는
       (ch.length ? '<span class="cdots">' + ch.slice(0, 10).map(function (c) { return chip(c); }).join('') + (ch.length > 10 ? '<small>+' + (ch.length - 10) + '</small>' : '') + '</span>' : '') +
       '<span class="cb">' + (ch.length ? '<em>스와치 ' + ch.length + '</em>' : '') + (nb ? '<em>구매처 ' + nb + '</em>' : '') + '</span></button>'; }).join('') + '</div></div>'; }
 function rowOf(k, v) { var x = BY[k], o = null; x[5].concat((B.ADD || {})[k] || []).forEach(function (g) { g[1].forEach(function (r) { if (r[0] === v) o = r; }); }); return o; }
+function dotSplit(t) { var o = [], d = 0, b = ''; t = String(t); for (var i = 0; i < t.length; i++) { var c = t[i]; if (c === '(') d++; if (c === ')') d = Math.max(0, d - 1); if (!d && t.substr(i, 3) === ' · ') { o.push(b); b = ''; i += 2; continue; } b += c; } o.push(b); return o; }
 function grpOf(k, v) { var x = BY[k], o = ''; if (!x) return ''; x[5].concat((B.ADD || {})[k] || []).forEach(function (g) { g[1].forEach(function (r) { if (r[0] === v) o = g[0]; }); }); return o; }
 function shopModal(v, k, r) {   /* 12-22: 구매 상품 = 상품 정보(판매처 · 판매가 · 옵션 · 확인일)만 — 정의 · 특징 · 주의 칸에 넣지 않음 */
   var p = String(r[1] || '').split(' · '), m = String(r[3] || '').match(/([^.:]+):\s*(.+?)\s*\(가격 · 옵션은 (\S+) 확인/), rows = [];
@@ -281,11 +282,14 @@ function cdModal(v, k) {   /* 2026-12-22 실장님 5차: 설명(정의 · 특징
   var dfn = String((desc.filter(function (q) { return q[0] === '정의'; })[0] || [0, ''])[1]);
   desc = desc.map(function (q) { if (q[0] !== '특징' || typeof q[1] !== 'string') return q; var f = q[1].split(/\.\s+/).filter(function (t) { t = cl(t); return t && dfn.indexOf(t) < 0 && t.indexOf(dfn) < 0; }).join('. '); return ['특징', f]; }).filter(function (q) { return q[1] && q[1].length; });
   /* 12-22 실장님: 긴 특징 · 주의는 항목별 블릿 — ' / ' 또는 문장 끝(. )으로 나눔 */
-  desc.forEach(function (q) { if (typeof q[1] !== 'string' || q[1].length <= 34) return; var p = q[1].split(/\.\s+(?:\/\s+)?/); if (p.length < 2) { var d = [], bf = ''; q[1].split(' · ').forEach(function (t) { t = t.trim(); bf = bf ? bf + ' · ' + t : t; if (bf.replace(/\s/g, '').length >= 5 && !/^[^ ]{1,3}$/.test(t)) { d.push(bf); bf = ''; } }); if (bf) { if (d.length) d[d.length - 1] += ' · ' + bf; else d.push(bf); } if (d.length > 1) p = d; } p = p.map(cl).filter(Boolean); if (p.length > 1) q[1] = p; });
+  var splitL = function (q, lim) { if (typeof q[1] !== 'string' || q[1].length <= lim) return; var p = q[1].split(/\.\s+(?:\/\s+)?/); if (p.length < 2) { var d = [], bf = ''; dotSplit(q[1]).forEach(function (t) { t = t.trim(); bf = bf ? bf + ' · ' + t : t; if (bf.replace(/\s/g, '').length >= 5 && !/^[^ ]{1,3}$/.test(t)) { d.push(bf); bf = ''; } }); if (bf) { if (d.length) d[d.length - 1] += ' · ' + bf; else d.push(bf); } if (d.length > 1) p = d; } p = p.map(cl).filter(Boolean); if (p.length > 1) q[1] = p; };
+  /* 괄호만 있는 문장 = 다른 이름 → '별칭' 줄 */
+  desc.forEach(function (q) { if (q[0] !== '특징' || typeof q[1] !== 'string') return; var m = q[1].match(/^(.*?)\.?\s*\(([^()]+)\)\s*$/); if (m && m[1] && / · /.test(m[2]) && !/[다요음함]$/.test(m[2])) { q[1] = cl(m[1]); desc.splice(desc.indexOf(q) + 1, 0, ['별칭', m[2]]); } });
+  desc.forEach(function (q) { splitL(q, 34); });
   var spec = (o && o.x ? o.x : []).concat(gs.filter(function (q) { return q[0] !== '특징' && q[0] !== '주의'; }).map(function (q) { return [q[0], cl(q[1])]; }));
   spec.forEach(function (q) { seen[q[0] + q[1]] = 1; });
   var com = []; sets.forEach(function (q) { ((window.SWT[q[0]] || {}).spec || []).forEach(function (z) { if (!seen[z[0] + z[1]]) { seen[z[0] + z[1]] = 1; com.push([z[0], cl(z[1])]); } }); });
-  var tbl = function (a, bar) { return '<dl class="m-tbl">' + a.map(function (q) { return '<div' + (q[0] === '주의' ? ' class="w"' : '') + '><dt>' + esc(q[0]) + '</dt><dd>' + (Array.isArray(q[1]) ? (q[1].length > 1 ? '<ul class="m-ul">' + q[1].map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : esc(q[1][0])) : ((bar || q[2]) && typeof q[1] === 'string' && q[1].split(' · ').length > 1 && q[1].split(' · ').every(function (t) { return t.length <= (q[2] ? 20 : 12); }) ? esc(q[1]).split(' · ').join('<i class="vb"></i>') : esc(q[1]))) + '</dd></div>'; }).join('') + '</dl>'; };
+  var tbl = function (a, bar) { return '<dl class="m-tbl">' + a.map(function (q) { return '<div' + (q[0] === '주의' ? ' class="w"' : '') + '><dt>' + esc(q[0]) + '</dt><dd>' + (Array.isArray(q[1]) ? (q[1].length > 1 ? '<ul class="m-ul">' + q[1].map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : esc(q[1][0])) : ((bar || q[2]) && typeof q[1] === 'string' && dotSplit(q[1]).length > 1 && dotSplit(q[1]).every(function (t) { return t.length <= (q[2] ? 20 : 12); }) ? dotSplit(q[1]).map(esc).join('<i class="vb"></i>') : esc(q[1]))) + '</dd></div>'; }).join('') + '</dl>'; };
   var sec = function (t, h) { return '<section class="m-sec"><h3 class="cdh">' + t + '</h3>' + h + '</section>'; };
   var body = '';
   /* 12-22 실장님 '위계 통일': 칸을 성격대로 모음 — 쓰임 → 용도 구획, 피부 · 알레르기 · 주의 → 설명의 주의, 나머지는 규격 · 작업 기준 */
@@ -306,8 +310,9 @@ function cdModal(v, k) {   /* 2026-12-22 실장님 5차: 설명(정의 · 특징
   /* 12-22 실장님: 용도는 설명 안에(특징 다음, 주의 앞) */
   if (use.length) { var wi = desc.findIndex(function (q) { return q[0] === '주의'; }); if (wi < 0) wi = desc.length; desc.splice.apply(desc, [wi, 0].concat(use.map(function (q) { return [q[0] === '용도' ? '추천' : q[0], q[1], 1]; }))); use = []; }
   if (desc.length) body += sec('설명', tbl(desc));
+  spec.forEach(function (q) { splitL(q, 50); }); com.forEach(function (q) { splitL(q, 50); });
   if (spec.length) body += sec('규격', tbl(spec, 1));
-  if (use.length) body += sec('용도', use.length === 1 && use[0][0] === '용도' ? '<p class="m-use">' + esc(use[0][1]).split(' · ').join('<i class="vb"></i>') + '</p>' : tbl(use, 1));
+  if (use.length) body += sec('용도', use.length === 1 && use[0][0] === '용도' ? '<p class="m-use">' + dotSplit(use[0][1]).map(esc).join('<i class="vb"></i>') + '</p>' : tbl(use, 1));
   if (com.length) body += sec('작업 기준<em>(' + esc((BY[k] || [0, ''])[1]) + '류 공통)</em>', tbl(com, 1));
   var sw = ((MD.GL_SW || {})[v] || []), grp = [], cur0 = null;
   sw.forEach(function (c) { if (/^§/.test(c[0])) { cur0 = { t: c[0].replace(/^§\s*/, ''), c: [] }; grp.push(cur0); return; } if (!cur0) { cur0 = { t: '', c: [] }; grp.push(cur0); } cur0.c.push({ n: v + ' ' + c[0], ch: '<i class="chip" style="background:' + esc(c[1]) + '"></i>', nm: c[0], ds: c[2] }); });
