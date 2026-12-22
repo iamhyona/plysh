@@ -21,7 +21,7 @@ function item(k) {
   cxOf(k).forEach(function (c, ci) {
     h += '<section class="sec swb" id="' + k + '-cx' + ci + '"><button type="button" class="swh" data-sw="1"><b>' + esc(c[0]) + '</b><span class="swo">펼치기</span><i class="cv"></i></button><div class="swc" hidden>' +
       (c[2] ? '<button type="button" class="cxl" data-ref="' + esc(c[2]) + '">사진으로 부위 보기</button>' : '') +
-      '<div class="tb th"><div>' + (/^부위/.test(c[0]) ? '부위' : '종류') + '</div><div>설명</div><div>' + (/^부위/.test(c[0]) ? '다른 이름' : '주의 · 기재') + '</div></div>' + c[1].map(function (g, gi) { return tbl(g, k + '-cx' + ci + '-' + gi); }).join('') + '</div></section>'; });
+      '<div class="tb th"><div>' + (/^부위/.test(c[0]) ? '부위' : '종류') + '</div><div>설명</div><div>' + (/^부위/.test(c[0]) ? '다른 이름' : '주의 · 기재') + '</div></div>' + c[1].map(function (g, gi) { var pp = (MD.PARTS_PH || {})[g[0]]; return (pp ? fig(pp[1], 'https://tse1.mm.bing.net/th/id/' + pp[0], g[0], esc(g[0]) + ' · 출처 ' + esc(pp[2]) + ' · 참고용', 'pp') : '') + tbl(g, k + '-cx' + ci + '-' + gi); }).join('') + '</div></section>'; });
   /* 2026-12-22 실장님: 처음 약속대로 실제 색 견본(군번줄 · 자수실 · 지퍼 등)을 상세 안에서 바로 */
   swKeys(k).forEach(function (sk, si) { var d = window.SWT[sk];
     /* 2026-12-22 실장님: 견본은 접어 두고 눌러야 펼침 */
@@ -51,11 +51,35 @@ function spy() {
   cur = k; try { history.replaceState(null, '', '#' + k); } catch (e) {}
 }
 window.addEventListener('scroll', function () { if (!spy.t) spy.t = requestAnimationFrame(function () { spy.t = 0; spy(); }); }, { passive: true });
+/* 2026-12-22 실장님: 예전처럼 설명에 사진 · 색 견본. 줄을 펼칠 때 그림 (media.js) */
+var MD = window.MEDIA || {}, PH = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/></svg>';
+var SIP = {}; Object.keys(MD.GL_SI || {}).forEach(function (k) { var p = k.split('|')[0]; (SIP[p] = SIP[p] || []).push(k); });
+function hasMedia(v) { return !!((MD.GL_EXT && MD.GL_EXT[v]) || (MD.GL_IMG && MD.GL_IMG[v]) || (MD.GL_SW && MD.GL_SW[v]) || SIP[v]); }
+function fig(href, src, alt, cap, cls) { return '<figure class="mph' + (cls ? ' ' + cls : '') + '"><a href="' + esc(href) + '" target="_blank" rel="noopener"><img loading="lazy" referrerpolicy="no-referrer" src="' + esc(src) + '" alt="' + esc(alt) + '" onerror="this.closest(\'figure\').remove()"></a><figcaption>' + cap + '</figcaption></figure>'; }
+function photo(v) {
+  var x = (!(MD.GL_IMG || {})[v] || (MD.GL_BAD || {})[v]) && (MD.GL_EXT || {})[v];
+  if (x) return fig(x[1], 'https://tse1.mm.bing.net/th/id/' + x[0], v + ' 예시', '출처 ' + esc(x[2]) + ' · 참고용');
+  var g = (MD.GL_IMG || {})[v]; if (!g) return '';
+  var f = encodeURIComponent(g[0].replace(/ /g, '_'));
+  return fig('https://commons.wikimedia.org/wiki/File:' + f, 'https://commons.wikimedia.org/wiki/Special:FilePath/' + f + '?width=640', v + ' 예시', '사진 ' + esc(g[1]) + ' · ' + esc(g[2]) + ' · 위키미디어 커먼즈');
+}
+function mediaHtml(v) {
+  var h = '<div class="mdx">' + photo(v), sw = (MD.GL_SW || {})[v], sp = (MD.GL_SPEC || {})[v];
+  if (sp && sp.length) h += '<div class="spec">' + sp.map(function (q) { return '<span><b>' + esc(q[0]) + '</b>' + esc(q[1]) + '</span>'; }).join('') + '</div>';
+  if (sw && sw.length) { var open = false; h += '<div class="msw">'; sw.forEach(function (c) {
+      if (/^§/.test(c[0])) { if (open) h += '</div>'; h += '<div class="gt">' + esc(c[0].replace(/^§\s*/, '')) + '</div><div class="sw">'; open = true; return; }
+      if (!open) { h += '<div class="sw">'; open = true; }
+      h += '<button type="button" data-n="' + esc(v + ' ' + c[0]) + '"><i class="chip" style="background:' + esc(c[1]) + '"></i><span class="nm">' + esc(c[0]) + '</span>' + (c[2] ? '<span class="ds">' + esc(c[2]) + '</span>' : '') + '</button>'; });
+    if (open) h += '</div>'; h += '<p class="nt">화면 색은 근사치예요. 발주는 실물 색표 번호로 확정하세요. 색을 누르면 이름이 복사돼요.</p></div>'; }
+  var si = SIP[v]; if (si) h += '<div class="msi">' + si.map(function (k) { var e = MD.GL_SI[k], a = e[1] || []; return a.length ? fig('https://www.bing.com/images/search?q=' + encodeURIComponent(e[0]), 'https://tse1.mm.bing.net/th/id/' + a[0][0] + '?w=240&h=240&c=7', k.split('|')[1], '<b>' + esc(k.split('|').slice(1).join('|')) + '</b>출처 ' + esc((a[0][1] || '').replace(/^www\./, ''))) : ''; }).join('') + '</div>';
+  return h + '</div>';
+}
 function cxOf(k) { return (B.CX && B.CX[k]) || []; }
 function tbl(g, id) { return '<div class="tb" id="' + id + '"><div class="tg">' + esc(g[0]) + '</div>' + g[1].map(function (r) { var full = r[3] && r[3].replace(/\.$/, '') !== r[1] ? r[3] : '';
   /* 칸이 넘치면 한 줄로 줄이고, 누르면 아래에 전체 설명 · 주의를 펼침 (넘치는지는 그린 뒤 markMore 가 잼) */
-  return '<div class="a" title="' + esc(r[0]) + '">' + esc(r[0]) + '</div><div class="b" title="' + esc(full || r[1]) + '"><span class="bt">' + esc(r[1]) + '</span><i class="cv"></i></div><div class="c" title="' + esc(r[2] || '') + '"><span class="bt">' + esc(r[2] || '-') + '</span></div>' +
-    '<div class="f" hidden' + (full ? ' data-full="1"' : '') + '><b>' + esc(r[0]) + '</b>' + esc(full || r[1]) + (r[2] ? '<em>' + esc(r[2]) + '</em>' : '') + '</div>'; }).join('') + '</div>'; }
+  var md = hasMedia(r[0]);
+  return '<div class="a" title="' + esc(r[0]) + '">' + esc(r[0]) + (md ? '<i class="ph" title="사진 · 견본 있음">' + PH + '</i>' : '') + '</div><div class="b" title="' + esc(full || r[1]) + '"><span class="bt">' + esc(r[1]) + '</span><i class="cv"></i></div><div class="c" title="' + esc(r[2] || '') + '"><span class="bt">' + esc(r[2] || '-') + '</span></div>' +
+    '<div class="f" hidden' + (full || md ? ' data-full="1"' : '') + (md ? ' data-m="' + esc(r[0]) + '"' : '') + '><b>' + esc(r[0]) + '</b>' + esc(full || r[1]) + (r[2] ? '<em>' + esc(r[2]) + '</em>' : '') + '</div>'; }).join('') + '</div>'; }
 function swOpen(sec, on) { var c = sec.querySelector('.swc'); c.hidden = !on; if (on) markMore(); sec.classList.toggle('op', on); var o = sec.querySelector('.swo'); o.textContent = on ? '접기' : (o.dataset.t || (o.dataset.t = o.textContent)); if (!on) o.textContent = o.dataset.t; }
 function swKeys(k) { return (B.SW && B.SW[k] && window.SWT) ? B.SW[k].filter(function (sk) { return window.SWT[sk]; }) : []; }
 function chip(x) {
@@ -97,7 +121,7 @@ document.addEventListener('click', function (e) {
   var rf = e.target.closest('[data-ref]'); if (rf) { try { window.parent.plyshOpenTool(rf.dataset.ref); } catch (er) {} return; }
   var sh = e.target.closest('[data-sw]'); if (sh) { swOpen(sh.parentNode, sh.parentNode.querySelector('.swc').hidden); return; }
   var to = e.target.closest('[data-to]'); if (to) { var el = document.getElementById(to.dataset.to); if (el) { if (el.classList.contains('swb')) swOpen(el, true); el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
-  var m = e.target.closest('[data-mo]'); if (m) { var f = m; while (f && !(f.classList && f.classList.contains('f'))) f = f.nextElementSibling; if (f) { f.hidden = !f.hidden; var on = !f.hidden, a = m.classList.contains('a') ? m : m.classList.contains('b') ? m.previousElementSibling : m.previousElementSibling.previousElementSibling; [a, a.nextElementSibling, a.nextElementSibling.nextElementSibling].forEach(function (x) { x.classList.toggle('op', on); }); } }
+  var m = e.target.closest('[data-mo]'); if (m) { var f = m; while (f && !(f.classList && f.classList.contains('f'))) f = f.nextElementSibling; if (f) { if (f.dataset.m && !f.dataset.done) { f.insertAdjacentHTML('beforeend', mediaHtml(f.dataset.m)); f.dataset.done = '1'; } f.hidden = !f.hidden; var on = !f.hidden, a = m.classList.contains('a') ? m : m.classList.contains('b') ? m.previousElementSibling : m.previousElementSibling.previousElementSibling; [a, a.nextElementSibling, a.nextElementSibling.nextElementSibling].forEach(function (x) { x.classList.toggle('op', on); }); } }
 });
 window.addEventListener('hashchange', function () { var k = location.hash.slice(1); if (k && k !== cur) go(k, true); });
 go((location.hash || '').slice(1) || 'all', true);

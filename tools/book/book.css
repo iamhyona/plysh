@@ -51,7 +51,7 @@ main { max-width:1040px; margin:0 auto; padding:20px 16px 80px; display:flex; fl
 .tb > div.b .cv { display:none; } .tb > div.b.mo .cv { display:block; flex:none; width:7px; height:7px; margin-left:8px; border-right:1.5px solid var(--mute); border-bottom:1.5px solid var(--mute); transform:rotate(45deg) translateY(-2px); }
 .tb > div.b.op .cv { transform:rotate(-135deg) translate(-1px,-1px); }
 .tb > div.b { justify-content:space-between; } .tb > div.c { } .tb .bt { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.tb > div.f { grid-column:1/-1; height:auto; display:block; white-space:normal; padding:10px 14px 14px 194px; background:#f9fafb; font-size:14px; line-height:1.6; color:var(--sub); } .tb > div.f b { display:none; } .tb > div.f em { display:block; font-style:normal; color:var(--mute); font-size:13px; margin-top:4px; }
+.tb > div.f { grid-column:1/-1; height:auto; display:block; white-space:normal; padding:10px 14px 14px 194px; background:#f9fafb; font-size:14px; line-height:1.6; color:var(--sub); } .tb > div.f > b { display:none; } .tb > div.f > em { display:block; font-style:normal; color:var(--mute); font-size:13px; margin-top:4px; }
 .tb > div.f[hidden] { display:none; }
 .tabs.nt { margin-top:0; }
 /* 모바일: 표는 한 줄에 이름, 아래 줄에 특징 · 주의 */
@@ -64,7 +64,7 @@ main { max-width:1040px; margin:0 auto; padding:20px 16px 80px; display:flex; fl
   .tb > div.tg + div.a { border-top:0; }
   .tb > div.b { font-size:14px; padding-top:2px; } .tb .bt { white-space:normal; }
   .tb > div.c { font-size:13px; color:var(--mute); padding:2px 14px 12px; }
-  .tb > div.f { padding:0 14px 12px; background:none; font-size:13.5px; } .tb > div.f em { display:none; } .tb > div.mo.op { background:none; } .tb > div.b .cv { display:none; }
+  .tb > div.f { padding:0 14px 12px; background:none; font-size:13.5px; } .tb > div.f > em { display:none; } .tb > div.mo.op { background:none; } .tb > div.b .cv { display:none; }
   .tb > div.tg { padding:0 14px; height:36px; }
   .hd h1 { font-size:22px; }
 }
@@ -93,3 +93,9 @@ main { max-width:1040px; margin:0 auto; padding:20px 16px 80px; display:flex; fl
 .swc { padding-top:8px; }
 /* 2026-12-22 접힌 용어 칸: 원래 사진 화면으로 가는 단추 */
 .cxl { display:inline-flex; align-items:center; height:40px; padding:0 16px; margin:4px 0 12px; border:0; border-radius:12px; background:var(--soft); font-size:14px; font-weight:600; color:var(--txt); cursor:pointer; }
+/* 2026-12-22 실장님: 예전처럼 설명에 사진 · 색 견본 (줄을 펼치면) */
+.tb > div.a .ph { display:inline-flex; vertical-align:-2px; margin-left:6px; color:var(--mute); }
+.tb > div.f .mdx { display:block; width:100%; margin-top:12px; } .tb > div.f .mdx > * + * { margin-top:12px; }
+.mph { margin:0; max-width:360px; } .mph img { display:block; width:100%; max-height:280px; object-fit:contain; background:#f9fafb; border-radius:12px; } .mph figcaption { font-size:12.5px; color:var(--mute); margin-top:6px; }
+.mph.pp { margin:12px 0; }
+.msi { display:grid; grid-template-columns:repeat(auto-fill, minmax(120px, 1fr)); gap:12px; } .msi .mph img { aspect-ratio:1; object-fit:cover; max-height:none; } .msi figcaption b { display:block; font-size:13px; color:var(--txt); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
