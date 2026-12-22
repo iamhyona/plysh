@@ -274,7 +274,16 @@ function treeBox(k) { var T = (B.TREE || {})[k]; if (!T) return '';
     return '<button type="button" class="tl" data-cd="' + esc(n) + '" data-cdk="' + k + '">' + esc(n.replace(/ 아크릴$/, '')) + '</button>'; };
   var node = function (n) { if (typeof n === 'string') return ''; var lv = n[1].filter(function (c) { return typeof c === 'string'; }), br = n[1].filter(function (c) { return typeof c !== 'string'; });
     return '<li>' + (n[2] ? '<button type="button" class="tb2 tbb" data-cd="' + esc(n[2]) + '" data-cdk="' + k + '">' + esc(n[0]) + '</button>' : '<span class="tb2">' + esc(n[0]) + '</span>') + (lv.length ? '<div class="tls">' + lv.map(leaf).join('') + '</div>' : '') + (br.length ? '<ul>' + br.map(node).join('') + '</ul>' : '') + '</li>'; };
-  return '<div class="bx tree" id="' + k + '-btree"><h2 class="bxh">구조</h2><div class="tr0"><b>' + esc(BY[k][1]) + '</b></div><ul>' + T.map(node).join('') + '</ul></div>';
+  /* 12-22 22:55 실장님 '이런 조직도 구조도로' (조직도 예시): 맨 위 소재 이름 → 가로 줄 → 1단 가지가 칸(열)으로 나란히 → 칸 안에 2단 이름 + 그 아래 종류가 세로로. 휴대폰은 칸이 한 줄에 하나 */
+  var lv = function (n) { return typeof n === 'string' ? leaf(n) : ''; };
+  var sub = function (n) { if (typeof n === 'string') return '<div class="ocl">' + leaf(n) + '</div>';
+    var lab = n[2] ? '<button type="button" class="och2 tbb" data-cd="' + esc(n[2]) + '" data-cdk="' + k + '">' + esc(n[0]) + '</button>' : '<span class="och2">' + esc(n[0]) + '</span>';
+    return '<div class="ocg">' + lab + '<div class="ocv">' + n[1].map(sub).join('') + '</div></div>'; };
+  var cn = Math.min(T.length, 4), ci = 0;
+  var col = function (n) { var r2 = ci++ >= cn; if (typeof n === 'string') n = [n.replace(/ 아크릴$/, ''), [n]];
+    var lab = n[2] ? '<button type="button" class="och tbb" data-cd="' + esc(n[2]) + '" data-cdk="' + k + '">' + esc(n[0]) + '</button>' : '<span class="och">' + esc(n[0]) + '</span>';
+    return '<div class="occ' + (r2 ? ' r2' : '') + '">' + lab + '<div class="ocv">' + n[1].map(sub).join('') + '</div></div>'; };
+  return '<div class="bx tree" id="' + k + '-btree"><h2 class="bxh">구조</h2><div class="oc"><div class="oc0"><span>' + esc(BY[k][1]) + '</span></div><div class="ocs" style="--n:' + T.length + '">' + T.map(col).join('') + '</div></div></div>';
 }
 /* 12-22 22:53 실장님 '판 종류 한눈에 보기는 구조로 볼 수 있어 빼라' → 구조 트리가 있는 항목은 비교 버튼 숨김 (B.CMP 데이터는 그대로) */
 function cmpBtn(k) { var c = (B.CMP || {})[k]; return c && !(B.TREE || {})[k] ? '<button type="button" class="cmpb" data-cmp="' + k + '"><i class="ic-t"></i>' + esc(c.t) + '</button>' : ''; }
