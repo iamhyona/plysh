@@ -162,3 +162,22 @@ BOOK.CD['투명 컬러 아크릴'].x = BOOK.CD['투명 컬러 아크릴'].x.filt
   A.f = [].concat(A.f, ['스리: 계란 껍질 같은 무광 질감, 빛이 퍼져 더 부드럽게 비친다']);
   A.w = [].concat(A.w, ['스리: 표면이 거칠어 인쇄 선명도가 떨어질 수 있다']);
   A.x.push(['스리 별칭', '샌딩 · 매트 (같은 처리인지 업체 확인 필요)']); S.hide = 1; })(BOOK.CD['아스텔 아크릴'], BOOK.CD['스리 아스텔']);
+/* 12-22 20:32 실장님 '고정 칸 비면 찾아서 채움' — 출처 있는 것만. s = [이름, 주소] */
+BOOK.FILL = BOOK.FILL || {};
+(function (F) {
+  var PG = ['Perspex 제품 안내서(2024)', 'https://www.display.3acomposites.com/files/downloads/produkte/en/acrylglas/EN_PERSPEX_ProductGuide_03-2024.pdf'];
+  var PT = ['Perspex 캐스트 기술 자료', 'https://www.perspex.co.uk/Perspex/media/General/technical-library/PDFs/Perspex-Cell-Cast-Acrylic-Technical-Data-Sheet-(Complete)_EN-2019.pdf'];
+  var AB = ['ACBANK', 'https://acbank.co.kr/'];
+  var W = ['일반 등급은 약품 · 용제에 닿으면 잔금(크레이징)이 생길 수 있다', '연속 사용 80°C · 짧게 90°C를 넘기지 않는다 (Perspex 캐스트 기준)'];
+  ['투명 아크릴', '캐스트 아크릴', '불투명 컬러 아크릴', '유백 아크릴', '프로스트 아크릴', '형광 아크릴'].forEach(function (n) { F[n] = { w: W, s: [PG] }; });
+  F['캐스트 아크릴'].x = [['두께', '1~50mm (Perspex 캐스트 기준)']];
+  F['유백 아크릴'].x = [['빛 투과율', '색 번호마다 다름 (예: Perspex 1TL1 약 36%)']];
+  F['프로스트 아크릴'].x = [['무광 면', 'Perspex Frost는 양면 무광 · 한 면만 무광은 Satin']];
+  F['글리터 아크릴'] = { f: '보는 방향에 따라 무지갯빛 입자가 반짝인다', s: [PG] };
+  F['열 절곡'] = { x: [['성형 온도', '140~175°C (Perspex 캐스트 기준)'], ['가열 수축', '약 2%']], s: [PG] };
+  F['보호 필름'] = { x: [['붙는 면', '양면 · 열을 가하는 성형 전에 떼어냄 (Perspex 기준)']], s: [PT] };
+  F['미러 아크릴'] = { x: [['구조', '투명 아크릴 + 은색 거울층 · 유리 거울처럼 조각나 깨지지 않음']], s: [['ACBANK MIRROR A', 'https://acbank.co.kr/MIRRORA']] };
+})(BOOK.FILL);
+/* 아스텔 표면: ACBANK 아스텔은 원래 매트 · 러프한 질감(공식 설명) → '유광(기본)' 표기 고침 */
+BOOK.CD['아스텔 아크릴'].x = BOOK.CD['아스텔 아크릴'].x.map(function (q) { return q[0] === '표면' ? ['표면', '업체마다 다름 · ACBANK 아스텔은 매트하고 러프한 질감 · 스리(샌딩) 처리 판도 있음'] : q; });
+BOOK.FILL['아스텔 아크릴'] = { s: [['ACBANK ASTEL', 'https://acbank.co.kr/ASTEL_A']] };

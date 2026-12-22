@@ -382,3 +382,22 @@ html.lay-card #sres:not([hidden]) { width:calc(100% - 32px); max-width:1008px; m
 #swm .m-tab th,#swm .m-tab td{padding:3px 16px 3px 0;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}
 #swm .m-tab thead th{font-size:13px;font-weight:600;color:#8b95a1}
 #swm .m-tab tbody th{font-size:13px;font-weight:600;color:#4e5968}
+/* 찾아 채운 칸 출처 */
+#swm .m-src{margin:10px 0 0;font-size:12.5px;line-height:1.6;color:#8b95a1}
+#swm .m-src a{color:#4e5968;text-decoration:underline;text-underline-offset:2px}
+/* 12-22 20:34 단추 2자 → 칸 좁게 · 막대 항목은 안 쪼개짐 · 모바일 소제목은 값 위로 */
+#swm .m-tbl{grid-template-columns:56px minmax(0,1fr)}
+#swm .m-tbl dd{word-break:keep-all;overflow-wrap:anywhere}
+#swm .sg{white-space:nowrap}
+@media (max-width:759px){
+ #swm .m-tbl{grid-template-columns:52px minmax(0,1fr)}
+ #swm .m-sub,#swm .m-sub.g{display:block}
+ #swm .m-sub>div{display:block;margin-bottom:6px}
+ #swm .m-sub>div:last-child{margin-bottom:0}
+ #swm .m-sub dt{margin-bottom:1px}
+ #swm .m-tab th,#swm .m-tab td{padding-right:12px}
+}
+/* 12-22 20:34 실장님: 자간 좁게(Pretendard 기본 0 → 본문 -0.02em, 제목 -0.03em) */
+#swm .swm-in, #swm .m-sec, #swm .m-tbl dd, #swm .m-sub dd, #swm .m-tab { letter-spacing:-0.02em; }
+#swm .m-tbl dt, #swm .m-sub dt, #swm .m-sec .cdh em, #swm .m-src { letter-spacing:-0.01em; }
+#swm .swm-h b { letter-spacing:-0.03em; } #swm .m-sec .cdh { letter-spacing:-0.03em; }

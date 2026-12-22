@@ -279,6 +279,9 @@ function cdModal(v, k) {   /* 2026-12-22 실장님 5차: 설명(정의 · 특징
   var warn = [r[2]].concat(gs.filter(function (q) { return q[0] === '주의'; }).map(function (q) { return q[1]; })).filter(Boolean).map(cl).join(' · ').split(' · ').filter(function (t, i, A) { t = t.trim(); return t && A.findIndex(function (u) { return u.trim() === t; }) === i && !A.some(function (u, j) { return j !== i && u.trim().length > t.length && u.indexOf(t) >= 0; }); }).join(' · ');
   var o = (B.CD || {})[v];   /* 상세 창용 정리본(정의 · 특징 · 주의 + 다른 칸)이 있으면 그것을 씀 — 원문 줄은 그대로 */
   var desc = o ? [['정의', o.d], ['특징', o.f], ['주의', o.w]] : [['정의', cl(r[1])], ['특징', cl(feat)], ['주의', warn]]; desc = desc.filter(function (q) { return q[1]; });
+  /* 12-22 20:32 실장님 '고정 칸이 비면 찾아서 채움' → BOOK.FILL(출처 있는 것만, 원문 칸이 있으면 원문 우선) */
+  var FL = (B.FILL || {})[v];
+  if (FL) { if (FL.f && !desc.some(function (q) { return q[0] === '특징'; })) desc.splice(1, 0, ['특징', FL.f]); if (FL.w && !desc.some(function (q) { return q[0] === '주의'; })) desc.push(['주의', FL.w]); }
   var dfn = String((desc.filter(function (q) { return q[0] === '정의'; })[0] || [0, ''])[1]);
   desc = desc.map(function (q) { if (q[0] !== '특징' || typeof q[1] !== 'string') return q; var f = q[1].split(/\.\s+/).filter(function (t) { t = cl(t); return t && dfn.indexOf(t) < 0 && t.indexOf(dfn) < 0; }).join('. '); return ['특징', f]; }).filter(function (q) { return q[1] && q[1].length; });
   /* 12-22 실장님: 긴 특징 · 주의는 항목별 블릿 — ' / ' 또는 문장 끝(. )으로 나눔 */
@@ -287,14 +290,15 @@ function cdModal(v, k) {   /* 2026-12-22 실장님 5차: 설명(정의 · 특징
   desc.forEach(function (q) { if (q[0] !== '특징' || typeof q[1] !== 'string') return; var m = q[1].match(/^(.*?)\.?\s*\(([^()]+)\)\s*$/); if (m && m[1] && / · /.test(m[2]) && !/[다요음함]$/.test(m[2])) { q[1] = cl(m[1]); desc.splice(desc.indexOf(q) + 1, 0, ['별칭', m[2]]); } });
   desc.forEach(function (q) { splitL(q, 34); });
   var spec = (o && o.x ? o.x : []).concat(gs.filter(function (q) { return q[0] !== '특징' && q[0] !== '주의'; }).map(function (q) { return [q[0], cl(q[1])]; }));
+  if (FL && FL.x) FL.x.forEach(function (z) { if (!spec.some(function (q) { return q[0] === z[0]; })) spec.push(z); });
   spec.forEach(function (q) { seen[q[0] + q[1]] = 1; });
   var com = []; sets.forEach(function (q) { ((window.SWT[q[0]] || {}).spec || []).forEach(function (z) { if (!seen[z[0] + z[1]]) { seen[z[0] + z[1]] = 1; com.push([z[0], cl(z[1])]); } }); });
   /* 소제목 작은 표: 짧은 값이 많으면(번호 · 호수 등) 여러 칸으로 */
-  var subV = function (v) { return Array.isArray(v) ? (v.length > 1 ? '<ul class="m-ul">' + v.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : esc(v[0])) : (dotSplit(v).length > 1 && dotSplit(v).every(function (t) { return t.length <= 20; }) ? dotSplit(v).map(esc).join('<i class="vb"></i>') : esc(v)); };
+  var subV = function (v) { return Array.isArray(v) ? (v.length > 1 ? '<ul class="m-ul">' + v.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : esc(v[0])) : (dotSplit(v).length > 1 && dotSplit(v).every(function (t) { return t.length <= 20; }) ? dotSplit(v).map(function (t) { return '<span class="sg">' + esc(t) + '</span>'; }).join('<i class="vb"></i>') : esc(v)); };
   /* 같은 머리말로 나뉘는 값(안지름 · 안둘레 · US …)이 4줄 이상이면 머리줄 있는 표로 */
   var subTab = function (a) { if (a.length < 4) return ''; var hd = null, rows = []; var ok = a.every(function (q) { if (typeof q[1] !== 'string' || !q[0]) return false; var p = dotSplit(q[1]).map(function (t) { return /^(\D+?)\s+(\S.*)$/.exec(t.trim()); }); if (p.some(function (m) { return !m; })) return false; var h = p.map(function (m) { return m[1]; }); if (!hd) hd = h; else if (h.join('|') !== hd.join('|')) return false; rows.push([q[0]].concat(p.map(function (m) { return m[2]; }))); return true; }); if (!ok || !hd || hd.length < 2) return ''; return '<table class="m-tab"><thead><tr><th></th>' + hd.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function (r) { return '<tr>' + r.map(function (c, i) { return (i ? '<td>' : '<th>') + esc(c) + (i ? '</td>' : '</th>'); }).join('') + '</tr>'; }).join('') + '</tbody></table>'; };
   var subT = function (a) { var tb = subTab(a); if (tb) return tb; var g = a.length >= 6 && a.every(function (q) { return typeof q[1] === 'string' && q[1].length <= 14 && q[0].length <= 8; }); return '<dl class="m-sub' + (g ? ' g' : '') + '">' + a.map(function (q) { return '<div>' + (q[0] ? '<dt>' + esc(q[0]) + '</dt>' : '') + '<dd>' + subV(q[1]) + '</dd></div>'; }).join('') + '</dl>'; };
-  var tbl = function (a, bar) { return '<dl class="m-tbl">' + a.map(function (q) { return '<div' + (q[0] === '주의' ? ' class="w"' : '') + '><dt>' + esc(q[0]) + '</dt><dd>' + (q[1] && Array.isArray(q[1].sub) ? subT(q[1].sub) : Array.isArray(q[1]) ? (q[1].length > 1 ? '<ul class="m-ul">' + q[1].map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : esc(q[1][0])) : ((bar || q[2]) && typeof q[1] === 'string' && dotSplit(q[1]).length > 1 && dotSplit(q[1]).every(function (t) { return t.length <= (q[2] ? 20 : 12); }) ? dotSplit(q[1]).map(esc).join('<i class="vb"></i>') : esc(q[1]))) + (q[3] ? '<small class="m-al">별칭 ' + q[3].map(esc).join(' / ') + '</small>' : '') + '</dd></div>'; }).join('') + '</dl>'; };
+  var tbl = function (a, bar) { return '<dl class="m-tbl">' + a.map(function (q) { return '<div' + (q[0] === '주의' ? ' class="w"' : '') + '><dt>' + esc(q[0]) + '</dt><dd>' + (q[1] && Array.isArray(q[1].sub) ? subT(q[1].sub) : Array.isArray(q[1]) ? (q[1].length > 1 ? '<ul class="m-ul">' + q[1].map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : esc(q[1][0])) : ((bar || q[2]) && typeof q[1] === 'string' && dotSplit(q[1]).length > 1 && dotSplit(q[1]).every(function (t) { return t.length <= (q[2] ? 20 : 12); }) ? dotSplit(q[1]).map(function (t) { return '<span class="sg">' + esc(t) + '</span>'; }).join('<i class="vb"></i>') : esc(q[1]))) + (q[3] ? '<small class="m-al">별칭 ' + q[3].map(esc).join(' / ') + '</small>' : '') + '</dd></div>'; }).join('') + '</dl>'; };
   var sec = function (t, h) { return '<section class="m-sec"><h3 class="cdh">' + t + '</h3>' + h + '</section>'; };
   var body = '';
   /* 12-22 실장님 '위계 통일': 칸을 성격대로 모음 — 쓰임 → 용도 구획, 피부 · 알레르기 · 주의 → 설명의 주의, 나머지는 규격 · 작업 기준 */
@@ -327,14 +331,15 @@ function cdModal(v, k) {   /* 2026-12-22 실장님 5차: 설명(정의 · 특징
   var nest = function (lab, a) { if (!a.length) return null; if (a.length === 1 && (a[0][0] === lab)) return [lab, a[0][1], 1]; return [lab, { sub: a.map(function (q) { return [q[0] === lab ? '' : q[0], q[1]]; }) }]; };
   var gq = nest('규격', spec); spec = [];
   if (gq) { var gi = desc.findIndex(function (q) { return q[0] === '주의'; }); if (gi < 0) gi = desc.length; desc.splice(gi, 0, gq); }
-  var CK = { '추천': '추천', '실무': '실무', '자주 쓰는 두께': '실무', '자주 쓰는 원단': '실무', '인쇄': '인쇄', '지정 방법': '지정 방법', '색 지정': '지정 방법', '발주 표기': '발주 표기', '표기': '발주 표기' }, CO = ['추천', '실무', '인쇄', '지정 방법', '발주 표기'];
+  var CK = { '추천': '추천', '실무': '실무', '자주 쓰는 두께': '실무', '자주 쓰는 원단': '실무', '인쇄': '인쇄', '지정 방법': '지정 방법', '색 지정': '지정 방법', '발주 표기': '발주 표기', '표기': '발주 표기' }, CO = ['추천', '실무', '인쇄', '지정 방법', '발주 표기'], SH = { '지정 방법': '지정', '발주 표기': '발주' };
   var cn = com.length, ct = com.map(function (q) { return [].concat(q[1]).join(' | '); }).join(' | ');
   mv = mv.map(function (q) { var p = dotSplit([].concat(q[1]).join(' · ')).filter(function (t) { t = t.trim(); return t && ct.indexOf(t) < 0; }); return p.length ? [q[0], p.join(' · ')] : null; }).filter(Boolean);
   var bk = {}; CO.forEach(function (c) { bk[c] = []; });
   mv.forEach(function (q) { bk['추천'].push([q[0] === '추천' ? '추천' : q[0], q[1]]); });
   com.forEach(function (q) { var c = CK[q[0].replace(/ 기준$/, '')] || '실무'; bk[c].push([q[0] === c || q[0] === '표기' ? c : q[0], q[1]]); });
-  com = CO.map(function (c) { return nest(c, bk[c]); }).filter(Boolean);
-  body = desc.length ? sec('설명', tbl(desc)) : '';
+  com = CO.map(function (c) { var r = nest(c, bk[c]); if (r && SH[c]) r[0] = SH[c]; return r; }).filter(Boolean);  /* 12-22 20:34 실장님: 단추 글자 2자 */
+  var srcL = FL && FL.s ? '<p class="m-src">찾아 채운 내용 출처 ' + FL.s.map(function (u) { return '<a href="' + esc(u[1]) + '" target="_blank" rel="noopener">' + esc(u[0]) + '</a>'; }).join('<i class="vb"></i>') + '</p>' : '';
+  body = desc.length ? sec('설명', tbl(desc) + srcL) : '';
   if (com.length) body += sec('작업' + (cn ? '<em>(' + esc((BY[k] || [0, ''])[1]) + '류 공통)</em>' : ''), tbl(com, 1));
   var sw = ((MD.GL_SW || {})[v] || []), grp = [], cur0 = null;
   sw.forEach(function (c) { if (/^§/.test(c[0])) { cur0 = { t: c[0].replace(/^§\s*/, ''), c: [] }; grp.push(cur0); return; } if (!cur0) { cur0 = { t: '', c: [] }; grp.push(cur0); } cur0.c.push({ n: v + ' ' + c[0], ch: '<i class="chip" style="background:' + esc(c[1]) + '"></i>', nm: c[0], ds: c[2] }); });
