@@ -10,7 +10,7 @@ STAGES.forEach(function (s) { ST[s[0]] = s; s[3].forEach(function (k) { STOF[k] 
 var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 var ic = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; };
 function card(k) { var x = BY[k]; return '<button type="button" class="pc" data-go="' + k + '"><span class="pi">' + ic(x[3]) + '</span><b>' + esc(x[1]) + '</b><small>' + esc(x[2]) + '</small></button>'; }
-function stageSec(s) { return '<section class="sec"><div class="sh"><b>' + esc(s[1]) + '</b><span>' + esc(s[2]) + '</span></div><div class="gr">' + s[3].map(card).join('') + '</div></section>'; }
+function stageSec(s) { return '<section class="sec"><div class="cmsh"><b>' + esc(s[1]) + '</b><span>' + esc(s[2]) + '</span></div><div class="gr">' + s[3].map(card).join('') + '</div></section>'; }
 /* 2026-12-22 실장님: 구획(합성 소재 등)은 아크릴 · 플라스틱 … 을 한 화면에 이어 붙여 스크롤로 쭉 보기. 오른쪽 네비 = 항목 바로가기 + 지금 보는 항목의 색인 */
 /* 2026-12-22 실장님: 소재 하나 = 큰 박스, 안에 박스 3개(종류 · 가공 방식 · 작업 용어). 섞여 있던 '가공 · 용어' 줄은 하나씩 나눔 */
 var RC = { /* 줄 이름 → k 종류 · p 가공 · t 용어 (묶음 기본값보다 우선) */
@@ -37,6 +37,7 @@ function item(k) {
   var x = BY[k];
   var h = '<section class="sec ih" id="i-' + k + '">' +
     '<div class="hd"><span class="pi">' + ic(x[3]) + '</span><div><h1>' + esc(x[1]) + '</h1><p>' + esc(x[4]) + '</p>' +
+    ((B.ORIG || {})[k] && LAY === 'card' ? '<p class="orig"><b>원판</b>' + esc(B.ORIG[k].t) + '</p>' : '') +
     swHead(k) +
     (MYBK === 'pkg' && PKF[k] ? '<button type="button" class="pkb" data-pk="' + PKF[k][0] + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>포장재 규격 찾기 · ' + PKF[k][1] + '</button>' : '') + '</div></div>';
   h += swHeadP(k);
@@ -266,7 +267,7 @@ function cards(g, id, k) {   /* 2026-12-22 실장님 2차: 4단 · 사진 없는
 /* 12-22 20:38 실장님: 대메뉴(예: 아크릴)에서 종류끼리 한눈에 비교하는 표 — B.CMP[k] = {t, cols, rows:[[이름, 값…]], note} */
 function cmpBtn(k) { var c = (B.CMP || {})[k]; return c ? '<button type="button" class="cmpb" data-cmp="' + k + '"><i class="ic-t"></i>' + esc(c.t) + '</button>' : ''; }
 function cmpModal(k) { var c = B.CMP[k];
-  var h = '<div class="cmpw"><table class="cmp"><thead><tr><th>종류</th>' + c.cols.map(function (x) { return '<th>' + esc(x) + '</th>'; }).join('') + '<th>스와치</th></tr></thead><tbody>' +
+  var h = '<div class="cmpw"><table class="cmp"><thead>' + (c.spec ? '<tr><th rowspan="2">종류</th><th colspan="' + c.spec + '" class="cmgh">규격</th>' + c.cols.slice(c.spec).map(function (x) { return '<th rowspan="2">' + esc(x) + '</th>'; }).join('') + '<th rowspan="2">스와치</th></tr><tr>' + c.cols.slice(0, c.spec).map(function (x) { return '<th class="cmsh">' + esc(x) + '</th>'; }).join('') + '</tr>' : '<tr><th>종류</th>' + c.cols.map(function (x) { return '<th>' + esc(x) + '</th>'; }).join('') + '<th>스와치</th></tr>') + '</thead><tbody>' +
     c.rows.map(function (r) { var n = swChips(r[0]).length; return '<tr><th><button type="button" data-cd="' + esc(r[0]) + '" data-cdk="' + k + '">' + esc(r[0].replace(/ 아크릴$/, '')) + '</button></th>' + r.slice(1).map(function (v) { return '<td' + (v && v !== '견적' ? '' : ' class="na"') + '>' + (v ? esc(v) : '—') + '</td>'; }).join('') + '<td>' + (n ? n + '색' : '—') + '</td></tr>'; }).join('') + '</tbody></table></div>' + (c.note ? '<p class="m-src">' + esc(c.note) + (c.src ? ' · 출처 ' + c.src.map(function (u) { return '<a href="' + esc(u[1]) + '" target="_blank" rel="noopener">' + esc(u[0]) + '</a>'; }).join(' · ') : '') + '</p>' : '');
   swModal(c.t, '', k, '<section class="m-sec">' + h + '</section>'); var bx = document.querySelector('#swm .swm-buy'); if (bx) bx.remove(); }
 function rowOf(k, v) { var x = BY[k], o = null; x[5].concat((B.ADD || {})[k] || []).forEach(function (g) { g[1].forEach(function (r) { if (r[0] === v) o = r; }); }); return o; }
@@ -297,6 +298,7 @@ function cdModal(v, k) {   /* 2026-12-22 실장님 5차: 설명(정의 · 특징
   desc.forEach(function (q) { if (q[0] !== '특징' || typeof q[1] !== 'string') return; var m = q[1].match(/^(.*?)\.?\s*\(([^()]+)\)\s*$/); if (m && m[1] && / · /.test(m[2]) && !/[다요음함]$/.test(m[2])) { q[1] = cl(m[1]); desc.splice(desc.indexOf(q) + 1, 0, ['별칭', m[2]]); } });
   desc.forEach(function (q) { splitL(q, 34); });
   var spec = (o && o.x ? o.x : []).concat(gs.filter(function (q) { return q[0] !== '특징' && q[0] !== '주의'; }).map(function (q) { return [q[0], cl(q[1])]; }));
+  var OG = (B.ORIG || {})[k]; if (OG && !/^구매 가능/.test(grpOf(k, v)) && (!OG.g || OG.g.test(grpOf(k, v)))) { spec.unshift(['원판', OG.t]); FL = FL ? Object.assign({}, FL, { s: (FL.s || []).concat([OG.s]) }) : { s: [OG.s] }; }
   if (FL && FL.x) FL.x.forEach(function (z) { if (!spec.some(function (q) { return q[0] === z[0]; })) spec.push(z); });
   spec.forEach(function (q) { seen[q[0] + q[1]] = 1; });
   var com = []; sets.forEach(function (q) { ((window.SWT[q[0]] || {}).spec || []).forEach(function (z) { if (!seen[z[0] + z[1]]) { seen[z[0] + z[1]] = 1; com.push([z[0], cl(z[1])]); } }); });
@@ -319,7 +321,7 @@ function cdModal(v, k) {   /* 2026-12-22 실장님 5차: 설명(정의 · 특징
   var RN = { '확인': '확인 사항', '지정': '지정 방법', '참고': '참고', '앤틱': '앤틱 도금', '유광 · 무광': '광택', '최소': '최소 수량', '같이 정할 것': '함께 정할 것', '같이 볼 것': '함께 볼 것', '보임': '보이는 모습', '느낌': '촉감' };
   spec = spec.map(function (q) { return [RN[q[0]] || q[0], q[1]]; }); com = com.map(function (q) { return [RN[q[0]] || q[0], q[1]]; });
   var sl = {}; spec.forEach(function (q) { sl[q[0]] = 1; }); com = com.map(function (q) { return sl[q[0]] ? [q[0] + ' 기준', q[1]] : q; });
-  var ORD = ['소재', '종류', '구조', '조직', '혼용', '두께', '평량', '굵기', '지름', '크기', '길이', '폭', '높이', '색', '촉감', '신축', '표면', '인쇄', '단위', '재고', '별칭'];
+  var ORD = ['원판', '소재', '종류', '구조', '조직', '혼용', '두께', '평량', '굵기', '지름', '크기', '길이', '폭', '높이', '색', '촉감', '신축', '표면', '인쇄', '단위', '재고', '별칭'];
   var oi = function (l) { var i = ORD.indexOf(l); return i < 0 ? 99 : i; };
   spec = spec.map(function (q, i) { return [q, i]; }).sort(function (a, b) { return oi(a[0][0]) - oi(b[0][0]) || a[1] - b[1]; }).map(function (x) { return x[0]; });
   if (wadd.length) { var wq = desc.filter(function (q) { return q[0] === '주의'; })[0]; if (!wq) { wq = ['주의', []]; desc.push(wq); } wq[1] = [].concat(wq[1]).concat(wadd).filter(Boolean); if (wq[1].length === 1) wq[1] = wq[1][0]; }
@@ -334,18 +336,21 @@ function cdModal(v, k) {   /* 2026-12-22 실장님 5차: 설명(정의 · 특징
   var isAl = function (l) { return /^(?:(.+) )?(?:별칭|다른 이름)$/.exec(l); };
   spec = spec.filter(function (q) { var m = isAl(q[0]); if (m) { al.push((m[1] ? m[1] + ': ' : '') + [].concat(q[1]).join(' · ')); return false; } return true; });
   desc = desc.filter(function (q) { var m = isAl(q[0]); if (m) { al.push((m[1] ? m[1] + ': ' : '') + [].concat(q[1]).join(' · ')); return false; } if (UL[q[0]]) { mv.push(q); return false; } return true; });
+  /* 12-22 20:43 실장님: 특징 안에 섞인 쓰임(…에 쓴다 · 적합 · 자주 씀)은 추천으로 모음 */
+  var USE_RE = /((에|으로|로|용)\s*(도\s*)?(모두\s*|가장\s*|많이\s*|자주\s*)*(쓴다|쓰인다|씀)|에 적합|용으로도)\s*\.?$/;
+  desc = desc.map(function (q) { if (q[0] !== '특징') return q; var a = [].concat(q[1]), keep = [], go = []; a.forEach(function (t) { (USE_RE.test(String(t).replace(/\s*\([^()]*\)\s*$/, '')) ? go : keep).push(t); }); if (go.length) mv.push(['추천', go, 0, 's']); return keep.length ? ['특징', keep.length > 1 ? keep : keep[0]] : null; }).filter(Boolean);
   if (al.length) desc = desc.map(function (q) { return q[0] === '정의' ? ['정의', q[1], q[2], al] : q; });
   var nest = function (lab, a) { if (!a.length) return null; if (a.length === 1 && (a[0][0] === lab)) return [lab, a[0][1], 1]; return [lab, { sub: a.map(function (q) { return [q[0] === lab ? '' : q[0], q[1]]; }) }]; };
   var gq = nest('규격', spec); spec = [];
   if (gq) { var gi = desc.findIndex(function (q) { return q[0] === '주의'; }); if (gi < 0) gi = desc.length; desc.splice(gi, 0, gq); }
   var CK = { '추천': '추천', '실무': '실무', '자주 쓰는 두께': '실무', '자주 쓰는 원단': '실무', '인쇄': '인쇄', '지정 방법': '지정 방법', '색 지정': '지정 방법', '발주 표기': '발주 표기', '표기': '발주 표기' }, CO = ['추천', '실무', '인쇄', '지정 방법', '발주 표기'], SH = { '지정 방법': '지정', '발주 표기': '발주' };
   var cn = com.length, ct = com.map(function (q) { return [].concat(q[1]).join(' | '); }).join(' | ');
-  mv = mv.map(function (q) { var p = dotSplit([].concat(q[1]).join(' · ')).filter(function (t) { t = t.trim(); return t && ct.indexOf(t) < 0; }); return p.length ? [q[0], p.join(' · ')] : null; }).filter(Boolean);
+  mv = mv.map(function (q) { if (q[3] === 's') return [q[0], q[1]]; var p = dotSplit([].concat(q[1]).join(' · ')).filter(function (t) { t = t.trim(); return t && ct.indexOf(t) < 0; }); return p.length ? [q[0], p.join(' · ')] : null; }).filter(Boolean);
   var bk = {}; CO.forEach(function (c) { bk[c] = []; });
   mv.forEach(function (q) { bk['추천'].push([q[0] === '추천' ? '추천' : q[0], q[1]]); });
   com.forEach(function (q) { var c = CK[q[0].replace(/ 기준$/, '')] || '실무'; bk[c].push([q[0] === c || q[0] === '표기' ? c : q[0], q[1]]); });
   com = CO.map(function (c) { var r = nest(c, bk[c]); if (r && SH[c]) r[0] = SH[c]; return r; }).filter(Boolean);  /* 12-22 20:34 실장님: 단추 글자 2자 */
-  var srcL = FL && FL.s ? '<p class="m-src">찾아 채운 내용 출처 ' + FL.s.map(function (u) { return '<a href="' + esc(u[1]) + '" target="_blank" rel="noopener">' + esc(u[0]) + '</a>'; }).join('<i class="vb"></i>') + '</p>' : '';
+  var srcL = FL && FL.s ? '<p class="m-src">찾아 채운 내용 출처 ' + FL.s.map(function (u) { return '<a href="' + esc(u[1]) + '" target="_blank" rel="noopener">' + esc(u[0]) + '</a>'; }).join(' · ') + '</p>' : '';
   body = desc.length ? sec('설명', tbl(desc) + srcL) : '';
   if (com.length) body += sec('작업' + (cn ? '<em>(' + esc((BY[k] || [0, ''])[1]) + '류 공통)</em>' : ''), tbl(com, 1));
   var sw = ((MD.GL_SW || {})[v] || []), grp = [], cur0 = null;

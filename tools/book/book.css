@@ -413,3 +413,8 @@ html.lay-card #sres:not([hidden]) { width:calc(100% - 32px); max-width:1008px; m
 #swm table.cmp td.na{color:#c5ccd3}
 .cmpb{margin:4px 0 20px}
 #swm table.cmp{min-width:760px}
+#swm table.cmp thead th.cmgh{text-align:center;border-bottom:1px solid #e5e8eb;color:#4e5968}
+#swm table.cmp thead th.cmsh{font-weight:500}
+#swm table.cmp thead th[rowspan]{vertical-align:bottom}
+.hd .orig{display:flex;gap:8px;align-items:baseline;margin-top:6px;font-size:13.5px;color:#4e5968;letter-spacing:-0.02em}
+.hd .orig b{flex:none;font-size:12px;font-weight:600;color:#4e5968;background:#f2f4f6;border-radius:6px;padding:2px 8px}

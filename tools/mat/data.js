@@ -262,3 +262,14 @@ BOOK.CMP.acrylic = { t: '판 종류 한눈에 비교', cols: ['비침', '표면'
   F['E골'] = { x: [['골 두께', '약 1.6mm (미국 기준)'], ['골 수', '1m당 약 295개']], s: S };
   F['F골'] = { x: [['골 두께', '약 0.8mm (미국 기준)'], ['골 수', '1m당 약 420개']], s: S };
 })(BOOK.FILL);
+
+/* 12-22 20:43 실장님: 비교표 칸 이름도 고정 칸 이름으로 — 비침 · 표면 · 색 = 규격 묶음, 눈에 띄는 점 = 특징, 많이 쓰는 곳 = 추천 */
+BOOK.CMP.acrylic.cols = ['비침', '표면', '색', '특징', '추천', '단가']; BOOK.CMP.acrylic.spec = 3;
+BOOK.CMP.acrylic.rows.forEach(function (r) { if (r[0] === '투명 아크릴') { r[4] = '뒤가 그대로 비침'; r[5] = '앞 · 뒷면 인쇄'; } });
+/* 12-22 20:44 실장님: 소재마다 처음 나오는 원판(원지 · 원단) 크기 — 출처 있는 것만. 상세 창 규격 '원판' + 소재 머리 줄 */
+BOOK.ORIG = {
+  acrylic: { t: '3×6 (900 × 1800mm) · 4×8 (1200 × 2400mm)', s: ['아크파인 원판', 'https://www.acfine.net/?act=shop.goods_view&CM=1254&GC=GD09'] },
+  fabric: { t: '폭 44~60인치(약 112~152cm)가 흔함 · 길이는 1야드(91.44cm) 단위', s: ['원단 폭 · 야드 안내', 'https://mindymakes.com/what-is-a-yard-of-fabric-conversion-table-and-related-questions-a-beginners-guide/'] }
+};
+['plain', 'fine', 'color', 'pearl', 'board'].forEach(function (k) { BOOK.ORIG[k] = { t: '46전지 788 × 1091mm (16절 = B5) · 국전지 636 × 939mm (8절 = A4)', s: ['인쇄요금기준(절수)', 'https://files-scs.pstatic.net/2024/01/14/wnK4P0cHoU/[2023.10.01]인쇄요금기준.pdf'] }; });
+BOOK.ORIG.acrylic.g = /^(투명|컬러|특수)$/; BOOK.ORIG.fabric.g = /^(면 · 마|합성|털|얇은 천 · 장식|그 밖)$/;
