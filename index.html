@@ -4184,7 +4184,12 @@ html body #main .pdx .pdp > .pdc, html body #main .pdx .pdp > .pdc .cpt { color:
 @media (min-width:1024px) { .spf .sps { width:auto; } .spf .sps select { height:40px; } .spf input { height:40px; min-width:220px; } }
 @media (max-width:1023px) { .spf { display:flex; flex-direction:column-reverse; gap:8px; } .spf .sps { margin-top:0; display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); } .spf .sps select { width:100%; text-overflow:ellipsis; overflow:hidden; } }
 </style>
-<style id="treeind">/* 2026-12-22 실장님: 대 > 중 > 소 > 최소 메뉴로 내려갈 때마다 한 칸 이상 들여쓰기 (전엔 소 · 최소가 같은 56) */ #nsd .stg .stg > button { padding-left:72px !important; } #nsd .stg .stg .stg > button { padding-left:88px !important; } #nfm .col .stg .stg > button, #nfm .col .cbd .stg .stg > button { padding-left:32px !important; } #nfm .col .stg .stg .stg > button, #nfm .col .cbd .stg .stg .stg > button { padding-left:48px !important; }</style><style id="kernopt">/* 2026-12-16 실장님: 자간 커닝 옵티컬(브라우저에서 가장 가까운 방식) 전 페이지 */ html, body, input, textarea, select, button { font-kerning:normal; text-rendering:optimizeLegibility; font-optical-sizing:auto; font-feature-settings:"kern" 1; }</style><script src="ui-pick.js?v=1" defer></script></head>
+<style id="treeind">/* 2026-12-22 실장님: 하위메뉴는 단계마다 들여쓰기. 대메뉴 글자 시작(아이콘 뒤) 40 → 중 56 → 소 72 → 최소 88 → 그 아래 104 (전엔 중메뉴가 대메뉴 글자와 같은 40) */
+#nsd#nsd .sx > .si, #nsd#nsd .gx > .pt { padding-left:56px !important; }
+#nsd#nsd .sx > .s3:not(.gx) > button, #nsd#nsd .stg > button, #nsd#nsd .gx > .flg > button { padding-left:72px !important; }
+#nsd#nsd .stg .stg > button, #nsd#nsd .stg > .s3 > button, #nsd#nsd .gx .flg .flg > button { padding-left:88px !important; }
+#nsd#nsd .stg .stg .stg > button { padding-left:104px !important; }
+#nfm .col .stg .stg > button, #nfm .col .cbd .stg .stg > button { padding-left:32px !important; } #nfm .col .stg .stg .stg > button, #nfm .col .cbd .stg .stg .stg > button { padding-left:48px !important; }</style><style id="kernopt">/* 2026-12-16 실장님: 자간 커닝 옵티컬(브라우저에서 가장 가까운 방식) 전 페이지 */ html, body, input, textarea, select, button { font-kerning:normal; text-rendering:optimizeLegibility; font-optical-sizing:auto; font-feature-settings:"kern" 1; }</style><script src="ui-pick.js?v=1" defer></script></head>
 <body>
 <div class="full hide" id="pinScr">
   <h1>PLYSH</h1>
@@ -4534,7 +4539,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261222hm858';
+var APP_VER = '20261222hm859';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
