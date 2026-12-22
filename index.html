@@ -4534,7 +4534,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261222hm856';
+var APP_VER = '20261222hm857';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -5341,6 +5341,12 @@ var TOOLS = [
     { k: 'keys-sys', t: '컴퓨터 기본 단축키', s: '단축키', f: 'tools/keys/', pv: 'sys', hid: 1 },
     { k: 'keys-chrome', t: '크롬 단축키', s: '단축키', f: 'tools/keys/', pv: 'chrome', hid: 1 },
     { k: 'keys-gs', t: '구글 시트 단축키', s: '단축키', f: 'tools/keys/', pv: 'gs', hid: 1 },
+    { k: 'keys-sym', t: '맥 특수문자 단축키', s: '단축키', f: 'tools/keys/', pv: 'sym', hid: 1 },
+    { k: 'keys-gdoc', t: '구글 독스 단축키', s: '단축키', f: 'tools/keys/', pv: 'gdoc', hid: 1 },
+    { k: 'keys-gsl', t: '구글 슬라이드 단축키', s: '단축키', f: 'tools/keys/', pv: 'gsl', hid: 1 },
+    { k: 'keys-kn', t: '키노트 단축키', s: '단축키', f: 'tools/keys/', pv: 'kn', hid: 1 },
+    { k: 'keys-pg', t: '페이지스 단축키', s: '단축키', f: 'tools/keys/', pv: 'pg', hid: 1 },
+    { k: 'keys-nb', t: '넘버스 단축키', s: '단축키', f: 'tools/keys/', pv: 'nb', hid: 1 },
     { k: 'rv-text', t: '문자 검수', s: '오탈자 · 표기법 · 띄어쓰기 · 외국어 표기 — 글자만', v: 'review', rm: 'text', hid: 1 },
     { k: 'rv-print', t: '인쇄 파일 검수', s: '재단 여분 · 안전 여백 · 색 · 아웃라인 · 오버프린트 · 쪽수 등 파일 자체의 인쇄 문제', v: 'review', rm: 'print', hid: 1 },
     { k: 'rv-img', t: '이미지 파일 검수', s: '밝기 · 해상도 · 색 공간 · 멤버 중복 · 가름선·재단선에 걸리는 얼굴 · 잘림', v: 'review', rm: 'img', hid: 1 },
@@ -5885,7 +5891,7 @@ if (!STUDY) (function () {
   add({ k: 'proc', t: '가공', d: '찍기 · 표면 마감 · 자르기 · 만들기 · 소재별 가공', home: 'proc', ic: 'proc', tree: [L('proc-stamp', '찍기'), L('proc-surf', '표면 마감'), L('proc-cut', '자르기'), L('proc-make', '만들기'), L('proc-mat', '소재별 가공')] });
   var bd = add({ k: 'bdz', t: '기초 디자인', d: '프로그램 셋팅 · 단축키 · 인쇄 데이터 · 코드·마크 · 상품별 디자인 · 팩샷·촬영', home: 'gd:g.html?id=illustrator', ic: 'book', tree: [
     { t: '프로그램 셋팅', c: [G('illustrator', '일러스트'), G('photoshop', '포토샵'), G('indesign', '인디자인'), G('acrobat', '아크로뱃'), G('bridge', '브릿지')] },
-    { t: '단축키', c: [L('keys-ai', '일러스트레이터'), L('keys-ps', '포토샵'), L('keys-id', '인디자인'), L('keys-acro', '아크로뱃'), L('keys-br', '브릿지'), L('keys-fig', '피그마'), L('keys-sys', '컴퓨터 기본'), L('keys-chrome', '크롬'), L('keys-gs', '구글 시트')] },
+    { t: '단축키', c: [L('keys-ai', '일러스트레이터'), L('keys-ps', '포토샵'), L('keys-id', '인디자인'), L('keys-acro', '아크로뱃'), L('keys-br', '브릿지'), L('keys-fig', '피그마'), L('keys-sys', '컴퓨터 기본'), L('keys-sym', '맥 특수문자'), L('keys-chrome', '크롬'), L('keys-gs', '구글 시트'), L('keys-gdoc', '구글 독스'), L('keys-gsl', '구글 슬라이드'), L('keys-kn', '키노트'), L('keys-pg', '페이지스'), L('keys-nb', '넘버스')] },
     { t: '인쇄 데이터 만들기', c: [G('printbase', '인쇄 데이터 기본'), G('overprint', '녹아웃 · 오버프린트 · 트랩'), G('presscheck', '인쇄 감리')] },
     { t: '코드 · 마크 디자인', c: [G('barcode', '바코드'), G('qr', 'QR코드'), G('fsc', 'FSC'), G('recycle', '분리배출 표시'), G('marks', '표시사항 · 인증 마크'), G('soyink', '소이잉크'), G('komca', '콤카 증지')] },
     { t: '상품별 디자인', c: [{ t: '지류 · 카드', c: [G('photocard', '포토카드'), G('label', '상품 라벨 스티커'), G('card', '카드(멤버십)')] }, { t: '아크릴 · 금속', c: [G('acrylic', '아크릴 굿즈'), G('canbadge', '캔뱃지'), G('metalbadge', '메탈 뱃지'), G('tin', '틴케이스')] }, { t: '봉제', c: [G('plush', '봉제 인형 · 봉제류'), G('sewlabel', '봉제 라벨'), G('wappen', '와펜'), G('socks', '양말')] }, { t: '가죽 · 잡화', c: [G('leather', '인조가죽'), G('magsafe', '맥세이프 카드지갑')] }, { t: '음반', c: [G('disc', 'CD 알판'), G('lp', 'LP')] }] },
