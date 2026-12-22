@@ -255,3 +255,10 @@ BOOK.CMP.acrylic = { t: '판 종류 한눈에 비교', cols: ['비침', '표면'
   C.cols = C.cols.concat(['단가']); C.rows = C.rows.map(function (r) { return r.concat([P[r[0]] || '견적']); });
   C.note = '— 는 자료에서 확인 못 한 칸입니다. 단가 = 아크파인 3T 원판(900 × 1800mm) 판매가, 26.12.22 확인 · 재단비 · 배송비 별도 · 같은 판으로 확인 안 된 종류는 견적. 줄 이름을 누르면 상세 창이 열립니다.';
   C.src = [['아크파인 3T 원판', 'https://www.acfine.net/?act=shop.goods_view&CM=1254&GC=GD09']]; })(BOOK.CMP.acrylic);
+/* 골판지 골 규격 — 위키백과 미국 표준 골 표 */
+(function (F) { var S = [['Corrugated fiberboard', 'https://en.wikipedia.org/wiki/Corrugated_fiberboard']];
+  F['A골'] = { x: [['골 두께', '약 4.8mm (미국 기준)'], ['골 수', '1m당 약 108개']], s: S };
+  F['B골'] = { x: [['골 두께', '약 3.2mm (미국 기준)'], ['골 수', '1m당 약 154개']], s: S };
+  F['E골'] = { x: [['골 두께', '약 1.6mm (미국 기준)'], ['골 수', '1m당 약 295개']], s: S };
+  F['F골'] = { x: [['골 두께', '약 0.8mm (미국 기준)'], ['골 수', '1m당 약 420개']], s: S };
+})(BOOK.FILL);
