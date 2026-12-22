@@ -268,7 +268,7 @@ BOOK.CMP.acrylic.cols = ['비침', '표면', '색', '특징', '추천', '단가'
 BOOK.CMP.acrylic.rows.forEach(function (r) { if (r[0] === '투명 아크릴') { r[4] = '뒤가 그대로 비침'; r[5] = '앞 · 뒷면 인쇄'; } });
 /* 12-22 20:44 실장님: 소재마다 처음 나오는 원판(원지 · 원단) 크기 — 출처 있는 것만. 상세 창 규격 '원판' + 소재 머리 줄 */
 BOOK.ORIG = {
-  acrylic: { t: '3×6 (900 × 1800mm) · 4×8 (1200 × 2400mm)', s: ['아크파인 원판', 'https://www.acfine.net/?act=shop.goods_view&CM=1254&GC=GD09'] },
+  acrylic: { t: '3×6판 = 3자 × 6자 (900 × 1800mm) · 4×8판 = 4피트 × 8피트 (1200 × 2400mm)', s: ['아크파인 원판', 'https://www.acfine.net/?act=shop.goods_view&CM=1254&GC=GD09'] },
   fabric: { t: '폭 44~60인치(약 112~152cm)가 흔함 · 길이는 1야드(91.44cm) 단위', s: ['원단 폭 · 야드 안내', 'https://mindymakes.com/what-is-a-yard-of-fabric-conversion-table-and-related-questions-a-beginners-guide/'] }
 };
 ['plain', 'fine', 'color', 'pearl', 'board'].forEach(function (k) { BOOK.ORIG[k] = { t: '46전지 788 × 1091mm (16절 = B5) · 국전지 636 × 939mm (8절 = A4)', s: ['인쇄요금기준(절수)', 'https://files-scs.pstatic.net/2024/01/14/wnK4P0cHoU/[2023.10.01]인쇄요금기준.pdf'] }; });
