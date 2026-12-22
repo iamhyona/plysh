@@ -12,31 +12,54 @@ var ic = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="cur
 function card(k) { var x = BY[k]; return '<button type="button" class="pc" data-go="' + k + '"><span class="pi">' + ic(x[3]) + '</span><b>' + esc(x[1]) + '</b><small>' + esc(x[2]) + '</small></button>'; }
 function stageSec(s) { return '<section class="sec"><div class="sh"><b>' + esc(s[1]) + '</b><span>' + esc(s[2]) + '</span></div><div class="gr">' + s[3].map(card).join('') + '</div></section>'; }
 /* 2026-12-22 실장님: 구획(합성 소재 등)은 아크릴 · 플라스틱 … 을 한 화면에 이어 붙여 스크롤로 쭉 보기. 오른쪽 네비 = 항목 바로가기 + 지금 보는 항목의 색인 */
+/* 2026-12-22 실장님: 소재 하나 = 큰 박스, 안에 박스 3개(종류 · 가공 방식 · 작업 용어). 섞여 있던 '가공 · 용어' 줄은 하나씩 나눔 */
+var RC = { /* 줄 이름 → k 종류 · p 가공 · t 용어 (묶음 기본값보다 우선) */
+  'T (두께)': 't', '보호 필름': 't', '아크릴 스탠드': 'k', '아크릴 셰이커': 'k', '아크릴 블록': 'k', '키링 구멍': 't',
+  '파팅 라인': 't', '게이트 자국': 't', '버': 't', '스크래치 가공': 'p', '카드 넘버링': 'p', '엠보싱 · 티핑': 'p',
+  '축광': 'k', '마블': 'k', '소성': 'p', '유약': 't', '금형': 't', '핀 뱃지': 'k', '캔뱃지': 'k', '틴케이스': 'k', '금속 북마크': 'k', '메탈 키링 · 케이스': 'k',
+  '뱃지 잠금': 't', '니켈 프리': 't', '도금 색': 'p', '금속 표면 마감': 'p', '비즈 줄 · 와이어': 'k', '비즈 마감 부속': 'k', '비즈 크기': 't', '코드 팁': 'k', '스토퍼': 'k' };
+function gKind(n) { return /가공|마감|꿰기/.test(n) ? 'p' : /용어|납품/.test(n) ? 't' : 'k'; }
+var BXN = { k: '종류', p: '가공 방식', t: '작업 용어' };
+function boxes(k) {
+  var x = BY[k], b = { k: [], p: [], t: [] };
+  x[5].forEach(function (g, gi) { var d = gKind(g[0]), parts = { k: [], p: [], t: [] };
+    g[1].forEach(function (r) { parts[RC[r[0]] || d].push(r); });
+    ['k', 'p', 't'].forEach(function (q) { if (parts[q].length) b[q].push({ g: [g[0], parts[q]], id: k + '-g' + gi + q }); }); });
+  var o = ['k', 'p', 't'].map(function (q) { return { q: q, t: BXN[q], g: b[q], cx: [], sw: [] }; });
+  o[1].xr = ((window.XREF || {})[MYBK] || {})[k] || [];
+  cxOf(k).forEach(function (c, ci) { o[/^부위|용어/.test(c[0]) ? 2 : 0].cx.push({ c: c, id: k + '-cx' + ci }); });
+  swKeys(k).forEach(function (sk, si) { o[0].sw.push({ d: window.SWT[sk], id: k + '-sw' + si }); });
+  return o.filter(function (z) { return z.g.length || z.cx.length || z.sw.length || (z.xr && z.xr.length); });
+}
 function item(k) {
   var x = BY[k];
   var h = '<section class="sec ih" id="i-' + k + '">' +
-    '<div class="hd"><span class="pi">' + ic(x[3]) + '</span><div><h1>' + esc(x[1]) + '</h1><p>' + esc(x[4]) + '</p></div></div>' +
-    '<div class="tb th"><div>종류</div><div>특징</div><div>주의 · 기재</div></div>' +
-    x[5].map(function (g, gi) { return tbl(g, k + '-g' + gi); }).join('') + '</section>';
-  /* 2026-12-22 실장님: 길거나 따로 보는 용어(부위 명칭 · 박 품번 · 용지 도감)는 견본처럼 접어 두고 눌러야 펼침 */
-  cxOf(k).forEach(function (c, ci) {
-    h += '<section class="sec swb" id="' + k + '-cx' + ci + '"><button type="button" class="swh" data-sw="1"><b>' + esc(c[0]) + '</b><span class="swo">펼치기</span><i class="cv"></i></button><div class="swc" hidden>' +
-      (c[2] ? '<button type="button" class="cxl" data-ref="' + esc(c[2]) + '">사진으로 부위 보기</button>' : '') +
-      '<div class="tb th"><div>' + (/^부위/.test(c[0]) ? '부위' : '종류') + '</div><div>설명</div><div>' + (/^부위/.test(c[0]) ? '다른 이름' : '주의 · 기재') + '</div></div>' + c[1].map(function (g, gi) { var pp = (MD.PARTS_PH || {})[g[0]]; return (pp ? fig(pp[1], 'https://tse1.mm.bing.net/th/id/' + pp[0], g[0], esc(g[0]) + ' · 출처 ' + esc(pp[2]) + ' · 참고용', 'pp') : '') + tbl(g, k + '-cx' + ci + '-' + gi); }).join('') + '</div></section>'; });
-  /* 2026-12-22 실장님: 처음 약속대로 실제 색 견본(군번줄 · 자수실 · 지퍼 등)을 상세 안에서 바로 */
-  swKeys(k).forEach(function (sk, si) { var d = window.SWT[sk];
-    /* 2026-12-22 실장님: 견본은 접어 두고 눌러야 펼침 */
-    h += '<section class="sec swb" id="' + k + '-sw' + si + '"><button type="button" class="swh" data-sw="1"><b>견본 · ' + esc(d.t) + '</b><span class="swo">견본 보기</span><i class="cv"></i></button><div class="swc" hidden><p class="sd">' + esc(d.d) + '</p><div class="spec">' + d.spec.map(function (q) { return '<span><b>' + esc(q[0]) + '</b>' + esc(q[1]) + '</span>'; }).join('') + '</div>' +
-      d.g.map(function (g) { return '<div class="gt">' + esc(g[0]) + (g[1] ? '<em>' + esc(g[1]) + '</em>' : '') + '</div><div class="sw">' + g[2].map(function (c) { return '<button type="button" data-n="' + esc(d.t + ' ' + c[0]) + '">' + chip(c) + '<span class="nm">' + esc(c[0]) + '</span>' + (c[2] ? '<span class="ds">' + esc(c[2]) + '</span>' : '') + '</button>'; }).join('') + '</div>'; }).join('') +
-      '<p class="nt"><b class="unv">화면 참고색 · 공식 색 코드 아님</b> 실제 소재 색은 모니터와 달라요. 발주는 업체 실물 견본 · 공식 색 번호로 확정하세요. 색을 누르면 이름이 복사돼요.</p></div></section>'; });
+    '<div class="hd"><span class="pi">' + ic(x[3]) + '</span><div><h1>' + esc(x[1]) + '</h1><p>' + esc(x[4]) + '</p></div></div>';
+  boxes(k).forEach(function (z) {
+    h += '<div class="bx" id="' + k + '-b' + z.q + '"><h2 class="bxh">' + z.t + '</h2>';
+    if (z.g.length) h += '<div class="tb th"><div>' + (z.q === 'k' ? '종류' : z.q === 'p' ? '가공' : '용어') + '</div><div>특징</div><div>주의 · 기재</div></div>' + z.g.map(function (y) { return tbl(y.g, y.id); }).join('');
+    /* 가공 메뉴에서 이 소재에 쓰는 가공 (누르면 가공 메뉴 그 항목으로) */
+    if (z.xr && z.xr.length) h += '<p class="xrh">가공 메뉴에서 이 소재에 쓰는 가공</p><div class="xr">' + z.xr.map(function (r) { return '<button type="button" data-xp="proc|' + r[0] + '"><b>' + esc(r[1]) + '</b><span>' + esc(r[2]) + '</span><i class="ar"></i></button>'; }).join('') + '</div>';
+    /* 2026-12-22 실장님: 길거나 따로 보는 용어(부위 명칭 · 박 품번 · 용지 도감)는 견본처럼 접어 두고 눌러야 펼침 */
+    z.cx.forEach(function (y) { var c = y.c;
+      h += '<div class="swb" id="' + y.id + '"><button type="button" class="swh" data-sw="1"><b>' + esc(c[0]) + '</b><span class="swo">펼치기</span><i class="cv"></i></button><div class="swc" hidden>' +
+        (c[2] ? '<button type="button" class="cxl" data-ref="' + esc(c[2]) + '">사진으로 부위 보기</button>' : '') +
+        '<div class="tb th"><div>' + (/^부위/.test(c[0]) ? '부위' : '종류') + '</div><div>설명</div><div>' + (/^부위/.test(c[0]) ? '다른 이름' : '주의 · 기재') + '</div></div>' + c[1].map(function (g, gi) { var pp = (MD.PARTS_PH || {})[g[0]]; return (pp ? fig(pp[1], 'https://tse1.mm.bing.net/th/id/' + pp[0], g[0], esc(g[0]) + ' · 출처 ' + esc(pp[2]) + ' · 참고용', 'pp') : '') + tbl(g, y.id + '-' + gi); }).join('') + '</div></div>'; });
+    /* 2026-12-22 실장님: 실제 색 견본은 접어 두고 눌러야 펼침 (종류 박스 안) */
+    z.sw.forEach(function (y) { var d = y.d;
+      h += '<div class="swb" id="' + y.id + '"><button type="button" class="swh" data-sw="1"><b>견본 · ' + esc(d.t) + '</b><span class="swo">견본 보기</span><i class="cv"></i></button><div class="swc" hidden><p class="sd">' + esc(d.d) + '</p><div class="spec">' + d.spec.map(function (q) { return '<span><b>' + esc(q[0]) + '</b>' + esc(q[1]) + '</span>'; }).join('') + '</div>' +
+        d.g.map(function (g) { return '<div class="gt">' + esc(g[0]) + (g[1] ? '<em>' + esc(g[1]) + '</em>' : '') + '</div><div class="sw">' + g[2].map(function (c) { return '<button type="button" data-n="' + esc(d.t + ' ' + c[0]) + '">' + chip(c) + '<span class="nm">' + esc(c[0]) + '</span>' + (c[2] ? '<span class="ds">' + esc(c[2]) + '</span>' : '') + '</button>'; }).join('') + '</div>'; }).join('') +
+        '<p class="nt"><b class="unv">화면 참고색 · 공식 색 코드 아님</b> 실제 소재 색은 모니터와 달라요. 발주는 업체 실물 견본 · 공식 색 번호로 확정하세요. 색을 누르면 이름이 복사돼요.</p></div></div>'; });
+    h += '</div>';
+  });
   /* 2026-12-22 실장님: '쓰는 아이템' 칸은 눌러도 연결되는 곳이 없어 뺌 */
-  return h;
+  return h + '</section>';
 }
 function stageView(s) {
   var nav = '<div class="rw"><nav class="rn"><div class="rt">' + esc(s[1]) + '</div>' + s[3].map(function (n) {
     var y = BY[n];
     return '<button type="button" class="r1" data-to="i-' + n + '" data-k="' + n + '">' + esc(y[1]) + '</button>' +
-      '<div class="r2" data-k="' + n + '">' + y[5].map(function (g, gi) { return '<button type="button" data-to="' + n + '-g' + gi + '">' + esc(g[0]) + '</button>'; }).join('') + cxOf(n).map(function (c, ci) { return '<button type="button" data-to="' + n + '-cx' + ci + '">' + esc(c[0]) + '</button>'; }).join('') + swKeys(n).map(function (sk, si) { return '<button type="button" data-to="' + n + '-sw' + si + '">견본 · ' + esc(window.SWT[sk].t) + '</button>'; }).join('') + '</div>';
+      '<div class="r2" data-k="' + n + '">' + boxes(n).map(function (z) { return '<button type="button" data-to="' + n + '-b' + z.q + '">' + z.t + '</button>'; }).join('') + '</div>';
   }).join('') + '</nav></div>';
   return '<div class="dl"><div class="dm">' + s[3].map(item).join('') + '</div>' + nav + '</div>';
 }
@@ -190,6 +213,7 @@ document.addEventListener('click', function (e) {
   var t = e.target.closest('[data-go]'); if (t) { go(t.dataset.go); return; }
   var sb = e.target.closest('[data-sbk]'); if (sb) { SQ.bk = sb.dataset.sbk; document.querySelectorAll('[data-sbk]').forEach(function (b) { b.classList.toggle('on', b === sb); }); if (SQ.q || SQ.ph || SQ.sw || SQ.no) sRun(); return; }
   var sg = e.target.closest('[data-stg]'); if (sg) { var kq = sg.dataset.stg; SQ[kq] = SQ[kq] ? 0 : 1; sg.classList.toggle('on', !!SQ[kq]); sRun(); return; }
+  var xp = e.target.closest('[data-xp]'); if (xp) { var xq = xp.dataset.xp.split('|'); sLoad(function () { hitGo(xq[0], xq[1], ''); }); return; }
   var ht = e.target.closest('[data-hit]'); if (ht) { var hp = ht.dataset.hit.split('|'); hitGo(hp[0], hp[1], hp.slice(2).join('|')); return; }
   var cp = e.target.closest('[data-n]'); if (cp) { try { navigator.clipboard.writeText(cp.dataset.n); } catch (er) {} var o = document.getElementById('toast'); if (!o) { o = document.createElement('div'); o.id = 'toast'; o.className = 'toast'; document.body.appendChild(o); } o.textContent = cp.dataset.n + ' 복사했어요'; o.classList.add('on'); clearTimeout(o._t); o._t = setTimeout(function () { o.classList.remove('on'); }, 1400); return; }
   var rf = e.target.closest('[data-ref]'); if (rf) { try { window.parent.plyshOpenTool(rf.dataset.ref); } catch (er) {} return; }

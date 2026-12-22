@@ -126,3 +126,16 @@ main { max-width:1040px; margin:0 auto; padding:20px 16px 80px; display:flex; fl
 .bk-mat .mph img { object-fit:cover; padding:0; }
 .mph figcaption { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .msi { grid-template-columns:repeat(auto-fill, minmax(120px, 160px)); } .msi .mph img { object-fit:contain; padding:6px; } .bk-mat .msi .mph img { object-fit:cover; padding:0; }
+/* 2026-12-22 실장님: 소재 하나 = 큰 박스, 안에 종류 · 가공 방식 · 작업 용어 박스 3개 */
+.bx { border:1px solid var(--line); border-radius:16px; padding:16px; margin-top:16px; scroll-margin-top:12px; } @media (min-width:760px) { .bx { padding:20px; margin-top:20px; } }
+.bx:first-of-type { margin-top:20px; }
+.bxh { font-size:18px; font-weight:700; color:var(--txt); letter-spacing:-0.2px; }
+.bx > .th { margin-top:12px; } .bx > .tb:not(.th) .tg { } 
+.bx .swb { background:none; border-radius:0; border-top:1px solid var(--line); margin-top:16px; padding:12px 0 0; } .bx .swb.op { padding-bottom:0; }
+.bx > .swb:first-of-type { }
+.bx .swh { padding:0; }
+.xrh { font-size:13.5px; color:var(--mute); margin-top:12px; }
+.xr { display:grid; grid-template-columns:1fr; gap:0; margin-top:4px; } @media (min-width:760px) { .xr { grid-template-columns:1fr 1fr; column-gap:16px; } }
+.xr button { display:flex; align-items:center; gap:12px; min-height:48px; padding:0 4px; border:0; border-bottom:1px solid #f2f4f6; background:none; text-align:left; font:inherit; cursor:pointer; min-width:0; }
+.xr button:hover { background:#f9fafb; } .xr b { font-size:15px; font-weight:700; color:var(--txt); white-space:nowrap; flex:none; } .xr span { font-size:14px; color:var(--sub); flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.xr .ar { flex:none; width:7px; height:7px; border-right:1.5px solid var(--mute); border-top:1.5px solid var(--mute); transform:rotate(45deg); margin-right:6px; }
