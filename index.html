@@ -4539,7 +4539,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261222hm875';
+var APP_VER = '20261222hm876';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -5525,7 +5525,7 @@ function renderTk() {
   $$('#tkSub [data-tkt]').forEach(function (b) { b.onclick = function () { openTool(b.dataset.tkt, S.tkG); }; });
   rvSize(); window.scrollTo(0, 0);
 }
-function tkGo(f) { try { if (f._pv && f.contentWindow.switchTab && /pitch-master/.test(f.dataset.f)) { f.contentWindow.switchTab(f._pv); return; } } catch (e) {} try { if (f._pv && f.contentWindow.hnGo) f.contentWindow.hnGo(f._pv); else if (f._pv && f.contentWindow.hnBook) f.contentWindow.hnBook(f._pv); } catch (e) {} try { if (f._pv && f.contentWindow.plyshGo) { if (f._pv === 'ref' && NAV.refHome && f.contentWindow.plyshRefHome) { NAV.refHome = 0; f.contentWindow.plyshRefHome(); } if (f._pv === 'ref' && NAV.refPart && f.contentWindow.plyshRefPart) { f.contentWindow.plyshRefPart(NAV.refPart); NAV.refPart = ''; } if (f._pv === 'ref' && NAV.refQ && f.contentWindow.plyshRefFind) { f.contentWindow.plyshRefFind(NAV.refQ); NAV.refQ = ''; } f.contentWindow.plyshGo(f._pv); } if (f.dataset.f === 'tools/opp/' && NAV.oppK != null && f.contentWindow.plyshOppKind) { f.contentWindow.plyshOppKind(NAV.oppK); NAV.oppK = null; } if (f.dataset.f === 'tools/pack/' && NAV.packK && f.contentWindow.plyshPackKind) { f.contentWindow.plyshPackKind(NAV.packK); NAV.packK = null; } } catch (e) {} try { subTick(); } catch (e) {} } // 화면 바꾼 즉시 색인 숨김까지 맞춰 폭이 흔들리지 않게
+function tkGo(f) { try { if (f._pv && f.contentWindow.switchTab && /pitch-master/.test(f.dataset.f)) { f.contentWindow.switchTab(f._pv); return; } } catch (e) {} try { if (f._pv && f.contentWindow.hnGo) f.contentWindow.hnGo(f._pv); else if (f._pv && f.contentWindow.hnBook) f.contentWindow.hnBook(f._pv); } catch (e) {} try { if (f._pv && f.contentWindow.plyshGo) { if (f._pv === 'ref' && NAV.refHome && f.contentWindow.plyshRefHome) { NAV.refHome = 0; f.contentWindow.plyshRefHome(); } if (f._pv === 'ref' && NAV.refPart && f.contentWindow.plyshRefPart) { f.contentWindow.plyshRefPart(NAV.refPart); NAV.refPart = ''; } if (f._pv === 'ref' && NAV.refQ && f.contentWindow.plyshRefFind) { f.contentWindow.plyshRefFind(NAV.refQ); NAV.refQ = ''; } f.contentWindow.plyshGo(f._pv); var iy = f.contentWindow.scrollY; if (iy > 1) setTimeout(function () { fsGoInner(f, iy); }, 0); }   /* 2026-12-22 실장님: 하위 항목을 누르면 그 위치로 (바깥 스크롤이 안쪽을 0으로 되돌리던 것) */ if (f.dataset.f === 'tools/opp/' && NAV.oppK != null && f.contentWindow.plyshOppKind) { f.contentWindow.plyshOppKind(NAV.oppK); NAV.oppK = null; } if (f.dataset.f === 'tools/pack/' && NAV.packK && f.contentWindow.plyshPackKind) { f.contentWindow.plyshPackKind(NAV.packK); NAV.packK = null; } } catch (e) {} try { subTick(); } catch (e) {} } // 화면 바꾼 즉시 색인 숨김까지 맞춰 폭이 흔들리지 않게
 // 도구 ↔ 용어사전 서로 이동 (2026-11-22 OPP 봉투 규격): 용어 검색으로 열기 / 도구 열기
 window.plyshOpenRef = function (part, q) { navGo('refq:' + (q || '')); };
 window.plyshOpenTool = function (k, arg) { if (k === 'opp') NAV.oppK = arg || ''; if (k === 'pack') NAV.packK = arg || ''; navGo(k); };
@@ -5711,6 +5711,7 @@ function fsTick() {
   var H = Math.max(ch, fh) + pad; if (Math.abs(H - FS.h) > 1) { FS.h = H; w.style.height = H + 'px'; w.style.boxSizing = 'border-box'; }
   fsSync();
 }
+function fsGoInner(f, y) { try { fsTick(); if (FS.f !== f || !FS.w) return; FS.lock = 1; f.contentWindow.scrollTo(0, y); var r = FS.w.getBoundingClientRect(), cs = getComputedStyle(FS.w); window.scrollTo(0, Math.max(0, window.scrollY + r.top + parseFloat(cs.paddingTop) - fsTop() + y)); FS.lock = 0; FS.drv = 'out'; FS.dt = Date.now(); } catch (e) { FS.lock = 0; } }
 function fsInner() { if (!FS.w) return 0; var cs = getComputedStyle(FS.w); return Math.max(0, fsTop() - FS.w.getBoundingClientRect().top - parseFloat(cs.paddingTop)); }
 /* 2026-11-22 모바일 스크롤 버벅임: 아이폰은 손가락으로 도구(iframe) 안쪽이 직접 스크롤됨 → 안쪽이 바깥을 옮기고, 바깥 스크롤 이벤트가 한 박자 늦게 와서
    안쪽을 예전 위치로 되돌리는 핑퐁이 생겼음. 지금 움직이는 쪽(in/out)을 잠깐(160ms) 주인으로 정해, 반대쪽 메아리는 무시. */
