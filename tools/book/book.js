@@ -41,6 +41,7 @@ function item(k) {
     swHead(k) +
     (MYBK === 'pkg' && PKF[k] ? '<button type="button" class="pkb" data-pk="' + PKF[k][0] + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>포장재 규격 찾기 · ' + PKF[k][1] + '</button>' : '') + '</div></div>';
   h += swHeadP(k);
+  if (LAY === 'card') h += treeBox(k);
   boxes(k).forEach(function (z) {
     h += '<div class="bx" id="' + k + '-b' + z.q + '"><h2 class="bxh">' + z.t + '</h2>';
     if (z.g.length && LAY === 'card') h += (/종류/.test(z.t) ? cmpBtn(k) : '') + z.g.map(function (y) { return cards(y.g, y.id, k); }).join('');
@@ -265,6 +266,14 @@ function cards(g, id, k) {   /* 2026-12-22 실장님 2차: 4단 · 사진 없는
       (ch.length ? '<span class="cdots">' + ch.slice(0, 10).map(function (c) { return chip(c); }).join('') + (ch.length > 10 ? '<small>+' + (ch.length - 10) + '</small>' : '') + '</span>' : '') +
       '<span class="cb">' + (ch.length ? '<em>스와치 ' + ch.length + '</em>' : '') + (nb ? '<em>구매처 ' + nb + '</em>' : '') + '</span></button>'; }).join('') + '</div></div>'; }
 /* 12-22 20:38 실장님: 대메뉴(예: 아크릴)에서 종류끼리 한눈에 비교하는 표 — B.CMP[k] = {t, cols, rows:[[이름, 값…]], note} */
+/* 12-22 22:25 실장님 '소재에서 폴더 트리처럼 가지치고 구조화되는 게 있으면 그걸 그리자': B.TREE[k] = 가지 목록. 노드 = '카드 이름'(누르면 상세) | '~글자'(누르지 않는 말) | [가지 이름, [노드…]] */
+function treeBox(k) { var T = (B.TREE || {})[k]; if (!T) return '';
+  var leaf = function (n) { if (n.charAt(0) === '~') return '<span class="tl tx">' + esc(n.slice(1)) + '</span>';
+    return '<button type="button" class="tl" data-cd="' + esc(n) + '" data-cdk="' + k + '">' + esc(n.replace(/ 아크릴$/, '')) + '</button>'; };
+  var node = function (n) { if (typeof n === 'string') return ''; var lv = n[1].filter(function (c) { return typeof c === 'string'; }), br = n[1].filter(function (c) { return typeof c !== 'string'; });
+    return '<li><span class="tb2">' + esc(n[0]) + '</span>' + (lv.length ? '<div class="tls">' + lv.map(leaf).join('') + '</div>' : '') + (br.length ? '<ul>' + br.map(node).join('') + '</ul>' : '') + '</li>'; };
+  return '<div class="bx tree" id="' + k + '-btree"><h2 class="bxh">구조</h2><div class="tr0"><b>' + esc(BY[k][1]) + '</b></div><ul>' + T.map(node).join('') + '</ul></div>';
+}
 function cmpBtn(k) { var c = (B.CMP || {})[k]; return c ? '<button type="button" class="cmpb" data-cmp="' + k + '"><i class="ic-t"></i>' + esc(c.t) + '</button>' : ''; }
 function cmpModal(k) { var c = B.CMP[k];
   var h = '<div class="cmpw"><table class="cmp"><thead>' + (c.spec ? '<tr><th rowspan="2">종류</th><th colspan="' + c.spec + '" class="cmgh">규격</th>' + c.cols.slice(c.spec).map(function (x) { return '<th rowspan="2">' + esc(x) + '</th>'; }).join('') + '<th rowspan="2">스와치</th></tr><tr>' + c.cols.slice(0, c.spec).map(function (x) { return '<th class="cmsh">' + esc(x) + '</th>'; }).join('') + '</tr>' : '<tr><th>종류</th>' + c.cols.map(function (x) { return '<th>' + esc(x) + '</th>'; }).join('') + '<th>스와치</th></tr>') + '</thead><tbody>' +

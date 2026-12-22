@@ -418,3 +418,17 @@ html.lay-card #sres:not([hidden]) { width:calc(100% - 32px); max-width:1008px; m
 #swm table.cmp thead th[rowspan]{vertical-align:bottom}
 .hd .orig{display:flex;gap:8px;align-items:baseline;margin-top:6px;font-size:13.5px;color:#4e5968;letter-spacing:-0.02em}
 .hd .orig b{flex:none;font-size:12px;font-weight:600;color:#4e5968;background:#f2f4f6;border-radius:6px;padding:2px 8px}
+
+/* 12-22 22:25 소재 구조 트리 (폴더처럼 가지) */
+.tree .tr0 b{font:700 15.5px/1.5 inherit;color:#191f28}
+.tree ul{list-style:none;margin:0;padding:0 0 0 22px;position:relative}
+.tree>ul{padding-left:7px}
+.tree li{position:relative;padding:10px 0 0 18px}
+.tree li::before{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1px solid #d1d6db}
+.tree li:last-child::before{bottom:auto;height:22px}
+.tree li::after{content:"";position:absolute;left:0;top:22px;width:12px;border-top:1px solid #d1d6db}
+.tree .tb2{display:block;font:700 14px/24px inherit;color:#4e5968}
+.tree .tls{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tree .tl{display:inline-flex;align-items:center;height:32px;padding:0 12px;border:1px solid #e5e8eb;border-radius:16px;background:#fff;font:500 13.5px/1 inherit;color:#191f28;white-space:nowrap;cursor:pointer}
+.tree .tl.tx{background:#f2f4f6;border-color:#f2f4f6;color:#4e5968;cursor:default}
+.tree .tl{height:auto;min-height:32px;padding:6px 12px;max-width:100%;white-space:normal;text-align:left;line-height:1.4}
