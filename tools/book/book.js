@@ -277,15 +277,17 @@ function mto(k, v, g) { var M = (B.MERGE || {})[k]; return M ? (g != null && M[g
 /* 12-22 23:22 실장님: 캐스트 · 압출처럼 구조도의 가지(상위 개념) 카드는 종류 카드 목록 · 왼쪽 하위 메뉴에서 빼고 구조도에서 눌렀을 때만 */
 function upper(k) { var o = {}, w = function (a) { (a || []).forEach(function (n) { if (typeof n !== 'string') { if (n[2]) o[n[2]] = 1; w(n[1]); } }); }; w((B.TREE || {})[k]); return o; }
 /* 12-23 08:20 실장님: GPT 소재 이미지(PLYSH_MD_Drive_v7)를 카드 · 상세 창에. AI 생성은 'AI 생성 참고 이미지'로 표시 (pic.js) */
-function picOf(v) { var bk = (String(B.file).match(/tools\/(\w+)/) || [])[1]; return ((window.PIC || {})[bk] || {})[v] || null; }
-function picImg(v, cls) { var p = picOf(v); return p ? '<span class="' + cls + '"><img loading="lazy" src="../book/pic/' + p[0] + '.jpg" alt="' + esc(v) + '"></span>' : ''; }
-function picFig(v) { var p = picOf(v); if (!p) return ''; var ai = /AI/.test(p[1]);
+function picOf(v, k) { var bk = (String(B.file).match(/tools\/(\w+)/) || [])[1], P = (window.PIC || {})[bk] || {}; var p = (k && P[v + '|' + k]) || P[v];
+  if (!p && k) { var M = (B.MERGE || {})[k] || {}; Object.keys(M).some(function (z) { if (M[z] !== v) return false; z = z.split('|').pop(); p = P[z + '|' + k] || P[z]; return !!p; }); }   /* 묶인 짧은 이름(유광 → 유광 라미네이팅)의 그림 */
+  return p || null; }   /* 이름|항목 먼저: 같은 이름 다른 항목(PET · 서랍 박스 등) */
+function picImg(v, cls, k) { var p = picOf(v, k); return p ? '<span class="' + cls + '"><img loading="lazy" src="../book/pic/' + p[0] + '.jpg" alt="' + esc(v) + '"></span>' : ''; }
+function picFig(v, k) { var p = picOf(v, k); if (!p) return ''; var ai = /AI/.test(p[1]);
   return '<figure class="m-pic"><img src="../book/pic/' + p[0] + '.jpg" alt="' + esc(v) + '"><figcaption>' + (ai ? 'AI 생성 참고 이미지 · 실물 사진 아님' : esc(p[1] || '판매처 사진')) + '</figcaption></figure>'; }
 function cards(g, id, k) {   /* 2026-12-22 실장님 2차: 4단 · 사진 없는 빈 그림 칸 없이 짧게 (대표 사진은 실장님 확인 후 한꺼번에) */
   var cb = '', up = upper(k), gl = g[1].filter(function (r) { return !((B.CD || {})[r[0]] || {}).hide && !mto(k, r[0], g[0]) && !up[r[0]]; }); if (!gl.length) return '';
   return cb + '<div class="cg" id="' + id + '">' + (g[0] && g[0] !== '종류' ? '<div class="cgt">' + esc(g[0]) + '<em>' + gl.length + '</em></div>' : '') + '<div class="cgl">' + gl.map(function (r) {
     var ch = swChips(r[0]), nb = shopFor(r[0], k).length + ((LK[r[0]] || {}).buy || []).length, ph = !!thumb(r[0]);
-    return '<button type="button" class="cd" data-cd="' + esc(r[0]) + '" data-cdk="' + k + '">' + picImg(r[0], 'cpic') + '<b>' + esc(r[0]) + '</b><span class="cs">' + esc(cut(r[1], 40)[0]) + '</span>' +
+    return '<button type="button" class="cd" data-cd="' + esc(r[0]) + '" data-cdk="' + k + '">' + picImg(r[0], 'cpic', k) + '<b>' + esc(r[0]) + '</b><span class="cs">' + esc(cut(r[1], 40)[0]) + '</span>' +
       (ch.length ? '<span class="cdots">' + ch.slice(0, 10).map(function (c) { return chip(c); }).join('') + (ch.length > 10 ? '<small>+' + (ch.length - 10) + '</small>' : '') + '</span>' : '') +
       '<span class="cb">' + (ch.length ? '<em>스와치 ' + ch.length + '</em>' : '') + (nb ? '<em>구매처 ' + nb + '</em>' : '') + '</span></button>'; }).join('') + '</div></div>'; }
 /* 12-22 20:38 실장님: 대메뉴(예: 아크릴)에서 종류끼리 한눈에 비교하는 표 — B.CMP[k] = {t, cols, rows:[[이름, 값…]], note} */
@@ -436,7 +438,7 @@ function cdModal(v, k) {   /* 2026-12-22 실장님 5차: 설명(정의 · 특징
   com.forEach(function (q) { var c = CK[q[0].replace(/ 기준$/, '')] || '실무'; bk[c].push([q[0] === c || q[0] === '표기' ? c : q[0], q[1]]); });
   com = CO.map(function (c) { var r = nest(c, bk[c]); if (r && SH[c]) r[0] = SH[c]; return r; }).filter(Boolean);  /* 12-22 20:34 실장님: 단추 글자 2자 */
   var srcL = FL && FL.s ? '<p class="m-src">찾아 채운 내용 출처 ' + FL.s.map(function (u) { return '<a href="' + esc(u[1]) + '" target="_blank" rel="noopener">' + esc(u[0]) + '</a>'; }).join(' · ') + '</p>' : '';
-  body = picFig(v) + (desc.length ? sec('설명', tbl(desc) + srcL) : '');
+  body = picFig(v, k) + (desc.length ? sec('설명', tbl(desc) + srcL) : '');
   if (com.length) body += sec('작업' + (cn ? '<em>(' + esc((BY[k] || [0, ''])[1]) + '류 공통)</em>' : ''), tbl(com, 1));
   var sw = ((MD.GL_SW || {})[v] || []), grp = [], cur0 = null;
   sw.forEach(function (c) { if (/^§/.test(c[0])) { cur0 = { t: c[0].replace(/^§\s*/, ''), c: [] }; grp.push(cur0); return; } if (!cur0) { cur0 = { t: '', c: [] }; grp.push(cur0); } cur0.c.push({ n: v + ' ' + c[0], ch: '<i class="chip" style="background:' + esc(c[1]) + '"></i>', nm: c[0], ds: c[2] }); });
