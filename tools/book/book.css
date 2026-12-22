@@ -139,3 +139,23 @@ main { max-width:1040px; margin:0 auto; padding:20px 16px 80px; display:flex; fl
 .xr button { display:flex; align-items:center; gap:12px; min-height:48px; padding:0 4px; border:0; border-bottom:1px solid #f2f4f6; background:none; text-align:left; font:inherit; cursor:pointer; min-width:0; }
 .xr button:hover { background:#f9fafb; } .xr b { font-size:15px; font-weight:700; color:var(--txt); white-space:nowrap; flex:none; } .xr span { font-size:14px; color:var(--sub); flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .xr .ar { flex:none; width:7px; height:7px; border-right:1.5px solid var(--mute); border-top:1.5px solid var(--mute); transform:rotate(45deg); margin-right:6px; }
+/* 2026-12-22 실장님: 첫 열(종류 이름)이 좁아 잘림 → 너비에 맞춰 넓힘 */
+@media (min-width:760px) { .dl .tb { --c1:clamp(170px, 30%, 300px); grid-template-columns:var(--c1) minmax(0,1.3fr) minmax(0,1fr); } .dl .tb > div.f { padding-left:calc(var(--c1) + 14px); } }
+/* 2026-12-22 실장님: 검색 박스와 아래 박스 격자 맞춤 (본문과 같은 너비 · 같은 좌우 여백) */
+#sbar { width:calc(100% - 32px); max-width:1008px; margin:20px auto 0; box-sizing:border-box; } html.emb #sbar { max-width:none; margin-top:6px; }
+#sbar + main { padding-top:12px; }
+/* 2026-12-22 실장님: 검색 결과 가독성 — 경로 머리 한 번 + 한 줄 행 / 색은 칩 격자 */
+.sgp { margin-top:20px; } .sgp:first-of-type { margin-top:8px; }
+.sgh { display:flex; align-items:center; gap:8px; height:36px; padding:0 12px; background:var(--soft); border-radius:10px; font-size:13.5px; font-weight:700; color:var(--sub); }
+.sgh span { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .sgh em { font-style:normal; font-weight:600; color:var(--mute); }
+#sres .srl { display:grid; grid-template-columns:1fr; column-gap:24px; margin-top:4px; } @media (min-width:760px) { #sres .srl { grid-template-columns:1fr 1fr; } }
+#sres .sr { flex-direction:row; align-items:center; gap:12px; min-height:44px; padding:0 12px; border-bottom:1px solid #f2f4f6; }
+#sres .sr b { flex:none; max-width:55%; font-size:15px; font-weight:700; line-height:1.5; } #sres .sr .sd2 { flex:1; min-width:0; font-size:14px; color:var(--mute); line-height:1.5; }
+.sgc { display:grid; grid-template-columns:repeat(auto-fill, minmax(132px, 1fr)); gap:8px; margin-top:8px; }
+.sc { display:flex; align-items:center; gap:10px; height:40px; padding:0 10px 0 6px; border:1px solid var(--line); border-radius:10px; background:#fff; min-width:0; }
+.sc:hover { border-color:var(--sub); } .sc i { flex:none; width:28px; height:28px; border-radius:6px; box-shadow:inset 0 0 0 1px rgba(0,0,0,.08); }
+.sc b { font-size:14px; font-weight:700; white-space:nowrap; } .sc span { font-size:12.5px; color:var(--mute); flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#sres .srl { grid-template-columns:minmax(0,1fr); } @media (min-width:760px) { #sres .srl { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } }
+#sres .sr { width:100%; min-width:0; overflow:hidden; } #sres .sr b { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.sgc { grid-template-columns:repeat(auto-fill, minmax(min(132px, 100%), 1fr)); }
+.xr button { min-height:0; height:46px; }

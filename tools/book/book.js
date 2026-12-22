@@ -37,7 +37,7 @@ function item(k) {
     '<div class="hd"><span class="pi">' + ic(x[3]) + '</span><div><h1>' + esc(x[1]) + '</h1><p>' + esc(x[4]) + '</p></div></div>';
   boxes(k).forEach(function (z) {
     h += '<div class="bx" id="' + k + '-b' + z.q + '"><h2 class="bxh">' + z.t + '</h2>';
-    if (z.g.length) h += '<div class="tb th"><div>' + (z.q === 'k' ? '종류' : z.q === 'p' ? '가공' : '용어') + '</div><div>특징</div><div>주의 · 기재</div></div>' + z.g.map(function (y) { return tbl(y.g, y.id); }).join('');
+    if (z.g.length) h += '<div class="tb th"><div>' + '이름' + '</div><div>특징</div><div>주의 · 기재</div></div>' + z.g.map(function (y, yi) { return tbl(y.g, y.id, yi === 0 && (y.g[0] === '종류' || y.g[0] === z.t || (z.g.length === 1 && /용어/.test(y.g[0]) && z.q === 't'))); }).join('')  /* 2026-12-22 실장님: 열 머리 '종류'와 묶음 띠 '종류'가 두 번 나오지 않게 */;
     /* 가공 메뉴에서 이 소재에 쓰는 가공 (누르면 가공 메뉴 그 항목으로) */
     if (z.xr && z.xr.length) h += '<p class="xrh">가공 메뉴에서 이 소재에 쓰는 가공</p><div class="xr">' + z.xr.map(function (r) { return '<button type="button" data-xp="proc|' + r[0] + '"><b>' + esc(r[1]) + '</b><span>' + esc(r[2]) + '</span><i class="ar"></i></button>'; }).join('') + '</div>';
     /* 2026-12-22 실장님: 길거나 따로 보는 용어(부위 명칭 · 박 품번 · 용지 도감)는 견본처럼 접어 두고 눌러야 펼침 */
@@ -145,8 +145,16 @@ function sRun() {
       if (q && (r[3] + r[4] + r[5] + r[2]).toLowerCase().replace(/\s+/g, '').indexOf(q) < 0) return;
       var key = r[0] + r[1] + r[3]; if (seen[key]) return; seen[key] = 1; hits.push(r);
     });
-    R.innerHTML = '<div class="sh2"><b>' + hits.length + '건</b>' + (hits.length > 300 ? '<span>앞 300건만 보여요. 검색어를 더 넣어 주세요.</span>' : '') + '</div>' + (hits.length ? '<div class="srl">' + hits.slice(0, 300).map(function (r) {
-      return '<button type="button" class="sr" data-hit="' + esc(r[0] + '|' + r[1] + '|' + (r[6] === 'c' ? r[2].split(' › ').pop() : r[3])) + '"><b>' + esc(r[3]) + '</b><span class="sp">' + esc(r[2]) + '</span>' + (r[4] ? '<span class="sd2">' + esc(r[4]) + '</span>' : '') + '</button>'; }).join('') + '</div>' : '<p class="nt">찾는 자료가 없어요.</p>');
+    /* 2026-12-22 실장님: 결과는 경로별로 묶고(경로 한 번만), 색은 색 칩 격자로 — 가독성 */
+    var G = [], GI = {}, sh = hits.slice(0, 300);
+    sh.forEach(function (r) { var k = r[2]; if (!(k in GI)) { GI[k] = G.length; G.push({ p: k, c: r[6] === 'c', h: [] }); } G[GI[k]].h.push(r); });
+    var hit = function (r) { return esc(r[0] + '|' + r[1] + '|' + (r[6] === 'c' ? r[2].split(' › ').pop() : r[3])); };
+    R.innerHTML = '<div class="sh2"><b>' + hits.length + '건</b>' + (hits.length > 300 ? '<span>앞 300건만 보여요. 검색어를 더 넣어 주세요.</span>' : '') + '</div>' + (hits.length ? G.map(function (g) {
+      var head = '<div class="sgh"><span>' + esc(g.p) + '</span><em>' + g.h.length + '</em></div>';
+      if (g.c) { var row = g.p.split(' › ').pop(), L = MD.GL_SW[row] || [], HX = {}; L.forEach(function (c) { HX[c[0]] = c[1]; });
+        return '<div class="sgp">' + head + '<div class="sgc">' + g.h.map(function (r) { var code = r[3].slice(row.length + 1); return '<button type="button" class="sc" data-hit="' + hit(r) + '"><i style="background:' + esc(HX[code] || '#fff') + '"></i><b>' + esc(code) + '</b>' + (r[4] ? '<span>' + esc(r[4]) + '</span>' : '') + '</button>'; }).join('') + '</div></div>'; }
+      return '<div class="sgp">' + head + '<div class="srl">' + g.h.map(function (r) { return '<button type="button" class="sr" data-hit="' + hit(r) + '"><b>' + esc(r[3]) + '</b>' + (r[4] ? '<span class="sd2">' + esc(r[4]) + '</span>' : '') + '</button>'; }).join('') + '</div></div>';
+    }).join('') : '<p class="nt">찾는 자료가 없어요.</p>');
     R.hidden = false; app.hidden = true;
   });
 }
@@ -169,7 +177,7 @@ function openRow(k, n) {
 }
 function pendingGo() { try { var g = JSON.parse(localStorage.getItem('book:go') || 'null'); if (!g || g.bk !== MYBK) return; localStorage.removeItem('book:go'); setTimeout(function () { go(g.k, true); openRow(g.k, g.n); }, 60); } catch (e) {} }
 function cxOf(k) { return (B.CX && B.CX[k]) || []; }
-function tbl(g, id) { return '<div class="tb" id="' + id + '"><div class="tg">' + esc(g[0]) + '</div>' + g[1].map(function (r) { var full = r[3] && r[3].replace(/\.$/, '') !== r[1] ? r[3] : '';
+function tbl(g, id, nob) { return '<div class="tb" id="' + id + '">' + (nob ? '' : '<div class="tg">' + esc(g[0]) + '</div>') + g[1].map(function (r) { var full = r[3] && r[3].replace(/\.$/, '') !== r[1] ? r[3] : '';
   /* 칸이 넘치면 한 줄로 줄이고, 누르면 아래에 전체 설명 · 주의를 펼침 (넘치는지는 그린 뒤 markMore 가 잼) */
   var md = hasMedia(r[0]);
   return '<div class="a" title="' + esc(r[0]) + '">' + esc(r[0]) + (md ? '<i class="ph" title="사진 · 견본 있음">' + PH + '</i>' : '') + '</div><div class="b" title="' + esc(full || r[1]) + '"><span class="bt">' + esc(r[1]) + '</span><i class="cv"></i></div><div class="c" title="' + esc(r[2] || '') + '"><span class="bt">' + esc(r[2] || '-') + '</span></div>' +

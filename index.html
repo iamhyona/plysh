@@ -5364,7 +5364,7 @@ var TOOLS = [
     { k: 'logo', t: '로고', s: '소속사·아티스트·인쇄·세탁·분리배출 로고 .ai', v: 'logo' },
     { k: 'fonts', t: '폰트', s: '무료 폰트를 분류·시대·분위기별로 찾기', f: 'tools/fonts/' },
     { k: 'opp', t: 'OPP 봉투 찾기', s: '제품 크기로 봉투 추천 · 국내 판매 규격 · 구매 링크', f: 'tools/opp/' },
-    { k: 'pack', t: '포장재 찾기', s: 'OPP 봉투 · 블리스터 · 투명 케이스 · 안전봉투 · 택배봉투 · 무지 박스 · 지관통 · 틴케이스 · PVC 슬라이드 지퍼백 기성 규격 · 추천 · 구매 링크', f: 'tools/pack/' }] }
+    { k: 'pack', t: '포장재 규격 찾기', s: 'OPP 봉투 · 블리스터 · 투명 케이스 · 안전봉투 · 택배봉투 · 무지 박스 · 지관통 · 틴케이스 · PVC 슬라이드 지퍼백 기성 규격 · 추천 · 구매 링크', f: 'tools/pack/' }] }
 ];
 // 2026-11-28 실장님: 공부방 코딩도우미 = UI·UX 용어사전 (tools/ui, 분류마다 메뉴 하나)
 var UI_CATS = [['input', '입력·선택', '토글 · 체크박스 · 셀렉트 · 입력칸 · 날짜'], ['button', '버튼·아이콘', '버튼 종류 · 버튼 상태 · 메뉴 아이콘 별명'], ['layout', '화면 구조', '뼈대 · 화면 배치 · 목록 보기 · 간격'], ['layer', '레이어·알림', '모달 · 시트 · 토스트 · 배지 · 권한'], ['feedback', '피드백·진행', '로딩 · 진행 표시 · 완료 · 빈 화면'], ['motion', '모션', '등장 · 텍스트 · 속도 곡선 · 화면 전환 · 스크롤'], ['gesture', '제스처', '탭 · 길게 누르기 · 스와이프 · 드래그'], ['data', '데이터·그래프', '차트 · KPI 카드 · 참고범위 막대'], ['screens', '기능별 화면', '검색 · 로그인 · 쇼핑 · 평점 · 지도 · AI'], ['style', '스타일·원칙', '디자인 스타일 · 모던 요소 · 심리 · 리서치'], ['pairs', '헷갈리는 짝', '닮았는데 이름이 다른 것']];
@@ -5376,7 +5376,7 @@ if (CR) TOOLS.push({ g: '기록', i: [['memo', '메모', '할 일과 메모 · �
 TOOLS.push({ g: '코딩도우미', i: UI_CATS.map(function (c) { return { k: 'ui-' + c[0], t: c[1], s: c[2], f: 'tools/ui/', pv: c[0] }; }) });
 var TOOL_OLD = { proof: 'doc', label: 'formly', calc: 'cut', die: 'cut' }; // 예전 저장값 → 새 메뉴
 var TOOL_LIST = []; TOOLS.forEach(function (gr) { gr.i.forEach(function (x) { TOOL_LIST.push(x); }); });
-var TOOL_SHORT = { wo: '작업지시서 양식', doc: '지류 사양서', formly: '상품 정보 라벨', filename: '파일명', spine: '책등', cut: '종이연수·칼선', impose: '터잡기', unit: '단위 환산', opp: 'OPP 봉투 찾기', pack: '포장재 찾기', mark: '분리배출 마크', review: 'PREFLIGHT', gcheck: '작업지시서 검수기', checklist: '체크리스트', items: '지류 품목', pt: '팬톤', ref: '용어사전', logo: '로고', fonts: '폰트' };
+var TOOL_SHORT = { wo: '작업지시서 양식', doc: '지류 사양서', formly: '상품 정보 라벨', filename: '파일명', spine: '책등', cut: '종이연수·칼선', impose: '터잡기', unit: '단위 환산', opp: 'OPP 봉투 찾기', pack: '포장재 규격 찾기', mark: '분리배출 마크', review: 'PREFLIGHT', gcheck: '작업지시서 검수기', checklist: '체크리스트', items: '지류 품목', pt: '팬톤', ref: '용어사전', logo: '로고', fonts: '폰트' };
 if (TOOL_OLD[S.tk]) S.tk = TOOL_OLD[S.tk]; if (S.view === 'calc') S.view = 'tk', S.tk = 'cut';
 function toolKey() { if (S.view === 'tk') return S.tk; var t = TOOL_LIST.filter(function (x) { return x.v === S.view; })[0]; return t ? t.k : ''; }
 function isToolView(v) { return v === 'tools' || v === 'tk' || TOOL_LIST.some(function (x) { return x.v === v; }); }
@@ -5750,7 +5750,7 @@ var SPACES = [
   { k: 'tdm', hid: 1, t: '할 일 (예전)', d: '프로젝트별 할 일', home: 'todo', ic: 'todo', g: [] },   // 2026-11-29 실장님: 대메뉴에서 없앰 (투두리스트 = 캘린더 화면)
   // 2026-11-27 실장님: 도구의 지류 · MD · 디자인을 대메뉴로 (지류도우미 · MD도우미 · 디자인도우미), 공통은 도구에 그대로
   { k: 'ppm', t: '지류도우미', d: '용지 크기 · 사양서 · 검수 · 책등 · 인쇄 디자인 실무', home: 'space:ppm', ic: 'doc', gx: [{ t: '인쇄 디자인 실무', gi: 2, c: '인쇄 데이터' }], g: [{ g: '지류도우미', i: [{ k: 'paper', t: '용지 크기', tool: 1 }, { k: 'cut', t: '종이연수 · 칼선', s: '원판 걸이 · 필요 전지(연) 수 · 전개도 일러스트', tool: 1 }, { k: 'impose', t: '터잡기', s: '대 구성별 앞뒷면 판면', tool: 1 }, { k: 'doc', t: '사양서 작성', tool: 1 }, { k: 'items', t: '지류 품목', s: '대표 품목별 사양 예시', tool: 1 }, { k: 'review', t: '인쇄파일 검수기', s: '인쇄 파일 · 사양서 · 자가 점검 리스트', tool: 1 }   /* 2026-12-15 실장님: 자가점검리스트를 검수기에 합침(메뉴에서 뺌, 검수기 오른쪽 자가 점검 패널 · 전체 보기로 그대로 씀) */, { k: 'spine', t: '책등 계산기', tool: 1 }] }] },
-  { k: 'mdm', t: 'MD도우미', d: '작업지시서 양식 · 검수 · 상품 정보 라벨 · MD 디자인 실무', home: 'space:mdm', ic: 'bag', gx: [{ t: 'MD 디자인 실무', gi: 2, c: '상품별 디자인' }], g: [{ g: 'MD도우미', i: [{ k: 'wo', t: '작업지시서 양식', s: '품목별 AI · PDF 양식', tool: 1 }, { k: 'gcheck', t: '작업지시서 검수기', s: '굿즈 작업지시서 검수', tool: 1 }, { k: 'formly', t: '상품 정보 라벨 생성기', s: '후면 표시사항 · 부착 라벨', tool: 1 }, { k: 'mark', t: '분리배출 · 표시 마크', s: '재질 · 국가로 넣을 마크 계산', tool: 1 }, { k: 'pack', t: '포장재 찾기', s: 'OPP 봉투 · 블리스터 · 케이스 · 봉투 · 박스 · 지관통 · 틴케이스 · 지퍼백 규격 · 구매 링크', tool: 1 }] }] },
+  { k: 'mdm', t: 'MD도우미', d: '작업지시서 양식 · 검수 · 상품 정보 라벨 · MD 디자인 실무', home: 'space:mdm', ic: 'bag', gx: [{ t: 'MD 디자인 실무', gi: 2, c: '상품별 디자인' }], g: [{ g: 'MD도우미', i: [{ k: 'wo', t: '작업지시서 양식', s: '품목별 AI · PDF 양식', tool: 1 }, { k: 'gcheck', t: '작업지시서 검수기', s: '굿즈 작업지시서 검수', tool: 1 }, { k: 'formly', t: '상품 정보 라벨 생성기', s: '후면 표시사항 · 부착 라벨', tool: 1 }, { k: 'mark', t: '분리배출 · 표시 마크', s: '재질 · 국가로 넣을 마크 계산', tool: 1 }, { k: 'pack', t: '포장재 규격 찾기', s: 'OPP 봉투 · 블리스터 · 케이스 · 봉투 · 박스 · 지관통 · 틴케이스 · 지퍼백 규격 · 구매 링크', tool: 1 }] }] },
   { k: 'dsm', t: '디자인도우미', d: '로고 · 폰트 찾기 · 단위 환산 · 팬톤 · 프로그램 기본 셋팅 · 코드 · 마크 · 기타', home: 'space:dsm', ic: 'palette', gx: [{ t: '프로그램 기본 셋팅', gi: 1 }, { t: '코드 · 마크', gi: 2, c: '코드 · 마크' }, { t: '기타', gi: 2, c: '촬영 · 사진' }], g: [{ g: '디자인도우미', i: [{ k: 'logo', t: '로고', tool: 1 }, { k: 'fonts', t: '폰트 찾기', tool: 1 }, { k: 'unit', t: '단위 환산', tool: 1 }, { k: 'pt', t: '팬톤', tool: 1 }] }] },
   // 2026-11-27 실장님: 도구(공통) 없앰 → 폴더·파일명 생성기를 하위 없는 대메뉴로
   { k: 'fnm', t: '폴더·파일명 생성기', d: '규칙에 맞는 폴더 · 파일 이름 만들기', home: 'filename', ic: 'nameType', g: [] },
@@ -5832,7 +5832,7 @@ if (!STUDY) (function () {
   var it = function (k, t) { return { k: k, t: t, tool: 1 }; };
   SPACES.push({ k: 'rvm', t: '검수기', d: '통합 검수 / 문자 검수 / 인쇄 파일 검수 / 이미지 파일 검수 / MD 작업지시서 검수', home: 'space:rvm', ic: 'check', g: [{ g: '검수기', i: [it('review', '통합 검수'), it('rv-text', '문자 검수'), it('rv-print', '인쇄 파일 검수'), it('rv-img', '이미지 파일 검수'), it('gcheck', 'MD 작업지시서 검수')] }] });   /* 2026-12-16 실장님: 이름 · 순서 */
   if (M.ppm) { M.ppm.g = [{ g: '지류도우미', i: [it('spine', '책등 계산기'), it('paper', '용지 크기'), it('weight', '무게 예측'), it('cut', '칼선 예측')] }]; M.ppm.d = '책등 계산기 · 용지 크기(종이연수 · 지류 품목) · 무게 예측 · 칼선 예측'; }
-  if (M.mdm) { M.mdm.g = [{ g: 'MD도우미', i: [it('wo', '작업지시서 양식'), it('mark', '분리배출'), { k: 'logo:laundry', t: '세탁기호' }, { k: 'gd:g.html?id=marks', t: '기타 표시 마크' }, it('pack', '포장재 찾기')] }]; M.mdm.d = '작업지시서 양식 · 분리배출 · 세탁기호 · 기타 표시 마크 · 포장재 찾기'; }
+  if (M.mdm) { M.mdm.g = [{ g: 'MD도우미', i: [it('wo', '작업지시서 양식'), it('mark', '분리배출'), { k: 'logo:laundry', t: '세탁기호' }, { k: 'gd:g.html?id=marks', t: '기타 표시 마크' }, it('pack', '포장재 규격 찾기')] }]; M.mdm.d = '작업지시서 양식 · 분리배출 · 세탁기호 · 기타 표시 마크 · 포장재 찾기'; }
   var ppRg = M.ppm && M.ppm.rg, mdRg = M.mdm && M.mdm.rg, flat = function (G) { return [].concat.apply([], (G || []).map(function (g) { return g.i; })); };
   SPACES.push({ k: 'ppx', t: '지류 디자인 실무', d: '기본기 · 용어 · 명칭 · 책 구조', home: 'gd:g.html?id=printbase', ic: 'book', g: [], gx: [{ t: '기본기', gi: 2, c: '인쇄 데이터' }], rg: [{ g: '용어 · 명칭 · 구조', gk: 'ppx|용어', i: flat(ppRg) }] });
   SPACES.push({ k: 'mdx', t: 'MD 디자인 실무', d: '기본기 · 용어 · 견본 · 명칭', home: 'gd:g.html?id=photocard', ic: 'book', g: [], gx: [{ t: '기본기', gi: 2, c: '상품별 디자인' }], rg: [{ g: '용어 · 견본 · 명칭', gk: 'mdx|용어', i: flat(mdRg) }] });
@@ -5890,7 +5890,9 @@ if (!STUDY) (function () {
   NAV_IC.pkg = '<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8M7.5 5.5l9 5"/>';
   add({ k: 'mat', t: '제품 소재', d: '합성 · 구운 · 원단 · 금속 · 자연 소재', home: 'mat', ic: 'mat', tree: [L('mat-syn', '합성 소재'), L('mat-fire', '구운 소재'), L('mat-cloth', '원단 소재'), L('mat-metal', '금속 소재'), L('mat-nat', '자연 소재')] });
   add({ k: 'sub', t: '부자재', d: '잇기 · 걸기 · 묶기 · 여미기 · 표시 · 제본 · 꾸미기', home: 'sub', ic: 'sub', tree: [L('sub-join', '잇기'), L('sub-hang', '걸기'), L('sub-tie', '묶기 · 매기'), L('sub-close', '여미기'), L('sub-mark', '붙이기 · 표시'), L('sub-book', '제본 · 지류'), L('sub-fill', '채우기 · 꾸미기')] });
-  add({ k: 'pkg', t: '포장재', d: '봉투 · 필름 · 박스 · 블리스터 · 걸이 · 속지 · 택 · 품목별', home: 'pkg', ic: 'pkg', tree: [L('pkg-env', '봉투'), L('pkg-film', '필름 · 완충'), L('pkg-box', '박스'), L('pkg-clear', '블리스터 · 투명 케이스'), L('pkg-hang', '걸이 포장'), L('pkg-insert', '속지 · 받침'), L('pkg-tag', '택 · 마감'), L('pkg-item', '품목별 포장'), L('pack', '규격 찾기 (OPP · 박스)')] });
+  add({ k: 'pkg', t: '포장재', d: '봉투 · 필름 · 박스 · 블리스터 · 걸이 · 속지 · 택 · 품목별', home: 'pkg', ic: 'pkg', tree: [L('pkg-env', '봉투'), L('pkg-film', '필름 · 완충'), L('pkg-box', '박스'), L('pkg-clear', '블리스터 · 투명 케이스'), L('pkg-hang', '걸이 포장'), L('pkg-insert', '속지 · 받침'), L('pkg-tag', '택 · 마감'), L('pkg-item', '품목별 포장')] });
+  /* 2026-12-22 실장님: 규격 찾기는 메뉴를 따로 빼고 이름은 '포장재 규격 찾기' */
+  add({ k: 'pkfm', t: '포장재 규격 찾기', d: 'OPP 봉투 · 박스 · 블리스터 · 케이스 기성 규격', home: 'pack', ic: 'box' });
   add({ k: 'proc', t: '가공', d: '찍기 · 표면 마감 · 자르기 · 만들기 · 소재별 가공', home: 'proc', ic: 'proc', tree: [L('proc-stamp', '찍기'), L('proc-surf', '표면 마감'), L('proc-cut', '자르기'), L('proc-make', '만들기'), L('proc-mat', '소재별 가공')] });
   var bd = add({ k: 'bdz', t: '기초 디자인', d: '프로그램 셋팅 · 단축키 · 인쇄 데이터 · 코드·마크 · 상품별 디자인 · 팩샷·촬영', home: 'gd:g.html?id=illustrator', ic: 'book', tree: [
     { t: '프로그램 셋팅', c: [G('illustrator', '일러스트'), G('photoshop', '포토샵'), G('indesign', '인디자인'), G('acrobat', '아크로뱃'), G('bridge', '브릿지')] },
@@ -5921,7 +5923,7 @@ function treeHtml(sp) {
 // 2026-12-11 실장님: PLYSH 메뉴 순서·구분선·이름 — 프로젝트 · 투두리스트 · 근태작성 / 지류 · MD · 디자인 · 파일명 · 코딩(나만) / 퀵배차 · 지출결의서작성 / 전산실 · 행정실 · 사내연락망 · 월간리포트(나만)
 if (!STUDY) (function () {
   var M = {}; SPACES.forEach(function (x) { M[x.k] = x; });
-  var O = [['pjm'], ['calm', 'wlm', 'expm'], ['qkm'], ['rvm', 'calc', 'lgm', 'fntm', 'ptm'], ['form', 'mat', 'sub', 'pkg', 'proc'], ['bdz'], ['itm', 'admin', 'ctm'], ['report']], /* 2026-12-15 실장님: 프로젝트 / 업무일지·근태작성·지출결의서 / 퀵배차 / 지류·MD / 디자인·파일명·코딩(나만) / 전산실·행정실·연락망 / 월간리포트(2027-02-01부터 팀원도) */ out = M.home ? [M.home] : [], used = { home: 1 };
+  var O = [['pjm'], ['calm', 'wlm', 'expm'], ['qkm'], ['rvm', 'calc', 'lgm', 'fntm', 'ptm'], ['form', 'mat', 'sub', 'pkg', 'pkfm', 'proc'], ['bdz'], ['itm', 'admin', 'ctm'], ['report']], /* 2026-12-15 실장님: 프로젝트 / 업무일지·근태작성·지출결의서 / 퀵배차 / 지류·MD / 디자인·파일명·코딩(나만) / 전산실·행정실·연락망 / 월간리포트(2027-02-01부터 팀원도) */ out = M.home ? [M.home] : [], used = { home: 1 };
   O.forEach(function (g, gi) { g.forEach(function (k, i) { if (!M[k]) return; used[k] = 1; if (i === 0 && gi > 0) M[k].sep = 1; out.push(M[k]); }); });
   SPACES.forEach(function (x) { if (!used[x.k]) out.push(x); });
   SPACES = out;
@@ -8266,7 +8268,7 @@ function pvfSync() {
 }
 /* 추가지시 02 R-F3: '전체' = 아래에서 올라오는 시트 (손잡이 줄로만 닫힘, 머리 고정·목록만 스크롤, 배경 안 움직임, 딤은 전체 화면) */
 function pvfAll() {
-  var G = [['업무', ['pjm', 'calm', 'wlm', 'expm', 'qkm']], ['도구', ['rvm', 'calc', 'form', 'dres', 'mat', 'sub', 'pkg', 'proc']], ['배우기', ['bdz']], ['정보', ['itm', 'admin', 'ctm', 'report']]], vis = spVis(), h = '';
+  var G = [['업무', ['pjm', 'calm', 'wlm', 'expm', 'qkm']], ['도구', ['rvm', 'calc', 'form', 'dres', 'mat', 'sub', 'pkg', 'pkfm', 'proc']], ['배우기', ['bdz']], ['정보', ['itm', 'admin', 'ctm', 'report']]], vis = spVis(), h = '';
   G.forEach(function (g) {
     var L = g[1].map(function (k) { return vis.filter(function (x) { return x.k === k; })[0]; }).filter(Boolean);
     if (L.length) h += '<div class="pvg"><b>' + g[0] + '</b>' + L.map(function (sp) { return '<button type="button" data-pg="' + sp.home + '">' + navIc(sp.ic) + '<span>' + esc(sp.t) + '</span></button>'; }).join('') + '</div>';
