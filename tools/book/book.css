@@ -159,3 +159,4 @@ main { max-width:1040px; margin:0 auto; padding:20px 16px 80px; display:flex; fl
 #sres .sr { width:100%; min-width:0; overflow:hidden; } #sres .sr b { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .sgc { grid-template-columns:repeat(auto-fill, minmax(min(132px, 100%), 1fr)); }
 .xr button { min-height:0; height:46px; }
+.pkb { display:inline-flex; align-items:center; gap:8px; height:40px; padding:0 16px; margin-top:10px; border-radius:20px; background:var(--soft); font-size:14px; font-weight:600; color:var(--txt); white-space:nowrap; } .pkb svg { width:18px; height:18px; flex:none; } .pkb:hover { background:#e5e8eb; }

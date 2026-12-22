@@ -31,10 +31,13 @@ function boxes(k) {
   swKeys(k).forEach(function (sk, si) { o[0].sw.push({ d: window.SWT[sk], id: k + '-sw' + si }); });
   return o.filter(function (z) { return z.g.length || z.cx.length || z.sw.length || (z.xr && z.xr.length); });
 }
+/* 2026-12-22 실장님: 포장재 설명에 해당 규격 찾기가 있으면 버튼으로 연결 */
+var PKF = { opp: ['opp', 'OPP 봉투'], slide: ['zip', 'PVC 슬라이드 지퍼백'], padded: ['env', '안전봉투'], mailer: ['mail', '택배봉투'], carton: ['box', '무지 박스'], foldbox: ['box', '무지 박스'], tin: ['tin', '틴케이스'], blister: ['bl', '블리스터'], sheet: ['bl', '블리스터'], clearcase: ['pet', '투명 케이스'] };
 function item(k) {
   var x = BY[k];
   var h = '<section class="sec ih" id="i-' + k + '">' +
-    '<div class="hd"><span class="pi">' + ic(x[3]) + '</span><div><h1>' + esc(x[1]) + '</h1><p>' + esc(x[4]) + '</p></div></div>';
+    '<div class="hd"><span class="pi">' + ic(x[3]) + '</span><div><h1>' + esc(x[1]) + '</h1><p>' + esc(x[4]) + '</p>' +
+    (MYBK === 'pkg' && PKF[k] ? '<button type="button" class="pkb" data-pk="' + PKF[k][0] + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>포장재 규격 찾기 · ' + PKF[k][1] + '</button>' : '') + '</div></div>';
   boxes(k).forEach(function (z) {
     h += '<div class="bx" id="' + k + '-b' + z.q + '"><h2 class="bxh">' + z.t + '</h2>';
     if (z.g.length) h += '<div class="tb th"><div>' + '이름' + '</div><div>특징</div><div>주의 · 기재</div></div>' + z.g.map(function (y, yi) { return tbl(y.g, y.id, yi === 0 && (y.g[0] === '종류' || y.g[0] === z.t || (z.g.length === 1 && /용어/.test(y.g[0]) && z.q === 't'))); }).join('')  /* 2026-12-22 실장님: 열 머리 '종류'와 묶음 띠 '종류'가 두 번 나오지 않게 */;
@@ -224,6 +227,7 @@ document.addEventListener('click', function (e) {
   var xp = e.target.closest('[data-xp]'); if (xp) { var xq = xp.dataset.xp.split('|'); sLoad(function () { hitGo(xq[0], xq[1], ''); }); return; }
   var ht = e.target.closest('[data-hit]'); if (ht) { var hp = ht.dataset.hit.split('|'); hitGo(hp[0], hp[1], hp.slice(2).join('|')); return; }
   var cp = e.target.closest('[data-n]'); if (cp) { try { navigator.clipboard.writeText(cp.dataset.n); } catch (er) {} var o = document.getElementById('toast'); if (!o) { o = document.createElement('div'); o.id = 'toast'; o.className = 'toast'; document.body.appendChild(o); } o.textContent = cp.dataset.n + ' 복사했어요'; o.classList.add('on'); clearTimeout(o._t); o._t = setTimeout(function () { o.classList.remove('on'); }, 1400); return; }
+  var pkb = e.target.closest('[data-pk]'); if (pkb) { var pq = pkb.dataset.pk; try { window.parent.plyshOpenTool(pq === 'opp' ? 'opp' : 'pack', pq); } catch (er) { location.href = '../' + (pq === 'opp' ? 'opp' : 'pack') + '/'; } return; }
   var rf = e.target.closest('[data-ref]'); if (rf) { try { window.parent.plyshOpenTool(rf.dataset.ref); } catch (er) {} return; }
   var sh = e.target.closest('[data-sw]'); if (sh) { swOpen(sh.parentNode, sh.parentNode.querySelector('.swc').hidden); return; }
   var to = e.target.closest('[data-to]'); if (to) { var el = document.getElementById(to.dataset.to); if (el) { if (el.classList.contains('swb')) swOpen(el, true); el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
