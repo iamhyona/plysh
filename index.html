@@ -4532,7 +4532,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261222hm848';
+var APP_VER = '20261222hm849';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -11531,8 +11531,8 @@ function qrHtml() {
   return '<div class="qr" id="qkR"><div class="qrh"><h3>내부퀵</h3><button type="button" id="qrX">작성초기화</button></div><div class="qrf">' +
     f('d', '날짜', '', 'n qrd', 'type="date"') + f('at', '아티스트', '예) 온앤오프', 't qrd') + f('pj', '프로젝트명', '예) 시즌그리팅', 'n qrd') + f('it', '보내는 사유', '예) 응원봉 샘플 전달', 't qrd') +
     f('fa', '출발 주소', '주소', 'w') + f('fn', '요청하는 사람', '이름', 'n') + f('ft', '연락처', '전화번호', 't', 'inputmode="tel"') +
-    '<div class="fd w"><label for="qrQ">도착지 고르기</label><input id="qrQ" value="' + esc(o.q) + '" placeholder="클릭하여 선택" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="qrL"><div class="qrl" id="qrL" role="listbox"></div><p class="qrm" id="qrM"></p>' +
-      '<button type="button" class="qrk" id="qrK" role="checkbox"><i>' + CKSVG + '</i>도착지 직접작성하기</button></div>' +
+    '<div class="fd w"><label for="qrQ">도착지 선택</label><input id="qrQ" value="' + esc(o.q) + '" placeholder="클릭하여 선택" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="qrL"><div class="qrl" id="qrL" role="listbox"></div><p class="qrm" id="qrM"></p>' +
+      '<button type="button" class="qrk" id="qrK" role="checkbox"><i>' + CKSVG + '</i>도착지 직접작성</button></div>' +
     '<div class="qro w" id="qrO"><div class="fd w"><label for="qr_ta">도착 주소</label><textarea id="qr_ta" data-r="ta" rows="1" placeholder="예) 서울시 마포구 독막로3길 3층 KI엔터" autocomplete="off">' + esc(o.ta) + '</textarea></div>' + f('tn', '받는 사람', '이름', 'n') + f('tt', '연락처', '전화번호', 't', 'inputmode="tel"') + '<button type="button" class="qra w" id="qrA">연락처에 등록</button></div>' +
     '</div><div class="qrp"><pre id="qrT"></pre><button type="button" class="qrc" id="qrC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>요청 문구 복사</button></div></div>';
 }
@@ -11556,7 +11556,7 @@ function qrBind() {
     hit = ((S.qk && S.qk.rows) || []).filter(function (r) { return r.c && (!q || qkNorm([r.c, r.p, r.j, r.t, r.a, r.a2].join(' ')).indexOf(q) >= 0); })
       .sort(function (a, b) { return String(a.c).localeCompare(String(b.c), 'ko'); });
     cur = q && hit.length ? 0 : -1;
-    B.innerHTML = hit.map(function (r, i) { var d = qrDest(r); return '<button type="button" role="option" data-i="' + i + '"><b>' + esc(r.c) + '</b>' + (d.tn ? '<i>' + esc(d.tn) + '</i>' : '') + '<small>' + esc(d.ta || '주소 없음') + '</small></button>'; }).join('') || '<p>찾는 곳이 없어요. 아래 도착지 직접작성하기를 눌러 적어 주세요</p>';
+    B.innerHTML = hit.map(function (r, i) { var d = qrDest(r); return '<button type="button" role="option" data-i="' + i + '"><b>' + esc(r.c) + '</b>' + (d.tn ? '<i>' + esc(d.tn) + '</i>' : '') + '<small>' + esc(d.ta || '주소 없음') + '</small></button>'; }).join('') || '<p>찾는 곳이 없어요. 아래 도착지 직접작성을 눌러 적어 주세요</p>';
     $$('button', B).forEach(function (b) { b.onmousedown = function (e) { e.preventDefault(); }; b.onclick = function () { pick(hit[+b.dataset.i]); }; });
     B.classList.add('on'); Q.setAttribute('aria-expanded', 'true'); mark();
   }
@@ -11582,7 +11582,7 @@ function qrBind() {
   };
   $('#qrX').onclick = function () { S.qr = qrNew(); ls.set('d4:qr', ''); o = S.qr; Q.value = ''; qrSync(); };
   $('#qrC').onclick = function () {
-    var v = qrVal(), no = [['it', '보내는 사유를 적어 주세요'], ['fa', '출발 주소를 적어 주세요'], ['fn', '요청하는 사람을 적어 주세요'], ['ta', o.dir ? '도착 주소를 적어 주세요' : '도착지를 골라 주세요']].filter(function (x) { return !v[x[0]].trim(); })[0];
+    var v = qrVal(), no = [['it', '보내는 사유를 적어 주세요'], ['fa', '출발 주소를 적어 주세요'], ['fn', '요청하는 사람을 적어 주세요'], ['ta', o.dir ? '도착 주소를 적어 주세요' : '도착지를 선택해 주세요']].filter(function (x) { return !v[x[0]].trim(); })[0];
     if (no) { toast(no[1]); $(no[0] === 'ta' && !o.dir ? '#qrQ' : '#qr_' + no[0]).focus(); return; }
     copyText(qrText(), '요청 문구를 복사했어요');
   };
