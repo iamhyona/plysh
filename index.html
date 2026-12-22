@@ -892,6 +892,9 @@ html body #main .qrf textarea { padding:11px 14px; line-height:24px; resize:none
 .qrl b { font-size:15px; font-weight:700; } .qrl i { font-style:normal; font-size:14px; color:#4e5968; margin-left:8px; } .qrl small { display:block; margin-top:2px; font-size:13px; line-height:1.5; color:#8b95a1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .qrl p { margin:0; padding:12px 10px; font-size:14px; color:#8b95a1; }
 .qrk { display:flex; align-items:center; gap:8px; height:36px; margin:8px 0 0; padding:0; border:0; background:none; font:inherit; font-size:15px; font-weight:600; color:#191f28; cursor:pointer; } .qrk i { flex:none; display:flex; align-items:center; justify-content:center; width:20px; height:20px; border:1.5px solid #b0b8c1; border-radius:3px; background:#fff; color:transparent; } .qrk i svg { width:14px; height:14px; } .qrk.on i { background:#191f28; border-color:#191f28; color:#fff; }
 .qro { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:18px 12px; } .qro[hidden] { display:none; }
+/* 2026-12-22 실장님: 소속사 · 거래처는 퀵배차 화면(#qkK)과 같은 세그먼트 박스 */
+html body #qe #qeK { display:flex; width:fit-content; height:40px; box-sizing:border-box; margin:12px 0 18px; padding:3px; gap:0; border-radius:12px; background:#e5e8eb; }
+html body #qe #qeK button { height:34px; min-height:0; margin:0; padding:0 18px; border:0; border-radius:9px; background:none; box-shadow:none; color:#4e5968; font:inherit; font-size:14px; font-weight:600; line-height:1; white-space:nowrap; cursor:pointer; } html body #qe #qeK button.on { background:#fff; color:#191f28; font-weight:700; }
 #qe .qe1 { display:block; width:100%; height:46px; min-height:46px; box-sizing:border-box; border:0; border-radius:12px; background:var(--chip); padding:11px 12px; font:inherit; font-size:16px; line-height:24px; color:#191f28; outline:0; resize:none; overflow:hidden; } #qe input::placeholder, #qe textarea::placeholder { color:#b0b8c1 !important; opacity:1; }
 .qrm { margin:8px 0 0; font-size:13px; line-height:1.5; color:#f04452; word-break:keep-all; } .qrm:empty { display:none; }
 .qrp { display:flex; flex-direction:column; gap:12px; min-width:0; } .qrp pre { flex:1; margin:0; padding:18px 20px; border-radius:16px; background:#f2f4f6; font:inherit; font-size:16px; line-height:1.75; color:#191f28; white-space:pre-wrap; overflow-wrap:anywhere; } .qrp pre i { font-style:normal; color:#b0b8c1; }
@@ -4412,7 +4415,7 @@ html body #main .pdx .pdp > .pdc, html body #main .pdx .pdp > .pdc .cpt { color:
 <!-- QUICK: 퀵 연락처 · 쇼핑백 라벨 인쇄 -->
 <div class="bs" id="qe">
   <h3 id="qeT">연락처 추가</h3>
-  <div class="chips" id="qeK" style="margin-top:12px"></div><!-- 2026-12-15 추가지시 03 R-G2: 구분 칩을 제목 바로 아래로 -->
+  <div id="qeK"></div><!-- 2026-12-15 추가지시 03 R-G2: 구분 칩을 제목 바로 아래로 -->
   <div class="frow" style="margin-top:12px"><div class="f"><label>회사명<em class="qrq" aria-label="필수">*</em></label><input id="qeC" maxlength="60" placeholder="예) SM 엔터"></div></div>
   <div class="frow" style="margin-top:12px"><div class="f"><label>주소<em class="qrq" aria-label="필수">*</em></label><textarea id="qeA" class="qe1" rows="1" maxlength="300" placeholder="예) 서울시 마포구 독막로3길 24 3층"></textarea></div></div>
   <div class="frow" id="qeA2w" style="margin-top:12px;display:none"><div class="f"><label>지번 주소</label><textarea id="qeA2" rows="2" maxlength="300" placeholder="도로명 주소가 있으면 비워 둬도 돼요" style="width:100%;border:0;background:var(--chip);border-radius:12px;padding:12px;font-size:16px;line-height:1.5;outline:0;resize:none"></textarea></div></div>
@@ -4531,7 +4534,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261222hm851';
+var APP_VER = '20261222hm852';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
