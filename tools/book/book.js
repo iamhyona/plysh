@@ -284,13 +284,15 @@ function cards(g, id, k) {   /* 2026-12-22 실장님 2차: 4단 · 사진 없는
 /* 12-22 20:38 실장님: 대메뉴(예: 아크릴)에서 종류끼리 한눈에 비교하는 표 — B.CMP[k] = {t, cols, rows:[[이름, 값…]], note} */
 /* 12-22 22:25 실장님 '소재에서 폴더 트리처럼 가지치고 구조화되는 게 있으면 그걸 그리자': B.TREE[k] = 가지 목록. 노드 = '카드 이름'(누르면 상세) | '~글자'(누르지 않는 말) | [가지 이름, [노드…]] */
 function treeParts(k, off) { var T = (B.TREE || {})[k]; if (!T) return null;
+  /* 12-22 23:10 '카드|항목키' = 다른 항목 카드(예: 유포지|film) */
   var leaf = function (n) { if (n.charAt(0) === '~') return '<span class="tl tx">' + esc(n.slice(1)) + '</span>';
-    return '<button type="button" class="tl" data-cd="' + esc(n) + '" data-cdk="' + k + '">' + esc(n.replace(/ 아크릴$/, '')) + '</button>'; };
+    var q = n.split('|'), kk = q[1] || k; n = q[0];
+    return '<button type="button" class="tl" data-cd="' + esc(n) + '" data-cdk="' + kk + '">' + esc(n.replace(/ 아크릴$/, '')) + '</button>'; };
   var node = function (n) { if (typeof n === 'string') return ''; var lv = n[1].filter(function (c) { return typeof c === 'string'; }), br = n[1].filter(function (c) { return typeof c !== 'string'; });
-    return '<li>' + (n[2] ? '<button type="button" class="tb2 tbb" data-cd="' + esc(n[2]) + '" data-cdk="' + k + '">' + esc(n[0]) + '</button>' : '<span class="tb2">' + esc(n[0]) + '</span>') + (lv.length ? '<div class="tls">' + lv.map(leaf).join('') + '</div>' : '') + (br.length ? '<ul>' + br.map(node).join('') + '</ul>' : '') + '</li>'; };
+    return '<li>' + (n[3] ? '<button type="button" class="tb2 tbb" data-go="' + n[3] + '">' + esc(n[0]) + '</button>' : n[2] ? '<button type="button" class="tb2 tbb" data-cd="' + esc(n[2]) + '" data-cdk="' + k + '">' + esc(n[0]) + '</button>' : '<span class="tb2">' + esc(n[0]) + '</span>') + (lv.length ? '<div class="tls">' + lv.map(leaf).join('') + '</div>' : '') + (br.length ? '<ul>' + br.map(node).join('') + '</ul>' : '') + '</li>'; };
   /* 12-22 22:58 실장님 '뻗어나가는 형태 · 가지치기로, 톤앤매너는 유지': 왼쪽에서 오른쪽으로 단계마다 가는 선으로 가지가 뻗음. 휴대폰(760 미만)은 같은 가지를 위 → 아래 들여쓰기로 */
   var mm = function (n, d) { if (typeof n === 'string') return '<div class="mr">' + leaf(n) + '</div>';
-    var lab = n[2] ? '<button type="button" class="mn d' + d + ' tbb" data-cd="' + esc(n[2]) + '" data-cdk="' + k + '">' + esc(n[0]) + '</button>' : '<span class="mn d' + d + '">' + esc(n[0]) + '</span>';
+    var lab = n[3] ? '<button type="button" class="mn d' + d + '" data-go="' + n[3] + '">' + esc(n[0]) + '</button>' : n[2] ? '<button type="button" class="mn d' + d + ' tbb" data-cd="' + esc(n[2]) + '" data-cdk="' + k + '">' + esc(n[0]) + '</button>' : '<span class="mn d' + d + '">' + esc(n[0]) + '</span>';
     return '<div class="mr">' + lab + '<div class="mk">' + n[1].map(function (c) { return mm(c, d + 1); }).join('') + '</div></div>'; };
   return { m: T.map(function (c) { return mm(c, 1 + off); }).join(''), u: T.map(node).join('') }; }
 function treeBox(k) { var t = treeParts(k, 0); if (!t) return '';
@@ -298,6 +300,9 @@ function treeBox(k) { var t = treeParts(k, 0); if (!t) return '';
 }
 /* 12-22 23:00 실장님 '중메뉴를 누르면 구조도가 보이게': 구획(단단한 합성 소재 등) 맨 위 = 구획 → 소재(아크릴 · 플라스틱) → 종류 가지. 소재 이름을 누르면 그 소재 상세로. 같은 구조를 소재마다 또 그리지 않음 */
 function secTree(s) { var any = 0;
+  /* 12-22 23:10 실장님 '특수지에 색지 · 펄지 · 메탈지 · 유포지': 메뉴 항목과 다른 묶음이 필요한 구획은 B.STREE[구획] = 가지 목록(4번째 값 = 누르면 갈 항목) */
+  var ST2 = (B.STREE || {})[s[0]]; if (ST2) { B.TREE['@' + s[0]] = ST2; var t2 = treeParts('@' + s[0], 0); delete B.TREE['@' + s[0]];
+    return '<section class="sec bx tree stt" id="st-' + s[0] + '"><h2 class="bxh">구조</h2><div class="mmw"><div class="mm"><span class="mn d0">' + esc(s[1]) + '</span><div class="mk">' + t2.m + '</div></div></div><div class="tvw"><div class="tr0"><b>' + esc(s[1]) + '</b></div><ul>' + t2.u + '</ul></div></section>'; }
   var m = s[3].map(function (k) { var t = treeParts(k, 1); if (t) any = 1;
     var lab = '<button type="button" class="mn d1" data-to="i-' + k + '">' + esc(BY[k][1]) + '</button>';
     return '<div class="mr">' + lab + (t ? '<div class="mk">' + t.m + '</div>' : '') + '</div>'; }).join('');
@@ -455,12 +460,12 @@ function go(k, quiet) {
   /* 12-22 23:07 구획과 항목 키가 같을 때(금속 소재 metal ↔ 메탈 metal) '@키' = 구획 */
   var fs = k && k.charAt(0) === '@'; if (fs) k = k.slice(1);
   if (!BY[k] && !ST[k]) k = 'all';
-  if (LAY === 'card') { var cs = (fs || !BY[k]) && ST[k] ? ST[k] : STOF[k] || ST[k], ik = BY[k] && !fs ? k : ''; spy.s = cs; spy.k = ''; spy.want = '';
+  if (LAY === 'card') { try { swClose(); } catch (e) {} var cs = (fs || !BY[k]) && ST[k] ? ST[k] : STOF[k] || ST[k], ik = BY[k] && !fs ? k : ''; spy.s = cs; spy.k = ''; spy.want = '';
     placeS(1); document.getElementById('app').innerHTML = cs ? cardView(cs, ik) : STAGES.map(stageSec).join(''); markMore(); window.scrollTo(0, 0); spy(); placeS();
     cur = ik || !cs ? k : '@' + k; try { history.replaceState(null, '', '#' + cur); } catch (e) {}
     if (!quiet) try { if (window.parent !== window && window.parent.plyshSync) window.parent.plyshSync(B.file, cur); } catch (e) {}
     /* 12-22 23:05 실장님 '아크릴 밑에 하위메뉴': 왼쪽 메뉴 항목 밑에 그 항목의 내용 구분(종류 · 가공 방식 · 작업 용어)을 알려 줌 */
-    try { if (window.parent !== window && window.parent.plyshSubs) window.parent.plyshSubs(B.file, cur, ik ? boxes(k).map(function (z) { return [k + '-b' + z.q, z.t]; }) : []); } catch (e) {}
+    try { if (window.parent !== window && window.parent.plyshSubs) window.parent.plyshSubs(B.file, cur, ik ? kinds(k) : []); } catch (e) {}
     return; }
   spy.want = BY[k] ? k : '';
   var s = ST[k] || STOF[k], tgt = BY[k] ? k : (s ? s[3][0] : '');
@@ -484,7 +489,13 @@ function placeS(top) { if (LAY !== 'card') return; var q = document.getElementBy
   else if (sb && sb.nextElementSibling !== rs) app.parentNode.insertBefore(sb, rs);
   if (fo && document.activeElement !== q) { q.focus(); try { q.setSelectionRange(q.value.length, q.value.length); } catch (e) {} } }
 window.addEventListener('resize', function () { clearTimeout(placeS._t); placeS._t = setTimeout(placeS, 150); });
-window.plyshTo = function (id) { var el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+/* 12-22 23:11 실장님: 왼쪽 메뉴 아크릴 밑 = 아크릴 '종류'(구조도 잎 순서, 없으면 종류 박스 카드). 누르면 그 카드 상세 */
+function kinds(k) { var o = [], seen = {}, T = (B.TREE || {})[k];
+  var add = function (n, kk) { if ((kk || k) !== k || n.charAt(0) === '~' || seen[n]) return; seen[n] = 1; o.push(['cd:' + n, n]); };
+  var walk = function (a) { a.forEach(function (n) { if (typeof n === 'string') { var q = n.split('|'); add(q[0], q[1]); } else walk(n[1]); }); };
+  if (T) walk(T); else boxes(k).filter(function (z) { return z.q === 'k'; }).forEach(function (z) { z.g.forEach(function (y) { y.g[1].forEach(function (r) { if (!((B.CD || {})[r[0]] || {}).hide && !mto(k, r[0], y.g[0])) add(r[0]); }); }); });
+  return o; }
+window.plyshTo = function (id) { if (id.indexOf('cd:') === 0) { cdModal(id.slice(3), cur.charAt(0) === '@' ? '' : cur); return; } var el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 window.plyshGo = function (k) { spy.want = BY[k] ? k : ''; spy.k = ''; go(k, true); pendingGo(); };
 ['wheel', 'touchstart', 'keydown'].forEach(function (ev) { window.addEventListener(ev, function () { spy.want = ''; }, { passive: true }); });
 document.addEventListener('click', function (e) {
