@@ -37,6 +37,7 @@ html.emb .phd, html.emb .tabs { display:none; }
 .ti { flex:0 0 auto; width:32px; height:32px; border-radius:8px; background:#f2f4f6; display:inline-flex; align-items:center; justify-content:center; color:#191f28; } .ti svg { width:18px; height:18px; } .ti0 { background:none; }
 .gl { font-style:normal; font-size:19px; font-weight:500; line-height:1; } button.r:hover .gl, button.r:active .gl { background:#191f28; color:#fff; }
 .nav { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; position:sticky; top:0; z-index:5; margin:0 -16px; padding:6px 16px; background:var(--bg); } .nav::-webkit-scrollbar { display:none; } .nav[hidden] { display:none; }
+.more { flex:none; height:32px; margin-left:auto; padding:0 16px; border:0; border-radius:999px; background:var(--chip); color:var(--txt); font:inherit; font-size:13.5px; font-weight:600; white-space:nowrap; cursor:pointer; }
 .nav button { flex:0 0 auto; height:36px; padding:0 16px; border:0; border-radius:999px; background:#fff; font:inherit; font-size:14px; font-weight:600; color:var(--sub); white-space:nowrap; cursor:pointer; } .nav button.on { background:#191f28; color:#fff; }
 @media (min-width:760px) {
   .dl { display:grid; grid-template-columns:minmax(0,1fr) 180px; align-items:start; } .grid { grid-column:1; grid-row:1; }
@@ -44,26 +45,28 @@ html.emb .phd, html.emb .tabs { display:none; }
   .nav button { width:100%; height:32px; padding:0 10px; border-radius:10px; background:none; text-align:left; font-size:14px; font-weight:500; overflow:hidden; text-overflow:ellipsis; } .nav button:hover { background:#f2f4f6; } .nav button.on { background:#f2f4f6; color:var(--txt); font-weight:700; }
 }
 .seg[hidden] { display:none; }
-#toast { position:fixed; left:50%; bottom:32px; transform:translateX(-50%); height:46px; display:flex; align-items:center; padding:0 20px; border-radius:999px; background:#191f28; color:#fff; font-size:15px; font-weight:600; white-space:pre; opacity:0; pointer-events:none; transition:opacity .15s; z-index:9; } #toast.on { opacity:1; }
+#toast { max-width:calc(100% - 32px); position:fixed; left:50%; bottom:32px; transform:translateX(-50%); height:46px; display:flex; align-items:center; padding:0 20px; border-radius:999px; background:#191f28; color:#fff; font-size:15px; font-weight:600; white-space:pre; opacity:0; pointer-events:none; transition:opacity .15s; z-index:9; } #toast.on { opacity:1; }
 .no { padding:40px 0; text-align:center; color:var(--mute); font-size:14px; }
 </style>
+<link rel="stylesheet" href="sym.css?v=20261222hm872">
 <style id="kernopt">/* 2026-12-16 실장님: 자간 커닝 옵티컬(브라우저에서 가장 가까운 방식) 전 페이지 */ html, body, input, textarea, select, button { font-kerning:normal; text-rendering:optimizeLegibility; font-optical-sizing:auto; font-feature-settings:"kern" 1; }</style><script src="../../ui-pick.js?v=1" defer></script></head>
 <body>
 <main>
 <div class="phd"><b>단축키</b><small>프로그램별 자주 쓰는 단축키</small></div>
 <div class="tabs" id="tabs"></div>
 <div class="bar"><input id="q" type="search" placeholder="모든 프로그램에서 찾기"><div class="seg" id="os"><button data-o="mac">맥</button><button data-o="win">윈도우</button></div></div>
+<div id="symv" hidden></div>
 <div class="dl"><nav class="nav" id="nav"></nav><div class="grid" id="body"></div></div>
 </main>
 <div id="toast" role="status"></div>
-<script src="data.js?v=20261222hm857"></script>
+<script src="data.js?v=20261222hm872"></script><script src="sym-data.js?v=20261222hm872"></script><script src="sym.js?v=20261222hm872"></script>
 <script>
 /* 2026-12-15 실장님: 단축키 — 프로그램별 · 맥/윈도우 · 검색. 내용은 data.js
    2026-12-22 실장님: 최대한 많이 + 맥 특수문자 등 6개 추가 → 묶음마다 카드 한 장 · 줄 높이 같게, 묶음 색인은 오른쪽(모바일은 위 칩), 검색은 다른 프로그램까지 */
-var P = window.KEYS;
+var P = window.KEYS; P.sym = { t: '맥 특수문자', g: SYMUI.groups() };   /* 맥 특수문자는 화면이 따로(sym.js). 여기 것은 다른 프로그램에서 찾을 때만 씀 */
 var ORDER = ['ai', 'ps', 'id', 'acro', 'br', 'fig', 'sys', 'sym', 'chrome', 'gs', 'gdoc', 'gsl', 'kn', 'pg', 'nb'];
 /* 윈도우 키가 있는 프로그램만 맥/윈도우 전환을 보여줌 */
-var WIN = {}; ORDER.forEach(function (k) { WIN[k] = k !== 'sym' && P[k].g.some(function (g) { return g[1].some(function (r) { return r[3] !== '-' && r.length > 2 && 'kn pg nb gdoc gsl'.indexOf(k) < 0; }); }); });
+var WIN = {}; ORDER.forEach(function (k) { WIN[k] = k !== 'sym' && k !== 'sys' && P[k].g.some(function (g) { return g[1].some(function (r) { return r[3] !== '-' && r.length > 2 && 'kn pg nb gdoc gsl'.indexOf(k) < 0; }); }); });   /* 2026-12-22 실장님: '컴퓨터 기본' → '맥 OS', 맥 키만 */
 var cur = (location.hash || '').slice(1); if (!P[cur]) cur = 'ai';
 var os = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? 'mac' : 'win';
 try { os = localStorage.getItem('keys:os') || os; } catch (e) {}
@@ -127,7 +130,7 @@ function rowsOf(p, g, q, m) {
   var gq = q && norm(P[p].t + g[0]).indexOf(q) >= 0;
   return g[1].filter(function (r) {
     if (p !== 'sym' && (!r[2] || (m === 'win' && r[3] === '-'))) return false;
-    return !q || gq || norm(r[0] + ' ' + r[1] + ' ' + (m === 'win' ? keyOf(r, m) : r[2])).indexOf(q) >= 0;
+    return !q || gq || norm(r[0] + ' ' + r[1] + ' ' + (p === 'sym' ? r[3] + ' ' : '') + (m === 'win' ? keyOf(r, m) : r[2])).indexOf(q) >= 0;
   });
 }
 function rowHtml(p, g, r, m) {
@@ -139,14 +142,18 @@ function rowHtml(p, g, r, m) {
   var ic = /도구/.test(g[0]) && /^(ai|ps|id|fig)$/.test(p) ? tIcon(r) : '';
   return '<div class="r' + (ic ? ' hasti' : '') + '">' + ic + '<span class="l"><b>' + esc(r[0]) + '</b>' + (r[1] && r[1] !== r[0] ? '<em>' + esc(r[1]) + '</em>' : '') + '</span><span class="ks">' + caps(keyOf(r, m), m) + '</span></div>';
 }
+function tabs() { document.getElementById('tabs').innerHTML = ORDER.map(function (k) { return '<button type="button" data-p="' + k + '" class="' + (k === cur ? 'on' : '') + '">' + P[k].t + '</button>'; }).join(''); }
 var spy = [];
 function render() {
+  document.getElementById('q').placeholder = cur === 'sym' ? '글자, 한글 이름, 영문 이름, U+ 번호로 찾기' : '모든 프로그램에서 찾기';
+  if (cur === 'sym') { document.getElementById('os').hidden = true; tabs(); SYMUI.on(); return; } SYMUI.off();
   var q = norm(document.getElementById('q').value), m = mode(), out = '', nav = [], n = 0;
-  document.getElementById('tabs').innerHTML = ORDER.map(function (k) { return '<button type="button" data-p="' + k + '" class="' + (k === cur ? 'on' : '') + '">' + P[k].t + '</button>'; }).join('');
+  tabs();
   document.getElementById('os').hidden = !WIN[cur];
   document.querySelectorAll('#os button').forEach(function (b) { b.classList.toggle('on', b.dataset.o === os); });
   (q ? [cur].concat(ORDER.filter(function (k) { return k !== cur; })) : [cur]).forEach(function (p) {
     var pm = p === cur || WIN[p] ? m : 'mac', first = true;
+    if (p === 'sym') { var seen = {}, all = []; P.sym.g.forEach(function (g) { rowsOf(p, g, q, 'mac').forEach(function (r) { if (!seen[r[1]]) { seen[r[1]] = 1; all.push(r); } }); }); if (!all.length) return; var sid = 'g' + n++; nav.push([sid, P.sym.t]); out += '<section class="card" id="' + sid + '"><div class="gt"><b>맥 특수문자</b>' + (all.length > 12 ? '<button type="button" class="more" data-sym="1">' + all.length + '개 모두 보기</button>' : '') + '</div><div class="rows">' + all.slice(0, 12).map(function (r) { return rowHtml('sym', null, r, 'mac'); }).join('') + '</div></section>'; return; }
     P[p].g.forEach(function (g) {
       var rows = rowsOf(p, g, q, pm); if (!rows.length) return;
       var id = 'g' + n++;
@@ -171,21 +178,23 @@ function mark(to) {
     if (is) { var nv = b.parentNode; nv.scrollLeft = b.offsetLeft - nv.offsetLeft - 16; if (b.offsetTop < nv.scrollTop || b.offsetTop + 36 > nv.scrollTop + nv.clientHeight) nv.scrollTop = b.offsetTop - 60; }
   });
 }
-function copy(b) {
-  var c = b.dataset.c, done = function (ok) { var t = document.getElementById('toast'); t.textContent = ok ? c + '  복사했습니다' : '복사하지 못했습니다'; t.classList.add('on'); clearTimeout(copy._t); copy._t = setTimeout(function () { t.classList.remove('on'); }, 1400); };
+function toast(s) { var t = document.getElementById('toast'); t.textContent = s; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('on'); }, 1400); }
+function copy(c, label) {
+  var done = function (ok) { toast(ok ? label + '  복사했습니다' : '복사하지 못했습니다'); };
   var old = function () { var a = document.createElement('textarea'); a.value = c; a.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.appendChild(a); a.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} a.remove(); done(ok); };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(c).then(function () { done(true); }, old); else old();
 }
-function go(k) { if (!P[k]) return; cur = k; document.getElementById('q').value = ''; try { history.replaceState(null, '', '#' + k); } catch (e) {} render(); window.scrollTo(0, 0); }
+function go(k) { if (!P[k]) return; cur = k; document.getElementById('q').value = ''; SYMUI.reset(); try { history.replaceState(null, '', '#' + k); } catch (e) {} render(); window.scrollTo(0, 0); }
 window.plyshGo = go;
 document.getElementById('tabs').onclick = function (e) { var b = e.target.closest('[data-p]'); if (b) go(b.dataset.p); };
 document.getElementById('os').onclick = function (e) { var b = e.target.closest('[data-o]'); if (!b) return; os = b.dataset.o; try { localStorage.setItem('keys:os', os); } catch (er) {} render(); };
 document.getElementById('nav').onclick = function (e) { var b = e.target.closest('[data-to]'); if (!b) return; document.getElementById(b.dataset.to).scrollIntoView({ block: 'start' }); mark(b.dataset.to); };
-document.getElementById('body').onclick = function (e) { var b = e.target.closest('[data-c]'); if (b) copy(b); };
+document.getElementById('body').onclick = function (e) { var b = e.target.closest('[data-c]'); if (b) copy(b.dataset.c, b.dataset.c); if (e.target.closest('[data-sym]')) { var q = document.getElementById('q').value; go('sym'); document.getElementById('q').value = q; render(); } };
 document.getElementById('q').oninput = function () { render(); window.scrollTo(0, 0); };
 window.addEventListener('scroll', function () { cancelAnimationFrame(mark._r); mark._r = requestAnimationFrame(function () { mark(); }); }, { passive: true });
 window.addEventListener('resize', function () { clearTimeout(fit._t); fit._t = setTimeout(fit, 150); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+SYMUI.init({ esc: esc, caps: caps, norm: norm, toast: toast, copy: copy });
 render();
 </script>
 </body>

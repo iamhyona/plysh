@@ -4539,7 +4539,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261222hm871';
+var APP_VER = '20261222hm872';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -5442,7 +5442,7 @@ var TOOLS = [
     { k: 'keys-acro', t: '아크로뱃 단축키', s: '단축키', f: 'tools/keys/', pv: 'acro', hid: 1 },
     { k: 'keys-br', t: '브릿지 단축키', s: '단축키', f: 'tools/keys/', pv: 'br', hid: 1 },
     { k: 'keys-fig', t: '피그마 단축키', s: '단축키', f: 'tools/keys/', pv: 'fig', hid: 1 },
-    { k: 'keys-sys', t: '컴퓨터 기본 단축키', s: '단축키', f: 'tools/keys/', pv: 'sys', hid: 1 },
+    { k: 'keys-sys', t: '맥 OS 단축키', s: '단축키', f: 'tools/keys/', pv: 'sys', hid: 1 },
     { k: 'keys-chrome', t: '크롬 단축키', s: '단축키', f: 'tools/keys/', pv: 'chrome', hid: 1 },
     { k: 'keys-gs', t: '구글 시트 단축키', s: '단축키', f: 'tools/keys/', pv: 'gs', hid: 1 },
     { k: 'keys-sym', t: '맥 특수문자 단축키', s: '단축키', f: 'tools/keys/', pv: 'sym', hid: 1 },
@@ -5996,7 +5996,7 @@ if (!STUDY) (function () {
   add({ k: 'proc', t: '가공', d: '찍기 · 표면 마감 · 자르기 · 만들기 · 소재별 가공', home: 'proc', ic: 'proc', tree: [{ t: '찍기', k: 'proc-stamp', c: [L('proc-i-print', '인쇄'), L('proc-i-ink', '특수 잉크'), L('proc-i-transfer', '전사'), L('proc-i-dye', '날염')] }, { t: '표면 마감', k: 'proc-surf', c: [L('proc-i-coat', '코팅'), L('proc-i-foil', '박'), L('proc-i-emboss', '형압'), L('proc-i-epoxy', '에폭시')] }, { t: '자르기', k: 'proc-cut', c: [L('proc-i-thomson', '톰슨'), L('proc-i-laser', '레이저 가공'), L('proc-i-cut', '재단'), L('proc-i-crease', '오시'), L('proc-i-perf', '절취'), L('proc-i-punch', '타공')] }, { t: '만들기', k: 'proc-make', c: [L('proc-i-fold', '접지'), L('proc-i-bind', '제본'), L('proc-i-assemble', '조립'), L('proc-i-mold', '성형')] }, { t: '소재별 가공', k: 'proc-mat', c: [L('proc-i-metal', '메탈 가공'), L('proc-i-sew', '봉제'), L('proc-i-jasu', '자수')] }] });
   var bd = add({ k: 'bdz', t: '기초 디자인', d: '프로그램 셋팅 · 단축키 · 인쇄 데이터 · 코드·마크 · 상품별 디자인 · 팩샷·촬영', home: 'gd:g.html?id=illustrator', ic: 'book', tree: [
     { t: '프로그램 셋팅', c: [G('illustrator', '일러스트'), G('photoshop', '포토샵'), G('indesign', '인디자인'), G('acrobat', '아크로뱃'), G('bridge', '브릿지')] },
-    { t: '단축키', c: [L('keys-ai', '일러스트레이터'), L('keys-ps', '포토샵'), L('keys-id', '인디자인'), L('keys-acro', '아크로뱃'), L('keys-br', '브릿지'), L('keys-fig', '피그마'), L('keys-sys', '컴퓨터 기본'), L('keys-sym', '맥 특수문자'), L('keys-chrome', '크롬'), L('keys-gs', '구글 시트'), L('keys-gdoc', '구글 독스'), L('keys-gsl', '구글 슬라이드'), L('keys-kn', '키노트'), L('keys-pg', '페이지스'), L('keys-nb', '넘버스')] },
+    { t: '단축키', c: [L('keys-ai', '일러스트레이터'), L('keys-ps', '포토샵'), L('keys-id', '인디자인'), L('keys-acro', '아크로뱃'), L('keys-br', '브릿지'), L('keys-fig', '피그마'), L('keys-sys', '맥 OS'), L('keys-sym', '맥 특수문자'), L('keys-chrome', '크롬'), L('keys-gs', '구글 시트'), L('keys-gdoc', '구글 독스'), L('keys-gsl', '구글 슬라이드'), L('keys-kn', '키노트'), L('keys-pg', '페이지스'), L('keys-nb', '넘버스')] },
     { t: '인쇄 데이터 만들기', c: [G('printbase', '인쇄 데이터 기본'), G('overprint', '녹아웃 · 오버프린트 · 트랩'), G('presscheck', '인쇄 감리')] },
     { t: '코드 · 마크 디자인', c: [G('barcode', '바코드'), G('qr', 'QR코드'), G('fsc', 'FSC'), G('recycle', '분리배출 표시'), G('marks', '표시사항 · 인증 마크'), G('soyink', '소이잉크'), G('komca', '콤카 증지')] },
     { t: '상품별 디자인', c: [{ t: '지류 · 카드', c: [G('photocard', '포토카드'), G('label', '상품 라벨 스티커'), G('card', '카드(멤버십)')] }, { t: '아크릴 · 금속', c: [G('acrylic', '아크릴 굿즈'), G('canbadge', '캔뱃지'), G('metalbadge', '메탈 뱃지'), G('tin', '틴케이스')] }, { t: '봉제', c: [G('plush', '봉제 인형 · 봉제류'), G('sewlabel', '봉제 라벨'), G('wappen', '와펜'), G('socks', '양말')] }, { t: '가죽 · 잡화', c: [G('leather', '인조가죽'), G('magsafe', '맥세이프 카드지갑')] }, { t: '음반', c: [G('disc', 'CD 알판'), G('lp', 'LP')] }] },
