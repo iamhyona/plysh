@@ -351,3 +351,9 @@ html.lay-card #sres:not([hidden]) { width:calc(100% - 32px); max-width:1008px; m
 #swm .m-chart { margin-left:auto; display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 12px; border-radius:16px; background:#f2f4f6; color:#4e5968; font-size:13px; font-weight:600; text-decoration:none; white-space:nowrap; }
 #swm .m-chart svg { width:16px; height:16px; }
 #swm .m-tbl .vb { display:inline-block; width:1px; height:12px; margin:0 10px; background:#b0b8c1; vertical-align:-1px; }
+#swm .m-chart.off { background:#f9fafb; color:#c5ccd3; cursor:default; }
+/* 15차: 제목 +2 · 닫기 단추와 세로 가운데 */
+#swm .swm-h { align-items:center; }
+#swm .swm-h b { font-size:24px; line-height:40px; }
+#swm .swm-h span { line-height:40px; align-self:center; }
+#swm .swm-h b, #swm .swm-h span { position:relative; top:1px; }

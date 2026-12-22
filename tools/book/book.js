@@ -284,7 +284,7 @@ function cdModal(v, k) {   /* 2026-12-22 실장님 5차: 설명(정의 · 특징
   sets.forEach(function (q) { var d = window.SWT[q[0]]; d.g.filter(function (g) { return !q[1] || q[1].indexOf(g[0]) >= 0; }).forEach(function (g) { grp.push({ t: g[0], c: g[2].map(function (c) { return { n: d.t + ' ' + c[0], ch: chip(c), nm: c[0], ds: c[2] }; }) }); }); });
   if (grp.length) { var one = grp.length === 1, h = '';
     grp.forEach(function (g) { h += (g.t && !one ? '<div class="m-gt">' + esc(g.t) + '</div>' : '') + '<div class="m-sw">' + g.c.map(function (c) { return '<button type="button" data-n="' + esc(c.n) + '"><span class="m-chip">' + c.ch + '</span><b>' + esc(c.nm) + '</b></button>'; }).join('') + '</div>'; });
-    body += sec('스와치<em>' + grp.reduce(function (a, g) { return a + g.c.length; }, 0) + '색 (화면 참고색이며, 실물 스와치 확인 요망)</em>' + (links(v).chart.length ? '<a class="m-chart" href="' + esc(links(v).chart[0][0]) + '" target="_blank" rel="noopener" title="' + esc(links(v).chart[0][1]) + '">실물 색표 보기<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>' : ''), h); }
+    body += sec('스와치<em>' + grp.reduce(function (a, g) { return a + g.c.length; }, 0) + '색 (화면 참고색이며, 실물 스와치 확인 요망)</em>' + (links(v).chart.length ? '<a class="m-chart" href="' + esc(links(v).chart[0][0]) + '" target="_blank" rel="noopener" title="' + esc(links(v).chart[0][1]) + '">실물 스와치 보기<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>' : '<span class="m-chart off" title="공식 실물 색표 미확보 · 업체 실물 견본 확인 필요">실물 스와치 보기<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span>'), h); }
   swModal(v, '', k, body); }
 function swKeys(k) { return (B.SW && B.SW[k] && window.SWT) ? B.SW[k].filter(function (sk) { return window.SWT[sk] && !window.SWT[sk].un; }) : []; }
 function chip(x) {
@@ -331,6 +331,7 @@ window.addEventListener('resize', function () { clearTimeout(placeS._t); placeS.
 window.plyshGo = function (k) { spy.want = BY[k] ? k : ''; spy.k = ''; go(k, true); pendingGo(); };
 ['wheel', 'touchstart', 'keydown'].forEach(function (ev) { window.addEventListener(ev, function () { spy.want = ''; }, { passive: true }); });
 document.addEventListener('click', function (e) {
+  var xl = e.target.closest('a[target="_blank"]'); if (xl && window.parent !== window) { try { if (window.parent.plyshLink) { e.preventDefault(); window.parent.plyshLink(xl.href, xl.title || xl.textContent); return; } } catch (er) {} }
   var t = e.target.closest('[data-go]'); if (t) { go(t.dataset.go); return; }
   var sb = e.target.closest('[data-sbk]'); if (sb) { SQ.bk = sb.dataset.sbk; document.querySelectorAll('[data-sbk]').forEach(function (b) { b.classList.toggle('on', b === sb); }); if (SQ.q || SQ.ph || SQ.sw || SQ.no) sRun(); return; }
   var sg = e.target.closest('[data-stg]'); if (sg) { var kq = sg.dataset.stg; SQ[kq] = SQ[kq] ? 0 : 1; sg.classList.toggle('on', !!SQ[kq]); sRun(); return; }
