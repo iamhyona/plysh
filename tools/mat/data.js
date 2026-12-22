@@ -19,4 +19,4 @@ BOOK.P = [
 ];
 BOOK.STAGES = [["syn","합성 소재","녹이고 굳혀 만드는 소재",["acrylic","plastic","pvc","silicone","pu","film"]],["fire","구운 소재","불에 구워 만드는 소재",["glass","ceramic"]],["cloth","원단 소재","짜거나 다듬어 꿰매는 소재",["fabric","leather"]],["metal","금속 소재","찍고 녹여 만드는 소재",["metal","jewel","beads"]],["nat","자연 소재","종이와 나무",["paper","wood"]]];
 /* 상세 안 견본: 항목 키 → tools/swatch/swatch-data.js 키 */
-BOOK.SW = { acrylic: ['acryl'], fabric: ['sew', 'rib', 'cap'], metal: ['metal'], jewel: ['jewel'] };
+BOOK.SW = { acrylic: ['acryl'], pu: ['leather'], fabric: ['sew', 'rib', 'cap'], leather: ['leather'], metal: ['metal'], jewel: ['jewel'], beads: ['jewel'], wood: ['wood'] };

@@ -29,4 +29,4 @@ BOOK.P = [
 ];
 BOOK.STAGES = [["join","잇기","두 부품을 이어 주는 것",["ring","swivel","pin","chain"]],["hang","걸기","열고 닫아 거는 것",["keyring","clasp","snaphook","carabiner"]],["tie","묶기 · 매기","감고 매는 실과 끈",["thread","cord","ribbon","strap"]],["close","여미기","열고 닫는 것",["zipper","snap","button","buckle","velcro","metalfix"]],["mark","붙이기 · 표시","달아서 알리는 것",["label","patch"]],["book","제본 · 지류","책 · 다이어리 · 캘린더에 들어가는 것",["bookpart","bookring"]],["fill","채우기 · 꾸미기","속을 채우고 꾸미는 것",["doll","deco","jewelpart"]]];
 /* 상세 안 견본: 항목 키 → tools/swatch/swatch-data.js 키 */
-BOOK.SW = { chain: ['ball'], thread: ['thread'], zipper: ['ztape', 'zip'], bookpart: ['hband', 'ribbon'] };
+BOOK.SW = { ring: ['metal'], swivel: ['metal'], pin: ['metal'], chain: ['ball', 'metal'], keyring: ['metal'], clasp: ['metal'], snaphook: ['metal'], carabiner: ['metal'], thread: ['thread'], ribbon: ['satin'], strap: ['leather'], zipper: ['ztape', 'zip'], snap: ['metal'], button: ['metal'], buckle: ['metal'], metalfix: ['metal'], patch: ['thread'], bookpart: ['hband', 'ribbon'], bookring: ['metal'], jewelpart: ['metal', 'jewel'] };

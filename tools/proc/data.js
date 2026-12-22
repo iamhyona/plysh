@@ -82,3 +82,5 @@ BOOK.STAGES = [
   ['make', '만들기', '접고 묶고 붙이고 굳혀 완성하는 가공', ['fold', 'bind', 'assemble', 'mold']],
   ['mat', '소재별 가공', '금속과 원단에만 쓰는 가공', ['metal', 'sew', 'jasu']]
 ];
+/* 2026-12-22 실장님: 견본 (눌러야 펼침) */
+BOOK.SW = { ink: ['ink'], foil: ['foil'], metal: ['metal'], sew: ['sew', 'thread'], jasu: ['thread'] };
