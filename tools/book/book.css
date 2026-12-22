@@ -412,3 +412,4 @@ html.lay-card #sres:not([hidden]) { width:calc(100% - 32px); max-width:1008px; m
 #swm table.cmp tbody th button{border:0;background:none;padding:0;font:700 13.5px/1.45 inherit;color:#191f28;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#d1d6db}
 #swm table.cmp td.na{color:#c5ccd3}
 .cmpb{margin:4px 0 20px}
+#swm table.cmp{min-width:760px}
