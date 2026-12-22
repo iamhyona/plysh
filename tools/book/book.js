@@ -285,7 +285,7 @@ function cdModal(v, k) {   /* 2026-12-22 실장님 5차: 설명(정의 · 특징
   var spec = (o && o.x ? o.x : []).concat(gs.filter(function (q) { return q[0] !== '특징' && q[0] !== '주의'; }).map(function (q) { return [q[0], cl(q[1])]; }));
   spec.forEach(function (q) { seen[q[0] + q[1]] = 1; });
   var com = []; sets.forEach(function (q) { ((window.SWT[q[0]] || {}).spec || []).forEach(function (z) { if (!seen[z[0] + z[1]]) { seen[z[0] + z[1]] = 1; com.push([z[0], cl(z[1])]); } }); });
-  var tbl = function (a, bar) { return '<dl class="m-tbl">' + a.map(function (q) { return '<div' + (q[0] === '주의' ? ' class="w"' : '') + '><dt>' + esc(q[0]) + '</dt><dd>' + (Array.isArray(q[1]) ? (q[1].length > 1 ? '<ul class="m-ul">' + q[1].map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : esc(q[1][0])) : (bar && typeof q[1] === 'string' && q[1].split(' · ').length > 1 && q[1].split(' · ').every(function (t) { return t.length <= 12; }) ? esc(q[1]).split(' · ').join('<i class="vb"></i>') : esc(q[1]))) + '</dd></div>'; }).join('') + '</dl>'; };
+  var tbl = function (a, bar) { return '<dl class="m-tbl">' + a.map(function (q) { return '<div' + (q[0] === '주의' ? ' class="w"' : '') + '><dt>' + esc(q[0]) + '</dt><dd>' + (Array.isArray(q[1]) ? (q[1].length > 1 ? '<ul class="m-ul">' + q[1].map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : esc(q[1][0])) : ((bar || q[2]) && typeof q[1] === 'string' && q[1].split(' · ').length > 1 && q[1].split(' · ').every(function (t) { return t.length <= (q[2] ? 20 : 12); }) ? esc(q[1]).split(' · ').join('<i class="vb"></i>') : esc(q[1]))) + '</dd></div>'; }).join('') + '</dl>'; };
   var sec = function (t, h) { return '<section class="m-sec"><h3 class="cdh">' + t + '</h3>' + h + '</section>'; };
   var body = '';
   /* 12-22 실장님 '위계 통일': 칸을 성격대로 모음 — 쓰임 → 용도 구획, 피부 · 알레르기 · 주의 → 설명의 주의, 나머지는 규격 · 작업 기준 */
@@ -303,6 +303,8 @@ function cdModal(v, k) {   /* 2026-12-22 실장님 5차: 설명(정의 · 특징
   var oi = function (l) { var i = ORD.indexOf(l); return i < 0 ? 99 : i; };
   spec = spec.map(function (q, i) { return [q, i]; }).sort(function (a, b) { return oi(a[0][0]) - oi(b[0][0]) || a[1] - b[1]; }).map(function (x) { return x[0]; });
   if (wadd.length) { var wq = desc.filter(function (q) { return q[0] === '주의'; })[0]; if (!wq) { wq = ['주의', []]; desc.push(wq); } wq[1] = [].concat(wq[1]).concat(wadd).filter(Boolean); if (wq[1].length === 1) wq[1] = wq[1][0]; }
+  /* 12-22 실장님: 용도는 설명 안에(특징 다음, 주의 앞) */
+  if (use.length) { var wi = desc.findIndex(function (q) { return q[0] === '주의'; }); if (wi < 0) wi = desc.length; desc.splice.apply(desc, [wi, 0].concat(use.map(function (q) { return [q[0] === '용도' ? '추천' : q[0], q[1], 1]; }))); use = []; }
   if (desc.length) body += sec('설명', tbl(desc));
   if (spec.length) body += sec('규격', tbl(spec, 1));
   if (use.length) body += sec('용도', use.length === 1 && use[0][0] === '용도' ? '<p class="m-use">' + esc(use[0][1]).split(' · ').join('<i class="vb"></i>') + '</p>' : tbl(use, 1));
