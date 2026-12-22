@@ -258,9 +258,11 @@ var LAY = (location.search.match(/lay=(\w+)/) || [])[1] || '';
 function thumb(v) { var x = (!(MD.GL_IMG || {})[v] || (MD.GL_BAD || {})[v]) && (MD.GL_EXT || {})[v]; if (x) return 'https://tse1.mm.bing.net/th/id/' + x[0] + '?w=400&h=400&c=7';
   var g = (MD.GL_IMG || {})[v]; if (g) return 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(g[0].replace(/ /g, '_')) + '?width=400'; return ''; }
 function swChips(v) { var a = ((MD.GL_SW || {})[v] || []).filter(function (c) { return !/^§/.test(c[0]); }); (swRow(v) || []).forEach(function (q) { var d = window.SWT[q[0]]; d.g.forEach(function (g) { if (!q[1] || q[1].indexOf(g[0]) >= 0) a = a.concat(g[2]); }); }); return a; }
+/* 12-22 22:30 겹치는 카드 묶기: B.MERGE[k] = {'묶음|짧은 이름' 또는 '짧은 이름': 긴 이름} → 카드 목록에서 짧은 쪽은 숨기고(데이터는 그대로), 짧은 이름으로 열면 긴 카드로 */
+function mto(k, v, g) { var M = (B.MERGE || {})[k]; return M ? (g != null && M[g + '|' + v]) || M[v] || '' : ''; }
 function cards(g, id, k) {   /* 2026-12-22 실장님 2차: 4단 · 사진 없는 빈 그림 칸 없이 짧게 (대표 사진은 실장님 확인 후 한꺼번에) */
-  var cb = '';
-  return cb + '<div class="cg" id="' + id + '">' + (g[0] && g[0] !== '종류' ? '<div class="cgt">' + esc(g[0]) + '<em>' + g[1].length + '</em></div>' : '') + '<div class="cgl">' + g[1].filter(function (r) { return !((B.CD || {})[r[0]] || {}).hide; }).map(function (r) {
+  var cb = '', gl = g[1].filter(function (r) { return !((B.CD || {})[r[0]] || {}).hide && !mto(k, r[0], g[0]); }); if (!gl.length) return '';
+  return cb + '<div class="cg" id="' + id + '">' + (g[0] && g[0] !== '종류' ? '<div class="cgt">' + esc(g[0]) + '<em>' + gl.length + '</em></div>' : '') + '<div class="cgl">' + gl.map(function (r) {
     var ch = swChips(r[0]), nb = shopFor(r[0], k).length + ((LK[r[0]] || {}).buy || []).length, ph = !!thumb(r[0]);
     return '<button type="button" class="cd" data-cd="' + esc(r[0]) + '" data-cdk="' + k + '"><b>' + esc(r[0]) + '</b><span class="cs">' + esc(cut(r[1], 40)[0]) + '</span>' +
       (ch.length ? '<span class="cdots">' + ch.slice(0, 10).map(function (c) { return chip(c); }).join('') + (ch.length > 10 ? '<small>+' + (ch.length - 10) + '</small>' : '') + '</span>' : '') +
@@ -289,6 +291,7 @@ function shopModal(v, k, r) {   /* 12-22: 구매 상품 = 상품 정보(판매�
   if (m) body += '<section class="m-sec"><h3 class="cdh">옵션<em>' + esc(m[1].trim()) + '</em></h3><p class="m-use">' + esc(m[2]).split(/,\s*/).join('<i class="vb"></i>') + '</p><p class="m-note">가격 · 옵션은 ' + esc(m[3]) + ' 확인, 바뀔 수 있음</p></section>';
   swModal(v, '', k, body); }
 function cdModal(v, k) {   /* 2026-12-22 실장님 5차: 설명(정의 · 특징 · 주의) → 규격 → 소재 작업 기준 → 스와치 → 구매처. 얇은 구분선 */
+  var mt = mto(k, v); if (mt) v = mt;
   if (/^구매 가능 상품/.test(grpOf(k, v))) return shopModal(v, k, rowOf(k, v) || [v, '', '', '']);
   var r = rowOf(k, v) || [v, '', '', ''], sets = swRow(v) || [], gs = ((MD.GL_SPEC || {})[v] || []), seen = {};
   var cl = function (t) { return String(t || '').replace(/\s*\.\s*$/, '').trim(); };
@@ -365,6 +368,12 @@ function cdModal(v, k) {   /* 2026-12-22 실장님 5차: 설명(정의 · 특징
     desc = [['정의', RW.d]].concat(RW.f && RW.f.length ? [['특징', RW.f.length > 1 ? RW.f : RW.f[0]]] : []).concat(RW.w && RW.w.length ? [['주의', RW.w.length > 1 ? RW.w : RW.w[0]]] : []);
     spec = og.concat(RW.x || []); al = (RW.a || []).slice(); mv = (RW.u || []).map(function (t) { return ['추천', t, 0, 's']; });
     wk = [].concat((RW.p || []).map(function (t) { return Array.isArray(t) ? t : ['실무', t]; }), (RW.i || []).map(function (t) { return ['인쇄', t]; }), (RW.s || []).map(function (t) { return ['지정 방법', t]; }), (RW.o || []).map(function (t) { return ['발주 표기', t]; })); }
+  /* 12-22 22:30 묶은 짧은 카드에만 있던 내용 · 짧은 이름 (B.MX[v|k]) */
+  var MX = (B.MX || {})[v + '|' + k], sh = Object.keys((B.MERGE || {})[k] || {}).filter(function (z) { return B.MERGE[k][z] === v; }).map(function (z) { return z.split('|').pop(); }).filter(function (z, i, A) { return A.indexOf(z) === i; });
+  if (sh.length) al.push(sh.join(' · '));
+  if (MX) { var addD = function (lab, a) { if (!a || !a.length) return; var i = desc.findIndex(function (z) { return z[0] === lab; }); if (i < 0) { if (lab === '특징') desc.splice(Math.min(1, desc.length), 0, [lab, a.length > 1 ? a : a[0]]); else desc.push([lab, a.length > 1 ? a : a[0]]); } else desc[i] = [lab, [].concat(desc[i][1], a)]; };
+    addD('특징', MX.f); addD('주의', MX.w); (MX.a || []).forEach(function (t) { al.push(t); }); spec = spec.concat(MX.x || []);
+    (MX.u || []).forEach(function (t) { mv.push(['추천', t, 0, 's']); }); (MX.p || []).forEach(function (t) { wk.push(['실무', t]); }); (MX.i || []).forEach(function (t) { wk.push(['인쇄', t]); }); (MX.o || []).forEach(function (t) { wk.push(['발주 표기', t]); }); }
   if (al.length) desc = desc.map(function (q) { return q[0] === '정의' ? ['정의', q[1], q[2], al] : q; });
   var nest = function (lab, a) { if (!a.length) return null; if (a.length === 1 && (a[0][0] === lab)) return [lab, a[0][1], 1]; return [lab, { sub: a.map(function (q) { return [q[0] === lab ? '' : q[0], q[1]]; }) }]; };
   /* 12-22 22:11 실장님 '사용 온도는 규격이 아니라 특징 · 특징과 구분하려면 용어를 바꿔': 재질 성질 수치는 '물성' 칸(특징 다음), 말로 된 종류 · 색 · 분리배출은 특징, 공정 조건(성형 · 소성 온도 · 실링 · 코팅)은 실무. 규격 = 치수 · 두께 · 무게 · 원판 · 소재 같은 사양만 */
