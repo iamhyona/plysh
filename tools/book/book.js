@@ -278,13 +278,13 @@ function cdModal(v, k) {   /* 2026-12-22 실장님 5차: 설명(정의 · 특징
   var body = '';
   if (desc.length) body += sec('설명', tbl(desc));
   if (spec.length) body += sec('규격', tbl(spec));
-  if (com.length) body += sec('작업 기준', tbl(com));
+  if (com.length) body += sec('작업 기준<em>(' + esc((BY[k] || [0, ''])[1]) + '류 공통)</em>', tbl(com));
   var sw = ((MD.GL_SW || {})[v] || []), grp = [], cur0 = null;
   sw.forEach(function (c) { if (/^§/.test(c[0])) { cur0 = { t: c[0].replace(/^§\s*/, ''), c: [] }; grp.push(cur0); return; } if (!cur0) { cur0 = { t: '', c: [] }; grp.push(cur0); } cur0.c.push({ n: v + ' ' + c[0], ch: '<i class="chip" style="background:' + esc(c[1]) + '"></i>', nm: c[0], ds: c[2] }); });
   sets.forEach(function (q) { var d = window.SWT[q[0]]; d.g.filter(function (g) { return !q[1] || q[1].indexOf(g[0]) >= 0; }).forEach(function (g) { grp.push({ t: g[0], c: g[2].map(function (c) { return { n: d.t + ' ' + c[0], ch: chip(c), nm: c[0], ds: c[2] }; }) }); }); });
   if (grp.length) { var one = grp.length === 1, h = '';
     grp.forEach(function (g) { h += (g.t && !one ? '<div class="m-gt">' + esc(g.t) + '</div>' : '') + '<div class="m-sw">' + g.c.map(function (c) { return '<button type="button" data-n="' + esc(c.n) + '"><span class="m-chip">' + c.ch + '</span><b>' + esc(c.nm) + '</b></button>'; }).join('') + '</div>'; });
-    body += sec('스와치<em>' + grp.reduce(function (a, g) { return a + g.c.length; }, 0) + '색 (화면 참고색이며, 실물 스와치 확인 요망)</em>', h); }
+    body += sec('스와치<em>' + grp.reduce(function (a, g) { return a + g.c.length; }, 0) + '색 (화면 참고색이며, 실물 스와치 확인 요망)</em>' + (links(v).chart.length ? '<a class="m-chart" href="' + esc(links(v).chart[0][0]) + '" target="_blank" rel="noopener" title="' + esc(links(v).chart[0][1]) + '">실물 색표 보기<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>' : ''), h); }
   swModal(v, '', k, body); }
 function swKeys(k) { return (B.SW && B.SW[k] && window.SWT) ? B.SW[k].filter(function (sk) { return window.SWT[sk] && !window.SWT[sk].un; }) : []; }
 function chip(x) {

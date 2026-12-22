@@ -7,3 +7,7 @@ var B=window.BOOK;if(B&&/tools\/sub\//.test(B.file)){B.ADD=B.ADD||{};B.ADD.threa
 /* 2026-12-22 라벨 접는 방식 · 붙이는 방식 출처 */
 (function () { var L = window.LINKS = window.LINKS || {}, a = [['https://www.dutchlabelshop.com/en_us/blog/label-fold-guide/', 'Dutch Label Shop · 라벨 접기 안내']], b = [['https://us.labelpartners.com/folds_and_edges.html', 'Label Partners · Folds and edges']];
   ['스트레이트 컷 (접지 않음)', '엔드 폴드 (좌우 접기)', '엔드 폴드 (위아래 접기)', '센터 폴드 (반접기)', '맨해튼 폴드', '북커버 폴드', '행거 루프 (미터 폴드)', '레이저 컷 (모양 재단)', '솔기 끼움 (Sew-in)', '겉박음 (Sew-on)', '열접착 (아이론 온)'].forEach(function (n) { L[n] = L[n] || { src: a.concat(b) }; }); })();
+/* 12-22 실장님: 실물 색표 보기 — 아크릴 종류와 범위가 분명히 맞는 Perspex(영국 캐스트 아크릴 제조사) 공식 색 범위 페이지만. 국내 판매 판과 색 이름 · 번호는 다름 */
+(function (L) { var u = 'https://www.perspex.co.uk/materials/perspex-cast-acrylic/', n = ' (Perspex 공식 · 해외 기준, 국내 판과 색 이름 다름)';
+  [['투명 아크릴', 'clear-cast/', 'Clear Cast'], ['캐스트 아크릴', 'clear-cast/', 'Clear Cast'], ['투명 컬러 아크릴', 'colours-transparent-and-tints/', 'Transparent and Tints'], ['불투명 컬러 아크릴', 'colours-solid-and-translucent/', 'Solid and Translucent'], ['유백 아크릴', 'opal-white/', 'Opal / White'], ['프로스트 아크릴', 'frost/', 'Frost'], ['형광 아크릴', 'fluorescent/', 'Fluorescent'], ['글리터 아크릴', 'sparkle/', 'Sparkle']]
+  .forEach(function (q) { var o = L[q[0]] = L[q[0]] || {}; o.chart = (o.chart || []).concat([[u + q[1], q[2] + n]]); o.sup = (o.sup || []).concat([['https://www.perspex.co.uk/', 'Perspex (영국 캐스트 아크릴 제조사)']]); }); })(window.LINKS);

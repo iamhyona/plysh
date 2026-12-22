@@ -347,3 +347,6 @@ html.lay-card #sres:not([hidden]) { width:calc(100% - 32px); max-width:1008px; m
 #swm .m-ul li::before { content:''; position:absolute; left:2px; top:0.75em; width:4px; height:4px; border-radius:50%; background:#8b95a1; }
 #swm .m-ul li { line-height:1.55; } #swm .m-ul li::before { top:calc((1.55em - 4px) / 2); }
 #swm .m-ul li::before { top:calc((1.55em - 4px) / 2 - 0.5px); }
+#swm .m-sec .cdh { display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px; }
+#swm .m-chart { margin-left:auto; display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 12px; border-radius:16px; background:#f2f4f6; color:#4e5968; font-size:13px; font-weight:600; text-decoration:none; white-space:nowrap; }
+#swm .m-chart svg { width:16px; height:16px; }
