@@ -341,3 +341,7 @@ html.lay-card #sres:not([hidden]) { width:calc(100% - 32px); max-width:1008px; m
 #swm .m-tbl dt { align-self:start; justify-self:stretch; margin:3px 16px 3px 0; padding:2px 8px; min-width:0; text-align:center; background:#f2f4f6; border-radius:6px; font-size:13px; font-weight:600; color:#4e5968; line-height:1.55; white-space:nowrap; }
 #swm .m-tbl .w dt { background:#fff0f1; color:#f04452; }
 @media (max-width:759px) { #swm .m-tbl dt { margin-right:12px; padding:2px 6px; white-space:normal; } }
+#swm .m-ul { margin:0; padding:0; list-style:none; }
+#swm .m-ul li { position:relative; padding-left:12px; }
+#swm .m-ul li + li { margin-top:2px; }
+#swm .m-ul li::before { content:''; position:absolute; left:2px; top:0.75em; width:4px; height:4px; border-radius:50%; background:#8b95a1; }
