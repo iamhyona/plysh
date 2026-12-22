@@ -181,3 +181,21 @@ BOOK.FILL = BOOK.FILL || {};
 /* 아스텔 표면: ACBANK 아스텔은 원래 매트 · 러프한 질감(공식 설명) → '유광(기본)' 표기 고침 */
 BOOK.CD['아스텔 아크릴'].x = BOOK.CD['아스텔 아크릴'].x.map(function (q) { return q[0] === '표면' ? ['표면', '업체마다 다름 · ACBANK 아스텔은 매트하고 러프한 질감 · 스리(샌딩) 처리 판도 있음'] : q; });
 BOOK.FILL['아스텔 아크릴'] = { s: [['ACBANK ASTEL', 'https://acbank.co.kr/ASTEL_A']] };
+/* 플라스틱 재질 사용 온도 — SpecialChem Omnexus 재질 표(등급마다 다름) */
+(function (F) {
+  var SC = ['SpecialChem 연속 사용 온도 표', 'https://omnexus.specialchem.com/polymer-property/max-continuous-service-temperature'];
+  var T = { 'PET': '80~140°C', 'PP': '100~130°C (호모 PP)', 'ABS': '86~89°C', 'PC': '100~140°C (고내열 PC 기준)', 'PS': '65~80°C (투명 GPPS)', '아세테이트': '45~95°C (셀룰로오스 아세테이트)', 'LDPE': '80~100°C', 'HDPE': '100~120°C' };
+  Object.keys(T).forEach(function (n) { F[n] = { x: [['사용 온도', '연속 사용 ' + T[n] + ' · 등급마다 다름']], s: [SC] }; });
+  F['PLA'] = { x: [['사용 온도', '유리전이 약 57.5°C (NatureWorks Ingeo 4060D) · 그 위에서 물러짐']], s: [['NatureWorks Ingeo 4060D 자료', 'https://www.materialdatacenter.com/ms/en/Ingeo/NatureWorks+LLC/Ingeo%E2%84%A2+4060D/3a669d7a/5616']] };
+})(BOOK.FILL);
+/* 카드 · 유리 · 도자기 — 위키백과(국제 규격 · 재질 자료) */
+(function (F) {
+  var W = function (t, u) { return [t, 'https://en.wikipedia.org/wiki/' + u]; };
+  F['CR80 규격'] = { x: [['크기', '85.60 × 53.98mm (ISO/IEC 7810 ID-1)'], ['두께', '0.76mm (±0.08)'], ['모서리', '반지름 2.88~3.48mm']], s: [W('ISO/IEC 7810', 'ISO/IEC_7810')] };
+  F['카드 라운드 코너'] = { x: [['표준 모서리', '반지름 2.88~3.48mm (ISO/IEC 7810 ID-1)']], s: [W('ISO/IEC 7810', 'ISO/IEC_7810')] };
+  F['마그네틱 띠'] = { x: [['위치', '카드 끝에서 5.7mm'], ['폭', '9.5mm · 트랙 3줄(각 2.8mm)']], s: [W('Magnetic stripe card', 'Magnetic_stripe_card')] };
+  F['소다석회 유리'] = { x: [['성분', '규사 약 70~74% + 소다 + 석회'], ['열팽창', '약 9ppm/K (붕규산 유리의 약 3배)']], s: [W('Soda–lime glass', 'Soda%E2%80%93lime_glass')] };
+  F['내열 유리'] = { x: [['열팽창', '약 3.3ppm/K (소다석회 유리의 약 1/3)'], ['온도 차', '약 166°C까지 견딤 · 급격하거나 고르지 않은 온도 변화엔 깨질 수 있음']], s: [W('Borosilicate glass', 'Borosilicate_glass')] };
+  F['강화 유리'] = { x: [['강도', '일반 유리의 약 4배'], ['공정', '약 620°C로 데운 뒤 바람으로 급랭'], ['가공', '자르기 · 구멍은 강화 전에 끝냄 (강화 후 가공 불가)']], s: [W('Tempered glass', 'Tempered_glass')] };
+  F['본차이나'] = { f: '얇아도 빛이 비치는 흰 자기', x: [['성분', '뼛재(인산칼슘) 30% 이상 · 전통 배합 뼛재 50 · 고령토 25 · 도석 25'], ['소성', '약 1,200°C']], s: [W('Bone china', 'Bone_china')] };
+})(BOOK.FILL);
