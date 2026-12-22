@@ -257,7 +257,7 @@ function thumb(v) { var x = (!(MD.GL_IMG || {})[v] || (MD.GL_BAD || {})[v]) && (
   var g = (MD.GL_IMG || {})[v]; if (g) return 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(g[0].replace(/ /g, '_')) + '?width=400'; return ''; }
 function swChips(v) { var a = ((MD.GL_SW || {})[v] || []).filter(function (c) { return !/^§/.test(c[0]); }); (swRow(v) || []).forEach(function (q) { var d = window.SWT[q[0]]; d.g.forEach(function (g) { if (!q[1] || q[1].indexOf(g[0]) >= 0) a = a.concat(g[2]); }); }); return a; }
 function cards(g, id, k) {   /* 2026-12-22 실장님 2차: 4단 · 사진 없는 빈 그림 칸 없이 짧게 (대표 사진은 실장님 확인 후 한꺼번에) */
-  return '<div class="cg" id="' + id + '">' + (g[0] && g[0] !== '종류' ? '<div class="cgt">' + esc(g[0]) + '<em>' + g[1].length + '</em></div>' : '') + '<div class="cgl">' + g[1].map(function (r) {
+  return '<div class="cg" id="' + id + '">' + (g[0] && g[0] !== '종류' ? '<div class="cgt">' + esc(g[0]) + '<em>' + g[1].length + '</em></div>' : '') + '<div class="cgl">' + g[1].filter(function (r) { return !((B.CD || {})[r[0]] || {}).hide; }).map(function (r) {
     var ch = swChips(r[0]), nb = shopFor(r[0], k).length + ((LK[r[0]] || {}).buy || []).length, ph = !!thumb(r[0]);
     return '<button type="button" class="cd" data-cd="' + esc(r[0]) + '" data-cdk="' + k + '"><b>' + esc(r[0]) + '</b><span class="cs">' + esc(cut(r[1], 40)[0]) + '</span>' +
       (ch.length ? '<span class="cdots">' + ch.slice(0, 10).map(function (c) { return chip(c); }).join('') + (ch.length > 10 ? '<small>+' + (ch.length - 10) + '</small>' : '') + '</span>' : '') +
@@ -311,7 +311,8 @@ function cdModal(v, k) {   /* 2026-12-22 실장님 5차: 설명(정의 · 특징
   if (use.length) { var wi = desc.findIndex(function (q) { return q[0] === '주의'; }); if (wi < 0) wi = desc.length; desc.splice.apply(desc, [wi, 0].concat(use.map(function (q) { return [q[0] === '용도' ? '추천' : q[0], q[1], 1]; }))); use = []; }
   if (desc.length) body += sec('설명', tbl(desc));
   spec.forEach(function (q) { splitL(q, 50); }); com.forEach(function (q) { splitL(q, 50); });
-  if (spec.length) body += sec('규격', tbl(spec, 1));
+  /* 12-22 실장님: 규격 구획 없앰 → 이 소재만의 정보는 설명 안(특징 다음, 추천 · 주의 앞) */
+  if (spec.length) { var si = desc.findIndex(function (q) { return q[0] === '추천' || q[0] === '주의'; }); if (si < 0) si = desc.length; desc.splice.apply(desc, [si, 0].concat(spec.map(function (q) { return [q[0], q[1], 1]; }))); spec = []; body = sec('설명', tbl(desc)); }
   if (use.length) body += sec('용도', use.length === 1 && use[0][0] === '용도' ? '<p class="m-use">' + dotSplit(use[0][1]).map(esc).join('<i class="vb"></i>') + '</p>' : tbl(use, 1));
   if (com.length) body += sec('작업 기준<em>(' + esc((BY[k] || [0, ''])[1]) + '류 공통)</em>', tbl(com, 1));
   var sw = ((MD.GL_SW || {})[v] || []), grp = [], cur0 = null;
