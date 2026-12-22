@@ -191,7 +191,7 @@ BOOK.FILL['아스텔 아크릴'] = { s: [['ACBANK ASTEL', 'https://acbank.co.kr/
 /* 카드 · 유리 · 도자기 — 위키백과(국제 규격 · 재질 자료) */
 (function (F) {
   var W = function (t, u) { return [t, 'https://en.wikipedia.org/wiki/' + u]; };
-  F['CR80 규격'] = { x: [['크기', '85.60 × 53.98mm (ISO/IEC 7810 ID-1)'], ['두께', '0.76mm (±0.08)'], ['모서리', '반지름 2.88~3.48mm']], s: [W('ISO/IEC 7810', 'ISO/IEC_7810')] };
+  F['CR80 규격'] = { x: [['두께 허용', '±0.08mm (0.68~0.84mm)'], ['모서리 허용', '반지름 2.88~3.48mm']], s: [W('ISO/IEC 7810', 'ISO/IEC_7810')] };
   F['카드 라운드 코너'] = { x: [['표준 모서리', '반지름 2.88~3.48mm (ISO/IEC 7810 ID-1)']], s: [W('ISO/IEC 7810', 'ISO/IEC_7810')] };
   F['마그네틱 띠'] = { x: [['위치', '카드 끝에서 5.7mm'], ['폭', '9.5mm · 트랙 3줄(각 2.8mm)']], s: [W('Magnetic stripe card', 'Magnetic_stripe_card')] };
   F['소다석회 유리'] = { x: [['성분', '규사 약 70~74% + 소다 + 석회'], ['열팽창', '약 9ppm/K (붕규산 유리의 약 3배)']], s: [W('Soda–lime glass', 'Soda%E2%80%93lime_glass')] };
