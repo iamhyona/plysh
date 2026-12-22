@@ -432,3 +432,4 @@ html.lay-card #sres:not([hidden]) { width:calc(100% - 32px); max-width:1008px; m
 .tree .tl{display:inline-flex;align-items:center;height:32px;padding:0 12px;border:1px solid #e5e8eb;border-radius:16px;background:#fff;font:500 13.5px/1 inherit;color:#191f28;white-space:nowrap;cursor:pointer}
 .tree .tl.tx{background:#f2f4f6;border-color:#f2f4f6;color:#4e5968;cursor:default}
 .tree .tl{height:auto;min-height:32px;padding:6px 12px;max-width:100%;white-space:normal;text-align:left;line-height:1.4}
+.tree .tbb{border:0;background:none;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#b0b8c1}
