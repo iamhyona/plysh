@@ -244,7 +244,7 @@ function swModal(v, sk, k, pre) {
   var L = sk ? { buy: [], chart: [], sup: [], spec: [], src: [] } : links(v), sh = sk ? [] : shopFor(v, k), lk = [];
   [['buy', '구매'], ['chart', '공식 색표'], ['spec', '사양서'], ['sup', '제조사']].forEach(function (d) { (L[d[0]] || []).forEach(function (a) { lk.push('<a class="sml" href="' + esc(a[0]) + '" target="_blank" rel="noopener"><b>' + d[1] + '</b><span>' + esc(a[1]) + '</span><i class="ar"></i></a>'); }); });
   sh.forEach(function (o) { var b2 = (LK[o.r[0]] || {}).buy; if (b2 && b2.length) lk.push('<a class="sml" href="' + esc(b2[0][0]) + '" target="_blank" rel="noopener"><b>' + esc(o.r[1]) + '</b><span>' + esc(o.r[0]) + '</span>' + (o.r[2] && o.r[2] !== '옵션 없음' ? '<em>' + esc(o.r[2]) + '</em>' : '') + '<i class="ar"></i></a>'); });
-  var h = '<div class="swm-h"><b>' + esc(ttl) + '</b><span>' + (pre ? esc(BY[k] ? BY[k][1] : '') : '스와치') + '</span><button type="button" class="swm-x" data-swx="1" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="swm-b">' + body +
+  var h = '<div class="swm-h"><b>' + esc(ttl) + '</b><span>' + (pre ? esc((B.EN || {})[v] || (BY[k] ? BY[k][1] : '')) : '스와치') + '</span><button type="button" class="swm-x" data-swx="1" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="swm-b">' + body +
     '<div class="swm-buy"><h3>' + (pre ? '구매처 · 링크' : '구매처') + '</h3>' + (lk.length ? '<div class="smls">' + lk.join('') + '</div>' : '<p class="nt"><b class="unv">연결된 구매처 없음</b> 판매처 상세 페이지를 찾는 대로 채워요. 발주는 생산업체에 색 이름 · 번호로 지정하세요.</p>') + '</div></div>';
   var o = document.getElementById('swm'); if (!o) { o = document.createElement('div'); o.id = 'swm'; o.innerHTML = '<div class="swm-d" data-swx="1"></div><div class="swm-s" role="dialog" aria-modal="true"></div>'; document.body.appendChild(o); }
   o.querySelector('.swm-s').innerHTML = h; o.querySelector('.swm-b').scrollTop = 0; o.classList.add('on'); document.documentElement.classList.add('swmon');
@@ -278,7 +278,7 @@ function cdModal(v, k) {   /* 2026-12-22 실장님 5차: 설명(정의 · 특징
   var body = '';
   if (desc.length) body += sec('설명', tbl(desc));
   if (spec.length) body += sec('규격', tbl(spec));
-  if (com.length) body += sec(esc((BY[k] || [0, ''])[1]) + ' 작업 기준', tbl(com));
+  if (com.length) body += sec('작업 기준', tbl(com));
   var sw = ((MD.GL_SW || {})[v] || []), grp = [], cur0 = null;
   sw.forEach(function (c) { if (/^§/.test(c[0])) { cur0 = { t: c[0].replace(/^§\s*/, ''), c: [] }; grp.push(cur0); return; } if (!cur0) { cur0 = { t: '', c: [] }; grp.push(cur0); } cur0.c.push({ n: v + ' ' + c[0], ch: '<i class="chip" style="background:' + esc(c[1]) + '"></i>', nm: c[0], ds: c[2] }); });
   sets.forEach(function (q) { var d = window.SWT[q[0]]; d.g.filter(function (g) { return !q[1] || q[1].indexOf(g[0]) >= 0; }).forEach(function (g) { grp.push({ t: g[0], c: g[2].map(function (c) { return { n: d.t + ' ' + c[0], ch: chip(c), nm: c[0], ds: c[2] }; }) }); }); });

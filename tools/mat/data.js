@@ -102,3 +102,13 @@ BOOK.CD = {
 '니트 (편직)': { d: '실 한 가닥을 고리로 엮어 만드는 방식', f: '신축성이 있고, 가로로 엮는 위편과 세로로 엮는 경편이 있다', x: [['예', '저지 · 쭈리 · 플리스 · 메쉬 · 튤']] },
 '부직': { d: '짜지 않고 섬유를 눌러 엉키게 하거나 열 · 접착으로 붙인 것', x: [['예', '펠트 · 부직포']] }
 };
+/* 상세 창 제목 옆 영문 이름 (12-22 실장님) — 업계 통용 영문 명칭 */
+BOOK.EN = {
+'투명 아크릴':'Clear Acrylic','캐스트 아크릴':'Cast Acrylic','압출 아크릴':'Extruded Acrylic','아스텔 아크릴':'Pastel Translucent Acrylic','스리 아스텔':'Frosted Pastel Acrylic','투명 컬러 아크릴':'Transparent Color Acrylic','불투명 컬러 아크릴':'Opaque Color Acrylic','유백 아크릴':'Opal Acrylic','프로스트 아크릴':'Frosted Acrylic','미러 아크릴':'Mirror Acrylic','글리터 아크릴':'Glitter Acrylic','오로라 아크릴':'Iridescent Acrylic','형광 아크릴':'Fluorescent Acrylic','야광 아크릴':'Glow-in-the-Dark Acrylic','우드 · 마블 패턴 아크릴':'Wood · Marble Pattern Acrylic',
+'면 (코튼)':'Cotton','캔버스':'Canvas','저지':'Jersey','쭈리':'French Terry','데님':'Denim','린넨':'Linen','테리':'Terry Cloth','와플':'Waffle Weave','코듀로이':'Corduroy','융 (플란넬)':'Flannel',
+'폴리에스터':'Polyester','나일론':'Nylon','옥스포드':'Oxford','스판':'Stretch (Spandex)','타프타':'Taffeta','메쉬':'Mesh','피치 스킨':'Peach Skin','새틴':'Satin',
+'미니소프트':'Minky (Short Pile)','극세사':'Microfiber','쉐르파':'Sherpa','장모 보아':'Long Pile Boa','벨보아':'Velboa','벨벳':'Velvet','플리스':'Fleece','인조 퍼':'Faux Fur','부클레':'Bouclé',
+'오간자':'Organza','시폰':'Chiffon','튤':'Tulle','레이스':'Lace','프릴 · 러플':'Frill · Ruffle','트림 · 장식 테이프':'Trim · Decorative Tape',
+'펠트':'Felt','부직포':'Non-woven Fabric','립 (시보리 원단)':'Rib Knit','니트':'Knit','PVC 원단':'PVC Fabric','기모 (기모 가공)':'Brushed (Napping)',
+'평직':'Plain Weave','능직':'Twill Weave','주자직':'Satin Weave','바스켓직':'Basket Weave','립스탑':'Ripstop','파일직':'Pile Weave','니트 (편직)':'Knitting','부직':'Non-woven'
+};

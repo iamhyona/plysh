@@ -329,3 +329,7 @@ html.lay-card #sres:not([hidden]) { width:calc(100% - 32px); max-width:1008px; m
 #swm .swm-h::after { content:''; position:absolute; left:32px; right:32px; bottom:0; height:1px; background:#c9cfd6; }
 @media (max-width:759px) { #swm .swm-h::after { left:16px; right:16px; } }
 #swm .swm-h::after { background:#b0b8c1; } #swm .m-sec, #swm .swm-buy { border-top-color:#b0b8c1; } #swm .m-sec:first-child { border-top:0; }
+/* 8차 (12-22 20:05): 구획 선과 제목 사이를 좁힘 */
+#swm .m-sec, #swm .swm-buy { padding-top:16px; }
+#swm .m-sec:first-child { padding-top:20px; }
+#swm .m-sec:first-child { padding-top:16px; } #swm .swm-b { padding-top:0; }
