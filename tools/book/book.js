@@ -1,6 +1,6 @@
 /* 2026-12-22 자료 메뉴 공통 화면 (가공 · 제품 소재 · 부자재 · 포장재)
    첫 화면 = 구획마다 6칸 카드(그림 + 이름 + 한 줄), 구획을 누르면 그 구획 첫 항목 상세,
-   상세 = 같은 구획 밑줄 탭 + 한 줄 표(종류 · 특징 · 주의) + 쓰는 소재 · 아이템. 데이터는 각 폴더 data.js 의 BOOK */
+   구획 = 그 구획 항목을 한 화면에 이어 붙임(오른쪽 네비) + 한 줄 표(종류 · 특징 · 주의) + 쓰는 소재 · 아이템. 데이터는 각 폴더 data.js 의 BOOK */
 (function () {
 var B = window.BOOK, P = B.P, STAGES = B.STAGES;
 var BY = {}, ST = {}, STOF = {};
@@ -10,30 +10,44 @@ var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, fu
 var ic = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; };
 function card(k) { var x = BY[k]; return '<button type="button" class="pc" data-go="' + k + '"><span class="pi">' + ic(x[3]) + '</span><b>' + esc(x[1]) + '</b><small>' + esc(x[2]) + '</small></button>'; }
 function stageSec(s) { return '<section class="sec"><div class="sh"><b>' + esc(s[1]) + '</b><span>' + esc(s[2]) + '</span></div><div class="gr">' + s[3].map(card).join('') + '</div></section>'; }
-function detail(k) {
-  var x = BY[k], s = STOF[k];
-  /* 2026-12-22 실장님: 위 경로 줄 · 밑줄 탭은 없애고, 같은 구획 항목 · 이 화면 색인은 오른쪽 네비게이션으로 */
-  var h = '<section class="sec">' +
+/* 2026-12-22 실장님: 구획(합성 소재 등)은 아크릴 · 플라스틱 … 을 한 화면에 이어 붙여 스크롤로 쭉 보기. 오른쪽 네비 = 항목 바로가기 + 지금 보는 항목의 색인 */
+function item(k) {
+  var x = BY[k];
+  var h = '<section class="sec ih" id="i-' + k + '">' +
     '<div class="hd"><span class="pi">' + ic(x[3]) + '</span><div><h1>' + esc(x[1]) + '</h1><p>' + esc(x[4]) + '</p></div></div>' +
     '<div class="tb th"><div>종류</div><div>특징</div><div>주의 · 기재</div></div>' +
-    x[5].map(function (g, gi) { return '<div class="tb" id="g' + gi + '"><div class="tg">' + esc(g[0]) + '</div>' + g[1].map(function (r) { var full = r[3] && r[3].replace(/\.$/, '') !== r[1] ? r[3] : '';
+    x[5].map(function (g, gi) { return '<div class="tb" id="' + k + '-g' + gi + '"><div class="tg">' + esc(g[0]) + '</div>' + g[1].map(function (r) { var full = r[3] && r[3].replace(/\.$/, '') !== r[1] ? r[3] : '';
       /* 칸이 넘치면 한 줄로 줄이고, 누르면 아래에 전체 설명 · 주의를 펼침 (넘치는지는 그린 뒤 markMore 가 잼) */
       return '<div class="a" title="' + esc(r[0]) + '">' + esc(r[0]) + '</div><div class="b" title="' + esc(full || r[1]) + '"><span class="bt">' + esc(r[1]) + '</span><i class="cv"></i></div><div class="c" title="' + esc(r[2] || '') + '"><span class="bt">' + esc(r[2] || '-') + '</span></div>' +
         '<div class="f" hidden' + (full ? ' data-full="1"' : '') + '><b>' + esc(r[0]) + '</b>' + esc(full || r[1]) + (r[2] ? '<em>' + esc(r[2]) + '</em>' : '') + '</div>'; }).join('') + '</div>'; }).join('') + '</section>';
   /* 2026-12-22 실장님: 처음 약속대로 실제 색 견본(군번줄 · 자수실 · 지퍼 등)을 상세 안에서 바로 */
-  var sw = swKeys(k);
-  sw.forEach(function (sk, si) { var d = window.SWT[sk];
-    h += '<section class="sec" id="sw' + si + '"><div class="st">견본 · ' + esc(d.t) + '</div><p class="sd">' + esc(d.d) + '</p><div class="spec">' + d.spec.map(function (q) { return '<span><b>' + esc(q[0]) + '</b>' + esc(q[1]) + '</span>'; }).join('') + '</div>' +
+  swKeys(k).forEach(function (sk, si) { var d = window.SWT[sk];
+    h += '<section class="sec" id="' + k + '-sw' + si + '"><div class="st">견본 · ' + esc(d.t) + '</div><p class="sd">' + esc(d.d) + '</p><div class="spec">' + d.spec.map(function (q) { return '<span><b>' + esc(q[0]) + '</b>' + esc(q[1]) + '</span>'; }).join('') + '</div>' +
       d.g.map(function (g) { return '<div class="gt">' + esc(g[0]) + (g[1] ? '<em>' + esc(g[1]) + '</em>' : '') + '</div><div class="sw">' + g[2].map(function (c) { return '<button type="button" data-n="' + esc(d.t + ' ' + c[0]) + '">' + chip(c) + '<span class="nm">' + esc(c[0]) + '</span>' + (c[2] ? '<span class="ds">' + esc(c[2]) + '</span>' : '') + '</button>'; }).join('') + '</div>'; }).join('') +
       '<p class="nt">화면 색은 참고용이에요. 발주는 업체 실물 견본(색 번호)으로 확정하세요. 색을 누르면 이름이 복사돼요.</p></section>'; });
-  if (x[6] && x[6].length) h += '<section class="sec" id="gu"><div class="st">' + esc(B.uses) + '</div><div class="it">' + x[6].map(function (i) { return '<div><b>' + esc(i[0]) + '</b><span>' + esc(i[1]) + '</span></div>'; }).join('') + '</div></section>';
-  var nav = '<nav class="rn"><div class="rt">' + esc(s[1]) + '</div>' + s[3].map(function (n) {
-    var on = n === k, y = BY[n];
-    return '<button type="button" class="r1' + (on ? ' on' : '') + '" data-go="' + n + '">' + esc(y[1]) + '</button>' +
-      (on ? '<div class="r2">' + y[5].map(function (g, gi) { return '<button type="button" data-to="g' + gi + '">' + esc(g[0]) + '</button>'; }).join('') + swKeys(n).map(function (sk, si) { return '<button type="button" data-to="sw' + si + '">견본 · ' + esc(window.SWT[sk].t) + '</button>'; }).join('') + (y[6] && y[6].length ? '<button type="button" data-to="gu">' + (B.navUses || '쓰는 아이템') + '</button>' : '') + '</div>' : '');
-  }).join('') + '</nav>';
-  return '<div class="dl"><div class="dm">' + h + '</div>' + nav + '</div>';
+  if (x[6] && x[6].length) h += '<section class="sec" id="' + k + '-gu"><div class="st">' + esc(x[1]) + ' · ' + esc(B.uses) + '</div><div class="it">' + x[6].map(function (i) { return '<div><b>' + esc(i[0]) + '</b><span>' + esc(i[1]) + '</span></div>'; }).join('') + '</div></section>';
+  return h;
 }
+function stageView(s) {
+  var nav = '<div class="rw"><nav class="rn"><div class="rt">' + esc(s[1]) + '</div>' + s[3].map(function (n) {
+    var y = BY[n];
+    return '<button type="button" class="r1" data-to="i-' + n + '" data-k="' + n + '">' + esc(y[1]) + '</button>' +
+      '<div class="r2" data-k="' + n + '">' + y[5].map(function (g, gi) { return '<button type="button" data-to="' + n + '-g' + gi + '">' + esc(g[0]) + '</button>'; }).join('') + swKeys(n).map(function (sk, si) { return '<button type="button" data-to="' + n + '-sw' + si + '">견본 · ' + esc(window.SWT[sk].t) + '</button>'; }).join('') + (y[6] && y[6].length ? '<button type="button" data-to="' + n + '-gu">' + (B.navUses || '쓰는 아이템') + '</button>' : '') + '</div>';
+  }).join('') + '</nav></div>';
+  return '<div class="dl"><div class="dm">' + s[3].map(item).join('') + '</div>' + nav + '</div>';
+}
+/* 스크롤 위치에 맞춰 오른쪽 네비의 지금 항목을 켬 */
+function spy() {
+  var hs = document.querySelectorAll('.ih'); if (!hs.length) return;
+  var k = hs[0].id.slice(2), y = 90;
+  hs.forEach(function (h) { if (h.getBoundingClientRect().top <= y) k = h.id.slice(2); });
+  if ((window.innerHeight + window.scrollY) >= document.documentElement.scrollHeight - 2) k = hs[hs.length - 1].id.slice(2);
+  if (k === spy.k) return; spy.k = k;
+  document.querySelectorAll('.rn .r1').forEach(function (b) { b.classList.toggle('on', b.dataset.k === k); });
+  document.querySelectorAll('.rn .r2').forEach(function (b) { b.classList.toggle('op', b.dataset.k === k); });
+  cur = k; try { history.replaceState(null, '', '#' + k); } catch (e) {}
+}
+window.addEventListener('scroll', function () { if (!spy.t) spy.t = requestAnimationFrame(function () { spy.t = 0; spy(); }); }, { passive: true });
 function swKeys(k) { return (B.SW && B.SW[k] && window.SWT) ? B.SW[k].filter(function (sk) { return window.SWT[sk]; }) : []; }
 function chip(x) {
   var bg = x[1], kk = x[3] || '';
@@ -54,13 +68,18 @@ window.addEventListener('resize', function () { clearTimeout(markMore._t); markM
 var cur = '';
 function go(k, quiet) {
   if (!BY[k] && !ST[k]) k = 'all';
-  /* 2026-12-22 실장님: 구획(찍기 등)을 누르면 카드 목록 말고 그 구획 첫 항목 상세가 기본 */
-  if (ST[k]) k = ST[k][3][0];
-  cur = k; try { history.replaceState(null, '', '#' + k); } catch (e) {}
-  document.getElementById('app').innerHTML = BY[k] ? detail(k) : STAGES.map(stageSec).join('');
-  markMore(); window.scrollTo(0, 0);
+  var s = ST[k] || STOF[k], tgt = BY[k] ? k : (s ? s[3][0] : '');
+  if (s && document.querySelector('#i-' + tgt) && spy.s === s) { var el = document.getElementById('i-' + tgt); if (ST[k]) window.scrollTo(0, 0); else el.scrollIntoView({ block: 'start' }); spy.k = ''; spy(); }
+  else {
+    spy.s = s; spy.k = '';
+    document.getElementById('app').innerHTML = s ? stageView(s) : STAGES.map(stageSec).join('');
+    markMore(); window.scrollTo(0, 0);
+    if (s && BY[k] && k !== s[3][0]) { var e2 = document.getElementById('i-' + k); if (e2) e2.scrollIntoView({ block: 'start' }); }
+    spy();
+  }
+  cur = s ? (spy.k || tgt) : 'all'; try { history.replaceState(null, '', '#' + cur); } catch (e) {}
   /* 왼쪽 메뉴는 구획만: 상세를 열면 그 구획을 켬 */
-  if (!quiet) try { if (window.parent !== window && window.parent.plyshSync) window.parent.plyshSync(B.file, BY[k] ? STOF[k][0] : 'all'); } catch (e) {}
+  if (!quiet) try { if (window.parent !== window && window.parent.plyshSync) window.parent.plyshSync(B.file, s ? s[0] : 'all'); } catch (e) {}
 }
 window.plyshGo = function (k) { go(k, true); };
 document.addEventListener('click', function (e) {
