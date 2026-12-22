@@ -28,3 +28,5 @@ BOOK.P = [
  ["jewelpart","주얼리 부속","귀걸이 · 잠금","M12 3a3 3 0 0 1 3 3c0 2-3 3-3 5M12 15m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0","귀걸이 침 · 목걸이 잠금 같은 장신구 부속.",[["종류",[["귀걸이 부속","귀에 거는 부분의 형태","귀 침 소재(써지컬 · 은 · 티타늄) 표기 권장","귀에 거는 부분의 형태."],["목걸이 · 팔찌 잠금","목걸이 · 팔찌 끝을 잠그는 부속","","목걸이 · 팔찌 끝을 잠그는 부속."]]]],[["주얼리","귀걸이 · 목걸이"],["비즈","비즈 팔찌 마감"]]]
 ];
 BOOK.STAGES = [["join","잇기","두 부품을 이어 주는 것",["ring","swivel","pin","chain"]],["hang","걸기","열고 닫아 거는 것",["keyring","clasp","snaphook","carabiner"]],["tie","묶기 · 매기","감고 매는 실과 끈",["thread","cord","ribbon","strap"]],["close","여미기","열고 닫는 것",["zipper","snap","button","buckle","velcro","metalfix"]],["mark","붙이기 · 표시","달아서 알리는 것",["label","patch"]],["book","제본 · 지류","책 · 다이어리 · 캘린더에 들어가는 것",["bookpart","bookring"]],["fill","채우기 · 꾸미기","속을 채우고 꾸미는 것",["doll","deco","jewelpart"]]];
+/* 상세 안 견본: 항목 키 → tools/swatch/swatch-data.js 키 */
+BOOK.SW = { chain: ['ball'], thread: ['thread'], zipper: ['ztape', 'zip'], bookpart: ['hband', 'ribbon'] };
