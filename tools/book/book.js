@@ -289,7 +289,7 @@ function cdModal(v, k) {   /* 2026-12-22 실장님 5차: 설명(정의 · 특징
   var spec = (o && o.x ? o.x : []).concat(gs.filter(function (q) { return q[0] !== '특징' && q[0] !== '주의'; }).map(function (q) { return [q[0], cl(q[1])]; }));
   spec.forEach(function (q) { seen[q[0] + q[1]] = 1; });
   var com = []; sets.forEach(function (q) { ((window.SWT[q[0]] || {}).spec || []).forEach(function (z) { if (!seen[z[0] + z[1]]) { seen[z[0] + z[1]] = 1; com.push([z[0], cl(z[1])]); } }); });
-  var tbl = function (a, bar) { return '<dl class="m-tbl">' + a.map(function (q) { return '<div' + (q[0] === '주의' ? ' class="w"' : '') + '><dt>' + esc(q[0]) + '</dt><dd>' + (Array.isArray(q[1]) ? (q[1].length > 1 ? '<ul class="m-ul">' + q[1].map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : esc(q[1][0])) : ((bar || q[2]) && typeof q[1] === 'string' && dotSplit(q[1]).length > 1 && dotSplit(q[1]).every(function (t) { return t.length <= (q[2] ? 20 : 12); }) ? dotSplit(q[1]).map(esc).join('<i class="vb"></i>') : esc(q[1]))) + '</dd></div>'; }).join('') + '</dl>'; };
+  var tbl = function (a, bar) { return '<dl class="m-tbl">' + a.map(function (q) { return '<div' + (q[0] === '주의' ? ' class="w"' : '') + '><dt>' + esc(q[0]) + '</dt><dd>' + (Array.isArray(q[1]) ? (q[1].length > 1 ? '<ul class="m-ul">' + q[1].map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : esc(q[1][0])) : ((bar || q[2]) && typeof q[1] === 'string' && dotSplit(q[1]).length > 1 && dotSplit(q[1]).every(function (t) { return t.length <= (q[2] ? 20 : 12); }) ? dotSplit(q[1]).map(esc).join('<i class="vb"></i>') : esc(q[1]))) + (q[3] ? '<small class="m-al">별칭 ' + q[3].map(esc).join(' / ') + '</small>' : '') + '</dd></div>'; }).join('') + '</dl>'; };
   var sec = function (t, h) { return '<section class="m-sec"><h3 class="cdh">' + t + '</h3>' + h + '</section>'; };
   var body = '';
   /* 12-22 실장님 '위계 통일': 칸을 성격대로 모음 — 쓰임 → 용도 구획, 피부 · 알레르기 · 주의 → 설명의 주의, 나머지는 규격 · 작업 기준 */
@@ -314,7 +314,15 @@ function cdModal(v, k) {   /* 2026-12-22 실장님 5차: 설명(정의 · 특징
   /* 12-22 실장님: 규격 구획 없앰 → 이 소재만의 정보는 설명 안(특징 다음, 추천 · 주의 앞) */
   if (spec.length) { var si = desc.findIndex(function (q) { return q[0] === '추천' || q[0] === '주의'; }); if (si < 0) si = desc.length; desc.splice.apply(desc, [si, 0].concat(spec.map(function (q) { return [q[0], q[1], 1]; }))); spec = []; body = sec('설명', tbl(desc)); }
   if (use.length) body += sec('용도', use.length === 1 && use[0][0] === '용도' ? '<p class="m-use">' + dotSplit(use[0][1]).map(esc).join('<i class="vb"></i>') + '</p>' : tbl(use, 1));
-  if (com.length) body += sec('작업 기준<em>(' + esc((BY[k] || [0, ''])[1]) + '류 공통)</em>', tbl(com, 1));
+  /* 12-22 20:29 실장님: 별칭은 정의 밑에 · 추천(용도)은 '작업' 구획으로, 실무와 겹치는 항목은 뺌 · '작업 기준' → '작업' */
+  var al = [], UL = { '추천': 1, '기성품': 1, '굿즈': 1, '조합': 1, '예': 1 }, mv = [];
+  desc = desc.filter(function (q) { var m = /^(?:(.+) )?(?:별칭|다른 이름)$/.exec(q[0]); if (m) { al.push((m[1] ? m[1] + ': ' : '') + [].concat(q[1]).join(' · ')); return false; } if (UL[q[0]]) { mv.push(q); return false; } return true; });
+  if (al.length) desc = desc.map(function (q) { return q[0] === '정의' ? ['정의', q[1], q[2], al] : q; });
+  var cn = com.length, ct = com.map(function (q) { return [].concat(q[1]).join(' | '); }).join(' | ');
+  mv = mv.map(function (q) { var p = dotSplit([].concat(q[1]).join(' · ')).filter(function (t) { t = t.trim(); return t && ct.indexOf(t) < 0; }); return p.length ? [q[0], p.join(' · '), 1] : null; }).filter(Boolean);
+  com = mv.concat(com);
+  body = desc.length ? sec('설명', tbl(desc)) : '';
+  if (com.length) body += sec('작업' + (cn ? '<em>(' + esc((BY[k] || [0, ''])[1]) + '류 공통)</em>' : ''), tbl(com, 1));
   var sw = ((MD.GL_SW || {})[v] || []), grp = [], cur0 = null;
   sw.forEach(function (c) { if (/^§/.test(c[0])) { cur0 = { t: c[0].replace(/^§\s*/, ''), c: [] }; grp.push(cur0); return; } if (!cur0) { cur0 = { t: '', c: [] }; grp.push(cur0); } cur0.c.push({ n: v + ' ' + c[0], ch: '<i class="chip" style="background:' + esc(c[1]) + '"></i>', nm: c[0], ds: c[2] }); });
   sets.forEach(function (q) { var d = window.SWT[q[0]]; d.g.filter(function (g) { return !q[1] || q[1].indexOf(g[0]) >= 0; }).forEach(function (g) { grp.push({ t: g[0], c: g[2].map(function (c) { return { n: d.t + ' ' + c[0], ch: chip(c), nm: c[0], ds: c[2] }; }) }); }); });

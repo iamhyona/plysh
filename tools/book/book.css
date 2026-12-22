@@ -362,3 +362,5 @@ html.lay-card #sres:not([hidden]) { width:calc(100% - 32px); max-width:1008px; m
 #swm .m-tbl dt { white-space:normal; word-break:keep-all; padding:2px 6px; }
 @media (max-width:759px) { #swm .m-tbl { grid-template-columns:76px minmax(0,1fr); } }
 #swm .m-use { margin:0; font-size:15px; line-height:1.7; color:#191f28; } #swm .m-use .vb { display:inline-block; width:1px; height:12px; margin:0 10px; background:#b0b8c1; vertical-align:-1px; }
+/* 12-22 별칭 = 정의 밑 작은 회색 줄 */
+.m-tbl .m-al{display:block;margin-top:2px;font-size:13px;line-height:1.5;color:#8b95a1}
