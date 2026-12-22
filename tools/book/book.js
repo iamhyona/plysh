@@ -452,13 +452,15 @@ function markMore() {
 window.addEventListener('resize', function () { clearTimeout(markMore._t); markMore._t = setTimeout(markMore, 150); });
 var cur = '';
 function go(k, quiet) {
+  /* 12-22 23:07 구획과 항목 키가 같을 때(금속 소재 metal ↔ 메탈 metal) '@키' = 구획 */
+  var fs = k && k.charAt(0) === '@'; if (fs) k = k.slice(1);
   if (!BY[k] && !ST[k]) k = 'all';
-  if (LAY === 'card') { var cs = ST[k] || STOF[k]; spy.s = cs; spy.k = ''; spy.want = '';
-    placeS(1); document.getElementById('app').innerHTML = cs ? cardView(cs, k) : STAGES.map(stageSec).join(''); markMore(); window.scrollTo(0, 0); spy(); placeS();
-    cur = k; try { history.replaceState(null, '', '#' + cur); } catch (e) {}
-    if (!quiet) try { if (window.parent !== window && window.parent.plyshSync) window.parent.plyshSync(B.file, k); } catch (e) {}
+  if (LAY === 'card') { var cs = (fs || !BY[k]) && ST[k] ? ST[k] : STOF[k] || ST[k], ik = BY[k] && !fs ? k : ''; spy.s = cs; spy.k = ''; spy.want = '';
+    placeS(1); document.getElementById('app').innerHTML = cs ? cardView(cs, ik) : STAGES.map(stageSec).join(''); markMore(); window.scrollTo(0, 0); spy(); placeS();
+    cur = ik || !cs ? k : '@' + k; try { history.replaceState(null, '', '#' + cur); } catch (e) {}
+    if (!quiet) try { if (window.parent !== window && window.parent.plyshSync) window.parent.plyshSync(B.file, cur); } catch (e) {}
     /* 12-22 23:05 실장님 '아크릴 밑에 하위메뉴': 왼쪽 메뉴 항목 밑에 그 항목의 내용 구분(종류 · 가공 방식 · 작업 용어)을 알려 줌 */
-    try { if (window.parent !== window && window.parent.plyshSubs) window.parent.plyshSubs(B.file, k, BY[k] ? boxes(k).map(function (z) { return [k + '-b' + z.q, z.t]; }) : []); } catch (e) {}
+    try { if (window.parent !== window && window.parent.plyshSubs) window.parent.plyshSubs(B.file, cur, ik ? boxes(k).map(function (z) { return [k + '-b' + z.q, z.t]; }) : []); } catch (e) {}
     return; }
   spy.want = BY[k] ? k : '';
   var s = ST[k] || STOF[k], tgt = BY[k] ? k : (s ? s[3][0] : '');
