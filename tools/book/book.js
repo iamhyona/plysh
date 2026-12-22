@@ -270,6 +270,8 @@ function cdModal(v, k) {   /* 2026-12-22 실장님 5차: 설명(정의 · 특징
   var warn = [r[2]].concat(gs.filter(function (q) { return q[0] === '주의'; }).map(function (q) { return q[1]; })).filter(Boolean).map(cl).join(' · ');
   var o = (B.CD || {})[v];   /* 상세 창용 정리본(정의 · 특징 · 주의 + 다른 칸)이 있으면 그것을 씀 — 원문 줄은 그대로 */
   var desc = o ? [['정의', o.d], ['특징', o.f], ['주의', o.w]] : [['정의', cl(r[1])], ['특징', cl(feat)], ['주의', warn]]; desc = desc.filter(function (q) { return q[1]; });
+  /* 12-22 실장님: 긴 특징 · 주의는 항목별 블릿 — ' / ' 또는 문장 끝(. )으로 나눔 */
+  desc.forEach(function (q) { if (typeof q[1] !== 'string' || q[1].length <= 34) return; var p = q[1].split(/\.\s+(?:\/\s+)?/); if (p.length < 2) { var d = q[1].split(' · '); if (d.length > 1 && d.every(function (t) { return t.trim().length >= 6; })) p = d; } p = p.map(cl).filter(Boolean); if (p.length > 1) q[1] = p; });
   var spec = (o && o.x ? o.x : []).concat(gs.filter(function (q) { return q[0] !== '특징' && q[0] !== '주의'; }).map(function (q) { return [q[0], cl(q[1])]; }));
   spec.forEach(function (q) { seen[q[0] + q[1]] = 1; });
   var com = []; sets.forEach(function (q) { ((window.SWT[q[0]] || {}).spec || []).forEach(function (z) { if (!seen[z[0] + z[1]]) { seen[z[0] + z[1]] = 1; com.push([z[0], cl(z[1])]); } }); });
