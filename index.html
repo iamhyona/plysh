@@ -864,6 +864,32 @@ html.qkv button.fab { display:none; }
 .kqt { flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; } .kqt b { font-size:15px; font-weight:700; color:#191f28; } .kqt span { font-size:13px; line-height:1.5; color:#8b95a1; word-break:keep-all; }
 .kqb { flex:none; display:inline-flex; align-items:center; justify-content:center; height:44px; padding:0 20px; border-radius:12px; background:#191f28; color:#fff !important; font-size:15px; font-weight:700; text-decoration:none !important; white-space:nowrap; }
 @media (max-width:600px) { .kqr { flex-direction:column; align-items:stretch; gap:12px; padding:16px; } .kqb { width:100%; } }
+/* 2026-12-22 실장님: 퀵 배차 맨 위 — 퀵 이용 안내(접고 펴기) + 내부퀵 요청 문구 만들기 · 복사 */
+.qg, .qr { background:#fff; border-radius:20px; padding:20px; margin:0 0 12px; }
+.qgh { display:flex; align-items:center; gap:12px; width:100%; min-height:40px; border:0; background:none; padding:0; font:inherit; color:#191f28; text-align:left; cursor:pointer; }
+.qgh > span { flex:1; min-width:0; } .qgh small { display:block; font-size:13px; font-weight:600; line-height:1.5; color:#8b95a1; margin-bottom:4px; }
+.qgh b { display:block; font-size:18px; font-weight:700; line-height:1.4; word-break:keep-all; } .qgh em { display:block; font-style:normal; font-size:15px; line-height:1.55; color:#4e5968; margin-top:4px; word-break:keep-all; }
+.qgh svg { flex:none; width:20px; height:20px; color:#8b95a1; transition:transform .15s; } .qg.open .qgh svg { transform:rotate(180deg); }
+.qgb { display:none; } .qg.open .qgb { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:20px; padding-top:20px; border-top:1px solid #f2f4f6; }
+.qgb > section { padding:0 20px; border-left:1px solid #e5e8eb; } .qgb > section:first-child { padding-left:0; border-left:0; } .qgb > section:last-child { padding-right:0; }
+.qgb h4 { margin:0 0 8px; font-size:15.5px; font-weight:700; color:#191f28; } .qgb ul + h4, .qgb ol + h4 { margin-top:18px; }
+.qgb ol, .qgb ul { margin:0; padding:0 0 0 18px; font-size:15px; line-height:1.6; color:#4e5968; word-break:keep-all; } .qgb ul { list-style:disc; } .qgb ol { list-style:decimal; } .qgb li + li { margin-top:4px; } .qgb li::marker { color:#8b95a1; }
+.qr { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:20px 28px; }
+.qrh { grid-column:1 / -1; display:flex; align-items:center; justify-content:space-between; gap:12px; } .qrh h3 { margin:0; font-size:18px; font-weight:700; color:#191f28; }
+.qrh button { height:32px; padding:0 16px; border:0; border-radius:10px; background:#f2f4f6; color:#4e5968; font:inherit; font-size:13px; font-weight:600; white-space:nowrap; cursor:pointer; }
+.qrf { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:18px 12px; align-content:start; }
+.qrf .w { grid-column:1 / -1; } .qrf .n { grid-column:span 2; } .qrf .t { grid-column:span 3; }
+.qrf .fd { position:relative; min-width:0; } .qrf label { display:block; margin:0 0 8px; font-size:13px; font-weight:600; line-height:1.5; color:#8b95a1; }
+html body #main .qrf input { display:block; width:100%; height:46px; margin:0; padding:0 14px; border:0; border-radius:12px; background:#f2f4f6; color:#191f28; font:inherit; font-size:16px; font-weight:500; outline:0; box-sizing:border-box; -webkit-appearance:none; appearance:none; }
+html body #main .qrf input:focus { box-shadow:inset 0 0 0 1.5px #4e5968; } html body #main .qrf input::placeholder { color:#b0b8c1; font-weight:400; } html body #main .qrf input.qrdf { color:#8b95a1; }
+.qrl { display:none; position:absolute; z-index:30; left:0; right:0; top:100%; margin-top:4px; max-height:300px; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; background:#fff; border:1px solid #e5e8eb; border-radius:14px; padding:6px; } .qrl::-webkit-scrollbar { display:none; } .qrl.on { display:block; }
+.qrl button { display:block; width:100%; border:0; border-radius:10px; background:none; padding:10px; font:inherit; text-align:left; color:#191f28; cursor:pointer; } .qrl button.cur, .qrl button:hover { background:#f2f4f6; }
+.qrl b { font-size:15px; font-weight:700; } .qrl i { font-style:normal; font-size:14px; color:#4e5968; margin-left:8px; } .qrl small { display:block; margin-top:2px; font-size:13px; line-height:1.5; color:#8b95a1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .qrl p { margin:0; padding:12px 10px; font-size:14px; color:#8b95a1; }
+.qrm { margin:8px 0 0; font-size:13px; line-height:1.5; color:#f04452; word-break:keep-all; } .qrm:empty { display:none; }
+.qrp { display:flex; flex-direction:column; gap:12px; min-width:0; } .qrp pre { flex:1; margin:0; padding:18px 20px; border-radius:16px; background:#f2f4f6; font:inherit; font-size:16px; line-height:1.75; color:#191f28; white-space:pre-wrap; overflow-wrap:anywhere; } .qrp pre i { font-style:normal; color:#b0b8c1; }
+.qrc { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; height:52px; border:0; border-radius:14px; background:#191f28; color:#fff; font:inherit; font-size:16px; font-weight:700; cursor:pointer; } .qrc svg { width:20px; height:20px; }
+@media (max-width:899px) { .qr { grid-template-columns:minmax(0,1fr); } }
+@media (max-width:759px) { .qrf .qrd { grid-column:1 / -1; } .qg, .qr { padding:16px; } .qg.open .qgb { grid-template-columns:minmax(0,1fr); gap:18px; margin-top:16px; padding-top:16px; } .qgb > section, .qgb > section:first-child, .qgb > section:last-child { padding:0; border-left:0; } }
 /* 퀵 카드 (2026-11-20 실장님): 태그 · 인원은 줄바꿈 금지, 이름은 단어 단위로 줄바꿈, 닫힌 카드 높이는 가장 긴 카드에 맞춤 */
 .qkc h4 em, .qkn, .qki { flex:none; white-space:nowrap; } .qkt { flex:0 1 auto; word-break:keep-all; overflow-wrap:anywhere; } .qkc .ad { word-break:keep-all; overflow-wrap:anywhere; }
 .qkc:not(.open) { min-height:var(--qkch, 0); }
@@ -11438,6 +11464,103 @@ function kqHtml() { // 퀵 배차 맨 위: 카카오 T 퀵 주문 (2026-11-20 �
   return '<div class="kqr"><div class="kqt"><b>카카오 T 퀵으로 배차</b><span>카카오는 다른 사이트 안에서 주문·로그인을 열 수 없게 막아 두어서 새 탭(늘 같은 탭 하나)에서 열려요</span></div>' +
     '<a class="kqb" href="' + KQ_URL + '" target="kakaoquick" rel="noopener">카카오 T 퀵 주문 열기</a></div>';
 }
+/* 2026-12-22 실장님: 퀵 이용 안내 + 내부퀵 요청 문구 (카톡 내부퀵방에 붙여넣기). 요청하는 사람 = 로그인한 사람(이름·휴대전화는 연락망에서), 도착 = 퀵 연락처에서 고르기 */
+var QR_FROM = '서울시 마포구 독막로3길 24 3층';
+function qgHtml() {
+  var li = function (a) { return a.map(function (x) { return '<li>' + x + '</li>'; }).join(''); };
+  return '<div class="qg' + (ls.get('d4:qkg') === '0' ? '' : ' open') + '" id="qkG"><button type="button" class="qgh" aria-expanded="' + (ls.get('d4:qkg') !== '0') + '"><span><small>퀵 이용 안내</small><b>내부퀵방에 먼저 확인합니다.</b><em>외부 퀵방에 바로 올리지 않습니다.</em></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="qgb">' +
+    '<section><h4>이용 순서</h4><ol>' + li(['내부퀵 단톡방에 배송 건을 올립니다.', '김완식 본부장님이 건별로 가능 여부를 확인해 주십니다.', '불가로 확인된 건만 외부 퀵방에 올립니다.']) + '</ol></section>' +
+    '<section><h4>내부퀵 대상</h4><ul>' + li(['본사 ↔ 물류, 컨텐츠, KI엔터 등 내부 이동', '가까운 거리의 퀵 발송', '강남 쪽은 성수, 압구정, 신사 라인까지']) + '</ul></section>' +
+    '<section><h4>내부퀵 불가 지역</h4><ul>' + li(['성수, 압구정, 신사를 제외한 강남 전 지역', '강동 전 지역']) + '</ul><h4>예외</h4><ul>' + li(['2톤~10톤 물품은 외부 퀵방에 먼저 올릴 수 있습니다.']) + '</ul></section></div></div>';
+}
+function qgBind() {
+  var g = $('#qkG'); if (!g) return;
+  $('.qgh', g).onclick = function () { var on = g.classList.toggle('open'); this.setAttribute('aria-expanded', on); ls.set('d4:qkg', on ? '1' : '0'); };
+}
+// 로그인한 사람: 연락망의 메일(구글·애플·회사)로 찾고, 없으면 팀원 이름으로
+function qrMe() {
+  var w = String(ls.get('d4:who') || '').split(' · '), e = w.pop().trim().toLowerCase(), R = (S.ct && S.ct.rows) || [], n = hmMeSoft();
+  var r = (e && R.filter(function (x) { return [x.gm, x.ap, x.e].some(function (m) { return String(m || '').trim().toLowerCase() === e; }); })[0]) || (n && R.filter(function (x) { return x.n === n && ctTeamRow(x); })[0]);
+  return { n: r ? r.n : n || w.join(' '), t: r ? r.m || r.l || '' : '' };
+}
+function qrNew() { return { day: F(new Date()), d: '', pj: '', it: '', fa: null, fn: null, ft: null, q: '', ta: '', tn: '', tt: '', memo: '' }; }   // null = 직접 고치지 않은 기본값
+function qrGet() {
+  if (!S.qr) { try { S.qr = JSON.parse(ls.get('d4:qr') || 'null'); } catch (e) {} }
+  if (!S.qr || S.qr.day !== F(new Date())) S.qr = qrNew();   // 쓰던 내용은 그날만 남김
+  return S.qr;
+}
+function qrVal() {
+  var o = qrGet(), me = qrMe(), or = function (v, d) { return v == null ? d : v; };
+  return { d: o.d || o.day, pj: o.pj, it: o.it, fa: or(o.fa, QR_FROM), fn: or(o.fn, me.n), ft: or(o.ft, me.t), ta: o.ta, tn: o.tn, tt: o.tt };
+}
+function qrWho(n, t) { n = String(n || '').trim(); t = String(t || '').trim(); return n && t ? n + ' (' + t + ')' : n || t; }
+function qrDay(d) { return d.slice(5).replace('-', '/') + '(' + W[P(d).getDay()] + ')'; }
+// ph: 미리보기용 — 아직 안 적은 자리는 흐린 글자로
+function qrText(ph) {
+  var v = qrVal(), T = function (x) { return ph ? esc(x) : x; }, E = function (x) { return ph ? '<i>' + x + '</i>' : ''; }, L = [], pj = v.pj.trim(), it = v.it.trim(), fw = qrWho(v.fn, v.ft), tw = qrWho(v.tn, v.tt);
+  L.push('@김완식 ', '본부장님 안녕하세요. ', (v.d === F(new Date()) ? '금일' : qrDay(v.d)) + ' 퀵 배송 요청드립니다.', '——', qrDay(v.d));
+  L.push([pj ? T('[' + pj + ']') : E('[아티스트]'), it ? T(it) : E('물품')].filter(String).join(' '));
+  L.push('', '#출발', T(v.fa.trim()) || E('주소')); if (fw || ph) L.push(T(fw) || E('이름 (연락처)'));
+  L.push('', '#도착', T(v.ta.trim()) || E('주소')); if (tw || ph) L.push(T(tw) || E('이름 (연락처)'));
+  return L.join('\n');
+}
+// 연락처 한 줄 → 도착 칸 값. 업체명이 주소에 이미 있으면 두 번 적지 않음
+function qrDest(r) {
+  var a = /미확인/.test(r.a || '') ? '' : r.a, raw = String(a || r.a2 || ''), ad = qkSeoul(qkPlain(raw)), c = String(r.c || '').trim();
+  var memo = raw.split(/\n/).filter(function (x) { return /^\s*※/.test(x); }).map(function (x) { return x.replace(/^\s*※\s*/, '').trim(); }).concat(r.m || []).filter(String).join(' ');
+  return { ta: [ad, c && qkNorm(ad).indexOf(qkNorm(c)) < 0 ? c : ''].filter(String).join(' '), tn: [r.p, r.j].map(function (x) { return String(x || '').trim(); }).filter(String).join(' '), tt: String(r.t || '').trim(), memo: memo };
+}
+function qrHtml() {
+  var o = qrGet(), v = qrVal();
+  var f = function (k, lb, ph, cls, at) { return '<div class="fd ' + (cls || '') + '"><label for="qr_' + k + '">' + lb + '</label><input id="qr_' + k + '" data-r="' + k + '" value="' + esc(v[k]) + '" placeholder="' + ph + '" autocomplete="off" ' + (at || '') + '></div>'; };
+  return '<div class="qr" id="qkR"><div class="qrh"><h3>내부퀵 요청</h3><button type="button" id="qrX">비우기</button></div><div class="qrf">' +
+    f('d', '날짜', '', 'n qrd', 'type="date"') + f('pj', '아티스트 · 프로젝트', '예) 홍지윤', 't qrd') + f('it', '보내는 물품', '예) 응원봉 샘플 전달', 'w') +
+    f('fa', '출발 주소', '주소', 'w') + f('fn', '요청하는 사람', '이름', 'n') + f('ft', '연락처', '전화번호', 't', 'inputmode="tel"') +
+    '<div class="fd w"><label for="qrQ">도착지 고르기</label><input id="qrQ" value="' + esc(o.q) + '" placeholder="업체 · 담당자 · 주소 검색" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="qrL"><div class="qrl" id="qrL" role="listbox"></div><p class="qrm" id="qrM">' + esc(o.memo) + '</p></div>' +
+    f('ta', '도착 주소 · 업체', '목록에 없으면 직접 적기', 'w') + f('tn', '받는 사람', '이름', 'n') + f('tt', '연락처', '전화번호', 't', 'inputmode="tel"') +
+    '</div><div class="qrp"><pre id="qrT"></pre><button type="button" class="qrc" id="qrC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>요청 문구 복사</button></div></div>';
+}
+// 칸 값·흐림·미리보기를 지금 상태로 맞춤 (쓰고 있는 칸은 건드리지 않음)
+function qrSync() {
+  if (!$('#qkR')) return; var o = qrGet(), v = qrVal();
+  $$('#qkR [data-r]').forEach(function (i) { var k = i.dataset.r; if (i !== document.activeElement && i.value !== v[k]) i.value = v[k]; i.classList.toggle('qrdf', k === 'd' ? !o.d : o[k] == null); });
+  $('#qrM').textContent = o.memo; $('#qrT').innerHTML = qrText(true);
+}
+function qrBind() {
+  if (!$('#qkR')) return;
+  var o = qrGet(), Q = $('#qrQ'), B = $('#qrL'), hit = [], cur = -1;
+  var keep = function () { ls.set('d4:qr', JSON.stringify(o)); qrSync(); };
+  $$('#qkR [data-r]').forEach(function (i) { i.oninput = function () { o[i.dataset.r] = i.value; keep(); }; });
+  function hide() { B.classList.remove('on'); Q.setAttribute('aria-expanded', 'false'); cur = -1; }
+  function mark() { $$('button', B).forEach(function (b, i) { b.classList.toggle('cur', i === cur); if (i === cur) b.scrollIntoView({ block: 'nearest' }); }); }
+  function show(all) {
+    var q = all ? '' : qkNorm(Q.value);
+    hit = ((S.qk && S.qk.rows) || []).filter(function (r) { return r.c && (!q || qkNorm([r.c, r.p, r.j, r.t, r.a, r.a2].join(' ')).indexOf(q) >= 0); })
+      .sort(function (a, b) { return String(a.c).localeCompare(String(b.c), 'ko'); });
+    cur = q && hit.length ? 0 : -1;
+    B.innerHTML = hit.map(function (r, i) { var d = qrDest(r); return '<button type="button" role="option" data-i="' + i + '"><b>' + esc(r.c) + '</b>' + (d.tn ? '<i>' + esc(d.tn) + '</i>' : '') + '<small>' + esc(d.ta || '주소 없음') + '</small></button>'; }).join('') || '<p>찾는 곳이 없어요. 아래 칸에 직접 적어 주세요</p>';
+    $$('button', B).forEach(function (b) { b.onmousedown = function (e) { e.preventDefault(); }; b.onclick = function () { pick(hit[+b.dataset.i]); }; });
+    B.classList.add('on'); Q.setAttribute('aria-expanded', 'true'); mark();
+  }
+  function pick(r) { Object.assign(o, qrDest(r)); o.q = [r.c, o.tn].filter(String).join(' · '); Q.value = o.q; Q.blur(); hide(); keep(); }
+  Q.onfocus = function () { Q.select(); show(true); };
+  Q.oninput = function () { show(); };
+  Q.onblur = function () { hide(); Q.value = o.q; };
+  Q.onkeydown = function (e) {
+    if (e.isComposing) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (hit.length) { cur = (cur + (e.key === 'ArrowDown' ? 1 : -1) + hit.length) % hit.length; mark(); } }
+    else if (e.key === 'Enter') { e.preventDefault(); if (hit[cur]) pick(hit[cur]); }
+    else if (e.key === 'Escape') Q.blur();
+  };
+  $('#qrX').onclick = function () { S.qr = qrNew(); ls.set('d4:qr', ''); o = S.qr; Q.value = ''; qrSync(); };
+  $('#qrC').onclick = function () {
+    var v = qrVal(), no = [['it', '보내는 물품을 적어 주세요'], ['fa', '출발 주소를 적어 주세요'], ['fn', '요청하는 사람을 적어 주세요'], ['ta', '도착지를 골라 주세요']].filter(function (x) { return !v[x[0]].trim(); })[0];
+    if (no) { toast(no[1]); $(no[0] === 'ta' ? '#qrQ' : '#qr_' + no[0]).focus(); return; }
+    copyText(qrText(), '요청 문구를 복사했어요');
+  };
+  qrSync();
+  if (!S.ct) ctLoad().then(qrSync, function () {});   // 이름·전화번호가 든 연락망은 뒤에서 받아 채움
+}
 /* ───── QUICK (2026-10-19): 퀵 연락처 시트 '연락처' 탭 · 쇼핑백 라벨 인쇄 ───── */
 var QKK = ['소속사', '거래처'];   /* 2026-12-13 실장님: 연락처 추가 구분은 소속사·거래처 2개만 (이전 값: 소속사·거래처·인쇄소·장소) */
 // 2026-12-11 실장님: 퀵 배차 화면은 소속사 / 거래처 두 갈래 (인쇄소·장소는 거래처 쪽에 같이 보임, 시트 구분값은 그대로)
@@ -11470,15 +11593,16 @@ function qkSeoul(t) { t = String(t || ''); return /\n/.test(t) ? t : t.replace(/
 function renderQk() {
   var D = S.qk;
   if (S.view === 'kq') S.view = 'qk';
-  if (!D) { $('#main').innerHTML = kqHtml() + '<div class="ld">연락처 불러오는 중…</div>'; qkLoad().then(function () { if (S.view === 'qk') render(); }, function (e) { if (S.view === 'qk') $('#main').innerHTML = '<div class="ld">' + esc(errMsg(e)) + '</div>'; }); return; }
+  if (!D) { $('#main').innerHTML = qgHtml() + kqHtml() + '<div class="ld">연락처 불러오는 중…</div>'; qgBind(); qkLoad().then(function () { if (S.view === 'qk') render(); }, function (e) { if (S.view === 'qk') $('#main').innerHTML = '<div class="ld">' + esc(errMsg(e)) + '</div>'; }); return; }
   var k = qkCur(), q = S.qkq || '';
-  var h = kqHtml() + '<div class="srow qksr">';
+  var h = qgHtml() + qrHtml() + kqHtml() + '<div class="srow qksr">';
   h += '<div class="tabs2" id="qkK">' + QKT.map(function (x) { return '<button data-k="' + x + '" class="' + (k === x ? 'on' : '') + '">' + x + '</button>'; }).join('') + '</div>';
   h += '<button type="button" class="qkadd2" id="qkAdd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>연락처 추가</button>';
   if (D.url) h += '<a class="qksh" href="' + esc(D.url) + '" target="_blank" rel="noopener" title="연락처 시트 열기" aria-label="연락처 시트 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>';
   h += '<label class="qkq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="qkQ" type="search" placeholder="업체 · 담당자 · 주소 검색" value="' + esc(q) + '"></label></div>';
   h += '<div id="qkL"></div>';
   $('#main').innerHTML = h;
+  qgBind(); qrBind();
   qkList();
   $('#qkQ').oninput = function () { S.qkq = this.value; qkList(); };
   $('#qkAdd').onclick = function () { openQe(null); };
