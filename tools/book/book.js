@@ -4,7 +4,7 @@
 (function () {
 var B = window.BOOK, P = B.P, STAGES = B.STAGES;
 var BY = {}, ST = {}, STOF = {};
-P.forEach(function (x) { BY[x[0]] = x; });
+P.forEach(function (x) { BY[x[0]] = x; if (B.ADD && B.ADD[x[0]]) x[5] = x[5].concat(B.ADD[x[0]]); });   /* 2026-12-22 실장님: 용어(인쇄소 현장 용어 등)도 해당 항목 표 안에 */
 STAGES.forEach(function (s) { ST[s[0]] = s; s[3].forEach(function (k) { STOF[k] = s; }); });
 var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 var ic = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; };
@@ -16,10 +16,12 @@ function item(k) {
   var h = '<section class="sec ih" id="i-' + k + '">' +
     '<div class="hd"><span class="pi">' + ic(x[3]) + '</span><div><h1>' + esc(x[1]) + '</h1><p>' + esc(x[4]) + '</p></div></div>' +
     '<div class="tb th"><div>종류</div><div>특징</div><div>주의 · 기재</div></div>' +
-    x[5].map(function (g, gi) { return '<div class="tb" id="' + k + '-g' + gi + '"><div class="tg">' + esc(g[0]) + '</div>' + g[1].map(function (r) { var full = r[3] && r[3].replace(/\.$/, '') !== r[1] ? r[3] : '';
-      /* 칸이 넘치면 한 줄로 줄이고, 누르면 아래에 전체 설명 · 주의를 펼침 (넘치는지는 그린 뒤 markMore 가 잼) */
-      return '<div class="a" title="' + esc(r[0]) + '">' + esc(r[0]) + '</div><div class="b" title="' + esc(full || r[1]) + '"><span class="bt">' + esc(r[1]) + '</span><i class="cv"></i></div><div class="c" title="' + esc(r[2] || '') + '"><span class="bt">' + esc(r[2] || '-') + '</span></div>' +
-        '<div class="f" hidden' + (full ? ' data-full="1"' : '') + '><b>' + esc(r[0]) + '</b>' + esc(full || r[1]) + (r[2] ? '<em>' + esc(r[2]) + '</em>' : '') + '</div>'; }).join('') + '</div>'; }).join('') + '</section>';
+    x[5].map(function (g, gi) { return tbl(g, k + '-g' + gi); }).join('') + '</section>';
+  /* 2026-12-22 실장님: 길거나 따로 보는 용어(부위 명칭 · 박 품번 · 용지 도감)는 견본처럼 접어 두고 눌러야 펼침 */
+  cxOf(k).forEach(function (c, ci) {
+    h += '<section class="sec swb" id="' + k + '-cx' + ci + '"><button type="button" class="swh" data-sw="1"><b>' + esc(c[0]) + '</b><span class="swo">펼치기</span><i class="cv"></i></button><div class="swc" hidden>' +
+      (c[2] ? '<button type="button" class="cxl" data-ref="' + esc(c[2]) + '">사진으로 부위 보기</button>' : '') +
+      '<div class="tb th"><div>' + (/^부위/.test(c[0]) ? '부위' : '종류') + '</div><div>설명</div><div>' + (/^부위/.test(c[0]) ? '다른 이름' : '주의 · 기재') + '</div></div>' + c[1].map(function (g, gi) { return tbl(g, k + '-cx' + ci + '-' + gi); }).join('') + '</div></section>'; });
   /* 2026-12-22 실장님: 처음 약속대로 실제 색 견본(군번줄 · 자수실 · 지퍼 등)을 상세 안에서 바로 */
   swKeys(k).forEach(function (sk, si) { var d = window.SWT[sk];
     /* 2026-12-22 실장님: 견본은 접어 두고 눌러야 펼침 */
@@ -33,7 +35,7 @@ function stageView(s) {
   var nav = '<div class="rw"><nav class="rn"><div class="rt">' + esc(s[1]) + '</div>' + s[3].map(function (n) {
     var y = BY[n];
     return '<button type="button" class="r1" data-to="i-' + n + '" data-k="' + n + '">' + esc(y[1]) + '</button>' +
-      '<div class="r2" data-k="' + n + '">' + y[5].map(function (g, gi) { return '<button type="button" data-to="' + n + '-g' + gi + '">' + esc(g[0]) + '</button>'; }).join('') + swKeys(n).map(function (sk, si) { return '<button type="button" data-to="' + n + '-sw' + si + '">견본 · ' + esc(window.SWT[sk].t) + '</button>'; }).join('') + '</div>';
+      '<div class="r2" data-k="' + n + '">' + y[5].map(function (g, gi) { return '<button type="button" data-to="' + n + '-g' + gi + '">' + esc(g[0]) + '</button>'; }).join('') + cxOf(n).map(function (c, ci) { return '<button type="button" data-to="' + n + '-cx' + ci + '">' + esc(c[0]) + '</button>'; }).join('') + swKeys(n).map(function (sk, si) { return '<button type="button" data-to="' + n + '-sw' + si + '">견본 · ' + esc(window.SWT[sk].t) + '</button>'; }).join('') + '</div>';
   }).join('') + '</nav></div>';
   return '<div class="dl"><div class="dm">' + s[3].map(item).join('') + '</div>' + nav + '</div>';
 }
@@ -49,7 +51,12 @@ function spy() {
   cur = k; try { history.replaceState(null, '', '#' + k); } catch (e) {}
 }
 window.addEventListener('scroll', function () { if (!spy.t) spy.t = requestAnimationFrame(function () { spy.t = 0; spy(); }); }, { passive: true });
-function swOpen(sec, on) { var c = sec.querySelector('.swc'); c.hidden = !on; sec.classList.toggle('op', on); sec.querySelector('.swo').textContent = on ? '접기' : '견본 보기'; }
+function cxOf(k) { return (B.CX && B.CX[k]) || []; }
+function tbl(g, id) { return '<div class="tb" id="' + id + '"><div class="tg">' + esc(g[0]) + '</div>' + g[1].map(function (r) { var full = r[3] && r[3].replace(/\.$/, '') !== r[1] ? r[3] : '';
+  /* 칸이 넘치면 한 줄로 줄이고, 누르면 아래에 전체 설명 · 주의를 펼침 (넘치는지는 그린 뒤 markMore 가 잼) */
+  return '<div class="a" title="' + esc(r[0]) + '">' + esc(r[0]) + '</div><div class="b" title="' + esc(full || r[1]) + '"><span class="bt">' + esc(r[1]) + '</span><i class="cv"></i></div><div class="c" title="' + esc(r[2] || '') + '"><span class="bt">' + esc(r[2] || '-') + '</span></div>' +
+    '<div class="f" hidden' + (full ? ' data-full="1"' : '') + '><b>' + esc(r[0]) + '</b>' + esc(full || r[1]) + (r[2] ? '<em>' + esc(r[2]) + '</em>' : '') + '</div>'; }).join('') + '</div>'; }
+function swOpen(sec, on) { var c = sec.querySelector('.swc'); c.hidden = !on; if (on) markMore(); sec.classList.toggle('op', on); var o = sec.querySelector('.swo'); o.textContent = on ? '접기' : (o.dataset.t || (o.dataset.t = o.textContent)); if (!on) o.textContent = o.dataset.t; }
 function swKeys(k) { return (B.SW && B.SW[k] && window.SWT) ? B.SW[k].filter(function (sk) { return window.SWT[sk]; }) : []; }
 function chip(x) {
   var bg = x[1], kk = x[3] || '';
@@ -87,6 +94,7 @@ window.plyshGo = function (k) { go(k, true); };
 document.addEventListener('click', function (e) {
   var t = e.target.closest('[data-go]'); if (t) { go(t.dataset.go); return; }
   var cp = e.target.closest('[data-n]'); if (cp) { try { navigator.clipboard.writeText(cp.dataset.n); } catch (er) {} var o = document.getElementById('toast'); if (!o) { o = document.createElement('div'); o.id = 'toast'; o.className = 'toast'; document.body.appendChild(o); } o.textContent = cp.dataset.n + ' 복사했어요'; o.classList.add('on'); clearTimeout(o._t); o._t = setTimeout(function () { o.classList.remove('on'); }, 1400); return; }
+  var rf = e.target.closest('[data-ref]'); if (rf) { try { window.parent.plyshOpenTool(rf.dataset.ref); } catch (er) {} return; }
   var sh = e.target.closest('[data-sw]'); if (sh) { swOpen(sh.parentNode, sh.parentNode.querySelector('.swc').hidden); return; }
   var to = e.target.closest('[data-to]'); if (to) { var el = document.getElementById(to.dataset.to); if (el) { if (el.classList.contains('swb')) swOpen(el, true); el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
   var m = e.target.closest('[data-mo]'); if (m) { var f = m; while (f && !(f.classList && f.classList.contains('f'))) f = f.nextElementSibling; if (f) { f.hidden = !f.hidden; var on = !f.hidden, a = m.classList.contains('a') ? m : m.classList.contains('b') ? m.previousElementSibling : m.previousElementSibling.previousElementSibling; [a, a.nextElementSibling, a.nextElementSibling.nextElementSibling].forEach(function (x) { x.classList.toggle('op', on); }); } }

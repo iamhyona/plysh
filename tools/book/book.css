@@ -91,3 +91,5 @@ main { max-width:1040px; margin:0 auto; padding:20px 16px 80px; display:flex; fl
 .swh b { font-size:17px; font-weight:700; color:var(--txt); flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .swh .swo { font-size:14px; color:var(--sub); white-space:nowrap; }
 .swh .cv { flex:none; width:7px; height:7px; margin:0 6px 0 4px; border-right:1.5px solid var(--mute); border-bottom:1.5px solid var(--mute); transform:rotate(45deg) translateY(-2px); } .swb.op .swh .cv { transform:rotate(-135deg) translateY(-1px); }
 .swc { padding-top:8px; }
+/* 2026-12-22 접힌 용어 칸: 원래 사진 화면으로 가는 단추 */
+.cxl { display:inline-flex; align-items:center; height:40px; padding:0 16px; margin:4px 0 12px; border:0; border-radius:12px; background:var(--soft); font-size:14px; font-weight:600; color:var(--txt); cursor:pointer; }
