@@ -893,7 +893,6 @@ html body #main .qrf textarea { padding:11px 14px; line-height:24px; resize:none
 .qrk { display:flex; align-items:center; gap:8px; height:36px; margin:8px 0 0; padding:0; border:0; background:none; font:inherit; font-size:15px; font-weight:600; color:#191f28; cursor:pointer; } .qrk i { flex:none; display:flex; align-items:center; justify-content:center; width:20px; height:20px; border:1.5px solid #b0b8c1; border-radius:3px; background:#fff; color:transparent; } .qrk i svg { width:14px; height:14px; } .qrk.on i { background:#191f28; border-color:#191f28; color:#fff; }
 .qro { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:18px 12px; } .qro[hidden] { display:none; }
 #qe .qe1 { display:block; width:100%; height:46px; min-height:46px; box-sizing:border-box; border:0; border-radius:12px; background:var(--chip); padding:11px 12px; font:inherit; font-size:16px; line-height:24px; color:#191f28; outline:0; resize:none; overflow:hidden; } #qe input::placeholder, #qe textarea::placeholder { color:#b0b8c1 !important; opacity:1; }
-.qra { height:40px; border:0; border-radius:12px; background:#f2f4f6; color:#191f28; font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
 .qrm { margin:8px 0 0; font-size:13px; line-height:1.5; color:#f04452; word-break:keep-all; } .qrm:empty { display:none; }
 .qrp { display:flex; flex-direction:column; gap:12px; min-width:0; } .qrp pre { flex:1; margin:0; padding:18px 20px; border-radius:16px; background:#f2f4f6; font:inherit; font-size:16px; line-height:1.75; color:#191f28; white-space:pre-wrap; overflow-wrap:anywhere; } .qrp pre i { font-style:normal; color:#b0b8c1; }
 .qrc { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; height:52px; border:0; border-radius:14px; background:#191f28; color:#fff; font:inherit; font-size:16px; font-weight:700; cursor:pointer; } .qrc svg { width:20px; height:20px; }
@@ -4532,7 +4531,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261222hm849';
+var APP_VER = '20261222hm850';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -11532,8 +11531,8 @@ function qrHtml() {
     f('d', '날짜', '', 'n qrd', 'type="date"') + f('at', '아티스트', '예) 온앤오프', 't qrd') + f('pj', '프로젝트명', '예) 시즌그리팅', 'n qrd') + f('it', '보내는 사유', '예) 응원봉 샘플 전달', 't qrd') +
     f('fa', '출발 주소', '주소', 'w') + f('fn', '요청하는 사람', '이름', 'n') + f('ft', '연락처', '전화번호', 't', 'inputmode="tel"') +
     '<div class="fd w"><label for="qrQ">도착지 선택</label><input id="qrQ" value="' + esc(o.q) + '" placeholder="클릭하여 선택" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="qrL"><div class="qrl" id="qrL" role="listbox"></div><p class="qrm" id="qrM"></p>' +
-      '<button type="button" class="qrk" id="qrK" role="checkbox"><i>' + CKSVG + '</i>도착지 직접작성</button></div>' +
-    '<div class="qro w" id="qrO"><div class="fd w"><label for="qr_ta">도착 주소</label><textarea id="qr_ta" data-r="ta" rows="1" placeholder="예) 서울시 마포구 독막로3길 3층 KI엔터" autocomplete="off">' + esc(o.ta) + '</textarea></div>' + f('tn', '받는 사람', '이름', 'n') + f('tt', '연락처', '전화번호', 't', 'inputmode="tel"') + '<button type="button" class="qra w" id="qrA">연락처에 등록</button></div>' +
+      '<button type="button" class="qrk" id="qrK" role="checkbox"><i>' + CKSVG + '</i>도착지 직접 작성</button></div>' +
+    '<div class="qro w" id="qrO"><div class="fd w"><label for="qr_ta">도착 주소</label><textarea id="qr_ta" data-r="ta" rows="1" placeholder="예) 서울시 마포구 독막로3길 3층 KI엔터" autocomplete="off">' + esc(o.ta) + '</textarea></div>' + f('tn', '받는 사람', '이름', 'n') + f('tt', '연락처', '전화번호', 't', 'inputmode="tel"') + '<button type="button" class="qrc w" id="qrA">연락처에 등록</button></div>' +
     '</div><div class="qrp"><pre id="qrT"></pre><button type="button" class="qrc" id="qrC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>요청 문구 복사</button></div></div>';
 }
 // 칸 값·흐림·미리보기를 지금 상태로 맞춤 (쓰고 있는 칸은 건드리지 않음)
@@ -11556,7 +11555,7 @@ function qrBind() {
     hit = ((S.qk && S.qk.rows) || []).filter(function (r) { return r.c && (!q || qkNorm([r.c, r.p, r.j, r.t, r.a, r.a2].join(' ')).indexOf(q) >= 0); })
       .sort(function (a, b) { return String(a.c).localeCompare(String(b.c), 'ko'); });
     cur = q && hit.length ? 0 : -1;
-    B.innerHTML = hit.map(function (r, i) { var d = qrDest(r); return '<button type="button" role="option" data-i="' + i + '"><b>' + esc(r.c) + '</b>' + (d.tn ? '<i>' + esc(d.tn) + '</i>' : '') + '<small>' + esc(d.ta || '주소 없음') + '</small></button>'; }).join('') || '<p>찾는 곳이 없어요. 아래 도착지 직접작성을 눌러 적어 주세요</p>';
+    B.innerHTML = hit.map(function (r, i) { var d = qrDest(r); return '<button type="button" role="option" data-i="' + i + '"><b>' + esc(r.c) + '</b>' + (d.tn ? '<i>' + esc(d.tn) + '</i>' : '') + '<small>' + esc(d.ta || '주소 없음') + '</small></button>'; }).join('') || '<p>찾는 곳이 없어요. 아래 도착지 직접 작성을 눌러 적어 주세요</p>';
     $$('button', B).forEach(function (b) { b.onmousedown = function (e) { e.preventDefault(); }; b.onclick = function () { pick(hit[+b.dataset.i]); }; });
     B.classList.add('on'); Q.setAttribute('aria-expanded', 'true'); mark();
   }
