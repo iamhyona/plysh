@@ -5309,15 +5309,21 @@ var TOOLS = [
     { k: 'mat-i-leather', t: '가죽', s: '원단 소재', f: 'tools/mat/', pv: 'leather', hid: 1 },
     { k: 'mat-i-metal', t: '메탈', s: '금속 소재', f: 'tools/mat/', pv: 'metal', hid: 1 },
     { k: 'mat-i-jewel', t: '주얼리', s: '금속 소재', f: 'tools/mat/', pv: 'jewel', hid: 1 },
-    { k: 'mat-i-beads', t: '비즈', s: '비즈', f: 'tools/mat/', pv: 'beads', hid: 1 },
+    { k: 'mat-i-bglass', t: '유리 비즈', s: '비즈 소재', f: 'tools/mat/', pv: 'bglass', hid: 1 },
+    { k: 'mat-i-bcrys', t: '크리스탈 · 큐빅', s: '비즈 소재', f: 'tools/mat/', pv: 'bcrys', hid: 1 },
+    { k: 'mat-i-bstone', t: '원석 · 진주', s: '비즈 소재', f: 'tools/mat/', pv: 'bstone', hid: 1 },
+    { k: 'mat-i-bacryl', t: '아크릴 · 레진 비즈', s: '비즈 소재', f: 'tools/mat/', pv: 'bacryl', hid: 1 },
+    { k: 'mat-i-bmetal', t: '메탈 비즈', s: '비즈 소재', f: 'tools/mat/', pv: 'bmetal', hid: 1 },
+    { k: 'mat-i-bwood', t: '나무 비즈', s: '비즈 소재', f: 'tools/mat/', pv: 'bwood', hid: 1 },
+    { k: 'mat-i-beads', t: '비즈 꿰기 · 마감', s: '비즈 소재', f: 'tools/mat/', pv: 'beads', hid: 1 },
+    { k: 'mat-i-plain', t: '일반지', s: '종이 소재', f: 'tools/mat/', pv: 'plain', hid: 1 },
+    { k: 'mat-i-fine', t: '고급지', s: '종이 소재', f: 'tools/mat/', pv: 'fine', hid: 1 },
+    { k: 'mat-i-color', t: '색지', s: '종이 소재', f: 'tools/mat/', pv: 'color', hid: 1 },
+    { k: 'mat-i-pearl', t: '펄 · 메탈 · 엠보', s: '종이 소재', f: 'tools/mat/', pv: 'pearl', hid: 1 },
+    { k: 'mat-i-special', t: '특수지', s: '종이 소재', f: 'tools/mat/', pv: 'special', hid: 1 },
+    { k: 'mat-i-board', t: '판지', s: '종이 소재', f: 'tools/mat/', pv: 'board', hid: 1 },
+    { k: 'mat-i-corr', t: '골판지', s: '종이 소재', f: 'tools/mat/', pv: 'corr', hid: 1 },
     { k: 'mat-i-wood', t: '우드', s: '자연 소재', f: 'tools/mat/', pv: 'wood', hid: 1 },
-    { k: 'jongi-i-plain', t: '일반지', s: '인쇄 용지', f: 'tools/jongi/', pv: 'plain', hid: 1 },
-    { k: 'jongi-i-fine', t: '고급지', s: '인쇄 용지', f: 'tools/jongi/', pv: 'fine', hid: 1 },
-    { k: 'jongi-i-color', t: '색지', s: '인쇄 용지', f: 'tools/jongi/', pv: 'color', hid: 1 },
-    { k: 'jongi-i-pearl', t: '펄 · 메탈 · 엠보', s: '인쇄 용지', f: 'tools/jongi/', pv: 'pearl', hid: 1 },
-    { k: 'jongi-i-special', t: '특수지', s: '인쇄 용지', f: 'tools/jongi/', pv: 'special', hid: 1 },
-    { k: 'jongi-i-board', t: '판지', s: '판지', f: 'tools/jongi/', pv: 'board', hid: 1 },
-    { k: 'jongi-i-corr', t: '골판지', s: '판지', f: 'tools/jongi/', pv: 'corr', hid: 1 },
     { k: 'sub-i-ring', t: '고리', s: '잇기', f: 'tools/sub/', pv: 'ring', hid: 1 },
     { k: 'sub-i-swivel', t: '회전 고리', s: '잇기', f: 'tools/sub/', pv: 'swivel', hid: 1 },
     { k: 'sub-i-pin', t: '핀', s: '잇기', f: 'tools/sub/', pv: 'pin', hid: 1 },
@@ -5394,19 +5400,16 @@ var TOOLS = [
     { k: 'proc-make', t: '만들기', s: '접지 · 제본 · 조립 · 성형', f: 'tools/proc/', pv: 'make', hid: 1 },
     { k: 'proc-mat', t: '소재별 가공', s: '메탈 가공 · 봉제 · 자수', f: 'tools/proc/', pv: 'mat', hid: 1 },
     /* 2026-12-22 실장님: 제품 소재 · 부자재 · 포장재도 가공과 같은 양식 */
-    { k: 'mat', t: '제품 소재', s: '단단한 · 말랑한 · 얇은 · 구운 · 원단 · 금속 소재 · 비즈 · 자연 소재', f: 'tools/mat/', pv: 'all', hid: 1 },
+    { k: 'mat', t: '제품 소재', s: '단단한 · 말랑한 · 얇은 · 구운 · 원단 · 금속 · 비즈 · 종이 · 자연 소재', f: 'tools/mat/', pv: 'all', hid: 1 },
     { k: 'mat-syn', t: '단단한 소재', s: '제품 소재', f: 'tools/mat/', pv: 'hard', hid: 1 },
     { k: 'mat-soft', t: '말랑한 소재', s: '제품 소재', f: 'tools/mat/', pv: 'soft', hid: 1 },
     { k: 'mat-thin', t: '얇은 소재', s: '제품 소재', f: 'tools/mat/', pv: 'thin', hid: 1 },
     { k: 'mat-fire', t: '구운 소재', s: '제품 소재', f: 'tools/mat/', pv: 'fire', hid: 1 },
     { k: 'mat-cloth', t: '원단 소재', s: '제품 소재', f: 'tools/mat/', pv: 'cloth', hid: 1 },
     { k: 'mat-metal', t: '금속 소재', s: '제품 소재', f: 'tools/mat/', pv: 'metal', hid: 1 },
-    { k: 'mat-bead', t: '비즈', s: '제품 소재', f: 'tools/mat/', pv: 'bead', hid: 1 },
+    { k: 'mat-bead', t: '비즈 소재', s: '제품 소재', f: 'tools/mat/', pv: 'bead', hid: 1 },
+    { k: 'mat-paper', t: '종이 소재', s: '제품 소재', f: 'tools/mat/', pv: 'paper', hid: 1 },
     { k: 'mat-nat', t: '자연 소재', s: '제품 소재', f: 'tools/mat/', pv: 'nat', hid: 1 },
-    /* 2026-12-22 실장님: 종이는 제품 소재에서 따로 */
-    { k: 'jongi', t: '종이', s: '인쇄 용지 · 판지', f: 'tools/jongi/', pv: 'all', hid: 1 },
-    { k: 'jongi-print', t: '인쇄 용지', s: '종이', f: 'tools/jongi/', pv: 'print', hid: 1 },
-    { k: 'jongi-board', t: '판지', s: '종이', f: 'tools/jongi/', pv: 'board', hid: 1 },
     { k: 'sub', t: '부자재', s: '잇기 · 걸기 · 묶기 · 매기 · 여미기 · 붙이기 · 표시 · 제본 · 지류 · 채우기 · 꾸미기', f: 'tools/sub/', pv: 'all', hid: 1 },
     { k: 'sub-join', t: '잇기', s: '부자재', f: 'tools/sub/', pv: 'join', hid: 1 },
     { k: 'sub-hang', t: '걸기', s: '부자재', f: 'tools/sub/', pv: 'hang', hid: 1 },
@@ -5987,8 +5990,7 @@ if (!STUDY) (function () {
   NAV_IC.mat = '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 17l9 5 9-5"/>';
   NAV_IC.sub = '<path d="M10 14a4 4 0 0 1 0-5.66l3-3a4 4 0 0 1 5.66 5.66l-1.5 1.5"/><path d="M14 10a4 4 0 0 1 0 5.66l-3 3a4 4 0 0 1-5.66-5.66l1.5-1.5"/>';
   NAV_IC.pkg = '<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8M7.5 5.5l9 5"/>';
-  add({ k: 'mat', t: '제품 소재', d: '단단한 · 말랑한 · 얇은 · 구운 · 원단 · 금속 소재 · 비즈', home: 'mat', ic: 'mat', tree: [{ t: '단단한 소재', k: 'mat-syn', c: [L('mat-i-acrylic', '아크릴'), L('mat-i-plastic', '플라스틱')] }, { t: '말랑한 소재', k: 'mat-soft', c: [L('mat-i-pvc', 'PVC'), L('mat-i-silicone', '실리콘 · 고무'), L('mat-i-pu', 'PU')] }, { t: '얇은 소재', k: 'mat-thin', c: [L('mat-i-film', '필름 · 스티커')] }, { t: '구운 소재', k: 'mat-fire', c: [L('mat-i-glass', '유리'), L('mat-i-ceramic', '도자기')] }, { t: '원단 소재', k: 'mat-cloth', c: [L('mat-i-fabric', '패브릭'), L('mat-i-leather', '가죽')] }, { t: '금속 소재', k: 'mat-metal', c: [L('mat-i-metal', '메탈'), L('mat-i-jewel', '주얼리')] }, L('mat-bead', '비즈'), { t: '자연 소재', k: 'mat-nat', c: [L('mat-i-wood', '우드')] }] });
-  add({ k: 'jongi', t: '종이', d: '인쇄 용지 · 판지', home: 'jongi', ic: 'doc', tree: [{ t: '인쇄 용지', k: 'jongi-print', c: [L('jongi-i-plain', '일반지'), L('jongi-i-fine', '고급지'), L('jongi-i-color', '색지'), L('jongi-i-pearl', '펄 · 메탈 · 엠보'), L('jongi-i-special', '특수지')] }, { t: '판지', k: 'jongi-board', c: [L('jongi-i-board', '판지'), L('jongi-i-corr', '골판지')] }] });
+  add({ k: 'mat', t: '제품 소재', d: '단단한 · 말랑한 · 얇은 · 구운 · 원단 · 금속 · 비즈 · 종이 · 자연 소재', home: 'mat', ic: 'mat', tree: [{ t: '단단한 소재', k: 'mat-syn', c: [L('mat-i-acrylic', '아크릴'), L('mat-i-plastic', '플라스틱')] }, { t: '말랑한 소재', k: 'mat-soft', c: [L('mat-i-pvc', 'PVC'), L('mat-i-silicone', '실리콘 · 고무'), L('mat-i-pu', 'PU')] }, { t: '얇은 소재', k: 'mat-thin', c: [L('mat-i-film', '필름 · 스티커')] }, { t: '구운 소재', k: 'mat-fire', c: [L('mat-i-glass', '유리'), L('mat-i-ceramic', '도자기')] }, { t: '원단 소재', k: 'mat-cloth', c: [L('mat-i-fabric', '패브릭'), L('mat-i-leather', '가죽')] }, { t: '금속 소재', k: 'mat-metal', c: [L('mat-i-metal', '메탈'), L('mat-i-jewel', '주얼리')] }, { t: '비즈 소재', k: 'mat-bead', c: [L('mat-i-bglass', '유리 비즈'), L('mat-i-bcrys', '크리스탈 · 큐빅'), L('mat-i-bstone', '원석 · 진주'), L('mat-i-bacryl', '아크릴 · 레진 비즈'), L('mat-i-bmetal', '메탈 비즈'), L('mat-i-bwood', '나무 비즈'), L('mat-i-beads', '비즈 꿰기 · 마감')] }, { t: '종이 소재', k: 'mat-paper', c: [L('mat-i-plain', '일반지'), L('mat-i-fine', '고급지'), L('mat-i-color', '색지'), L('mat-i-pearl', '펄 · 메탈 · 엠보'), L('mat-i-special', '특수지'), L('mat-i-board', '판지'), L('mat-i-corr', '골판지')] }, { t: '자연 소재', k: 'mat-nat', c: [L('mat-i-wood', '우드')] }] });
   add({ k: 'sub', t: '부자재', d: '잇기 · 걸기 · 묶기 · 여미기 · 표시 · 제본 · 꾸미기', home: 'sub', ic: 'sub', tree: [{ t: '잇기', k: 'sub-join', c: [L('sub-i-ring', '고리'), L('sub-i-swivel', '회전 고리'), L('sub-i-pin', '핀'), L('sub-i-chain', '체인')] }, { t: '걸기', k: 'sub-hang', c: [L('sub-i-keyring', '키링'), L('sub-i-clasp', '집게'), L('sub-i-snaphook', '스냅훅'), L('sub-i-carabiner', '카라비너')] }, { t: '묶기 · 매기', k: 'sub-tie', c: [L('sub-i-thread', '실'), L('sub-i-cord', '끈'), L('sub-i-ribbon', '리본'), L('sub-i-strap', '스트랩')] }, { t: '여미기', k: 'sub-close', c: [L('sub-i-zipper', '지퍼'), L('sub-i-snap', '스냅'), L('sub-i-button', '단추'), L('sub-i-buckle', '버클'), L('sub-i-velcro', '벨크로'), L('sub-i-metalfix', '금속 여밈')] }, { t: '붙이기 · 표시', k: 'sub-mark', c: [L('sub-i-label', '라벨'), L('sub-i-patch', '패치')] }, { t: '제본 · 지류', k: 'sub-book', c: [L('sub-i-bookpart', '책 부속'), L('sub-i-bookring', '링')] }, { t: '채우기 · 꾸미기', k: 'sub-fill', c: [L('sub-i-doll', '인형 부속'), L('sub-i-deco', '장식'), L('sub-i-jewelpart', '주얼리 부속')] }] });
   add({ k: 'pkg', t: '포장재', d: '봉투 · 필름 · 박스 · 블리스터 · 걸이 · 속지 · 택 · 품목별', home: 'pkg', ic: 'pkg', tree: [{ t: '봉투', k: 'pkg-env', c: [L('pkg-i-opp', 'OPP 봉투'), L('pkg-i-zip', '지퍼백'), L('pkg-i-slide', '슬라이드 지퍼백'), L('pkg-i-dual', '앞뒤 다른 봉투'), L('pkg-i-func', '기능 봉투'), L('pkg-i-padded', '완충 봉투'), L('pkg-i-mailer', '택배봉투')] }, { t: '필름 · 완충', k: 'pkg-film', c: [L('pkg-i-shrink', '수축 필름'), L('pkg-i-cushion', '완충재')] }, { t: '박스', k: 'pkg-box', c: [L('pkg-i-luxbox', '고급 박스'), L('pkg-i-foldbox', '접는 박스'), L('pkg-i-carton', '골판지 박스'), L('pkg-i-tin', '틴케이스'), L('pkg-i-bag', '쇼핑백')] }, { t: '블리스터 · 투명 케이스', k: 'pkg-clear', c: [L('pkg-i-blister', '블리스터'), L('pkg-i-tray', '트레이'), L('pkg-i-clearcase', '투명 케이스'), L('pkg-i-sheet', '블리스터 소재')] }, { t: '걸이 포장', k: 'pkg-hang', c: [L('pkg-i-hanger', '걸이')] }, L('pkg-insert', '속지 · 받침'), { t: '택 · 마감', k: 'pkg-tag', c: [L('pkg-i-tag', '택'), L('pkg-i-seal', '마감'), L('pkg-i-recycle', '분리배출 표시')] }, L('pkg-item', '품목별 포장')] });
   /* 2026-12-22 실장님: 규격 찾기는 메뉴를 따로 빼고 이름은 '포장재 규격 찾기' */
@@ -6023,7 +6025,7 @@ function treeHtml(sp) {
 // 2026-12-11 실장님: PLYSH 메뉴 순서·구분선·이름 — 프로젝트 · 투두리스트 · 근태작성 / 지류 · MD · 디자인 · 파일명 · 코딩(나만) / 퀵배차 · 지출결의서작성 / 전산실 · 행정실 · 사내연락망 · 월간리포트(나만)
 if (!STUDY) (function () {
   var M = {}; SPACES.forEach(function (x) { M[x.k] = x; });
-  var O = [['pjm'], ['calm', 'wlm', 'expm'], ['qkm'], ['rvm', 'calc', 'lgm', 'fntm', 'ptm'], ['form', 'mat', 'jongi', 'sub', 'pkg', 'pkfm', 'proc'], ['bdz'], ['itm', 'admin', 'ctm'], ['report']], /* 2026-12-15 실장님: 프로젝트 / 업무일지·근태작성·지출결의서 / 퀵배차 / 지류·MD / 디자인·파일명·코딩(나만) / 전산실·행정실·연락망 / 월간리포트(2027-02-01부터 팀원도) */ out = M.home ? [M.home] : [], used = { home: 1 };
+  var O = [['pjm'], ['calm', 'wlm', 'expm'], ['qkm'], ['rvm', 'calc', 'lgm', 'fntm', 'ptm'], ['form', 'mat', 'sub', 'pkg', 'pkfm', 'proc'], ['bdz'], ['itm', 'admin', 'ctm'], ['report']], /* 2026-12-15 실장님: 프로젝트 / 업무일지·근태작성·지출결의서 / 퀵배차 / 지류·MD / 디자인·파일명·코딩(나만) / 전산실·행정실·연락망 / 월간리포트(2027-02-01부터 팀원도) */ out = M.home ? [M.home] : [], used = { home: 1 };
   O.forEach(function (g, gi) { g.forEach(function (k, i) { if (!M[k]) return; used[k] = 1; if (i === 0 && gi > 0) M[k].sep = 1; out.push(M[k]); }); });
   SPACES.forEach(function (x) { if (!used[x.k]) out.push(x); });
   SPACES = out;
@@ -8256,7 +8258,7 @@ function navKidsShut(k) {
   if (spOf() === k) { SUB.shutK = navCur(); SUB.shut = true; }
 }
 function tgBind(root) { $$('[data-tg]', root).forEach(function (b) { b.onclick = function () { var w = b.nextElementSibling, op = w.hasAttribute('hidden');
-    if (b.dataset.tgk && navCur() !== b.dataset.tgk) { NAV.tgo = NAV.tgo || {}; NAV.tgo[b.dataset.tg] = true; navGo(b.dataset.tgk); return; }   /* 2026-12-15 실장님: 소재 · 포장재처럼 묶음 이름을 누르면 카드 첫 화면도 열림 */ NAV.tgo = NAV.tgo || {}; NAV.tgo[b.dataset.tg] = op; if (op) w.removeAttribute('hidden'); else w.setAttribute('hidden', ''); b.classList.toggle('op', op); }; }); }
+    if (b.dataset.tgk && !(navCur() === b.dataset.tgk || w.querySelector('.on'))) {   /* 2026-12-22 실장님: 펼친 메뉴를 한 번 더 누르면 닫힘 (그 안 항목을 보고 있을 때도) */ NAV.tgo = NAV.tgo || {}; NAV.tgo[b.dataset.tg] = true; navGo(b.dataset.tgk); return; }   /* 2026-12-15 실장님: 소재 · 포장재처럼 묶음 이름을 누르면 카드 첫 화면도 열림 */ NAV.tgo = NAV.tgo || {}; NAV.tgo[b.dataset.tg] = op; if (op) w.removeAttribute('hidden'); else w.setAttribute('hidden', ''); b.classList.toggle('op', op); }; }); }
 // 2026-11-27 실장님: 대메뉴 펼침은 직접 닫을 때만 닫힘 — 펼친 목록을 기억(d4:sopen), 새로 들어간 대메뉴는 자동으로 펼침
 // 2026-11-29 실장님: 처음 접속하면 대메뉴는 모두 닫힘 (지금 들어간 대메뉴만 펼침) — 펼침 기억은 접속한 동안만
 var SOPEN = {};
@@ -8369,7 +8371,7 @@ function pvfSync() {
 }
 /* 추가지시 02 R-F3: '전체' = 아래에서 올라오는 시트 (손잡이 줄로만 닫힘, 머리 고정·목록만 스크롤, 배경 안 움직임, 딤은 전체 화면) */
 function pvfAll() {
-  var G = [['업무', ['pjm', 'calm', 'wlm', 'expm', 'qkm']], ['도구', ['rvm', 'calc', 'form', 'dres', 'mat', 'jongi', 'sub', 'pkg', 'pkfm', 'proc']], ['배우기', ['bdz']], ['정보', ['itm', 'admin', 'ctm', 'report']]], vis = spVis(), h = '';
+  var G = [['업무', ['pjm', 'calm', 'wlm', 'expm', 'qkm']], ['도구', ['rvm', 'calc', 'form', 'dres', 'mat', 'sub', 'pkg', 'pkfm', 'proc']], ['배우기', ['bdz']], ['정보', ['itm', 'admin', 'ctm', 'report']]], vis = spVis(), h = '';
   G.forEach(function (g) {
     var L = g[1].map(function (k) { return vis.filter(function (x) { return x.k === k; })[0]; }).filter(Boolean);
     if (L.length) h += '<div class="pvg"><b>' + g[0] + '</b>' + L.map(function (sp) { return '<button type="button" data-pg="' + sp.home + '">' + navIc(sp.ic) + '<span>' + esc(sp.t) + '</span></button>'; }).join('') + '</div>';
