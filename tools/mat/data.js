@@ -372,3 +372,31 @@ BOOK.STREE.paper = [
   BOOK.TREE.sheer = ['오간자', '시폰', '튤', '레이스', '프릴 · 러플', '트림 · 장식 테이프'];
   BOOK.TREE.etcfab = ['펠트', '부직포', '립 (시보리 원단)', '니트', 'PVC 원단', '기모 (기모 가공)'];
 })();
+/* 12-22 23:26 실장님 '특수지 안 색지 · 펄지 · 메탈지 · 엠보지를 밖으로 빼고 특수지는 빼고 크라프트지 같은 걸' → 종이 소재 항목 = 일반지 · 고급지 · 색지 · 펄지 · 메탈 · 홀로그램지 · 엠보지 · 크라프트지 · 판지 · 골판지 */
+(function () {
+  var P = BOOK.P, by = {}; P.forEach(function (x) { by[x[0]] = x; });
+  var pe = by.pearl, sp = by.special; if (!pe || !sp) return;
+  var rows = {}; pe[5].forEach(function (g) { g[1].forEach(function (r) { rows[r[0]] = r; }); });
+  var pick = function (ns) { return ns.filter(function (n) { return rows[n]; }).map(function (n) { return rows[n]; }); };
+  var at = P.indexOf(pe) + 1;
+  P.splice(at, 0,
+    ['metallic', '메탈 · 홀로그램지', '금속 광택 · 홀로그램', pe[3], '금속 막(증착)이나 홀로그램 무늬를 입힌 종이.', [['종류', pick(['금지', '은지', '홀로그램지'])]], pe[6] || []],
+    ['embossed', '엠보지', '눌린 무늬 종이', pe[3], '표면에 무늬를 눌러 질감을 낸 종이.', [['종류', pick(['린넨지', '컨셉'])]], pe[6] || []]);
+  if (by.fine) by.fine[5].push(['비도공', pick(['마테리카'])]);
+  pe[1] = '펄지'; pe[2] = '펄 광택 종이'; pe[4] = '펄 입자로 은은한 광택을 낸 종이.'; pe[5] = [['종류', pick(['스타드림'])]];
+  sp[1] = '크라프트지'; sp[2] = '갈색 · 흰색 크라프트'; sp[4] = '크라프트 공법 펄프로 만든 질긴 종이. 표백하지 않은 갈색과 표백한 흰색이 있다.';
+  sp[5] = [['종류', [
+    ['크라프트지 (갈색)', '표백하지 않은 크라프트 펄프로 만든 갈색 종이', '', '표백하지 않은 크라프트 펄프로 만든 갈색 종이. 질겨서 쇼핑백 · 봉투 · 택에 쓴다.'],
+    ['백색 크라프트', '크라프트 펄프를 표백한 흰 종이', '', '크라프트 펄프를 표백한 흰 종이. 질기고 누렇게 변하는 것이 적다.']]]];
+  BOOK.FILL = BOOK.FILL || {};
+  ['크라프트지 (갈색)', '백색 크라프트'].forEach(function (n) { BOOK.FILL[n] = { s: [['Kraft paper (위키백과)', 'https://en.wikipedia.org/wiki/Kraft_paper']] }; });
+  BOOK.STAGES.forEach(function (s) { if (s[0] === 'paper') s[3] = ['plain', 'fine', 'color', 'pearl', 'metallic', 'embossed', 'special', 'board', 'corr']; });
+  if (BOOK.STREE) delete BOOK.STREE.paper;
+  BOOK.TREE = BOOK.TREE || {};
+  BOOK.TREE.color = ['매직칼라', '밍크지', '칼라플랜', '흑지'];
+  BOOK.TREE.pearl = ['스타드림'];
+  BOOK.TREE.metallic = [['금속 막 (증착)', ['금지', '은지']], ['홀로그램', ['홀로그램지']]];
+  BOOK.TREE.embossed = ['린넨지', '컨셉'];
+  BOOK.TREE.special = [['표백 안 함', ['크라프트지 (갈색)']], ['표백', ['백색 크라프트']]];
+  BOOK.TREE.fine = [['러프그로스', ['반누보', '랑데뷰', '아르떼', 'M러프', '앙상블 E-Class']], ['비도공', ['뉴에이지', '매쉬멜로우', '썬샤인', '문켄폴라', '마테리카']], ['엠보', ['띤또레또']]];
+})();
