@@ -303,7 +303,7 @@ Object.assign(BOOK.TREE, {
  bglass: [['유리관을 잘라 만든 것', ['시드비즈', '버글비즈']], ['틀로 찍은 것', ['파이어 폴리시 비즈']], ['불로 감아 만든 것', ['램프워크 비즈']]],
  bcrys: [['크리스탈', ['크리스탈 컷 비즈']], ['큐빅 · 스톤', ['큐빅 (CZ)', '라인스톤']]],
  bstone: [['원석', ['천연석 비즈 (원석)']], ['진주', [['진짜 진주', ['담수 진주', '해수 진주 (아코야)']], ['만든 진주', ['쉘 진주', '글라스 진주', '플라스틱 진주 (ABS)']]]]],
- bacryl: ['아크릴 비즈', '레진 · 폴리머 클레이 비즈'],
+ bacryl: ['아크릴 비즈', '레진 비즈', '폴리머 클레이 비즈'],
  bmetal: ['메탈 비즈', '메탈 볼 · 스페이서 종류'],
  bwood: ['나무 비즈', '자연 소재 비즈'],
  beads: [['줄', ['비즈 줄 · 와이어']], ['부속', ['비즈 마감 부속', '스페이서 · 비즈 캡|bmetal']]],
@@ -326,3 +326,16 @@ BOOK.STREE.paper = [
  ['골판지', [['골 하나', ['E골|corr', 'F골|corr', 'G골|corr', 'B골|corr', 'A골|corr']], ['골 두 겹', ['EB골|corr']]], null, 'corr']
 ];
 /* TREE-END */
+/* 12-22 23:15 실장님 '아크릴 · 레진 비즈 나눠야 하지 않니' → 레진 비즈 · 폴리머 클레이 비즈 카드를 나눔. 원래 묶음 카드(레진 · 폴리머 클레이 비즈)는 지우지 않고 카드형에서만 숨김 */
+(function () {
+  var x = BOOK.P.filter(function (p) { return p[0] === 'bacryl'; })[0]; if (!x) return;
+  var g = x[5].filter(function (q) { return q[0] === '종류'; })[0]; if (!g) return;
+  var at = g[1].map(function (r) { return r[0]; }).indexOf('레진 · 폴리머 클레이 비즈') + 1;
+  g[1].splice(at, 0,
+    ['레진 비즈', '액체 레진(에폭시 등)을 실리콘 틀에 부어 굳힌 비즈', '', '액체 레진(에폭시 등)을 실리콘 틀에 부어 굳힌 비즈. 틀에 구멍 핀이 있으면 구멍 뚫린 채로 나온다. 안에 꽃 · 비즈 등을 넣어 굳힐 수 있다.'],
+    ['폴리머 클레이 비즈', 'PVC가 주성분인 점토를 빚어 오븐에 구워 굳힌 비즈', '', 'PVC가 주성분인 점토(폴리머 클레이)를 빚어 오븐에 구워 굳힌 비즈. 과일 · 꽃 모양, 납작 원판(헤이시) 비즈가 대표적.']);
+  BOOK.CD = BOOK.CD || {}; BOOK.CD['레진 · 폴리머 클레이 비즈'] = BOOK.CD['레진 · 폴리머 클레이 비즈'] || {}; BOOK.CD['레진 · 폴리머 클레이 비즈'].hide = 1;
+  BOOK.FILL = BOOK.FILL || {};
+  BOOK.FILL['레진 비즈'] = { s: [['Perles & Co 에폭시 레진 비즈 만들기', 'https://www.perlesandco.co.uk/tutorials/t8711-epoxy-resin-bead-with-inclusion-of-miyuki-pearls.html']] };
+  BOOK.FILL['폴리머 클레이 비즈'] = { x: [['굽는 온도', 'FIMO 기준 110°C · 30분 (STAEDTLER 공식)']], s: [['Polymer clay (위키백과)', 'https://en.wikipedia.org/wiki/Polymer_clay'], ['STAEDTLER FIMO 굽기 안내', 'https://www.staedtler.com/uk/en/discover/fimo-5-steps-before-getting-started/']] };
+})();
