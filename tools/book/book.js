@@ -358,6 +358,12 @@ function cdModal(v, k) {   /* 2026-12-22 실장님 5차: 설명(정의 · 특징
     wk = [].concat((RW.p || []).map(function (t) { return Array.isArray(t) ? t : ['실무', t]; }), (RW.i || []).map(function (t) { return ['인쇄', t]; }), (RW.s || []).map(function (t) { return ['지정 방법', t]; }), (RW.o || []).map(function (t) { return ['발주 표기', t]; })); }
   if (al.length) desc = desc.map(function (q) { return q[0] === '정의' ? ['정의', q[1], q[2], al] : q; });
   var nest = function (lab, a) { if (!a.length) return null; if (a.length === 1 && (a[0][0] === lab)) return [lab, a[0][1], 1]; return [lab, { sub: a.map(function (q) { return [q[0] === lab ? '' : q[0], q[1]]; }) }]; };
+  /* 12-22 22:11 실장님 '사용 온도는 규격이 아니라 특징 · 특징과 구분하려면 용어를 바꿔': 재질 성질 수치는 '물성' 칸(특징 다음), 말로 된 종류 · 색 · 분리배출은 특징, 공정 조건(성형 · 소성 온도 · 실링 · 코팅)은 실무. 규격 = 치수 · 두께 · 무게 · 원판 · 소재 같은 사양만 */
+  var PROP = /^(사용 온도|녹는점|유리전이 온도|열팽창|견디는 온도 차|강도|경도|밀도|빛 투과율|가열 수축)$/, PTX = /^(종류|색|분리배출)$/, PRC = /^(성형 온도|소성 온도|실링|코팅)$/, pp = [], pf = [];
+  spec = spec.filter(function (q) { if (PROP.test(q[0])) { pp.push(q); return false; } if (PTX.test(q[0])) { pf.push(q[0] + ': ' + [].concat(q[1]).join(' · ')); return false; } if (PRC.test(q[0])) { wk.push([q[0], q[1]]); return false; } return true; });
+  var fIdx = function () { return desc.findIndex(function (z) { return z[0] === '특징'; }); };
+  if (pf.length) { var pi = fIdx(); if (pi < 0) desc.splice(Math.min(1, desc.length), 0, ['특징', pf.length > 1 ? pf : pf[0]]); else desc[pi] = ['특징', [].concat(desc[pi][1], pf)]; }
+  if (pp.length) { var mq = ['물성', { sub: pp.map(function (q) { return [q[0], q[1]]; }) }], fi2 = fIdx(); desc.splice(fi2 < 0 ? Math.min(1, desc.length) : fi2 + 1, 0, mq); }
   var gq = nest('규격', spec); spec = [];
   if (gq) { var gi = desc.findIndex(function (q) { return q[0] === '주의'; }); if (gi < 0) gi = desc.length; desc.splice(gi, 0, gq); }
   var CK = { '추천': '추천', '실무': '실무', '자주 쓰는 두께': '실무', '자주 쓰는 원단': '실무', '인쇄': '인쇄', '지정 방법': '지정 방법', '색 지정': '지정 방법', '발주 표기': '발주 표기', '표기': '발주 표기' }, CO = ['추천', '실무', '인쇄', '지정 방법', '발주 표기'], SH = { '지정 방법': '지정', '발주 표기': '발주' };
