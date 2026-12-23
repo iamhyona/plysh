@@ -9,3 +9,11 @@ window.GPONLY = {
   'p-eco': ['에코백', ['에코백']], 'p-tote': ['토트백', ['토트백']], 'p-string': ['스트링백', ['스트링백']], 'p-pouch': ['파우치', ['파우치']], 'p-backpack': ['백팩', ['백팩']],
   'p-lanyard': ['랜야드', ['랜야드']], 'p-umbrella': ['우산', ['우산']], 'p-mug': ['머그컵', ['머그컵']], 'p-cushion': ['쿠션', ['쿠션']], 'p-blanket': ['담요', ['담요']], 'p-bandana': ['반다나', ['반다나']]
 };
+/* 2026-12-23 실장님 확정 순서: 부위 명칭 → (종류 · 구조 같은 개요) → 디자인 영역 → 유의사항 → 세부 → 파일 만들기 → 발주 전 확인 → 용어. 글은 그대로, 보여 주는 순서만.
+   아크릴 굿즈 · 카드는 디자인 영역 · 실수 글이 뒤 섹션(화이트 · 칼선 · 투명 카드 · 후가공)을 먼저 말해서 원래 순서 유지 */
+window.GORD = {
+  canbadge: ['build', 'area', 'size', 'min', 'design', 'back', 'file', 'check', 'terms'],
+  wappen: ['type', 'min', 'design', 'edge', 'back', 'file', 'check', 'terms'],
+  socks: ['type', 'method', 'area', 'min', 'baby', 'file', 'check', 'terms'],
+  magsafe: ['build', 'area', 'min', 'check', 'terms']
+};
