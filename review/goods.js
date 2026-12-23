@@ -192,9 +192,16 @@ function parse(sec) {
 function show(t) { t = String(t).trim(); return t.length > 40 ? t.slice(0, 38) + '…' : t; }
 function findF(fk, P) {
   var f = F[fk]; if (!f) return null;
-  var NUMF = { thick: 1, size: 1, qty: 1, cap: 1 };
-  for (var i = 0; i < P.vals.length; i++) {
-    var V = P.vals[i], t = V.t, m = t.match(f.re), lab = V.lab && V.lab.f.indexOf(fk) >= 0;
+  var NUMF = { thick: 1, size: 1, qty: 1, cap: 1 }, vals = P.vals;
+  if (fk === 'ringCol') { // 고리 색: 색 칸 → 고리 · 부자재 줄 → 나머지 순서. 인쇄 · 화이트 판 · 소재 줄의 색은 고리 색이 아님
+    var ln = function (v) { return (v.lab ? v.lab.l + ' ' : '') + v.t; };
+    var own = vals.filter(function (v) { return v.lab && (v.lab.f.indexOf(fk) >= 0 || /(고리|체인|링|부속|부자재)\s*(색|컬러|도금)/.test(v.lab.l)); });
+    var ring = vals.filter(function (v) { return own.indexOf(v) < 0 && /고리|체인|부자재|부속|오링|카라비너|키\s*링\s*링|D링/.test(ln(v)); });
+    var rest = vals.filter(function (v) { return own.indexOf(v) < 0 && ring.indexOf(v) < 0 && !/인쇄|화이트\s*(판|포함|인쇄|백판)|백판|소재|재질|배경|PANTONE|팬톤/i.test(ln(v)); });
+    vals = own.concat(ring, rest);
+  }
+  for (var i = 0; i < vals.length; i++) {
+    var V = vals[i], t = V.t, m = t.match(f.re), lab = V.lab && V.lab.f.indexOf(fk) >= 0;
     if (!m && lab && NUMF[fk] && /\d/.test(t)) m = [t];
     if (m) return { v: show(V.lab ? t : t.length > 36 ? m[0] : t), line: V.n };
   }
