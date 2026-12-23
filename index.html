@@ -1464,6 +1464,9 @@ html[data-nav="t"] #nsp { display:flex; }
 #nsub i { flex:none; font-style:normal; font-size:11px; font-weight:700; color:var(--faint); padding:0 2px 0 8px; letter-spacing:.03em; }
 #nsub i:first-child { padding-left:0; }
 html[data-nav="t"] #nsub.has { display:flex; }
+#nsub.few { flex-wrap:wrap; overflow:visible; }   /* 2026-12-23: 하위 메뉴 8개까지는 줄을 바꿔 모두 보이게 (휴대폰에서 '자가 점검 리스트'가 화면 밖에 있던 것) */
+#updB { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(92px + env(safe-area-inset-bottom)); z-index:1500; height:46px; padding:0 20px; border:0; border-radius:999px; background:var(--txt); color:var(--card, #fff); font:inherit; font-size:14px; font-weight:700; white-space:nowrap; }
+@media(min-width:1024px) { #updB { bottom:28px; } }
 /* 프로젝트 작업 공간 머리 */
 #nws { display:none; max-width:var(--fw); margin:6px auto 0; padding:0 0 10px; }
 #nws.on { display:block; }
@@ -4539,11 +4542,19 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261223hm892';
+var APP_VER = '20261223hm893';
+/* 2026-12-23 실장님 '적용 안 됨': 검수기 안(안쪽 화면)을 쓰는 동안은 창 전환 신호가 안 와서 옛 화면이 최대 5분 남았음 → 1분마다 확인.
+   검수기 · 도구를 쓰는 중이면 하던 일이 날아가지 않게 바로 새로 열지 않고 아래 단추로 알림, 다른 메뉴를 누를 때 새 화면으로 열림 */
+var UPV = '';
+function updGo(k) { var v = UPV; UPV = ''; try { sessionStorage.setItem('d4:updt', v + '|' + Date.now()); } catch (e) {} location.replace(location.pathname + '?v=' + v + (k ? '#' + encodeURIComponent(k) : location.hash)); }
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
-    if (m && m[1] !== APP_VER && !document.querySelector('.bs.open')) location.replace(location.pathname + '?v=' + m[1] + location.hash);
+    if (!m || m[1] === APP_VER) return;
+    try { var u0 = (sessionStorage.getItem('d4:updt') || '').split('|'); if (u0[0] === m[1] && Date.now() - u0[1] < 120000) return; } catch (e) {}   // 방금 새로 열었는데 서버가 아직 옛 화면을 준 때: 계속 새로 열지 않게 2분 쉼
+    UPV = m[1];
+    if (S.view === 'review' || S.view === 'tk' || S.view === 'impose') { if (!document.getElementById('updB')) { var b = document.createElement('button'); b.type = 'button'; b.id = 'updB'; b.textContent = '메뉴가 새로 바뀌었어요 · 새 화면으로 열기'; b.onclick = function () { updGo(); }; document.body.appendChild(b); } return; }
+    if (!document.querySelector('.bs.open')) updGo();
   }).catch(function () {});
 }
 document.addEventListener('visibilitychange', function () {
@@ -4554,7 +4565,7 @@ document.addEventListener('visibilitychange', function () {
 });
 window.addEventListener('pageshow', function (e) { if (e.persisted) checkUpdate(); });
 window.addEventListener('focus', checkUpdate);
-setInterval(function () { if (!document.hidden) checkUpdate(); }, 300000);
+setInterval(function () { if (!document.hidden) checkUpdate(); }, 60000);
 checkUpdate();
 function errMsg(e) { return (e && e.message ? e.message : String(e)).replace(/^(Exception|Error):\s*/, '').replace(/^(LOGIN|WAIT):\s*/, ''); }
 function toast(t, ms, key) { var w = $('#toast'); if (!w) return; if (!key && TOAST_QUIET.test(String(t))) { wrQuiet(String(t)); return; } var wn = document.getElementById('wrNote'); if (wn) wn.classList.remove('on'); if (key) { var ke = w.querySelector('.toast[data-k="' + key + '"]'); if (ke) { clearTimeout(ke._h); ke.textContent = t; ke._h = setTimeout(function () { if (ke.parentNode) ke.parentNode.removeChild(ke); }, ms || 2200); return; } } [].slice.call(w.children).forEach(function (c) { if (c.textContent === t) { clearTimeout(c._h); w.removeChild(c); } }); var el = document.createElement('div'); el.className = 'toast'; if (key) el.setAttribute('data-k', key); el.textContent = t; w.appendChild(el); while (w.children.length > 1) w.removeChild(w.firstChild); el._h = setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, ms || 2200); }
@@ -6081,6 +6092,7 @@ var CRH = { weather: 'cr-weather', today: 'start', memo: 'cr-memo', food: 'cr-fo
 /* 화면 상태 초기화 목록 (R-L3): 검색어·필터 글자·열린 패널·편집 중 표시. 저장 데이터·설정(d4:*)은 포함하지 않는다 */
 var ST_RESET = ['gq', 'ctq', 'sq', 'qkq', 'fltQ', 'fltDoc', 'fltDn', 'spOpen', 'spEd', 'pkEd', 'qkOpen', 'wsAdd', 'wsPast', 'tdEdit', 'arq'];
 function navGo(k) { S.c9on = false;
+  if (UPV && typeof k === 'string' && k && !WRN) { updGo(k); return; }   // 새 버전이 나와 있으면 메뉴를 누를 때 새 화면으로
   if (CR && CRH[k]) k = CRH[k];
   try { var pm = S.D && palMenu()[k]; if (pm) palRec({ y: 'm', t: pm.t, k: k, ic: pm.ic }); } catch (e) {}
   if (!studyOk(k)) k = CR ? 'start' : 'space:' + SPACES[0].k;   // 2026-12-11 코발트룸에서 막힌 화면은 홈으로
@@ -8443,7 +8455,7 @@ function navSync() {
   ws.classList.toggle('on', inWs()); ws.innerHTML = inWs() ? wsBar() : '';
   bindGo(ws); $$('[data-wt]', ws).forEach(function (b) { b.onclick = function () { wsTab(b.dataset.wt); }; }); $$('[data-wdir]', ws).forEach(function (b) { b.onclick = function () { wsDirGo(S.ws); }; });
   var sb = navEl('nsub', 'div', function (e) { hdr.insertBefore(e, ws); }), sh = inWs() ? '' : subHtml();
-  sb.innerHTML = sh; sb.classList.toggle('has', !!sh); bindGo(sb);
+  sb.innerHTML = sh; sb.classList.toggle('has', !!sh); sb.classList.toggle('few', sb.children.length <= 8 && !CR); bindGo(sb);
   var on = $('#nsub .on'); if (on) try { on.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {}
   navEl('nmg', 'div', function (e) { document.body.appendChild(e); e.onmouseleave = function () { navClose(); }; });
   navEl('nbd', 'div', function (e) { document.body.appendChild(e); e.onmouseenter = navClose; e.onclick = navClose; });
