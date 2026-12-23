@@ -511,6 +511,12 @@ function check(text, opt) {
   });
   // 반복 단어
   lines.forEach(function (l, i) { var m = l.match(/(^|\s)([가-힣A-Za-z]{2,})\s+\2(?=\s|$|[.,])/); if (m && !/^[■□]/.test(l.trim())) { var gi = gOfLine(i + 1); items.push({ g: gi, lv: 't', where: (gi >= 0 ? groups[gi].name : '공통') + ' · ' + (i + 1) + '줄', title: '같은 단어 두 번 "' + m[2] + '"', prob: ['"' + l.trim().slice(0, 50) + '"'], fix: ['하나 지우기'] }); if (gi >= 0) groups[gi].n.t++; } });
+  // 팀 표기 규칙 (아티스트 · 멤버 · 타이틀 이름)
+  (opt.ruleHits || []).forEach(function (x) {
+    var gi = gOfLine(x.lines[0]), T = { rule: '팀 표기 규칙과 다름', case: '대소문자가 팀 표기와 다름', sep: '띄어쓰기 · 하이픈이 팀 표기와 다름', typo: '이름 철자가 달라 보임' };
+    items.push({ g: gi, lv: 't', where: (gi >= 0 ? groups[gi].name : '공통') + ' · ' + x.lines.slice(0, 6).join(', ') + '줄', title: T[x.kind] + ' "' + x.got + '"', prob: ['"' + x.quote + '"'], fix: ['정식 표기 "' + x.form + '"로 수정' + (x.kind === 'typo' ? ' (다른 이름이면 그대로 두기)' : '')] });
+    if (gi >= 0) groups[gi].n.t++;
+  });
   // 단위 · 숫자 표기 섞임
   var AT = String(text || '');
   if (/\d\s*mm/.test(AT) && /㎜/.test(AT)) items.push({ g: -1, lv: 'p', where: '전체', title: 'mm · ㎜ 섞임', prob: ['"mm"와 "㎜"가 같이 있음'], fix: ['권장 "mm"로 통일'] });
@@ -529,6 +535,7 @@ function check(text, opt) {
   items.sort(function (a, b) { return ord[a.lv] - ord[b.lv] || a.g - b.g; });
   groups.forEach(function (g) { var ok = g.fields.filter(function (f) { return !f.miss && !f.skip && !f.lv; }).length; if (ok) pass.push(g.name + ' 필수 사양 ' + ok + '개'); });
   if (!items.some(function (x) { return x.lv === 't'; })) pass.push('오탈자 없음');
+  if (opt.ruleN && !(opt.ruleHits || []).length) pass.push('팀 표기 규칙 ' + opt.ruleN + '개');
   return { items: items, groups: groups, pass: pass, manual: manual, tpl: TPL, common: common ? common.lines.map(function (x) { return x.t; }) : [] };
 }
 
