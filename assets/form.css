@@ -1,0 +1,10 @@
+/* PLYSH 입력 칸 안쪽 여백 공통 기준 (2026-12-23 실장님: "이런 안쪽 여백 디자인 내가 몇번 말하냐")
+   - 여러 줄 칸: 위 · 아래 · 왼쪽 · 오른쪽 모두 14px. 위아래를 0으로 덮어쓰는 규칙(.inp 등)보다 항상 이긴다.
+   - 한 줄 칸: 좌우 14px, 글자는 세로 가운데. 한 줄에서 늘어나는 칸(rows=1)은 46px 높이에 맞춰 위아래 11px.
+   - 모든 페이지가 이 파일을 불러오고, PLYSH 안에 열린 도구에는 embTidy가 한 번 더 넣는다. 새 화면은 여기만 따르면 된다. */
+html body textarea:not(#_#_#_):not([rows="1"]):not([readonly][aria-hidden]) { box-sizing:border-box !important; padding:14px !important; line-height:1.6; }
+html body textarea[rows="1"]:not(#_#_#_) { box-sizing:border-box !important; padding:11px 14px !important; line-height:24px; }
+html body textarea::placeholder { line-height:inherit; }
+html body .form-input.sm:not(textarea):not(#_) { padding-left:12px !important; padding-right:12px !important; }
+html body select#reJ, html body select#teJ { padding-left:12px !important; }
+html body select#gas-mode-select { height:36px; padding:0 12px !important; }
