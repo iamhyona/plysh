@@ -637,10 +637,13 @@ section:not(.ov) ul.rules li>span{display:inline}
 <body>
 <div class="wrap" data-toc id="root"><a class="back" href="./"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg> 가이드 목록</a></div>
 <script src="gdata.js?v=20261213hm603"></script>
+<script src="gparts.js?v=hm895"></script>
 <script>
 (function(){var id=(location.search.match(/[?&]id=([\w-]+)/)||[])[1],g=window.GD&&GD[id],r=document.getElementById('root');
+/* 2026-12-23 부위 명칭만 있는 상품 */var po=window.GPONLY&&GPONLY[id];if(!g&&po)g={t:po[0],h:'<header><div class="eyebrow">SOUND CONTENTS 디자인본부 · 디자인4팀 · 상품별 디자인</div><h1>'+po[0]+'</h1>'+(po[2]?'<p class="lede">'+po[2]+'</p>':'')+'<div class="meta"><span>디자인 가이드 <b>준비 중</b></span><span>부위 명칭 <b>있음</b></span></div></header>'};
 if(!g){r.insertAdjacentHTML('beforeend','<p>가이드를 찾을 수 없음.</p>');return}
 document.title='DESIGN_4 '+g.t;r.insertAdjacentHTML('beforeend',g.h+'<footer>디자인4팀 · 초안 — 노란 표시 항목은 확인 후 업데이트.</footer>');
+/* 2026-12-23 실장님: 상품 화면 = 부위 명칭 → 디자인 영역 → 유의사항 → 파일 · 발주 (부위 명칭은 tools/proof 한 곳에서 불러옴) */(function(){var pk=po?po[1]:(window.GPARTS&&GPARTS[id]);if(!pk||/[?&]s=\d/.test(location.search))return;var hd=r.querySelector(':scope>header');var sec='<section id="parts" class="k1"><h2>부위 명칭</h2><iframe class="signfr ptfr" title="부위 명칭" loading="lazy" src="../tools/proof/index.html?parts='+encodeURIComponent(pk.join(','))+'" style="width:100%;border:0;display:block;min-height:600px"></iframe></section>';if(hd)hd.insertAdjacentHTML('afterend',sec);else r.insertAdjacentHTML('beforeend',sec)})();
 /* 2026-11-27 실장님: &s=N 이면 그 꼭지 하나만 (안내 메뉴에서 꼭지마다 따로 메뉴) */
 var sn=+((location.search.match(/[?&]s=(\d+)/)||[])[1]||0);if(sn){var secs=[].slice.call(r.children).filter(function(e){return e.tagName==='SECTION'&&e.querySelector('h2')});var keep=secs[sn-1];if(keep){secs.forEach(function(e){if(e!==keep)e.remove()});var n=keep.querySelector('h2 .n');if(n)n.remove();document.title='DESIGN_4 '+keep.querySelector('h2').textContent.trim();}}
 })();

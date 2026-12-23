@@ -3140,9 +3140,16 @@ function setLink() { var v = S.view === 'one' ? 'list' : S.view, L = v === 'doc'
 var _render = render; render = function () { _render(); setLink(); };
 $$('#nav button').forEach(function (b) { b.onclick = function () { S.add = false; go(b.dataset.v); }; });
 $('#brand').onclick = function () { S.add = false; go('doc'); };
+/* 2026-12-23 실장님 '상품별 디자인이랑 명칭 같이': ?parts=키,키 = 그 상품 부위 명칭만 (가이드 상품 화면 맨 위에 넣음). 내용은 여기 PARTS 한 곳 */
+var PEMB = (location.search.match(/[?&]parts=([^&]+)/) || [])[1];
+if (PEMB) { PEMB = decodeURIComponent(PEMB).split(','); document.documentElement.classList.add('ptemb');
+  render = function () { $('#main').innerHTML = PEMB.map(function (k) { return (PEMB.length > 1 ? '<div class="rkh ptembh">' + esc(k) + '</div>' : '') + partsPage(k); }).join('') + '<div class="nt c">굵은 이름을 누르면 복사돼요 · 치수는 통상 예시라 최종 사양은 제작 업체 기준으로 확인</div>'; };
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-rgo]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation(); var a = b.getAttribute('data-rgo').split('|'); try { if (top.navGo) top.navGo('ref:' + a[0]); } catch (x) {} }, true);
+}
 fillLists();
 render();
 loadCat();
 </script>
+<style>html.ptemb header, html.ptemb #toast + #pk:empty { display:none } html.ptemb body { background:#fff; padding:0; margin:0 } html.ptemb #main { padding:0; margin:0; max-width:none } html.ptemb .ptembh { margin-top:28px } html.ptemb .ptembh:first-child { margin-top:0 }</style>
 </body>
 </html>

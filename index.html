@@ -4542,7 +4542,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261223hm894';
+var APP_VER = '20261223hm895';
 /* 2026-12-23 실장님 '적용 안 됨': 검수기 안(안쪽 화면)을 쓰는 동안은 창 전환 신호가 안 와서 옛 화면이 최대 5분 남았음 → 1분마다 확인.
    검수기 · 도구를 쓰는 중이면 하던 일이 날아가지 않게 바로 새로 열지 않고 아래 단추로 알림, 다른 메뉴를 누를 때 새 화면으로 열림 */
 var UPV = '';
@@ -6015,6 +6015,14 @@ if (!STUDY) (function () {
   NAV_IC.mat = '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 17l9 5 9-5"/>';
   NAV_IC.sub = '<path d="M10 14a4 4 0 0 1 0-5.66l3-3a4 4 0 0 1 5.66 5.66l-1.5 1.5"/><path d="M14 10a4 4 0 0 1 0 5.66l-3 3a4 4 0 0 1-5.66-5.66l1.5-1.5"/>';
   NAV_IC.pkg = '<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8M7.5 5.5l9 5"/>';
+  /* 2026-12-23 실장님 '상품별 디자인이랑 명칭이랑 같이' → 제품 소재 바로 위 독립 메뉴. 상품 화면 = 부위 명칭(tools/proof PARTS) + 가이드 글(guide/gdata.js), 둘 다 원래 한 곳에서 불러옴. 기초 디자인 > 상품별 디자인에서 옮김. 부위 명칭만 있는 상품은 guide/gparts.js GPONLY */
+  add({ k: 'goods', t: '상품별 디자인', d: '부위 명칭 · 디자인 영역 · 유의사항 · 파일 · 발주', home: 'gd:g.html?id=acrylic', ic: 'bag', tree: [
+    { t: '지류 · 카드', c: [G('photocard', '포토카드'), G('label', '상품 라벨 스티커'), G('card', '카드(멤버십)'), G('p-book', '책')] },
+    { t: '아크릴 · 금속', c: [G('acrylic', '아크릴 굿즈'), G('canbadge', '캔뱃지'), G('metalbadge', '메탈 뱃지'), G('tin', '틴케이스')] },
+    { t: '봉제 · 원단', c: [G('plush', '봉제 인형 · 봉제류'), G('sewlabel', '봉제 라벨'), G('wappen', '와펜'), G('p-cushion', '쿠션'), G('p-blanket', '담요'), G('p-bandana', '반다나')] },
+    { t: '의류', c: [G('p-cloth', '의류 공통 용어'), G('p-tee', '티셔츠'), G('p-ringer', '링거티'), G('p-collar', '카라티'), G('p-sweat', '맨투맨'), G('p-hoodie', '후디'), G('p-pjl', '파자마 (긴팔)'), G('p-pjs', '파자마 (반팔)'), G('p-cap', '볼캡'), G('socks', '양말')] },
+    { t: '가방 · 잡화', c: [G('p-eco', '에코백'), G('p-tote', '토트백'), G('p-string', '스트링백'), G('p-pouch', '파우치'), G('p-backpack', '백팩'), G('leather', '인조가죽'), G('magsafe', '맥세이프 카드지갑'), G('p-lanyard', '랜야드'), G('p-umbrella', '우산'), G('p-mug', '머그컵')] },
+    { t: '음반', c: [G('disc', 'CD 알판'), G('lp', 'LP')] }] });
   add({ k: 'mat', t: '제품 소재', d: '단단한 · 말랑한 · 얇은 · 구운 · 원단 · 금속 · 비즈 · 종이 · 자연 소재', home: 'mat', ic: 'mat', tree: [{ t: '단단한 합성 소재', k: 'mat-syn', c: [L('mat-i-acrylic', '아크릴'), L('mat-i-plastic', '플라스틱')] }, { t: '말랑한 합성 소재', k: 'mat-soft', c: [L('mat-i-pvc', 'PVC'), L('mat-i-silicone', '실리콘 · 고무'), L('mat-i-pu', 'PU')] }, { t: '얇은 합성 소재', k: 'mat-thin', c: [L('mat-i-film', '필름'), L('mat-i-sticker', '스티커')] }, { t: '구운 소재', k: 'mat-fire', c: [L('mat-i-glass', '유리'), L('mat-i-ceramic', '도자기')] }, { t: '원단 소재', k: 'mat-cloth', c: [L('mat-i-weave', '원단 기초'), L('mat-i-cotton', '면 · 마 원단'), L('mat-i-synth', '합성 원단'), L('mat-i-fur', '털 원단'), L('mat-i-sheer', '얇은 원단'), L('mat-i-etcfab', '그 밖 원단'), L('mat-i-leather', '가죽')] }, { t: '금속 소재', k: 'mat-metal', c: [L('mat-i-metal', '메탈'), L('mat-i-jewel', '주얼리')] }, { t: '비즈 소재', k: 'mat-bead', c: [L('mat-i-bglass', '유리 비즈'), L('mat-i-bcrys', '크리스탈 · 큐빅'), L('mat-i-bstone', '원석 · 진주'), L('mat-i-bacryl', '아크릴 · 레진 비즈'), L('mat-i-bmetal', '메탈 비즈'), L('mat-i-bwood', '나무 비즈'), L('mat-i-beads', '비즈 꿰기 · 마감')] }, { t: '종이 소재', k: 'mat-paper', c: [L('mat-i-plain', '일반지'), L('mat-i-fine', '고급지'), L('mat-i-color', '색지'), L('mat-i-pearl', '펄지'), L('mat-i-metallic', '메탈 · 홀로그램지'), L('mat-i-embossed', '엠보지'), L('mat-i-special', '크라프트지'), L('mat-i-board', '판지'), L('mat-i-corr', '골판지')] }, { t: '자연 소재', k: 'mat-nat', c: [L('mat-i-wood', '우드')] }] });
   /* 2026-12-23 실장님: 부자재는 중분류 없이 항목을 바로(밑에 종류), 책 부속은 링까지 하나로, 부속 3개는 맨 끝 */
   add({ k: 'sub', t: '부자재', d: '고리 · 체인 · 키링 · 끈 · 지퍼 · 단추 · 라벨 · 장식 · 부속', home: 'sub', ic: 'sub', tree: [L('sub-i-ring', '고리'), L('sub-i-swivel', '회전 고리'), L('sub-i-pin', '핀'), L('sub-i-chain', '체인'), L('sub-i-keyring', '키링'), L('sub-i-clasp', '집게'), L('sub-i-snaphook', '스냅훅'), L('sub-i-carabiner', '카라비너'), L('sub-i-thread', '실'), L('sub-i-cord', '끈'), L('sub-i-ribbon', '리본'), L('sub-i-strap', '스트랩'), L('sub-i-zipper', '지퍼'), L('sub-i-snap', '스냅'), L('sub-i-button', '단추'), L('sub-i-buckle', '버클'), L('sub-i-velcro', '벨크로'), L('sub-i-metalfix', '금속 여밈'), L('sub-i-label', '라벨'), L('sub-i-patch', '패치'), L('sub-i-deco', '장식'), L('sub-i-bookpart', '책 부속'), L('sub-i-doll', '인형 부속'), L('sub-i-jewelpart', '주얼리 부속')] });
@@ -6023,12 +6031,11 @@ if (!STUDY) (function () {
   add({ k: 'pkfm', t: '포장재 규격 찾기', d: 'OPP 봉투 · 박스 · 블리스터 · 케이스 기성 규격', home: 'opp', ic: 'box', tree: [L('opp', 'OPP 봉투'), L('pack:bl', '블리스터'), L('pack:pet', '투명 케이스'), L('pack:env', '안전봉투'), L('pack:mail', '택배봉투'), L('pack:box', '무지 박스'), L('pack:tube', '지관통'), L('pack:tin', '틴케이스'), L('pack:zip', 'PVC 슬라이드 지퍼백')] });   /* 12-22 실장님: 예전 하위메뉴 9개 그대로 */
   add({ k: 'proc', t: '가공', d: '인쇄 · 표면 마감 · 자르기 · 만들기 · 자수', home: 'proc', ic: 'proc', tree: [{ t: '인쇄', k: 'proc-stamp', c: [L('proc-i-print', '인쇄 방식'), L('proc-i-ink', '특수 잉크'), L('proc-i-transfer', '전사'), L('proc-i-dye', '날염')] }, { t: '표면 마감', k: 'proc-surf', c: [L('proc-i-coat', '코팅'), L('proc-i-foil', '박'), L('proc-i-emboss', '형압'), L('proc-i-epoxy', '에폭시'), L('proc-i-enamel', '에나멜'), L('proc-i-plating', '도금'), L('proc-i-texture', '질감 가공')] }, { t: '자르기', k: 'proc-cut', c: [L('proc-i-thomson', '톰슨'), L('proc-i-laser', '레이저 가공'), L('proc-i-cut', '재단'), L('proc-i-crease', '오시'), L('proc-i-perf', '절취'), L('proc-i-punch', '타공')] }, { t: '만들기', k: 'proc-make', c: [L('proc-i-fold', '접지'), L('proc-i-bind', '제본'), L('proc-i-assemble', '조립'), L('proc-i-mold', '성형'), L('proc-i-sew', '봉제')] }, L('proc-i-jasu', '자수')] });
   add({ k: 'form', t: '양식', d: '작업지시서 · 지류 사양서 · 표시사항 · 파일명', home: 'wo', ic: 'form', tree: [L('wo', '작업지시서 양식'), L('doc', '지류 사양서 양식'), L('mark', '표시사항 만들기'), L('filename', '파일명도우미')] });   /* 2026-12-23 실장님: 양식은 따로 있는 대메뉴, 기초 디자인과 같은 그룹 */
-  var bd = add({ k: 'bdz', t: '기초 디자인', d: '프로그램 셋팅 · 단축키 · 인쇄 데이터 · 코드·마크 · 상품별 디자인 · 팩샷·촬영', home: 'gd:g.html?id=illustrator', ic: 'book', tree: [
+  var bd = add({ k: 'bdz', t: '기초 디자인', d: '프로그램 셋팅 · 단축키 · 인쇄 데이터 · 코드·마크 · 팩샷·촬영', home: 'gd:g.html?id=illustrator', ic: 'book', tree: [
     { t: '프로그램 셋팅', c: [G('illustrator', '일러스트'), G('photoshop', '포토샵'), G('indesign', '인디자인'), G('acrobat', '아크로뱃'), G('bridge', '브릿지')] },
     { t: '단축키', c: [L('keys-ai', '일러스트레이터'), L('keys-ps', '포토샵'), L('keys-id', '인디자인'), L('keys-acro', '아크로뱃'), L('keys-br', '브릿지'), L('keys-fig', '피그마'), L('keys-sys', '맥 OS'), L('keys-sym', '맥 특수문자'), L('keys-chrome', '크롬'), L('keys-gs', '구글 시트'), L('keys-gdoc', '구글 독스'), L('keys-gsl', '구글 슬라이드'), L('keys-kn', '키노트'), L('keys-pg', '페이지스'), L('keys-nb', '넘버스')] },
     { t: '인쇄 데이터 만들기', c: [G('printbase', '인쇄 데이터 기본'), G('overprint', '녹아웃 · 오버프린트 · 트랩'), G('presscheck', '인쇄 감리')] },
     { t: '코드 · 마크 디자인', c: [G('barcode', '바코드'), G('qr', 'QR코드'), G('fsc', 'FSC'), G('recycle', '분리배출 표시'), G('marks', '표시사항 · 인증 마크'), G('soyink', '소이잉크'), G('komca', '콤카 증지')] },
-    { t: '상품별 디자인', c: [{ t: '지류 · 카드', c: [G('photocard', '포토카드'), G('label', '상품 라벨 스티커'), G('card', '카드(멤버십)')] }, { t: '아크릴 · 금속', c: [G('acrylic', '아크릴 굿즈'), G('canbadge', '캔뱃지'), G('metalbadge', '메탈 뱃지'), G('tin', '틴케이스')] }, { t: '봉제', c: [G('plush', '봉제 인형 · 봉제류'), G('sewlabel', '봉제 라벨'), G('wappen', '와펜'), G('socks', '양말')] }, { t: '가죽 · 잡화', c: [G('leather', '인조가죽'), G('magsafe', '맥세이프 카드지갑')] }, { t: '음반', c: [G('disc', 'CD 알판'), G('lp', 'LP')] }] },
     { t: '팩샷 · 촬영', c: [D('packshot.html', '시즌그리팅 팩샷'), G('photo', '사진 촬영 · 데이터 관리')] },
     { t: '용어', c: [L('ref:디자인', '디자인 용어'), L('ref:명칭 MD 공통 용어', 'MD 현장 용어'), L('ref:음반', '음반 용어')] }].concat(M.cdm ? [{ t: '코딩도우미', boss: 1, c: M.cdm.g[0].i.map(function (x) { return L(x.k, x.t); }) }] : []) });
   /* 2026-12-22 실장님: 용어 대메뉴 없앰. 인쇄소 현장 용어 · 부위 명칭은 가공 · 포장재 · 부자재 · 제품 소재 상세 안으로, 남는 디자인 · MD 현장 · 음반 용어는 기초 디자인 > 용어 */
@@ -6055,7 +6062,7 @@ function treeHtml(sp) {
 // 2026-12-11 실장님: PLYSH 메뉴 순서·구분선·이름 — 프로젝트 · 투두리스트 · 근태작성 / 지류 · MD · 디자인 · 파일명 · 코딩(나만) / 퀵배차 · 지출결의서작성 / 전산실 · 행정실 · 사내연락망 · 월간리포트(나만)
 if (!STUDY) (function () {
   var M = {}; SPACES.forEach(function (x) { M[x.k] = x; });
-  var O = [['pjm'], ['calm', 'wlm', 'expm'], ['qkm'], ['rvm', 'calc', 'lgm', 'fntm', 'ptm'], ['mat', 'sub', 'pkg', 'pkfm', 'proc'], ['bdz', 'form'], ['itm', 'admin', 'ctm'], ['report']], /* 2026-12-15 실장님: 프로젝트 / 업무일지·근태작성·지출결의서 / 퀵배차 / 지류·MD / 디자인·파일명·코딩(나만) / 전산실·행정실·연락망 / 월간리포트(2027-02-01부터 팀원도) */ out = M.home ? [M.home] : [], used = { home: 1 };
+  var O = [['pjm'], ['calm', 'wlm', 'expm'], ['qkm'], ['rvm', 'calc', 'lgm', 'fntm', 'ptm'], ['goods', 'mat', 'sub', 'pkg', 'pkfm', 'proc'], ['bdz', 'form'], ['itm', 'admin', 'ctm'], ['report']], /* 2026-12-15 실장님: 프로젝트 / 업무일지·근태작성·지출결의서 / 퀵배차 / 지류·MD / 디자인·파일명·코딩(나만) / 전산실·행정실·연락망 / 월간리포트(2027-02-01부터 팀원도) */ out = M.home ? [M.home] : [], used = { home: 1 };
   O.forEach(function (g, gi) { g.forEach(function (k, i) { if (!M[k]) return; used[k] = 1; if (i === 0 && gi > 0) M[k].sep = 1; out.push(M[k]); }); });
   SPACES.forEach(function (x) { if (!used[x.k]) out.push(x); });
   SPACES = out;
@@ -7987,7 +7994,7 @@ function renderGdoc() {
       embTidy(fr, GD_TIDY);
       var ld = d.querySelector('header .lede'); S.gdLede = ld ? ld.textContent.trim() : ''; var pgx = $('#npg'); if (pgx) pgx.style.display = '';   /* 2026-12-13 실장님: 제목·설명은 어두운 헤더 카드 안에 */
       var so = d.createElement('style'); so.textContent = 'html, body { overflow:hidden !important; scrollbar-width:none !important; }'; d.head.appendChild(so);
-      var fit = function () { var h = Math.max(d.body ? d.body.scrollHeight : 0, d.documentElement.scrollHeight) + 4; if (Math.abs(fr.offsetHeight - h) > 2) fr.style.height = h + 'px'; }; fit(); fr.classList.add('rdy'); setTimeout(fit, 400); setTimeout(fit, 1200); if (window.ResizeObserver && d.body) new ResizeObserver(fit).observe(d.body); d.querySelectorAll('img').forEach(function (im) { im.addEventListener('load', fit); });
+      var fit = function () { var h = Math.max(d.body ? d.body.scrollHeight : 0, d.documentElement.scrollHeight) + 4; if (Math.abs(fr.offsetHeight - h) > 2) fr.style.height = h + 'px'; }; fit(); fr.classList.add('rdy'); setTimeout(fit, 400); try { if (window.ResizeObserver && d.body) new ResizeObserver(fit).observe(d.body); } catch (e) {}   /* 2026-12-23 상품별 디자인: 안쪽 부위 명칭 화면이 늦게 늘어나도 높이를 맞춤 */ setTimeout(fit, 1200); if (window.ResizeObserver && d.body) new ResizeObserver(fit).observe(d.body); d.querySelectorAll('img').forEach(function (im) { im.addEventListener('load', fit); });
       setTimeout(function () { gdToc(fr); }, 80);
     } catch (e) { fr.style.height = '80vh'; fr.classList.add('rdy'); }
   };
@@ -8402,7 +8409,7 @@ function pvfSync() {
 }
 /* 추가지시 02 R-F3: '전체' = 아래에서 올라오는 시트 (손잡이 줄로만 닫힘, 머리 고정·목록만 스크롤, 배경 안 움직임, 딤은 전체 화면) */
 function pvfAll() {
-  var G = [['업무', ['pjm', 'calm', 'wlm', 'expm', 'qkm']], ['도구', ['rvm', 'calc', 'dres', 'mat', 'sub', 'pkg', 'pkfm', 'proc']], ['배우기', ['bdz', 'form']], ['정보', ['itm', 'admin', 'ctm', 'report']]], vis = spVis(), h = '';
+  var G = [['업무', ['pjm', 'calm', 'wlm', 'expm', 'qkm']], ['도구', ['rvm', 'calc', 'dres', 'goods', 'mat', 'sub', 'pkg', 'pkfm', 'proc']], ['배우기', ['bdz', 'form']], ['정보', ['itm', 'admin', 'ctm', 'report']]], vis = spVis(), h = '';
   G.forEach(function (g) {
     var L = g[1].map(function (k) { return vis.filter(function (x) { return x.k === k; })[0]; }).filter(Boolean);
     if (L.length) h += '<div class="pvg"><b>' + g[0] + '</b>' + L.map(function (sp) { return '<button type="button" data-pg="' + sp.home + '">' + navIc(sp.ic) + '<span>' + esc(sp.t) + '</span></button>'; }).join('') + '</div>';
