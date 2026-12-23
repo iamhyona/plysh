@@ -96,5 +96,18 @@ window.ICO = {
 "sub-swivel": "<path d=\"M12 9v6M5 10q-2 4 2 6M19 14q2-4-2-6\"/><circle cx=\"12\" cy=\"6\" r=\"3\"/><circle cx=\"12\" cy=\"18\" r=\"3\"/>",
 "sub-thread": "<path d=\"M5 4h14M5 20h14M7 4v16m10-16v16M7 12l10-4M7 17l10-4\"/>",
 "sub-velcro": "<path d=\"M3 4h18M3 20h18M8 4v5q0 4 4 1M12 20v-3a3 3 0 0 1 6 0v3\"/>",
-"sub-zipper": "<path d=\"M4 3v18M20 3v18M4 6h3m-3 5h3m-3 5h3M20 6h-3m3 5h-3m3 5h-3M10 3h4v4l1 9H9l1-9zM10 7h4M12 12v1\"/>"
+"sub-zipper": "<path d=\"M4 3v18M20 3v18M4 6h3m-3 5h3m-3 5h3M20 6h-3m3 5h-3m3 5h-3M10 3h4v4l1 9H9l1-9zM10 7h4M12 12v1\"/>",
+"mat-sticker": "<path d=\"M5 4h14v10l-5 5H5zM19 14h-5v5\"/>",
+"mat-weave": "<path d=\"M4 4h16v16H4zM4 9h16M4 15h16M9 4v16M15 4v16\"/>",
+"mat-cotton": "<path d=\"M12 21v-6M12 15c-4 0-6-2-6-5a3 3 0 0 1 4-3 3 3 0 0 1 4 0 3 3 0 0 1 4 3c0 3-2 5-6 5z\"/>",
+"mat-synth": "<path d=\"M12 3l7 4v8l-7 4-7-4V7zM12 7v4l-3.5 2M12 11l3.5 2\"/>",
+"mat-fur": "<path d=\"M4 20h16M6 20c0-6 2-10 2-15M11 20c0-6 2-10 2-15M16 20c0-6 2-10 2-15\"/>",
+"mat-sheer": "<path d=\"M4 4h16M7 4c0 6-2 10-2 16M12 4c0 6-2 10-2 16M17 4c0 6 2 10 2 16\"/>",
+"mat-etcfab": "<path d=\"M4 7l2-2 2 2 2-2 2 2 2-2 2 2 2-2 2 2v12H4zM9 13h.01M15 13h.01M12 16h.01\"/>",
+"mat-metallic": "<path d=\"M4 5h16v14H4zM8 15l4-6M12 15l4-6\"/>",
+"mat-embossed": "<path d=\"M4 5h16v14H4zM8 15c0-3 2-5 4-5s4 2 4 5\"/>",
+"proc-enamel": "<path d=\"M12 3l8 5v8l-8 5-8-5V8zM12 8c-2 3-3 4-3 5.5a3 3 0 0 0 6 0c0-1.5-1-2.5-3-5.5z\"/>",
+"proc-plating": "<path d=\"M4 17h16v3H4zM12 3c-3 4-4 6-4 8a4 4 0 0 0 8 0c0-2-1-4-4-8z\"/>",
+"proc-texture": "<path d=\"M4 4h16v16H4zM4 10l6-6M4 16L16 4M8 20L20 8M14 20l6-6\"/>"
+/* 12-23 위 12종(mat-sticker ~ proc-texture)은 Claude가 같은 규격(24 · 선 1.6 · 라운드)으로 직접 그림 */
 };
