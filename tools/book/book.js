@@ -270,7 +270,7 @@ function swModal(v, sk, k, pre) {
 function swClose() { var o = document.getElementById('swm'); if (o) o.classList.remove('on'); document.documentElement.classList.remove('swmon'); }
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') swClose(); });
 /* ===== 2026-12-22 시안: 종류를 카드로 (?lay=card) — 카드 = 사진 + 이름 + 한 줄 + 표시, 누르면 상세 창 ===== */
-var LAY = (location.search.match(/lay=(\w+)/) || [])[1] || '';
+var LAY = (location.search.match(/lay=(\w+)/) || [])[1] || 'card';
 function thumb(v) { var x = (!(MD.GL_IMG || {})[v] || (MD.GL_BAD || {})[v]) && (MD.GL_EXT || {})[v]; if (x) return 'https://tse1.mm.bing.net/th/id/' + x[0] + '?w=400&h=400&c=7';
   var g = (MD.GL_IMG || {})[v]; if (g) return 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(g[0].replace(/ /g, '_')) + '?width=400'; return ''; }
 function swChips(v) { var a = ((MD.GL_SW || {})[v] || []).filter(function (c) { return !/^§/.test(c[0]); }); (swRow(v) || []).forEach(function (q) { var d = window.SWT[q[0]]; d.g.forEach(function (g) { if (!q[1] || q[1].indexOf(g[0]) >= 0) a = a.concat(g[2]); }); }); return a; }
