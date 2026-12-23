@@ -272,7 +272,9 @@ html[data-rvm="print"] #titleCard, html[data-rvm="img"] #titleCard { display:non
 .spon i { width:16px; height:16px; border:1.5px solid #b0b8c1; border-radius:3px; }
 .spon[aria-pressed="true"] { background:#191f28; border-color:#191f28; color:#fff; } .spon[aria-pressed="true"] i { border-color:#fff; background:linear-gradient(#fff,#fff) center/8px 8px no-repeat; }
 html[data-rvm="text"] .spon { display:inline-flex; }
-</style><script src="../ui-pick.js?v=1" defer></script><link rel="stylesheet" href="../assets/form.css?v=1"></head>
+</style><script src="../ui-pick.js?v=1" defer></script><link rel="stylesheet" href="../assets/form.css?v=1"><link rel="stylesheet" href="lay.css?v=2">
+<script>/* 새 화면이 그려지기 전에 옛 화면이 잠깐 보이지 않게. 옛 화면은 주소에 ?rv=1 */
+(function () { var o = /[?&]rv=1\b/, q = false; try { q = o.test(location.search) || parent !== window && o.test(parent.location.search); } catch (e) {} document.documentElement.setAttribute(q ? 'data-oldlay' : 'data-lay', q ? '' : 'in'); })();</script></head>
 <body>
 <div class="wrap">
   <h2 class="noprint">인쇄파일 검수기 <span class="mute small" style="font-weight:600">인쇄 전 파일 · PDF · AI · JPG · PNG</span></h2>
@@ -389,10 +391,9 @@ var LIBS = {
 <script src="vendor/cjk.js?v=1"></script>
 <script src="textx.js?v=3"></script>
 <script src="text.js?v=20261223m3"></script>
-<script src="app.js?v=20261223m3"></script>
+<script src="app.js?v=20261223m4"></script>
 <script src="spec.js?v=20261121p"></script>
-<link rel="stylesheet" href="lay.css?v=1">
-<script src="lay.js?v=1"></script>
-<script src="batch.js?v=20261223m3"></script>
+<script src="lay.js?v=2" onerror="document.documentElement.removeAttribute('data-lay')"></script>
+<script src="batch.js?v=20261223m4"></script>
 </body>
 </html>

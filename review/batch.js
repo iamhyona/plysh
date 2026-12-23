@@ -1130,6 +1130,6 @@ window.RVB = { modeSync: modeSync, printSheet: printSheet, addFiles: addFiles, g
   // 새 화면(lay.js)이 쓰는 읽기 창구
   select: select, crop: crop, reset: function () { var b = $('#again'); if (b) b.click(); }, pasted: pasteText, title: titleOf, rel: function () { return relFor(Q[0]); }, get art() { return SELART || Q[0] && Q[0].artist || ''; }, get cur() { return CURR; }, get running() { return RUN; }, typo: function (x) { return x.sev !== 'info' && TYPO_CODES.indexOf(x.code) > -1; },
   drop: function (q) { var i = Q.indexOf(q); if (i > -1) Q.splice(i, 1); drawQ(); drawArtChips(); drawTitle(); }, boxesOf: boxesOf,
-  checks: function (r) { var o = []; CHECK.forEach(function (c) { c[1].forEach(function (it) { if (inMode(r, it)) { var e = evalItem(r, it); o.push({ n: it[0], st: e.st, L: e.L }); } }); }); return o; } };
+  checks: function (r) { var o = []; CHECK.forEach(function (c) { c[1].forEach(function (it) { if (inMode(r, it)) { var e = evalItem(r, it); o.push({ n: it[0], st: e.st, L: e.L, man: !!it[3] && e.st !== 'na' }); } }); }); return o; } };
 if (window.RVLAY) RVLAY.start();
 })();

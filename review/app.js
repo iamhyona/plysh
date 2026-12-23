@@ -1492,7 +1492,7 @@ renderReport = withV(renderReport); renderTab = withV(renderTab); openViewer = w
 setupUI();
 if (window.RV2) RV2.attach({ issue: issue, MM: MM, mm: mm, toPx: toPx, toPxVp: toPxVp, overlaps: overlaps, esc: esc, tick: tick, avgPx: avgPx, pix: pix, R: function () { return R; } });
 window.PLYSH_REVIEW = {
-  analyzePdf: analyzePdf, analyzeImages: analyzeImages, analyzeText: analyzeText, prog: prog, SET: SET, KIND_LABEL: KIND_LABEL, esc: esc, pl: function (r, i) { var o = R; R = r; var s = pl(i); R = o; return s; },
+  analyzePdf: analyzePdf, analyzeImages: analyzeImages, analyzeText: analyzeText, prog: prog, SET: SET, DEF: DEF, KIND_LABEL: KIND_LABEL, esc: esc, pl: function (r, i) { var o = R; R = r; var s = pl(i); R = o; return s; },
   show: function (r) { VR = RVM.apply(r); UI.tab = 'all'; if (!r || r.fatal) { $('#rep').hidden = true; return; } renderReport(); },
   view: function (r, pg, iss) { VR = r; openViewer(pg, iss || null); },
   abort: function (v) { ABORT = !!v; }, toPx: function (P, b) { return toPx(P, b); },

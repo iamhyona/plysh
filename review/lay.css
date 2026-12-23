@@ -1,16 +1,22 @@
 /* 검수기 새 화면 (lay.js) */
 #lay { display:none; }
-html[data-lay] .wrap > *:not(#lay) { display:none !important; }
+html[data-lay="in"] .wrap > *:not(#lay):not(#specRep), html[data-lay="run"] .wrap > *:not(#lay), html[data-lay="out"] .wrap > *:not(#lay) { display:none !important; }
+#lay [hidden] { display:none !important; }
 html[data-lay] #lay { display:block; }
 html[data-lay] .wrap { padding-bottom:96px; }
 #lay > section { display:none; }
 html[data-lay="in"] .lyIn, html[data-lay="run"] .lyRun, html[data-lay="out"] .lyOut { display:block !important; }
 #lay svg { flex:none; display:block; }
-.lyIn, .lyRun { max-width:720px; margin:0 auto; }
+/* 넓은 창: 왼쪽 넣는 칸, 오른쪽 접힌 설정. 제목 왼쪽 선에 맞추고 한 단으로 길게 늘이지 않음 */
+@media (min-width:1000px) { html[data-lay="in"] .lyIn { display:grid !important; grid-template-columns:minmax(0, 1.7fr) minmax(0, 1fr); gap:12px; align-items:start; } .lyIn .lyFold { margin-top:0; } #lyPaste textarea.inp { min-height:300px !important; } .lyZone { min-height:300px !important; } }
 .lyCard { background:#fff; border-radius:20px; padding:20px; }
 #lyDrop.on { background:#eef0f3; }
 #lyPaste textarea.inp { display:block; min-height:220px !important; margin:0; resize:none; line-height:1.65; font-size:16px !important; }
 #lyDrop.has #lyPaste textarea.inp { min-height:96px !important; }
+.lyZone { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:240px; padding:24px 16px; border-radius:14px; background:#f2f4f6; text-align:center; cursor:pointer; word-break:keep-all; }
+.lyZone b { font-size:18px; font-weight:700; letter-spacing:-.02em; } .lyZone span { margin-top:6px; font-size:14px; color:#8b95a1; } .lyZone .lyB { height:46px; margin-top:20px; padding:0 20px; background:#191f28; color:#fff; }
+#lyDrop.on .lyZone { background:#e5e8eb; }
+.lyFoot em { font-style:normal; }
 .lyFoot { display:flex; align-items:center; gap:12px; margin-top:12px; font-size:13.5px; color:#8b95a1; }
 .lyB { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:40px; padding:0 16px; border:0; border-radius:12px; background:#f2f4f6; color:#191f28; font-size:15px; font-weight:600; white-space:nowrap; }
 .lyB.ico { width:40px; padding:0; }
@@ -30,11 +36,14 @@ html[data-lay="in"] .lyIn, html[data-lay="run"] .lyRun, html[data-lay="out"] .ly
 #lyGo { margin-top:20px; } #lyGo #go { width:100%; margin:0; }
 #lyGo #go:disabled { background:#e5e8eb; color:#b0b8c1; }
 .lyFold { margin-top:12px; background:#fff; border-radius:20px; padding:4px 20px; }
-.lyFold details + details { border-top:1px solid #f2f4f6; }
+.lyFold details + details { border-top:1px solid #f2f4f6; } .lyFold details[hidden] + details { border-top:0; }
+#lyDrop.fm { display:flex; flex-direction:column; } #lyDrop.fm #lyFiles { order:-1; margin-top:0; } #lay .lnk { color:#4e5968; text-decoration:underline; text-underline-offset:3px; }
 #lay summary { display:flex; align-items:center; gap:8px; min-height:52px; list-style:none; cursor:pointer; font-size:15px; font-weight:600; }
 #lay summary::-webkit-details-marker { display:none; } #lay summary svg { margin-left:auto; color:#8b95a1; transition:transform .15s; } #lay details[open] > summary svg { transform:rotate(180deg); }
-#lay summary em { font-style:normal; font-size:13px; color:#8b95a1; }
+#lay summary b { font-weight:600; } #lay summary em { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;  font-style:normal; font-size:13px; color:#8b95a1; }
 .lyD { padding:4px 0 20px; } .lyD .card { padding:0 !important; margin:0; background:none; } .lyD #hist h3 { display:none; } .lyD:has(#hist[hidden])::before { content:'아직 기록이 없어요'; color:#8b95a1; font-size:14px; }
+.lyD #setG { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px 12px; align-items:end; } .lyD #setG label { min-width:0; } .lyD #specMode { flex-wrap:wrap; }
+.lyD #chk { padding-top:0 !important; } .lyD #rep { margin-top:24px; } #lyAll { margin-top:12px; }
 .lyRun .card { padding:24px !important; margin:0; }
 .lyRun .bar i { background:#191f28 !important; }
 /* 결과 */
@@ -72,8 +81,7 @@ details.lyGr { padding:4px 20px; } details.lyGr[open] { padding-bottom:20px; }
   .lyHd { flex-wrap:wrap; } .lyN { flex:1 1 calc(100% - 64px); padding:0 4px; } .lyHd .lyB:not(.ico) { flex:1; }
   .lySeg { display:grid; grid-template-columns:1fr 1fr; gap:3px; padding:3px; margin-bottom:12px; background:#e5e8eb; border-radius:12px; } .lySeg button { height:40px; border:0; border-radius:10px; background:none; color:#8b95a1; font-size:15px; font-weight:600; } .lySeg button.on { background:#191f28; color:#fff; }
   .lyTwo { display:block; } .lySrc { position:static; max-height:none; padding:16px; } .lyOut[data-tab="list"] .lySrc, .lyOut[data-tab="src"] .lyList { display:none; }
-  .lyFoot u { display:none; }
 }
-.lyFoot u { text-decoration:none; }
 .lyGr h3 b.m + span { color:#e0263a; } .lyGr h3 b.c + span { color:#ff7300; }
 #lay .inp:focus { background:#f2f4f6 !important; box-shadow:inset 0 0 0 1.5px #4e5968; }
+.lyD #rulesEd { margin-top:0; padding-top:0; border-top:0; }
