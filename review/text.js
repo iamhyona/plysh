@@ -197,7 +197,7 @@ function textChecks(R, rules) {
   if (pua > all.length * 0.3) issue({ page: null, sev: 'info', cat: 'text', code: 'nouni', title: '글자 코드가 없는 서체가 많아 글자 검사가 부정확할 수 있어요', detail: '', fix: '', boxes: [], sus: true });
   function perPage(code, sev, title, fix, hits, detailFn, sus) {
     var byP = {}; hits.forEach(function (h) { (byP[h.P.i] = byP[h.P.i] || []).push(h); });
-    Object.keys(byP).forEach(function (pi) { var L = byP[pi]; issue({ page: +pi, sev: sev, cat: 'text', code: code, title: title, detail: detailFn(L), fix: fix, boxes: L.map(function (h) { return h.b; }).slice(0, 40), sus: sus }); });
+    Object.keys(byP).forEach(function (pi) { var L = byP[pi]; issue({ page: +pi, sev: sev, cat: 'text', code: code, title: title, detail: detailFn(L), items: L.map(function (h) { return { b: h.b, t: detailFn([h]) }; }), fix: fix, boxes: L.map(function (h) { return h.b; }).slice(0, 40), sus: sus }); });
   }
   // 1) 이중 띄어쓰기
   var dbl = []; all.forEach(function (s) { if (/^[\d\s.·\/]+$/.test(s.t)) return; /* 달력 날짜 줄 · 숫자 표처럼 칸 맞춤 공백 */ var re = / {2,}|　/g, m; while ((m = re.exec(s.t))) { if (m.index === 0 || m.index + m[0].length >= s.t.length) continue; dbl.push({ P: s.P, b: subBox(s, Math.max(0, m.index - 2), m[0].length + 4), s: s.t.slice(Math.max(0, m.index - 8), m.index + m[0].length + 8) }); } });
@@ -1084,8 +1084,8 @@ async function sentences(R, step) {
     });
   }
   var grp = function (arr) { var o = {}; arr.forEach(function (h) { (o[h.P.i] = o[h.P.i] || []).push(h); }); return o; };
-  var a = grp(sp); Object.keys(a).forEach(function (pi) { var L2 = a[pi]; issue({ page: +pi, sev: 'warn', cat: 'text', code: 'typoen', title: '영문 철자 틀림', detail: uniq(L2.map(function (h) { return h.w + ' → ' + h.to; })).slice(0, 4).join(', '), fix: '철자 고치기', boxes: L2.map(function (h) { return h.b; }) }); });
-  var g = grp(gr); Object.keys(g).forEach(function (pi) { var L3 = g[pi]; issue({ page: +pi, sev: 'adv', cat: 'text', code: 'grammar', title: '영어 문장 확인', detail: L3.slice(0, 3).map(function (h) { return '“' + h.ctx + '” ' + h.w + (h.to ? ' → ' + h.to : ''); }).join(' / '), fix: '문법 확인 (자동 판독이라 의도한 표현이면 그대로 두기)', boxes: L3.map(function (h) { return h.b; }), sus: true }); });
+  var a = grp(sp); Object.keys(a).forEach(function (pi) { var L2 = a[pi]; issue({ page: +pi, sev: 'warn', cat: 'text', code: 'typoen', title: '영문 철자 틀림', detail: uniq(L2.map(function (h) { return h.w + ' → ' + h.to; })).slice(0, 4).join(', '), fix: '철자 고치기', items: L2.map(function (h) { return { b: h.b, t: h.w + ' → ' + h.to }; }), boxes: L2.map(function (h) { return h.b; }) }); });
+  var g = grp(gr); Object.keys(g).forEach(function (pi) { var L3 = g[pi]; issue({ page: +pi, sev: 'adv', cat: 'text', code: 'grammar', title: '영어 문장 확인', detail: L3.slice(0, 3).map(function (h) { return '“' + h.ctx + '” ' + h.w + (h.to ? ' → ' + h.to : ''); }).join(' / '), fix: '문법 확인 (자동 판독이라 의도한 표현이면 그대로 두기)', items: L3.map(function (h) { return { b: h.b, t: h.w + (h.to ? ' → ' + h.to : ''), c: h.ctx }; }), boxes: L3.map(function (h) { return h.b; }), sus: true }); });
 }
 var enwP = null;
 function inUrl(t, i) { var m, re = new RegExp(URLRX.source, 'gi'); while ((m = re.exec(t))) if (i >= m.index && i < m.index + m[0].length) return true; return false; }

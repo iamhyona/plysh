@@ -1,0 +1,79 @@
+/* 검수기 새 화면 (lay.js) */
+#lay { display:none; }
+html[data-lay] .wrap > *:not(#lay) { display:none !important; }
+html[data-lay] #lay { display:block; }
+html[data-lay] .wrap { padding-bottom:96px; }
+#lay > section { display:none; }
+html[data-lay="in"] .lyIn, html[data-lay="run"] .lyRun, html[data-lay="out"] .lyOut { display:block !important; }
+#lay svg { flex:none; display:block; }
+.lyIn, .lyRun { max-width:720px; margin:0 auto; }
+.lyCard { background:#fff; border-radius:20px; padding:20px; }
+#lyDrop.on { background:#eef0f3; }
+#lyPaste textarea.inp { display:block; min-height:220px !important; margin:0; resize:none; line-height:1.65; font-size:16px !important; }
+#lyDrop.has #lyPaste textarea.inp { min-height:96px !important; }
+.lyFoot { display:flex; align-items:center; gap:12px; margin-top:12px; font-size:13.5px; color:#8b95a1; }
+.lyB { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:40px; padding:0 16px; border:0; border-radius:12px; background:#f2f4f6; color:#191f28; font-size:15px; font-weight:600; white-space:nowrap; }
+.lyB.ico { width:40px; padding:0; }
+.lyT { border:0; background:none; padding:8px 0; color:#4e5968; font-size:14px; font-weight:600; text-decoration:underline; text-underline-offset:3px; white-space:nowrap; }
+#lyFiles { display:grid; grid-template-columns:minmax(0, 1fr); gap:8px; } #lyFiles:not(:empty) { margin-top:12px; }
+.lyF { display:flex; align-items:center; gap:8px; min-height:46px; padding:0 8px 0 14px; border-radius:12px; background:#f2f4f6; color:#4e5968; }
+.lyF b { flex:1; min-width:0; font-size:15px; font-weight:600; color:#191f28; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.lyF button { width:32px; height:32px; display:grid; place-items:center; border:0; border-radius:50%; background:none; color:#8b95a1; }
+.lyA { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-top:16px; }
+#lyAt { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; font-size:15px; min-width:0; }
+#lyAt b { font-weight:600; } #lyAt i { font-style:normal; color:#b0b8c1; } #lyAt s { width:1px; height:12px; background:#d1d6db; }
+#lyFix { margin-top:12px; }
+.lyG { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px; }
+.lyG label { display:block; min-width:0; } .lyG i { display:block; font-style:normal; font-size:13.5px; font-weight:600; color:#4e5968; margin-bottom:8px; }
+.lyG .inp { width:100% !important; max-width:none !important; height:46px !important; }
+#lyFix .note { margin:12px 0 0; }
+#lyGo { margin-top:20px; } #lyGo #go { width:100%; margin:0; }
+#lyGo #go:disabled { background:#e5e8eb; color:#b0b8c1; }
+.lyFold { margin-top:12px; background:#fff; border-radius:20px; padding:4px 20px; }
+.lyFold details + details { border-top:1px solid #f2f4f6; }
+#lay summary { display:flex; align-items:center; gap:8px; min-height:52px; list-style:none; cursor:pointer; font-size:15px; font-weight:600; }
+#lay summary::-webkit-details-marker { display:none; } #lay summary svg { margin-left:auto; color:#8b95a1; transition:transform .15s; } #lay details[open] > summary svg { transform:rotate(180deg); }
+#lay summary em { font-style:normal; font-size:13px; color:#8b95a1; }
+.lyD { padding:4px 0 20px; } .lyD .card { padding:0 !important; margin:0; background:none; } .lyD #hist h3 { display:none; } .lyD:has(#hist[hidden])::before { content:'아직 기록이 없어요'; color:#8b95a1; font-size:14px; }
+.lyRun .card { padding:24px !important; margin:0; }
+.lyRun .bar i { background:#191f28 !important; }
+/* 결과 */
+.lyHd { display:flex; align-items:center; gap:8px; margin-bottom:12px; }
+.lyHd .lyB { background:#fff; }
+.lyN { flex:1; min-width:0; padding:0 8px; } .lyN b { display:block; font-size:18px; font-weight:700; letter-spacing:-.02em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .lyN span { font-size:14px; color:#4e5968; }
+#lyTabs { display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; } #lyTabs:not(:empty) { margin-bottom:12px; }
+#lyTabs button { flex:none; max-width:280px; height:36px; padding:0 16px; border:0; border-radius:12px; background:#fff; color:#4e5968; font-size:14px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } #lyTabs button.on { background:#191f28; color:#fff; }
+.lySeg { display:none; }
+.lyTwo { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:12px; align-items:start; }
+.lySrc { position:sticky; top:0; max-height:calc(100vh - 24px); overflow-y:auto; scrollbar-width:none; background:#fff; border-radius:20px; padding:20px; } .lySrc::-webkit-scrollbar { display:none; }
+.lyTxt p { margin:0; font-size:16px; line-height:1.9; white-space:pre-wrap; word-break:keep-all; overflow-wrap:anywhere; } .lyTxt p.e { height:1em; }
+#lay mark { color:inherit; background:none; cursor:pointer; border-radius:3px; }
+#lay .t mark { padding:2px 0; } #lay .t mark.m { background:#fde9eb; box-shadow:inset 0 -2px #e0263a; } #lay .t mark.c { background:#fff0e0; box-shadow:inset 0 -2px #ff7300; } #lay .t mark.i { box-shadow:inset 0 -1px #b0b8c1; }
+#lay .t mark.on { background:#191f28; color:#fff; box-shadow:none; }
+.lySrc figure { margin:0; } .lySrc figure + figure { margin-top:20px; } .lySrc figcaption { display:flex; justify-content:space-between; align-items:center; font-size:13.5px; font-weight:600; color:#4e5968; }
+.lySrc .im { position:relative; background:#f2f4f6; } .lySrc img { width:100%; display:block; border:1px solid #e5e8eb; }
+.lySrc .im mark { position:absolute; border:1.5px solid #b0b8c1; } .lySrc .im mark.m { border-color:#e0263a; background:rgba(224,38,58,.08); } .lySrc .im mark.c { border-color:#ff7300; background:rgba(255,115,0,.08); } .lySrc .im mark.d { border-color:transparent; }
+.lySrc .im mark.on { border:2.5px solid #191f28 !important; background:rgba(25,31,40,.12) !important; z-index:2; }
+.lyList { display:grid; gap:12px; min-width:0; }
+.lyGr h3 { display:flex; align-items:center; gap:8px; margin:0 0 8px; } .lyGr h3 b, .lyGr summary b { font-size:18px; font-weight:700; letter-spacing:-.02em; } .lyGr h3 span, .lyGr summary span { font-size:15px; font-weight:600; color:#8b95a1; }
+details.lyGr { padding:4px 20px; } details.lyGr[open] { padding-bottom:20px; }
+.lyGr p { margin:0; font-size:14.5px; line-height:1.9; color:#4e5968; }
+.lyR { display:grid; grid-template-columns:24px minmax(0, 1fr); column-gap:12px; margin:0 -12px; padding:12px; border-radius:12px; } .lyR.on { background:#f2f4f6; }
+.lyR .ck { width:22px; height:22px; margin-top:1px; display:grid; place-items:center; border:1.5px solid #d1d6db; border-radius:5px; background:#fff; color:transparent; padding:0; } .lyR.done .ck { background:#191f28; border-color:#191f28; color:#fff; }
+.lyR .tx { display:block; width:100%; padding:0; border:0; background:none; text-align:left; } .lyR .mn { display:block; font-size:16px; line-height:1.5; word-break:keep-all; overflow-wrap:anywhere; } .lyR .mn b { font-weight:700; } .lyR .old { color:#8b95a1; } .lyR .ar { margin:0 6px; color:#b0b8c1; }
+.lyR small { display:block; margin-top:2px; font-size:13.5px; line-height:1.5; color:#8b95a1; } .lyR small:empty { display:none; }
+.lyR .mo { display:none; } .lyR.on .mo { display:block; } .lyR .mo em { display:block; margin-top:8px; font-style:normal; font-size:14px; line-height:1.55; color:#4e5968; word-break:keep-all; }
+.lyR.done .mn, .lyR.done small { opacity:.4; }
+.lyR .sn:empty { display:none; } .lyR .sn { display:block; margin-top:10px; } .lyR .sn img { width:100%; border-radius:8px; } .lyR .sn p { padding:12px; background:#fff; border-radius:8px; font-size:15px; line-height:1.7; color:#191f28; }
+.lyE { text-align:center; padding:36px 20px; } .lyE b { display:block; font-size:18px; } .lyE span { display:block; margin-top:8px; font-size:14.5px; color:#8b95a1; }
+@media (max-width:759px) {
+  .lyCard { padding:16px; } .lyFold, details.lyGr { padding:4px 16px; } details.lyGr[open] { padding-bottom:16px; } .lyG { grid-template-columns:minmax(0, 1fr); }
+  #lyPaste textarea.inp { min-height:200px !important; } .lyFoot span { font-size:13px; }
+  .lyHd { flex-wrap:wrap; } .lyN { flex:1 1 calc(100% - 64px); padding:0 4px; } .lyHd .lyB:not(.ico) { flex:1; }
+  .lySeg { display:grid; grid-template-columns:1fr 1fr; gap:3px; padding:3px; margin-bottom:12px; background:#e5e8eb; border-radius:12px; } .lySeg button { height:40px; border:0; border-radius:10px; background:none; color:#8b95a1; font-size:15px; font-weight:600; } .lySeg button.on { background:#191f28; color:#fff; }
+  .lyTwo { display:block; } .lySrc { position:static; max-height:none; padding:16px; } .lyOut[data-tab="list"] .lySrc, .lyOut[data-tab="src"] .lyList { display:none; }
+  .lyFoot u { display:none; }
+}
+.lyFoot u { text-decoration:none; }
+.lyGr h3 b.m + span { color:#e0263a; } .lyGr h3 b.c + span { color:#ff7300; }
+#lay .inp:focus { background:#f2f4f6 !important; box-shadow:inset 0 0 0 1.5px #4e5968; }

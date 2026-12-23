@@ -205,10 +205,10 @@ async function analyzeText(file, meta) {
   var raw = (await file.text()).replace(/\r\n?/g, '\n').replace(/\t/g, ' '), W = 595, H = 842, MG = 44, Z = 12, LH = 21, SC = 1.8;
   var mc = document.createElement('canvas').getContext('2d'), F = "'Pretendard Variable', Pretendard, sans-serif"; mc.font = Z + 'px ' + F;
   var rows = [];
-  raw.split('\n').forEach(function (l) { // 긴 줄은 낱말 단위로 넘김 (띄어쓰기 두 칸은 그대로 남김)
+  raw.split('\n').forEach(function (l, ln) { // 긴 줄은 낱말 단위로 넘김 (띄어쓰기 두 칸은 그대로 남김)
     var row = [], x = MG; (l.match(/\S+\s*|\s+/g) || []).forEach(function (w) {
-      var ww = mc.measureText(w).width; if (x > MG && x + mc.measureText(w.replace(/\s+$/, '')).width > W - MG) { rows.push(row); row = []; x = MG; }
-      row.push({ s: w, x: x, w: ww }); x += ww; }); rows.push(row); });
+      var ww = mc.measureText(w).width; if (x > MG && x + mc.measureText(w.replace(/\s+$/, '')).width > W - MG) { rows.push(row); row.ln = ln; row = []; x = MG; }
+      row.push({ s: w, x: x, w: ww }); x += ww; }); row.ln = ln; rows.push(row); });
   while (rows.length && !rows[rows.length - 1].length) rows.pop();
   if (!rows.length) return fatal(file.name, '글자가 없어요', '검수할 글자를 붙여 넣어 주세요.');
   var per = Math.floor((H - MG * 2) / LH), n = Math.ceil(rows.length / per);
@@ -216,7 +216,7 @@ async function analyzeText(file, meta) {
     var L = rows.slice(i * per, i * per + per), box = [0, 0, W, H], P = { i: i, no: i + 1, media: box, crop: box.slice(), trim: box.slice(), bleed: null, fills: [], strokes: [], texts: [], images: [], annots: [], spots: {}, faces: [], spread: false, lp: [i + 1], tc: [] };
     var cv = document.createElement('canvas'); cv.width = Math.round(W * SC); cv.height = Math.round(H * SC); var cx = cv.getContext('2d', { willReadFrequently: true });
     cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.fillStyle = '#191f28'; cx.font = Z * SC + 'px ' + F;
-    L.forEach(function (row, k) { var y = H - MG - k * LH - Z; row.forEach(function (t) { if (!t.s.trim()) return; cx.fillText(t.s, t.x * SC, (H - y) * SC); P.tc.push({ s: t.s, b: [t.x, y - Z * 0.2, t.x + t.w, y + Z * 0.85], x: t.x, y: y, w: t.w, z: Z, f: 'paste', rot: false, a: 0, m: false, th: 0 }); }); });
+    L.forEach(function (row, k) { var y = H - MG - k * LH - Z; row.forEach(function (t) { if (!t.s.trim()) return; cx.fillText(t.s, t.x * SC, (H - y) * SC); P.tc.push({ s: t.s, b: [t.x, y - Z * 0.2, t.x + t.w, y + Z * 0.85], x: t.x, y: y, w: t.w, z: Z, f: 'paste', rot: false, a: 0, m: false, th: 0, ln: row.ln }); }); });
     P.vt = [SC, 0, 0, -SC, 0, cv.height]; P.cw = cv.width; P.ch = cv.height; P.scale = SC; P.px = cx.getImageData(0, 0, cv.width, cv.height); P.tw = cv.width; P.th = cv.height;
     P.thumb = await new Promise(function (ok) { cv.toBlob(function (b) { ok(URL.createObjectURL(b)); }, 'image/jpeg', 0.85); });
     R.pages.push(P);

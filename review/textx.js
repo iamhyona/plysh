@@ -33,7 +33,7 @@ function collect(R) {
 function hit(s, i, n, txt, more) { var h = { P: s.P, b: H.subBox(s, Math.max(0, i), Math.max(1, n)), s: txt != null ? txt : s.t.substr(i, n) }; if (more) Object.keys(more).forEach(function (k) { h[k] = more[k]; }); return h; }
 function out(code, sev, title, fix, hits, det, sus, cat) {
   var by = {}; hits.forEach(function (h) { (by[h.P.i] = by[h.P.i] || []).push(h); });
-  Object.keys(by).forEach(function (pi) { var L = by[pi]; H.issue({ page: +pi, sev: sev, cat: cat || 'text', code: code, title: title, detail: det(L), fix: typeof fix === 'function' ? fix(L) : fix, boxes: L.map(function (h) { return h.b; }).filter(Boolean).slice(0, 40), sus: !!sus }); });
+  Object.keys(by).forEach(function (pi) { var L = by[pi]; H.issue({ page: +pi, sev: sev, cat: cat || 'text', code: code, title: title, detail: det(L), fix: typeof fix === 'function' ? fix(L) : fix, boxes: L.map(function (h) { return h.b; }).filter(Boolean).slice(0, 40), items: L.map(function (h) { return { b: h.b, t: det([h]) }; }), sus: !!sus }); });
 }
 function lst(L, f, n) { var a = uniq(L.map(f)); return a.slice(0, n || 4).join(', ') + (a.length > (n || 4) ? ' 외 ' + (a.length - (n || 4)) + '곳' : ''); }
 

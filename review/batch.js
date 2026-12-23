@@ -316,7 +316,7 @@ function drawQ() {
       };
     });
   });
-  goState();
+  goState(); layS();
 }
 /* 2026-12-23 종류별 검수: 문자 검수는 글자를 바로 붙여 넣어도 됨 */
 var PASTE_NAME = '붙여 넣은 글자.txt';
@@ -488,15 +488,15 @@ function scheduleArtists() { try { (A && A.S.D && A.S.D.files || []).forEach(fun
 // ── 프로젝트 타이틀 (직접 쓰거나, 비우면 파일 이름에서) ──
 var STOPW = /^(final|fin|최종|수정|v\d+|ver\d*|rev\d*|\d{1,3}|\d{6,8}|outline|ol|cmyk|rgb|print|인쇄용|웹용|내지|표지|커버|cover|앞|뒤|앞면|뒷면|copy|사본)$/i;
 function inferTitle() {
-  if (!Q.length) return '';
+  var F = Q.filter(function (q) { return !q.paste; }); if (!F.length) return '';
   var cnt = {}, order = [];
-  Q.forEach(function (q) {
+  F.forEach(function (q) {
     var n = q.file.name.replace(/\.[a-z0-9]+$/i, '').replace(/^\s*\[[^\]]*\]/, ' '), seen = {};
     ARTISTS.concat([q.artist, q.prodName]).forEach(function (a) { if (a && a.length > 1) n = n.split(a).join(' '); });
     PROD_WORDS.forEach(function (w) { n = n.split(w).join(' '); });
     n.split(/[_\-\s.()]+/).forEach(function (t) { t = t.trim(); if (!t || STOPW.test(t) || seen[t]) return; seen[t] = 1; if (!cnt[t]) { cnt[t] = 0; order.push(t); } cnt[t]++; });
   });
-  var need = Math.max(1, Math.ceil(Q.length / 2)), out = order.filter(function (t) { return cnt[t] >= need; });
+  var need = Math.max(1, Math.ceil(F.length / 2)), out = order.filter(function (t) { return cnt[t] >= need; });
   return out.join(' ').trim();
 }
 function titleOf() { var t = $('#ttl').value.trim(); return t || inferTitle(); }
@@ -539,6 +539,7 @@ var SPON = false;   // 문자 검수에서 '사양서와 비교'를 켰을 때�
 function specTextOf(m) { if (m === 'text' && !SPON) return ''; return [SPEC.text || ''].concat(SPEC.items.map(function (x) { return x.raw || ''; })).join('\n').trim(); }
 function dmy(d) { return d ? d.slice(2).replace(/-/g, '.') : ''; }
 function drawRel() {
+  layS();
   var q = Q[0], r = relFor(q), el = $('#relNote'); $('#relD').classList.toggle('mut', !$('#relD').value);
   el.textContent = $('#relD').value ? '리걸 연도(℗ · ©) · 제조연월 · 발매일 표기를 이 날짜와 대조해요.' : r.d ? '제작일정에서 찾은 발매일 ' + dmy(r.d) + ' (' + r.n + ')로 리걸 연도와 제조연월을 대조해요. 다르면 직접 적어 주세요.' : '비워 두면 제작일정의 발매 일정을 써요.' + (q ? ' 이 파일은 맞는 발매 일정을 찾지 못했어요.' : '');
   var a = autoNames(q), c = {}; a.L.forEach(function (x) { c[x.k] = (c[x.k] || 0) + 1; });
@@ -553,6 +554,7 @@ function jobName(j) { return j.img ? j.files.length + '개 이미지 · ' + (j.m
 function sec(ms) { var s = Math.round(ms / 1000); return s < 60 ? s + '초' : Math.floor(s / 60) + '분 ' + (s % 60) + '초'; }
 window.RVB_prog = function (t, p) { var j = JOBS[JI]; if (!j) return; histStep(jobName(j) + " · " + t); j.pct = Math.max(j.pct || 0, Math.min(0.99, p || 0)); j.step = t; if (!pending) { pending = true; requestAnimationFrame(function () { pending = false; drawProg(); }); } };
 function drawProg() {
+  layS();
   var n = JOBS.length, done = JOBS.filter(function (j) { return j.st === 'done' || j.st === 'fail'; }).length, cur = JOBS[JI], tot = n ? (done + (cur && cur.st === 'run' ? cur.pct || 0 : 0)) / n : 0;
   var SN = { wait: '대기', run: '검수 중', done: '완료', fail: '열지 못함', stop: '중지됨' };
   var h = '<div class="row" style="justify-content:space-between;align-items:center"><div><b style="font-size:16px">' + (RUN ? '검수 중 · ' + Math.min(done + 1, n) + ' / ' + n : STOPPED ? '중지했어요 · ' + done + ' / ' + n + ' 완료' : '검수 끝 · ' + n + '개') + '</b> <span class="mute small">전체 ' + Math.round(tot * 100) + '% · ' + sec(Date.now() - T0) + '</span></div>' +
@@ -598,7 +600,9 @@ async function run() {
   if (RS.length) $('#results').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 function counts(r) { var c = { typo: 0, err: 0, warn: 0, adv: 0, info: 0 }; (r.issues || []).forEach(function (x) { if (!x.hidden) c[x.sev !== 'info' && TYPO_CODES.indexOf(x.code) > -1 ? 'typo' : x.sev]++; }); return c; }
+function layS() { if (window.RVLAY) RVLAY.sync(); }   // 새 화면(lay.js)에 알림
 function drawResults() {
+  layS();
   if (!RS.length) { $('#results').hidden = true; return; }
   var od = RS.filter(function (r) { return r.mode && r.mode !== RVM.cur; })[0];
   var h = (od && !RUN ? '<div class="rvmn"><span><b>' + RVM.M[od.mode].t + '</b>로 돌린 결과예요. ' + RVM.M[RVM.cur].t + (RS.every(function (r) { return r.kind === 'txt'; }) ? '는 파일이 있어야 할 수 있어요.</span></div>' : '는 아직 안 했어요.</span><button type="button" class="ib" id="reMode">' + RVM.M[RVM.cur].t + '로 다시</button></div>') : '') +
@@ -1122,5 +1126,10 @@ drawHist(); setupFiles(); setupSpec(); setupRules(); $('#ttl').oninput = drawTit
 $('#go').onclick = run;
 $('#pasteTa').oninput = goState;
 modeSync();
-window.RVB = { modeSync: modeSync, printSheet: printSheet, addFiles: addFiles, get Q() { return Q; }, get RS() { return RS; }, SPEC: SPEC, rulesFor: rulesFor };
+window.RVB = { modeSync: modeSync, printSheet: printSheet, addFiles: addFiles, get Q() { return Q; }, get RS() { return RS; }, SPEC: SPEC, rulesFor: rulesFor,
+  // 새 화면(lay.js)이 쓰는 읽기 창구
+  select: select, crop: crop, reset: function () { var b = $('#again'); if (b) b.click(); }, pasted: pasteText, title: titleOf, rel: function () { return relFor(Q[0]); }, get art() { return SELART || Q[0] && Q[0].artist || ''; }, get cur() { return CURR; }, get running() { return RUN; }, typo: function (x) { return x.sev !== 'info' && TYPO_CODES.indexOf(x.code) > -1; },
+  drop: function (q) { var i = Q.indexOf(q); if (i > -1) Q.splice(i, 1); drawQ(); drawArtChips(); drawTitle(); }, boxesOf: boxesOf,
+  checks: function (r) { var o = []; CHECK.forEach(function (c) { c[1].forEach(function (it) { if (inMode(r, it)) { var e = evalItem(r, it); o.push({ n: it[0], st: e.st, L: e.L }); } }); }); return o; } };
+if (window.RVLAY) RVLAY.start();
 })();
