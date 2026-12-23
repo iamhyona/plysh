@@ -283,6 +283,7 @@ function picOf(v, k) { var bk = (String(B.file).match(/tools\/(\w+)/) || [])[1],
 function picImg(v, cls, k) { var p = picOf(v, k); return p ? '<span class="' + cls + '"><img loading="lazy" src="../book/pic/' + p[0] + '.jpg" alt="' + esc(v) + '"></span>' : ''; }
 function picFig(v, k) { var p = picOf(v, k); if (!p) return ''; var ai = /AI/.test(p[1]);
   return '<figure class="m-pic"><img src="../book/pic/' + p[0] + '.jpg" alt="' + esc(v) + '"><figcaption>' + (ai ? 'AI 생성 참고 이미지 · 실물 사진 아님' : esc(p[1] || '판매처 사진')) + '</figcaption></figure>'; }
+function picNote(v, k) { var p = picOf(v, k); if (!p) return ''; return '<p class="m-src">카드 그림: ' + (/AI/.test(p[1]) ? 'AI 생성 참고 이미지 · 실물 사진 아님' : esc(p[1] || '판매처 사진')) + '</p>'; }
 function cards(g, id, k) {   /* 2026-12-22 실장님 2차: 4단 · 사진 없는 빈 그림 칸 없이 짧게 (대표 사진은 실장님 확인 후 한꺼번에) */
   var cb = '', up = upper(k), gl = g[1].filter(function (r) { return !((B.CD || {})[r[0]] || {}).hide && !mto(k, r[0], g[0]) && !up[r[0]]; }); if (!gl.length) return '';
   return cb + '<div class="cg" id="' + id + '">' + (g[0] && g[0] !== '종류' ? '<div class="cgt">' + esc(g[0]) + '<em>' + gl.length + '</em></div>' : '') + '<div class="cgl">' + gl.map(function (r) {
@@ -438,7 +439,7 @@ function cdModal(v, k) {   /* 2026-12-22 실장님 5차: 설명(정의 · 특징
   com.forEach(function (q) { var c = CK[q[0].replace(/ 기준$/, '')] || '실무'; bk[c].push([q[0] === c || q[0] === '표기' ? c : q[0], q[1]]); });
   com = CO.map(function (c) { var r = nest(c, bk[c]); if (r && SH[c]) r[0] = SH[c]; return r; }).filter(Boolean);  /* 12-22 20:34 실장님: 단추 글자 2자 */
   var srcL = FL && FL.s ? '<p class="m-src">찾아 채운 내용 출처 ' + FL.s.map(function (u) { return '<a href="' + esc(u[1]) + '" target="_blank" rel="noopener">' + esc(u[0]) + '</a>'; }).join(' · ') + '</p>' : '';
-  body = picFig(v, k) + (desc.length ? sec('설명', tbl(desc) + srcL) : '');
+  body = (desc.length ? sec('설명', tbl(desc) + srcL + picNote(v, k)) : picNote(v, k));   /* 12-23 실장님: 상세 창엔 그림 빼기(카드에만), 출처 종류만 한 줄 */
   if (com.length) body += sec('작업' + (cn ? '<em>(' + esc((BY[k] || [0, ''])[1]) + '류 공통)</em>' : ''), tbl(com, 1));
   var sw = ((MD.GL_SW || {})[v] || []), grp = [], cur0 = null;
   sw.forEach(function (c) { if (/^§/.test(c[0])) { cur0 = { t: c[0].replace(/^§\s*/, ''), c: [] }; grp.push(cur0); return; } if (!cur0) { cur0 = { t: '', c: [] }; grp.push(cur0); } cur0.c.push({ n: v + ' ' + c[0], ch: '<i class="chip" style="background:' + esc(c[1]) + '"></i>', nm: c[0], ds: c[2] }); });
