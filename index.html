@@ -4539,7 +4539,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261223hm891';
+var APP_VER = '20261223hm892';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -5470,7 +5470,7 @@ var TOOLS = [
     { k: 'rv-print', t: '인쇄 파일 검수', s: '재단 여분 · 안전 여백 · 색 · 아웃라인 · 오버프린트 · 쪽수 등 파일 자체의 인쇄 문제', v: 'review', rm: 'print', hid: 1 },
     { k: 'rv-img', t: '이미지 파일 검수', s: '밝기 · 해상도 · 색 공간 · 멤버 중복 · 가름선·재단선에 걸리는 얼굴 · 잘림', v: 'review', rm: 'img', hid: 1 },
     { k: 'gcheck', t: '작업지시서 검수기', s: '굿즈 작업지시서 · 사양서의 빠진 사양 · 안 맞는 값 · 오탈자', f: 'review/goods.html' },
-    { k: 'checklist', t: '자가점검리스트', s: '컨펌 요청 전 단계별 자가 점검', f: 'tools/design-checklist/' }] },
+    { k: 'checklist', t: '자가 점검 리스트', s: '컨펌 요청 전 단계별 자가 점검', f: 'tools/design-checklist/' }] },
   { g: '자료', i: [
     { k: 'items', t: '지류 품목', s: '대표 품목별 사양 예시, 골라서 사양서에 담기', f: 'tools/proof/', pv: 'list' },
     { k: 'ref', t: '용어·견본', s: '용어 개념과 견본 (용지 · 박 · 원단 …)', f: 'tools/proof/', pv: 'ref' },
@@ -5490,7 +5490,7 @@ if (CR) TOOLS.push({ g: '기록', i: [['memo', '메모', '할 일과 메모 · �
 TOOLS.push({ g: '코딩도우미', i: UI_CATS.map(function (c) { return { k: 'ui-' + c[0], t: c[1], s: c[2], f: 'tools/ui/', pv: c[0] }; }) });
 var TOOL_OLD = { proof: 'doc', label: 'formly', calc: 'cut', die: 'cut' }; // 예전 저장값 → 새 메뉴
 var TOOL_LIST = []; TOOLS.forEach(function (gr) { gr.i.forEach(function (x) { TOOL_LIST.push(x); }); });
-var TOOL_SHORT = { wo: '작업지시서 양식', doc: '지류 사양서', formly: '상품 정보 라벨', filename: '파일명', spine: '책등', cut: '종이연수·칼선', impose: '터잡기', unit: '단위 환산', opp: 'OPP 봉투 찾기', pack: '포장재 규격 찾기', mark: '분리배출 마크', review: 'PREFLIGHT', gcheck: '작업지시서 검수기', checklist: '체크리스트', items: '지류 품목', pt: '팬톤', ref: '용어사전', logo: '로고', fonts: '폰트' };
+var TOOL_SHORT = { wo: '작업지시서 양식', doc: '지류 사양서', formly: '상품 정보 라벨', filename: '파일명', spine: '책등', cut: '종이연수·칼선', impose: '터잡기', unit: '단위 환산', opp: 'OPP 봉투 찾기', pack: '포장재 규격 찾기', mark: '분리배출 마크', review: 'PREFLIGHT', gcheck: '작업지시서 검수기', checklist: '자가 점검 리스트', items: '지류 품목', pt: '팬톤', ref: '용어사전', logo: '로고', fonts: '폰트' };
 if (TOOL_OLD[S.tk]) S.tk = TOOL_OLD[S.tk]; if (S.view === 'calc') S.view = 'tk', S.tk = 'cut';
 function toolKey() { if (S.view === 'tk') return S.tk; var t = TOOL_LIST.filter(function (x) { return x.v === S.view; })[0]; return t ? t.k : ''; }
 function isToolView(v) { return v === 'tools' || v === 'tk' || TOOL_LIST.some(function (x) { return x.v === v; }); }
@@ -5947,7 +5947,7 @@ if (!STUDY) (function () {
   NAV_IC.check = NAV_IC.check || '<path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/>';
   NAV_IC.book = NAV_IC.book || '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7"/>';
   var it = function (k, t) { return { k: k, t: t, tool: 1 }; };
-  SPACES.push({ k: 'rvm', t: '검수기', d: '통합 검수 / 문자 검수 / 인쇄 파일 검수 / 이미지 파일 검수 / MD 작업지시서 검수', home: 'space:rvm', ic: 'check', g: [{ g: '검수기', i: [it('review', '통합 검수'), it('rv-text', '문자 검수'), it('rv-print', '인쇄 파일 검수'), it('rv-img', '이미지 파일 검수'), it('gcheck', 'MD 작업지시서 검수')] }] });   /* 2026-12-16 실장님: 이름 · 순서 */
+  SPACES.push({ k: 'rvm', t: '검수기', d: '통합 검수 / 문자 검수 / 인쇄 파일 검수 / 이미지 파일 검수 / MD 작업지시서 검수 / 자가 점검 리스트', home: 'space:rvm', ic: 'check', g: [{ g: '검수기', i: [it('review', '통합 검수'), it('rv-text', '문자 검수'), it('rv-print', '인쇄 파일 검수'), it('rv-img', '이미지 파일 검수'), it('gcheck', 'MD 작업지시서 검수'), it('checklist', '자가 점검 리스트')] }] });   /* 2026-12-16 실장님: 이름 · 순서 */
   if (M.ppm) { M.ppm.g = [{ g: '지류도우미', i: [it('spine', '책등 계산기'), it('paper', '용지 크기'), it('weight', '무게 예측'), it('cut', '칼선 예측')] }]; M.ppm.d = '책등 계산기 · 용지 크기(종이연수 · 지류 품목) · 무게 예측 · 칼선 예측'; }
   if (M.mdm) { M.mdm.g = [{ g: 'MD도우미', i: [it('wo', '작업지시서 양식'), it('mark', '분리배출'), { k: 'logo:laundry', t: '세탁기호' }, { k: 'gd:g.html?id=marks', t: '기타 표시 마크' }, it('pack', '포장재 규격 찾기')] }]; M.mdm.d = '작업지시서 양식 · 분리배출 · 세탁기호 · 기타 표시 마크 · 포장재 찾기'; }
   var ppRg = M.ppm && M.ppm.rg, mdRg = M.mdm && M.mdm.rg, flat = function (G) { return [].concat.apply([], (G || []).map(function (g) { return g.i; })); };

@@ -7,7 +7,7 @@
 <script src="../../plog.js?v=1"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>자가점검리스트</title>
+<title>자가 점검 리스트</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Asta+Sans:wght@300;400;500;700&display=swap');
 
@@ -16,12 +16,12 @@
     --surface: #ffffff;
     --surface2: #f2f4f6;
     --border: #e5e8eb;
-    --accent: #3182f6;
+    --accent: #191f28;
     --danger: #f04452;
     --text: #191f28;
     --text2: #4e5968;
     --text3: #8b95a1;
-    --check-bg: #e8f3ff;
+    --check-bg: #f2f4f6;
     --admin: #191f28;
     --radius: 12px;
     --tab-h: 56px;
@@ -129,8 +129,8 @@
     display:none; padding:2px 8px; border-radius:5px; font-size:10px; border:none;
     cursor:pointer; transition:all .2s; font-family:'Pretendard Variable',Pretendard,sans-serif;
   }
-  .group-add-btn { background:rgba(49,130,246,.1); color:var(--accent); }
-  .group-add-btn:hover { background:rgba(49,130,246,.2); }
+  .group-add-btn { background:#f2f4f6; color:var(--accent); }
+  .group-add-btn:hover { background:#e5e8eb; }
   .group-rename-btn { background:rgba(245,166,35,.1); color:var(--admin); }
   .group-rename-btn:hover { background:rgba(245,166,35,.2); }
   .group-delete-btn { background:rgba(255,95,95,.1); color:var(--danger); }
@@ -145,7 +145,7 @@
   }
   .check-item:not(.edit-mode) { cursor:pointer; }
   .check-item:not(.edit-mode):active { transform:scale(.99); }
-  .check-item.checked { background:var(--check-bg); border-color:rgba(49,130,246,.18); }
+  .check-item.checked { background:var(--check-bg); border-color:#e5e8eb; }
   .check-item.checked .check-text { text-decoration:line-through; color:var(--text3); }
   .check-box {
     width:20px; height:20px; border-radius:6px; border:1.5px solid var(--border);
@@ -154,7 +154,7 @@
   }
   .check-item.checked .check-box { background:var(--accent); border-color:var(--accent); }
   .check-box svg { display:none; }
-  .check-item.checked .check-box svg { display:block; }
+  .check-item.checked .check-box svg { display:block; stroke:#fff; } .check-item.checked .check-box svg * { stroke:#fff; }
   .check-no { font-size:10px; font-family:'Pretendard Variable',Pretendard,sans-serif; color:var(--text3); width:18px; flex-shrink:0; text-align:right; }
   .check-text { flex:1; font-size:13.5px; color:var(--text); transition:color .2s; }
 
@@ -179,14 +179,14 @@
   }
   .ia-edit { background:rgba(245,166,35,.1); color:var(--admin); }
   .ia-edit:hover { background:rgba(245,166,35,.25); }
-  .ia-move { background:rgba(91,156,246,.1); color:#3182f6; }
-  .ia-move:hover { background:rgba(91,156,246,.25); }
+  .ia-move { background:#f2f4f6; color:#4e5968; }
+  .ia-move:hover { background:#e5e8eb; }
   .ia-del { background:rgba(255,95,95,.1); color:var(--danger); }
   .ia-del:hover { background:rgba(255,95,95,.25); }
 
   /* dragging state */
   .check-item.dragging { opacity:.4; border-style:dashed; }
-  .check-item.drag-over { border-color:var(--accent); background:rgba(49,130,246,.05); }
+  .check-item.drag-over { border-color:var(--accent); background:#f2f4f6; }
 
   /* add item row */
   .add-item-row {
@@ -359,7 +359,7 @@ html.emb body { height:auto !important; min-height:100%; overflow:visible !impor
 <body>
 <div id="app">
   <header>
-    <div class="logo">자가점검리스트</div>
+    <div class="logo">자가 점검 리스트</div>
     <div class="header-right">
       <div class="stat-pill">전체 진행 <strong id="global-done">0</strong>/<strong id="global-total">0</strong></div>
       <button class="admin-toggle" id="admin-toggle">편집</button>
