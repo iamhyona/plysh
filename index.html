@@ -4542,7 +4542,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261223hm897';
+var APP_VER = '20261223hm898';
 /* 2026-12-23 실장님 '적용 안 됨': 검수기 안(안쪽 화면)을 쓰는 동안은 창 전환 신호가 안 와서 옛 화면이 최대 5분 남았음 → 1분마다 확인.
    검수기 · 도구를 쓰는 중이면 하던 일이 날아가지 않게 바로 새로 열지 않고 아래 단추로 알림, 다른 메뉴를 누를 때 새 화면으로 열림 */
 var UPV = '';
