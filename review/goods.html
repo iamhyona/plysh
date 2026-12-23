@@ -103,42 +103,51 @@ html.emb .wrap { max-width:none; margin:0; }
   html.emb .wrap > #inCard, html.emb .wrap > #gCard { grid-column:auto; }
 }
 </style>
-<style id="kernopt">/* 2026-12-16 실장님: 자간 커닝 옵티컬(브라우저에서 가장 가까운 방식) 전 페이지 */ html, body, input, textarea, select, button { font-kerning:normal; text-rendering:optimizeLegibility; font-optical-sizing:auto; font-feature-settings:"kern" 1; }</style><script src="../ui-pick.js?v=1" defer></script><link rel="stylesheet" href="../assets/form.css?v=1"></head>
+<style id="kernopt">/* 2026-12-16 실장님: 자간 커닝 옵티컬(브라우저에서 가장 가까운 방식) 전 페이지 */ html, body, input, textarea, select, button { font-kerning:normal; text-rendering:optimizeLegibility; font-optical-sizing:auto; font-feature-settings:"kern" 1; }</style><script src="../ui-pick.js?v=1" defer></script><link rel="stylesheet" href="../assets/form.css?v=1"><link rel="stylesheet" href="lay.css?v=2"><style>
+/* 새 화면 (2026-12-23 실장님 '너무 복잡하다'): 넣는 화면 → 결과 화면. 모양은 lay.css 를 같이 씀. 옛 화면은 goods-old.html (주소 ?rv=1) */
+html[data-lay] .wrap > #full, html[data-lay] .wrap > h2 { display:none !important; } html[data-lay="out"][data-full] .wrap > #full { display:grid !important; margin-top:12px; }
+html.emb .wrap { display:block !important; }
+.lyFoot #demo { margin-left:auto; } #lay .lyG { grid-template-columns:repeat(2, minmax(0, 1fr)); } #lay .lyD .rst { margin:0; font-size:14px; line-height:1.65; color:#4e5968; }
+#lay .inp { border:0 !important; background:#f2f4f6 !important; font-size:15px; }
+#lay .files:empty { display:none; } #lay .files span { background:#f2f4f6; color:#191f28; font-size:14px; padding:8px 14px; border-radius:12px; } #lay .files span.bad { background:#fdecee; color:#e0263a; }
+#gl { display:grid; gap:12px; } #gl label { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:12px; align-items:center; font-size:15px; font-weight:600; } #gl label span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } #gl select { height:40px; min-width:0; border:0; border-radius:12px; padding:0 12px; background:#f2f4f6; font-size:14px; } #gl .empty { padding:0; }
+#fullB { display:flex; align-items:center; justify-content:space-between; width:100%; min-height:60px; margin-top:12px; padding:4px 20px; border:0; text-align:left; font-size:18px; letter-spacing:-.02em; color:#191f28; } #fullB svg { color:#8b95a1; } html[data-full] #fullB svg { transform:rotate(180deg); }
+.lyTxt p.g { font-weight:700; } #lay .lyTxt p.on { background:#f2f4f6; border-radius:6px; }
+@media (max-width:759px) { #lay .lyG { grid-template-columns:minmax(0, 1fr); } }
+@media print { #lay { display:none !important; } html[data-lay] .wrap > #full { display:block !important; } }
+</style><script>
+(function () { var o = /[?&]rv=1\b/, q = false; try { q = o.test(location.search) || parent !== window && o.test(parent.location.search); } catch (e) {} if (q) location.replace('goods-old.html' + location.search); document.documentElement.setAttribute('data-lay', 'in'); })();
+</script></head>
 <body>
 <div class="wrap">
   <h2 class="noprint">작업지시서 검수기 <span style="font-size:13px;color:var(--mute);font-weight:600">굿즈 작업지시서 · 사양서</span></h2>
 
-  <div class="card noprint" id="inCard">
-    <h3 class="sh">작업지시서<button type="button" class="lk" id="demo">예시 넣어 보기</button></h3>
-    <p class="desc">품목마다 꼭 들어가야 할 사양(소재 · 두께 · 부자재 · 인쇄 방식 · 수량 …)이 빠졌는지, 도수 · 핀 · 수량처럼 서로 안 맞는 값, 칼선 여백 · 글자 크기 · 색 기준, 오탈자와 팀 표기 규칙을 찾아요. PLYSH 작업지시서 양식은 칸 그대로 읽어요.</p>
-    <div class="drop" id="drop">
-      <b>작업지시서 파일을 여기에 끌어다 놓기</b>
-      <div class="sub">PDF · AI · 엑셀 · CSV · TXT · 사진(JPG · PNG), 여러 개를 한 번에 넣어도 돼요. <br>사진이나 글자를 깬 파일은 그림에서 글자를 읽어요.</div>
-      <button class="pick" id="pick" type="button">파일 고르기</button>
-      <input type="file" id="file" accept=".pdf,.ai,.xlsx,.xls,.csv,.txt,.tsv,application/pdf,image/*" multiple hidden>
-    </div>
-    <div class="files" id="files"></div>
-    <div class="ocrb" id="ocrb" hidden></div>
-    <div class="fl"><span>작업지시서 글자</span><small>파일에서 읽은 글자가 여기 들어와요 · 직접 써도 돼요</small></div>
-    <textarea class="ta" id="ta" placeholder="품목마다 이름 줄을 먼저 쓰고 그 아래에 사양을 적어 주세요.&#10;&#10;1. 아크릴 키링&#10;사이즈: 50×60mm&#10;소재: 투명 아크릴 3T&#10;인쇄: UV 양면 (화이트 포함)&#10;부자재: 볼체인 (실버)&#10;수량: 500개"></textarea>
-    <div class="fl"><span>아티스트</span><small>고르면 그 팀 표기 규칙으로 이름을 확인해요</small></div>
-    <input class="inp" id="art" list="artL" placeholder="아티스트 검색 또는 선택" autocomplete="off"><datalist id="artL"></datalist>
-    <div class="rst" id="rst"></div>
-    <div class="fl"><span>프로젝트 이름</span><small>결과지 제목 · 비워 두면 파일 이름</small></div>
-    <input class="inp" id="ttl" placeholder="예: [아티스트] 2027 팬미팅 MD">
+  <div id="lay" class="noprint">
+    <section class="lyIn">
+      <div class="lyCard" id="drop">
+        <div class="lyPaste" id="lyPaste"><textarea class="inp" id="ta" placeholder="작업지시서 파일을 놓거나 글자를 붙여 넣어 주세요"></textarea></div>
+        <div class="lyFoot"><button type="button" class="lyB" id="pick"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><span>파일 넣기</span></button><em>PDF · AI · 엑셀 · 사진</em><button type="button" class="lyT" id="demo">예시</button></div>
+        <input type="file" id="file" accept=".pdf,.ai,.xlsx,.xls,.csv,.txt,.tsv,application/pdf,image/*" multiple hidden>
+        <div class="files" id="files"></div>
+        <div class="ocrb" id="ocrb" hidden></div>
+        <div id="lyAuto" hidden><div class="lyA"><span id="lyAt"></span><button type="button" class="lyT" id="lyFixB" aria-expanded="false">고치기</button></div>
+          <div id="lyFix" hidden><div class="lyG"><label><i>아티스트</i><input class="inp" id="art" list="artL" placeholder="아티스트 이름" autocomplete="off"><datalist id="artL"></datalist></label><label><i>프로젝트 이름</i><input class="inp" id="ttl" placeholder="비워 두면 파일 이름"></label></div></div></div>
+        <div id="lyGo"><button type="button" class="go" id="go" disabled>작업지시서 검수 시작</button></div>
+      </div>
+      <div class="lyFold" id="lyMore">
+        <details><summary>품목 확인<em id="glN"></em><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="lyD"><div id="gl"></div></div></details>
+        <details><summary>팀 표기 규칙<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="lyD"><div class="rst" id="rst"></div></div></details>
+        <details><summary>무엇을 검사하나요<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="lyD"><div class="rst">품목마다 꼭 들어가야 할 사양(소재 · 두께 · 부자재 · 인쇄 방식 · 수량 …)이 빠졌는지, 도수 · 핀 · 수량처럼 서로 안 맞는 값, 칼선 여백 · 글자 크기 · 색 기준, 오탈자와 팀 표기 규칙을 찾아요. PLYSH 작업지시서 양식은 칸 그대로 읽어요.</div></div></details>
+      </div>
+    </section>
+    <section class="lyOut" data-tab="list">
+      <div class="lyHd"><button type="button" class="lyB ico" id="lyBack" aria-label="넣은 글로 돌아가기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><div class="lyN"><b id="lyName"></b><span id="lySum"></span></div><button type="button" class="lyB" id="pdf">PDF 저장</button><button type="button" class="lyB" id="lyNew">새 검수</button></div>
+      <div class="lySeg" id="lySeg"><button type="button" data-t="list" class="on">고칠 목록</button><button type="button" data-t="src">원본</button></div>
+      <div class="lyTwo"><div class="lySrc t" id="lySrc"></div><div class="lyList" id="lyList"></div></div>
+      <button type="button" class="lyCard" id="fullB" aria-expanded="false"><b>품목별 사양표 · 전체 결과</b><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+    </section>
   </div>
-
-  <div class="card noprint" id="gCard">
-    <h3 class="sh">품목 확인</h3>
-    <p class="desc">이름 줄로 품목을 나눴어요. 종류가 다르게 잡혔으면 바꿔 주세요. 종류마다 필수 사양이 달라요.</p>
-    <div id="gl" class="gl"><div class="empty">작업지시서를 넣으면 품목이 보여요.</div></div>
-    <button type="button" class="go" id="go" disabled>검수 시작</button>
-  </div>
-
-  <div class="lay" id="lay">
-    <div id="res" class="card" hidden></div>
-    <aside class="side noprint" id="side" hidden></aside>
-  </div>
+  <div class="lay" id="full"><div id="res" class="card" hidden></div><aside class="side noprint" id="side" hidden></aside></div>
 </div>
 
 <script src="spec.js?v=20261122g1"></script>
@@ -147,7 +156,7 @@ html.emb .wrap { max-width:none; margin:0; }
 <script src="goods.js?v=20261223x2"></script>
 <script>
 (function () {
-var $ = function (s) { return document.querySelector(s); }, $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
 var G = window.PLYSH_GOODS, LV = G.LV;
 var LIBS = { pdfjs: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', worker: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js', xlsx: 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js' };
 if (window.PLYSH_SPECCHECK) { var st = document.createElement('style'); st.textContent = window.PLYSH_SPECCHECK.CSS; document.head.insertBefore(st, document.head.querySelector('style')); }
@@ -268,16 +277,17 @@ drop.addEventListener('drop', function (e) { if (e.dataTransfer.files.length) ad
 /* ── 품목 확인 ── */
 var tmr;
 $('#ta').addEventListener('input', function () { clearTimeout(tmr); tmr = setTimeout(function () { if (!S.ocr.length) S.pdf = false; guessArt(); refresh(); }, 300); });
-$('#ttl').addEventListener('input', save);
+$('#ttl').addEventListener('input', function () { save(); auto(); });
+var GN = [];
 function refresh() {
   save();
   var t = $('#ta').value, R = t.trim() ? G.check(t, { types: S.types }) : null;
-  $('#go').disabled = !R || !R.groups.length;
+  $('#go').disabled = !R || !R.groups.length; GN = R ? R.groups : []; auto();
   if (!R || !R.groups.length) { $('#gl').innerHTML = '<div class="empty">작업지시서를 넣으면 품목이 보여요.</div>'; return; }
   $('#gl').innerHTML = R.groups.map(function (g) {
-    return '<div class="gi"><b>' + esc(g.name) + '</b><small>' + g.line + '줄부터 · 필수 사양 ' + g.fields.length + '개 확인</small><select data-g="' + g.i + '">' + G.TYPES.map(function (T) { return '<option value="' + T.k + '"' + (T.k === g.type ? ' selected' : '') + '>' + esc(T.n) + '</option>'; }).join('') + '</select></div>';
+    return '<label><span>' + esc(g.name) + '</span><select data-g="' + g.i + '">' + G.TYPES.map(function (T) { return '<option value="' + T.k + '"' + (T.k === g.type ? ' selected' : '') + '>' + esc(T.n) + '</option>'; }).join('') + '</select></label>';
   }).join('');
-  $$('#gl select').forEach(function (s) { s.onchange = function () { S.types[s.dataset.g] = s.value; refresh(); if (S.R) run(); }; });
+  $$('#gl select').forEach(function (s) { s.onchange = function () { S.types[s.dataset.g] = s.value; refresh(); }; });
 }
 $('#demo').onclick = function () {
   $('#ta').value = '[아티스트] 2027 팬미팅 MD 작업지시서\n포장: 개별 OPP\n\n1. 아크릴 키링\n사이즈: 50x60\n소재: 아크릴\n인쇄: UV 4도 PANTONE 186C, PANTONE 7621C\n부자재:\n수량: 총 500개 (A 200개 / B 200개)\n\n2. 메탈 뱃지\n크기: 45×30mm\n소재: 아연합금\n도금: 골드\n컬러: 소프트 에나맬\n뒷면: 1핀 안전핀\n수량: 300개\n\n3. 티셔츠\n원단: 면 100% 20수\n컬러: 화이트\n인쇄: 실크 나염 2도 앞면 가슴\n사이즈: S 50 / M 100 / L 100\n수량: 총 300벌\n\n4. 캔뱃지\n지름 58mm\n유광\n수량: 미정';
@@ -291,8 +301,8 @@ function run() {
   var hd = ($('#ta').value.match(/^\s*(\[[^\]\n]+\][^\n]*)/) || [])[1];
   if (hd && /\[\s*아티스트\s*\]|프로젝트 이름/.test(hd)) hd = '';
   var ttl = $('#ttl').value.trim() || (hd ? hd.trim() : '') || (S.fname ? S.fname.replace(/\.[a-z0-9]+(, |$)/gi, '$1') : '상품 작업지시서');
-  $('#res').innerHTML = '<div class="rbar noprint"><button type="button" class="ib" id="pdf">PDF 저장</button></div>' + G.render(R, { title: ttl, file: S.fname });
-  $('#res').hidden = false; $('#lay').classList.add('has');
+  $('#res').innerHTML = G.render(R, { title: ttl, file: S.fname });
+  $('#res').hidden = false; $('#full').classList.add('has');
   var c = { t: 0, r: 0, o: 0, p: 0 }; R.items.forEach(function (x) { c[x.lv]++; });
   try { if (window.plog) plog('검수', { menu: '상품 검수기', file: (ttl ? ttl + ' · ' : '') + (S.fname || '직접 입력'), res: ['t', 'r', 'o', 'p'].map(function (k) { return LV[k][0] + ' ' + c[k]; }).join(' · ') + ' · 품목 ' + R.groups.length }); } catch (e) {}
   var col = { t: '#e0263a', r: '#e0263a', o: '#ff7300', p: '#8b71d0' };
@@ -301,7 +311,7 @@ function run() {
   $('#side').innerHTML = side; $('#side').hidden = false;
   $$('#side input').forEach(function (i) { i.onchange = function () { if (i.dataset.lv) S.off.lv[i.dataset.lv] = !i.checked; else S.off.g[i.dataset.gf] = !i.checked; filt(); }; });
   $('#pdf').onclick = function () { var t = document.title, d = new Date(); document.title = '상품작업지시서검수_' + String(d.getFullYear()).slice(2) + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2); setTimeout(function () { window.print(); document.title = t; }, 50); };
-  $('#res').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  result(R, ttl); view('out');
 }
 function filt() {
   $$('#res [data-lv]').forEach(function (el) { var g = el.dataset.g; el.classList.toggle('hid', !!S.off.lv[el.dataset.lv] || (g !== '-1' && !!S.off.g[g])); });
@@ -315,12 +325,65 @@ function drawArt() {
   var r = GDX.rulesOf(S.art), n = r.members.length + r.terms.length;
   $('#rst').textContent = (S.art && !S.artSet ? '작업지시서에서 찾은 아티스트예요. ' : '') + (n ? '확인할 이름 ' + n + '개: ' + r.members.concat(r.terms).slice(0, 5).map(function (x) { return x.forms[0]; }).join(', ') + (n > 5 ? ' 외' : '') : '아직 정해 둔 표기 규칙이 없어요. 문자 검수의 표기 규칙에 적으면 여기서도 같이 봐요.');
 }
-function guessArt() { if (S.artSet) return; S.art = GDX.findArtist($('#ta').value + '\n' + S.fname + '\n' + $('#ttl').value); drawArt(); }
-$('#art').onchange = function () { S.art = this.value.trim(); S.artSet = !!S.art; if (!S.art) guessArt(); drawArt(); if (S.R) run(); };
+function guessArt() { if (S.artSet) { drawArt(); return; } S.art = GDX.findArtist($('#ta').value + '\n' + S.fname + '\n' + $('#ttl').value); drawArt(); }
+$('#art').onchange = function () { S.art = this.value.trim(); S.artSet = !!S.art; if (!S.art) guessArt(); drawArt(); auto(); };
 GDX.load().then(function (m) { RMSG = ''; guessArt(); drawArt(); if (m) $('#rst').textContent += ' ' + m + '.'; });
 /* 화면 캡처를 붙여 넣기 */
 document.addEventListener('paste', function (e) { var L = Array.prototype.filter.call(e.clipboardData && e.clipboardData.files || [], function (f) { return /^image\//.test(f.type); }); if (L.length) { e.preventDefault(); addFiles(L); } });
 $('#go').onclick = run;
+
+/* ── 새 화면: 넣는 화면 ↔ 결과 화면 ── */
+var H = document.documentElement, OK = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function view(v) { H.setAttribute('data-lay', v); full(false); var top = function () { try { window.scrollTo(0, 0); if (parent !== window) parent.scrollTo(0, 0); } catch (e) {} }; top(); setTimeout(top, 60); }
+function full(v) { H.toggleAttribute('data-full', v); $('#fullB').setAttribute('aria-expanded', v); }
+function tab(t) { $('.lyOut').setAttribute('data-tab', t); $$('#lySeg button').forEach(function (b) { b.classList.toggle('on', b.dataset.t === t); }); }
+function auto() {
+  var any = !!$('#ta').value.trim(), t = $('#ttl').value.trim(); $('#lyAuto').hidden = !any; $('#glN').textContent = GN.length ? GN.length + '개' : '';
+  $('#lyAt').innerHTML = [S.art ? '<b>' + esc(S.art) + '</b>' : '<i>아티스트 없음</i>', GN.length ? '<b>품목 ' + GN.length + '개</b>' : '<i>품목을 찾지 못했어요</i>'].concat(t ? '<b>' + esc(t) + '</b>' : []).join('<s></s>');
+}
+$('#lyFixB').onclick = function () { var v = $('#lyFix').hidden; $('#lyFix').hidden = !v; this.textContent = v ? '접기' : '고치기'; this.setAttribute('aria-expanded', v); };
+$('#lyBack').onclick = function () { view('in'); };
+$('#lyNew').onclick = function () { $('#ta').value = ''; $('#ttl').value = ''; $('#files').innerHTML = ''; S.fname = ''; S.types = {}; S.art = ''; S.artSet = false; S.pdf = false; S.R = null; S.ocr = []; drawOcr(); guessArt(); refresh(); view('in'); };
+$('#fullB').onclick = function () { full(!H.hasAttribute('data-full')); if (H.hasAttribute('data-full')) $('#full').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+$$('#lySeg button').forEach(function (b) { b.onclick = function () { tab(b.dataset.t); }; });
+var LG = [['m', '꼭 고칠 것'], ['c', '확인할 것'], ['i', '참고']];
+function result(R, ttl) {
+  var L = R.items.map(function (x, i) { var m = String(x.where).match(/(\d+)줄/), g = R.groups[x.g], q = (x.prob.join(' ').match(/"([^"]+)"/) || [])[1]; return { i: i, x: x, g: { t: 'm', r: 'm', o: 'c', p: 'i' }[x.lv], ln: m ? +m[1] : g ? g.line : 0, whole: !m, q: q || '', gn: g ? g.name : '전체' }; }), D = {}, man = {}, on = null, T = $('#ta').value.split('\n'), GL = R.groups.map(function (g) { return g.line; });
+  $('#lyName').textContent = ttl;
+  function rows(k) { return L.filter(function (w) { return w.g === k; }).map(function (w) {
+    var pr = w.x.prob.filter(function (p) { return !/(표기 없음|칸에 값이 없음)$/.test(p); });
+    return '<div class="lyR" data-i="' + w.i + '"><button type="button" class="ck" aria-label="고쳤음" aria-pressed="false">' + OK + '</button><button type="button" class="tx"><span class="mn"><b>' + esc(w.x.title) + '</b></span><small>' + esc([w.gn].concat(pr).join(' · ')) + '</small><span class="mo"><em>' + w.x.fix.map(esc).join('<br>') + '</em></span></button></div>'; }).join(''); }
+  var DN = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>', fold = function (t, n, b) { return '<details class="lyCard lyGr"><summary><b>' + t + '</b><span>' + n + '</span>' + DN + '</summary>' + b + '</details>'; };
+  var h = L.some(function (w) { return w.g !== 'i'; }) ? '' : '<div class="lyCard lyE"><b>고칠 곳을 찾지 못했어요</b><span>품목 ' + R.groups.length + '개를 검사했어요.</span></div>';
+  LG.forEach(function (g) { var n = L.filter(function (w) { return w.g === g[0]; }).length; if (!n) return; h += g[0] === 'i' ? fold(g[1], n, rows('i')) : '<div class="lyCard lyGr"><h3><b class="' + g[0] + '">' + g[1] + '</b><span class="cn" data-k="' + g[0] + '"></span></h3>' + rows(g[0]) + '</div>'; });
+  if (R.manual.length) h += fold('직접 볼 것', R.manual.length, R.manual.map(function (t, i) { return '<div class="lyR lyM" data-m="' + i + '"><button type="button" class="ck" aria-label="봤음" aria-pressed="false">' + OK + '</button><button type="button" class="tx"><span class="mn">' + esc(t) + '</span></button></div>'; }).join(''));
+  if (R.pass.length) h += fold('통과한 항목', R.pass.length, '<p>' + R.pass.map(esc).join('<br>') + '</p>');
+  $('#lyList').innerHTML = h;
+  $('#lySrc').innerHTML = '<div class="lyTxt">' + T.map(function (t, n) {
+    n++; var W = L.filter(function (w) { return w.ln === n && !w.whole; }), e = esc(t);
+    if (!t.trim()) return '<p class="e"></p>';
+    // 한 줄에 여러 문제가 있으면 겹치지 않는 것만 글자 위에, 나머지는 줄 전체로
+    var S0 = [], U = []; W.forEach(function (w) { var a = w.q ? t.indexOf(w.q) : -1, b = a + w.q.length; if (a < 0) { a = 0; b = t.length; } var o = S0.filter(function (s) { return s.a < b && s.b > a; })[0]; if (o) { o.a = Math.min(o.a, a); o.b = Math.max(o.b, b); o.w.push(w.i); } else S0.push({ a: a, b: b, w: [w.i] }); });
+    S0.sort(function (x, y) { return x.a - y.a; }); if (S0.length) { var c = 0; e = ''; S0.forEach(function (s) { if (s.a < c) { return; } e += esc(t.slice(c, s.a)) + '<mark data-w="' + s.w.join(',') + '">' + esc(t.slice(s.a, s.b)) + '</mark>'; c = s.b; }); e += esc(t.slice(c)); }
+    return '<p data-n="' + n + '"' + (GL.indexOf(n) > -1 ? ' class="g"' : '') + '>' + e + '</p>'; }).join('') + '</div>';
+  function paint() {
+    var N = {}, done = {}; L.forEach(function (w) { N[w.g] = (N[w.g] || 0) + 1; if (D[w.i]) done[w.g] = (done[w.g] || 0) + 1; });
+    $$('#lyList .cn').forEach(function (e) { var k = e.dataset.k; e.textContent = done[k] ? N[k] - done[k] + ' 남음' : N[k]; });
+    var P = LG.slice(0, 2).filter(function (g) { return (N[g[0]] || 0) - (done[g[0]] || 0) > 0; }).map(function (g) { return g[1] + ' ' + (N[g[0]] - (done[g[0]] || 0)); });
+    $('#lySum').textContent = P.length ? P.join(' · ') : N.m || N.c ? '모두 확인했어요' : '고칠 곳 없음';
+    $$('#lyList .lyR:not(.lyM)').forEach(function (e) { var i = +e.dataset.i; e.classList.toggle('on', i === on); e.classList.toggle('done', !!D[i]); $('.ck', e).setAttribute('aria-pressed', !!D[i]); });
+    $$('#lySrc mark').forEach(function (m) { var W = m.dataset.w.split(',').map(Number), O = W.filter(function (i) { return !D[i]; }).map(function (i) { return L[i].g; }); m.className = (O.indexOf('m') > -1 ? 'm' : O.indexOf('c') > -1 ? 'c' : O.length ? 'i' : 'd') + (W.indexOf(on) > -1 ? ' on' : ''); });
+    $$('#lySrc p').forEach(function (p) { p.classList.toggle('on', on !== null && L[on].whole && +p.dataset.n === L[on].ln); });
+  }
+  $$('#lyList .lyR').forEach(function (e) {
+    if (e.dataset.m) { $('.ck', e).onclick = $('.tx', e).onclick = function () { var k = e.dataset.m; man[k] = !man[k]; e.classList.toggle('done', man[k]); $('.ck', e).setAttribute('aria-pressed', !!man[k]); }; return; }
+    var i = +e.dataset.i;
+    $('.ck', e).onclick = function () { D[i] = !D[i]; paint(); };
+    $('.tx', e).onclick = function () { on = on === i ? null : i; paint(); if (on === null) return; var p = $('#lySrc p[data-n="' + L[i].ln + '"]'), B = $('#lySrc'); if (p && B.offsetHeight) B.scrollTo({ top: p.offsetTop - B.offsetTop - B.clientHeight / 3, behavior: 'smooth' }); };
+  });
+  $$('#lySrc mark').forEach(function (m) { m.onclick = function () { var W = m.dataset.w.split(',').map(Number); on = W[(W.indexOf(on) + 1) % W.length]; tab('list'); paint(); var e = $('#lyList .lyR[data-i="' + on + '"]'), d = e.closest('details'); if (d) d.open = true; e.scrollIntoView({ block: 'center', behavior: 'smooth' }); }; });
+  tab('list'); paint();
+}
 drawArt(); refresh();
 })();
 </script>
