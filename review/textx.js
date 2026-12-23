@@ -359,7 +359,9 @@ var SPP = null;
 function speller() {
   if (!SPP) SPP = (async function () {
     if (!window.PLYSH_HSP) await new Promise(function (ok, no) { var s = document.createElement('script'); s.src = 'vendor/hunspell.js?v=1'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
-    var g = function (f) { return fetch(CDN + f).then(function (r) { if (!r.ok) throw new Error(f + ' ' + r.status); return r.arrayBuffer(); }); };
+    var far = function (f) { return fetch(CDN + f).then(function (r) { if (!r.ok) throw new Error(f + ' ' + r.status); return r.arrayBuffer(); }); };
+    // 같은 자리의 압축 사전 먼저, 안 되면 바깥 저장소 (둘 다 내려받기만 하고 검수 글은 보내지 않음)
+    var g = function (f) { if (!window.DecompressionStream) return far(f); return fetch('vendor/dict-ko/' + f + '.gz.bin').then(function (r) { if (!r.ok) throw new Error(f + ' ' + r.status); return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }).catch(function () { return far(f); }); };
     var r = await Promise.all([window.PLYSH_HSP.loadModule(), g('index.aff'), g('index.dic')]), F = r[0], h = F.create(F.mountBuffer(new Uint8Array(r[1]), 'ko.aff'), F.mountBuffer(new Uint8Array(r[2]), 'ko.dic')), c = {};
     return { ok: function (w) { return c[w] != null ? c[w] : (c[w] = h.spell(w)); }, sug: function (w) { return h.suggest(w); } };
   })().catch(function (e) { console.warn('spell', e); SPP = null; return null; });
