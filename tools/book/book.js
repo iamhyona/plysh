@@ -8,8 +8,10 @@ var BY = {}, ST = {}, STOF = {};
 P.forEach(function (x) { BY[x[0]] = x; if (B.ADD && B.ADD[x[0]]) x[5] = x[5].concat(B.ADD[x[0]]); });   /* 2026-12-22 실장님: 용어(인쇄소 현장 용어 등)도 해당 항목 표 안에 */
 STAGES.forEach(function (s) { ST[s[0]] = s; s[3].forEach(function (k) { STOF[k] = s; }); });
 var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-var ic = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; };
-function card(k) { var x = BY[k]; return '<button type="button" class="pc" data-go="' + k + '"><span class="pi">' + ic(x[3]) + '</span><b>' + esc(x[1]) + '</b></button>'; }   /* 12-22 23:01 실장님: 카드는 이름만 (한 줄 설명 안 씀) */
+var ic = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; };
+var BKN = (String(B.file).match(/tools\/(\w+)/) || [])[1];
+var ico = function (x) { var g = (window.ICO || {})[BKN + '-' + x[0]]; return g ? ic('').replace(/<path[^>]*>/, g) : ic(x[3]); };   /* 픽토그램 97종(icons.js), 없는 항목은 예전 그림 */
+function card(k) { var x = BY[k]; return '<button type="button" class="pc" data-go="' + k + '"><span class="pi">' + ico(x) + '</span><b>' + esc(x[1]) + '</b></button>'; }   /* 12-22 23:01 실장님: 카드는 이름만 (한 줄 설명 안 씀) */
 function stageSec(s) { return '<section class="sec"><div class="cmsh"><b>' + esc(s[1]) + '</b></div><div class="gr">' + s[3].map(card).join('') + '</div></section>'; }
 /* 2026-12-22 실장님: 구획(합성 소재 등)은 아크릴 · 플라스틱 … 을 한 화면에 이어 붙여 스크롤로 쭉 보기. 오른쪽 네비 = 항목 바로가기 + 지금 보는 항목의 색인 */
 /* 2026-12-22 실장님: 소재 하나 = 큰 박스, 안에 박스 3개(종류 · 가공 방식 · 작업 용어). 섞여 있던 '가공 · 용어' 줄은 하나씩 나눔 */
@@ -36,7 +38,7 @@ var PKF = { opp: ['opp', 'OPP 봉투'], slide: ['zip', 'PVC 슬라이드 지퍼�
 function item(k) {
   var x = BY[k];
   var h = '<section class="sec ih" id="i-' + k + '">' +
-    '<div class="hd"><span class="pi">' + ic(x[3]) + '</span><div><h1>' + esc(x[1]) + '</h1><p>' + esc(x[4]) + '</p>' +
+    '<div class="hd"><span class="pi">' + ico(x) + '</span><div><h1>' + esc(x[1]) + '</h1><p>' + esc(x[4]) + '</p>' +
     ((B.ORIG || {})[k] && LAY === 'card' ? '<p class="orig"><b>원판</b>' + esc(B.ORIG[k].t) + '</p>' : '') +
     swHead(k) +
     (MYBK === 'pkg' && PKF[k] ? '<button type="button" class="pkb" data-pk="' + PKF[k][0] + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>포장재 규격 찾기 · ' + PKF[k][1] + '</button>' : '') + '</div></div>';
@@ -280,7 +282,7 @@ function upper(k) { var o = {}, w = function (a) { (a || []).forEach(function (n
 function picOf(v, k) { var bk = (String(B.file).match(/tools\/(\w+)/) || [])[1], P = (window.PIC || {})[bk] || {}; var p = (k && P[v + '|' + k]) || P[v];
   if (!p && k) { var M = (B.MERGE || {})[k] || {}; Object.keys(M).some(function (z) { if (M[z] !== v) return false; z = z.split('|').pop(); p = P[z + '|' + k] || P[z]; return !!p; }); }   /* 묶인 짧은 이름(유광 → 유광 라미네이팅)의 그림 */
   return p || null; }   /* 이름|항목 먼저: 같은 이름 다른 항목(PET · 서랍 박스 등) */
-function picImg(v, cls, k) { var p = picOf(v, k); return p ? '<span class="' + cls + '"><img loading="lazy" src="../book/pic/' + p[0] + '.jpg" alt="' + esc(v) + '"></span>' : ''; }
+function picImg(v, cls, k) { var p = picOf(v, k); return p ? '<span class="' + cls + '"><img loading="lazy" src="../book/pic/' + p[0] + '.jpg?v=' + BKV + '" decoding="async" alt="' + esc(v) + '"></span>' : ''; }
 function picFig(v, k) { var p = picOf(v, k); if (!p) return ''; var ai = /AI/.test(p[1]);
   return '<figure class="m-pic"><img src="../book/pic/' + p[0] + '.jpg" alt="' + esc(v) + '"><figcaption>' + (ai ? 'AI 생성 참고 이미지 · 실물 사진 아님' : esc(p[1] || '판매처 사진')) + '</figcaption></figure>'; }
 function picNote(v, k) { var p = picOf(v, k); if (!p) return ''; return '<p class="m-src">카드 그림: ' + (/AI/.test(p[1]) ? 'AI 생성 참고 이미지 · 실물 사진 아님' : esc(p[1] || '판매처 사진')) + '</p>'; }
