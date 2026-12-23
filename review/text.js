@@ -925,12 +925,12 @@ function mode(a) { var c = {}, b = null; a.forEach(function (x) { c[x] = (c[x] |
 
 // ── 보고서 카드 ──
 function cards(t) {
-  var R = X.R(), h = '';
-  if ((t === 'face' || t === 'all') && R.photoTable && R.photoTable.length >= 2) {
+  var R = X.R(), h = '', rm = RVM.of(R);
+  if (rm.face && (t === 'face' || t === 'all') && R.photoTable && R.photoTable.length >= 2) {
     h += '<div class="card"><h3>멤버별 사진 수 <span class="mute small">얼굴 자동 인식 · 이름은 캡션이나 아래 묶음에서 바꿀 수 있어요</span></h3><table class="tbl"><tr><th>인물</th><th>단독</th><th>단체</th><th>페이지</th></tr>' +
       R.photoTable.map(function (p) { return '<tr><td><b>' + X.esc(p.name) + '</b>' + (p.auto ? ' <span class="mute small">(캡션)</span>' : '') + '</td><td>' + p.solo + '</td><td>' + p.group + '</td><td class="small sub">' + uniq(p.items.map(function (f) { return f.page + 1; })).slice(0, 20).join(', ') + '</td></tr>'; }).join('') + '</table></div>';
   }
-  if ((t === 'cal' || t === 'all') && R.calMonths && R.calMonths.length) {
+  if (rm.text && (t === 'cal' || t === 'all') && R.calMonths && R.calMonths.length) {
     h += '<div class="card"><h3>달력 <span class="mute small">' + R.calMonths.length + '개 달을 찾았어요</span></h3><div class="small sub">' + R.calMonths.map(function (M) { return (M.P.i + 1) + '쪽 = ' + (M.y || '?') + '년 ' + (M.m || '?') + '월'; }).join(' · ') + '<br>' + (R.calInfo && R.calInfo.sunDiff ? '일요일을 다른 색으로 표시하는 디자인이라 공휴일도 같은 표시인지 봤어요.' : '일요일을 따로 표시하지 않는 디자인이라, 공휴일 표시는 검사하지 않고 생일·기념일 같은 특별 표시만 봤어요.') + '<br>공휴일 목록: 2026~2028년 (2028년은 예상치, 정부 발표로 다시 확인)</div></div>';
   }
   return h;
@@ -1040,8 +1040,9 @@ function paras(P) { // 같은 단 · 같은 크기 · 줄 간격이 가까운 �
   var out = [], cur = null;
   segsOf(P).forEach(function (s) {
     var t = s.t.trim(); if (!t) return;
-    var ok = cur && Math.abs(s.b[0] - cur.x0) < s.z * 1.5 + 20 && Math.abs(s.z - cur.z) < cur.z * 0.12 && cur.y - s.b[3] < s.z * 1.2 && cur.y - s.b[3] > -s.z * 0.3;
-    if (!ok) { cur = { x0: s.b[0], z: s.z, y: s.b[1], txt: '', map: [] }; out.push(cur); }
+    var ko = /[가-힣]/.test(t);   // 붙여 넣은 글은 한글 줄과 영문 줄이 바로 이어져도 다른 문단
+    var ok = cur && !(P.paste && cur.ko !== ko) && Math.abs(s.b[0] - cur.x0) < s.z * 1.5 + 20 && Math.abs(s.z - cur.z) < cur.z * 0.12 && cur.y - s.b[3] < s.z * 1.2 && cur.y - s.b[3] > -s.z * 0.3;
+    if (!ok) { cur = { x0: s.b[0], z: s.z, y: s.b[1], txt: '', map: [], ko: ko }; out.push(cur); }
     else { var hy = /[A-Za-z]-$/.test(cur.txt); if (hy) { cur.txt = cur.txt.slice(0, -1); cur.map.pop(); } else { cur.txt += ' '; cur.map.push(null); } }
     var off = s.t.indexOf(t); for (var i = 0; i < t.length; i++) cur.map.push({ s: s, i: off + i }); cur.txt += t; cur.y = s.b[1];
   });
@@ -1097,10 +1098,14 @@ window.RV2 = {
   run: async function (R, pdfjs, step) {
     var rules = parseRules(R.rulesText != null ? R.rulesText : rulesText()); R.rulesN = rules;
     WSEG = {}; rules.members.concat(rules.terms).forEach(function (r) { r.forms.concat(r.wrong).forEach(function (f) { f.toUpperCase().split(/[\s\-·]+/).forEach(function (w) { if (/^[A-Z0-9']{2,}$/.test(w)) WSEG[w] = 1; }); }); }); R.pages.forEach(function (P) { P._lines = null; });
-    step('글자 검사 중…'); await X.tick(); await enWords(); textChecks(R, rules);
+    var rm = RVM.M[R.mode || ''] || RVM.M[''];   // 2026-12-23 종류별 검수: 필요한 단계만
+    if (rm.text) { step('글자 검사 중…'); await X.tick(); await enWords(); textChecks(R, rules);
     repeatChecks(R); pageNumbers(R);
     try { await sentences(R, step); } catch (e) { console.warn(e); }
-    step('달력·멤버 사진 확인 중…'); await X.tick(); calendar(R, rules); var hf = Object.keys(HOL_FAIL); if (hf.length) X.issue({ page: null, sev: 'info', cat: 'cal', code: 'holfail', title: hf.join(', ') + '년 음력 명절은 계산하지 못했어요', detail: '음력 변환표가 2050년까지라서 그 뒤의 설날·추석·부처님오신날은 빠져 있어요.', fix: '해당 연도 공휴일은 직접 확인해 주세요.', boxes: [] }); members(R, rules);
+    }
+    if (rm.text) { step('달력·멤버 사진 확인 중…'); await X.tick(); calendar(R, rules); var hf = Object.keys(HOL_FAIL); if (hf.length) X.issue({ page: null, sev: 'info', cat: 'cal', code: 'holfail', title: hf.join(', ') + '년 음력 명절은 계산하지 못했어요', detail: '음력 변환표가 2050년까지라서 그 뒤의 설날·추석·부처님오신날은 빠져 있어요.', fix: '해당 연도 공휴일은 직접 확인해 주세요.', boxes: [] }); }
+    if (rm.face) members(R, rules);
+    if (!rm.code) return;
     step('바코드·QR 읽는 중…'); await X.tick(); try { await barcodes(R, pdfjs); } catch (e) { console.warn(e); }
     step('인증 마크 · 방향 확인 중…'); await X.tick(); try { await marks(R, pdfjs, step); } catch (e) { console.warn(e); }
   },

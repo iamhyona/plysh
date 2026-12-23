@@ -49,7 +49,7 @@ function setupUI() {
   $('#setReset').onclick = function () { for (var k in DEF) SET[k] = DEF[k]; ls.set('rv:set', '{}'); $$('#setG input').forEach(function (i) { i.value = SET[i.dataset.k]; }); };
   document.addEventListener('dragover', function (e) { e.preventDefault(); }); document.addEventListener('drop', function (e) { e.preventDefault(); });
 }
-var KIND_LABEL = { id: 'PDF (인디자인 작업)', aiF: 'PDF (일러스트 outline)', ai: 'AI (일러스트 원본)', img: 'JPG·PNG (이미지)' };
+var KIND_LABEL = { id: 'PDF (인디자인 작업)', aiF: 'PDF (일러스트 outline)', ai: 'AI (일러스트 원본)', img: 'JPG·PNG (이미지)', txt: '붙여 넣은 글자' };
 function pl(i) { var P = R && R.pages[i]; return R && R.isImg && P ? P.name : (i + 1) + 'p'; }
 
 // ── 라이브러리 ──
@@ -75,7 +75,7 @@ function prog(t, p, s) { if (ABORT) { var e = new Error('중지했어요'); e.ab
 var R = null; // 보고서
 function issue(o) { o.id = R.issues.length + 1; R.issues.push(o); return o; }
 
-function newR(name, size, meta) { return { file: name, size: size, WO: meta.WO, cover: !!meta.cover, kind: meta.kind, prod: meta.prod, prodName: meta.prodName || '', artist: meta.artist || '', spec: meta.spec || '', rulesText: meta.rulesText, issues: [], pages: [], imgs: [], faces: [], notes: [], fonts: [], dups: [], repeats: [], rules: [], people: [] }; }
+function newR(name, size, meta) { return { mode: meta.mode || '', file: name, size: size, WO: meta.WO, cover: !!meta.cover, kind: meta.kind, prod: meta.prod, prodName: meta.prodName || '', artist: meta.artist || '', spec: meta.spec || '', rulesText: meta.rulesText, issues: [], pages: [], imgs: [], faces: [], notes: [], fonts: [], dups: [], repeats: [], rules: [], people: [] }; }
 function fatal(name, msg, sub) { return { file: name, fatal: msg, fatalSub: sub || '', issues: [], pages: [] }; }
 async function analyzePdf(file, meta) {
   var WO = meta.WO, lab = meta.label || file.name;
@@ -94,7 +94,8 @@ async function analyzePdf(file, meta) {
   var doc = PRV.open(plib), n = pdfjs.numPages;
   R.offLayers = []; try { var NM = PDFLib.PDFName, ocp = plib.catalog.lookup(NM.of('OCProperties')), dd = ocp && ocp.lookup(NM.of('D')), off = dd && dd.lookup(NM.of('OFF')); if (off && off.size) for (var oi = 0; oi < off.size(); oi++) { var og = off.lookup(oi), on = og && og.lookup && og.lookup(NM.of('Name')); R.offLayers.push(on && on.decodeText ? on.decodeText() : '이름 없음'); } } catch (e) {}
   R.n = n;
-  var wantFaces = WO.bind !== 'none' || /photobook|photocard|book|calendar/.test(meta.prod);
+  var RM = RVM.M[meta.mode || ''] || RVM.M[''];   // 2026-12-23 종류별 검수: 그 종류에 필요한 검사만 돌림
+  var wantFaces = !!RM.face && (meta.mode === 'img' || WO.bind !== 'none' || /photobook|photocard|book|calendar/.test(meta.prod));
   var faceOK = false;
   if (wantFaces) { prog('얼굴 인식 준비 중…', 0.02); faceOK = await faceLib(); if (!faceOK) R.notes.push('얼굴 인식을 불러오지 못해 제본 안쪽 검사는 글자만 했어요.'); }
   R.faceOK = faceOK;
@@ -120,11 +121,11 @@ async function analyzePdf(file, meta) {
   R.fonts = PRV.fonts(doc);
   R.pages.forEach(function (P) { if (!P._pc) pageChecks(P); });
   docChecks();
-  dupPhotos();
-  designRules();
+  if (RM.photo) dupPhotos();
+  if (RM.rule) designRules();
   try { consistency(); } catch (e) { console.warn('consistency', e); }
-  try { trapCheck(); } catch (e) { console.warn('trap', e); }
-  faceAdvice();
+  if (meta.mode !== 'text' && meta.mode !== 'img') try { trapCheck(); } catch (e) { console.warn('trap', e); }
+  if (RM.face) faceAdvice();
   if (window.RV2) { try { await RV2.run(R, pdfjs, function (t) { prog(t, 0.97, lab); }); } catch (e) { if (e && e.abort) throw e; console.warn('phase2', e); issue({ page: null, sev: 'info', cat: 'text', code: 'p2err', title: '2단계 검사 중 일부가 실패했어요', detail: String(e && e.message || e), fix: '', boxes: [] }); } }
   collapseRepeats(['graycast', 'lite15', 'richblack2', 'thin4c']);
   R.pages.forEach(function (P) { P.px = null; }); // 메모리 정리 (여러 파일 검사)
@@ -197,6 +198,34 @@ async function detectFaces(P, cv) {
   } catch (e) { console.warn('face', e); }
 }
 
+// ── 붙여 넣은 글자 · TXT (2026-12-23): 줄마다 글자 상자를 만들어 PDF와 같은 글자 검사를 그대로 씀 ──
+async function analyzeText(file, meta) {
+  prog('글자 읽는 중…', 0.05, meta.label || file.name);
+  R = newR(file.name, file.size, meta); R.kind = 'txt'; R.paste = true;
+  var raw = (await file.text()).replace(/\r\n?/g, '\n').replace(/\t/g, ' '), W = 595, H = 842, MG = 44, Z = 12, LH = 21, SC = 1.8;
+  var mc = document.createElement('canvas').getContext('2d'), F = "'Pretendard Variable', Pretendard, sans-serif"; mc.font = Z + 'px ' + F;
+  var rows = [];
+  raw.split('\n').forEach(function (l) { // 긴 줄은 낱말 단위로 넘김 (띄어쓰기 두 칸은 그대로 남김)
+    var row = [], x = MG; (l.match(/\S+\s*|\s+/g) || []).forEach(function (w) {
+      var ww = mc.measureText(w).width; if (x > MG && x + mc.measureText(w.replace(/\s+$/, '')).width > W - MG) { rows.push(row); row = []; x = MG; }
+      row.push({ s: w, x: x, w: ww }); x += ww; }); rows.push(row); });
+  while (rows.length && !rows[rows.length - 1].length) rows.pop();
+  if (!rows.length) return fatal(file.name, '글자가 없어요', '검수할 글자를 붙여 넣어 주세요.');
+  var per = Math.floor((H - MG * 2) / LH), n = Math.ceil(rows.length / per);
+  for (var i = 0; i < n; i++) {
+    var L = rows.slice(i * per, i * per + per), box = [0, 0, W, H], P = { i: i, no: i + 1, media: box, crop: box.slice(), trim: box.slice(), bleed: null, fills: [], strokes: [], texts: [], images: [], annots: [], spots: {}, faces: [], spread: false, lp: [i + 1], tc: [] };
+    var cv = document.createElement('canvas'); cv.width = Math.round(W * SC); cv.height = Math.round(H * SC); var cx = cv.getContext('2d', { willReadFrequently: true });
+    cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.fillStyle = '#191f28'; cx.font = Z * SC + 'px ' + F;
+    L.forEach(function (row, k) { var y = H - MG - k * LH - Z; row.forEach(function (t) { if (!t.s.trim()) return; cx.fillText(t.s, t.x * SC, (H - y) * SC); P.tc.push({ s: t.s, b: [t.x, y - Z * 0.2, t.x + t.w, y + Z * 0.85], x: t.x, y: y, w: t.w, z: Z, f: 'paste', rot: false, a: 0, m: false, th: 0 }); }); });
+    P.vt = [SC, 0, 0, -SC, 0, cv.height]; P.cw = cv.width; P.ch = cv.height; P.scale = SC; P.px = cx.getImageData(0, 0, cv.width, cv.height); P.tw = cv.width; P.th = cv.height;
+    P.thumb = await new Promise(function (ok) { cv.toBlob(function (b) { ok(URL.createObjectURL(b)); }, 'image/jpeg', 0.85); });
+    R.pages.push(P);
+  }
+  R.n = R.bookPages = n; R.pages.forEach(function (P) { P.paste = true; });
+  await RV2.run(R, null, function (t) { prog(t, 0.6, meta.label || file.name); });
+  R.pages.forEach(function (P) { P.px = null; });
+  return R;
+}
 // ── JPG·PNG 이미지 (같은 품목끼리 한 묶음으로 검사) ──
 function u8str(u, a, n) { var s = ''; for (var i = a; i < Math.min(u.length, a + n); i++) s += String.fromCharCode(u[i]); return s; }
 function imgHeader(u) { // 크기, 색 모드, 투명, dpi, 색 프로파일
@@ -231,7 +260,7 @@ async function analyzeImages(files, meta) {
   R = newR(files.length > 1 ? files.length + '개 이미지 · ' + (meta.prodName || '이미지') : files[0].name, files.reduce(function (a, f) { return a + f.size; }, 0), meta);
   R.isImg = true; R.kind = 'img'; R.n = files.length; R.bookPages = files.length; R.files = files.map(function (f) { return f.name; });
   var web = meta.prod === 'web', faceOK = false;
-  prog('얼굴 인식 준비 중…', 0.03, lab); faceOK = await faceLib(); R.faceOK = faceOK;
+  var RM = RVM.M[meta.mode || ''] || RVM.M['']; if (RM.face) { prog('얼굴 인식 준비 중…', 0.03, lab); faceOK = await faceLib(); } R.faceOK = faceOK;
   var WO = meta.WO || {}, bl = SET.bleed;
   for (var i = 0; i < files.length; i++) {
     var f = files[i]; prog('이미지 ' + (i + 1) + ' / ' + files.length + ' 검사 중', 0.05 + 0.85 * i / files.length, f.name); await tick();
@@ -265,8 +294,8 @@ async function analyzeImages(files, meta) {
   prog('이미지 사이 비교 중…', 0.93, lab); await tick();
   R.pages.forEach(function (P) { imageChecks(P, web); });
   imageSetChecks(web);
-  dupPhotos();
-  faceAdvice();
+  if (RM.photo) dupPhotos();
+  if (RM.face) faceAdvice();
   R.pages.forEach(function (P) { P.px = null; });
   return R;
 }
@@ -1297,17 +1326,17 @@ function sevCls(x) { return isTypo(x) ? 'err' : x.sev; }
 function sevO(x) { return isTypo(x) ? -1 : SEVO[x.sev]; }
 var UI = { tab: 'all', onlyBad: true, mode: '' };
 // 2026-12-15 실장님: PLYSH 검수기 메뉴(오탈자·표기법·띄어쓰기 / 인쇄파일 / 이미지 파일 / 전체)에 맞춰 결과 탭을 그 기능으로 엶
-window.rvMode = function (m) { UI.mode = m || ''; UI.tab = UI.mode || 'all'; try { if (VR && !VR.fatal) renderReport(); } catch (e) {} };
+window.rvMode = function (m) { UI.mode = m || ''; UI.tab = 'all'; RVM.set(UI.mode); try { if (window.RVB) RVB.modeSync(); } catch (e) { console.warn('mode', e); } try { if (VR && !VR.fatal) renderReport(); } catch (e) {} };
 function renderReport() {
   var I = R.issues.filter(function (x) { return !x.hidden; });
   var c = { typo: 0, err: 0, warn: 0, adv: 0, info: 0 }; I.forEach(function (x) { c[isTypo(x) ? 'typo' : x.sev]++; });
   var T0 = R.pages[0] ? R.pages[0].trim : [0, 0, 0, 0];
-  var meta = R.isImg ? '이미지 ' + R.n + '개' + (R.WO && R.WO.w ? ' · 사양 ' + R.WO.w + '×' + R.WO.h + 'mm' : '') : 'PDF ' + R.n + '장 · 책 ' + R.bookPages + '쪽 · 재단 ' + f1(mm(T0[2] - T0[0])) + '×' + f1(mm(T0[3] - T0[1])) + 'mm';
+  var meta = R.isImg ? '이미지 ' + R.n + '개' + (R.WO && R.WO.w ? ' · 사양 ' + R.WO.w + '×' + R.WO.h + 'mm' : '') : R.kind === 'txt' ? '글자 ' + R.n + '쪽 분량' : 'PDF ' + R.n + '장 · 책 ' + R.bookPages + '쪽 · 재단 ' + f1(mm(T0[2] - T0[0])) + '×' + f1(mm(T0[3] - T0[1])) + 'mm';
   var h = '<div class="card"><div class="row" style="justify-content:space-between"><div><h3 style="margin:0">' + esc(R.file) + '</h3><div class="small sub" style="margin-top:4px">' + meta + ' · ' + KIND_LABEL[R.kind] + (R.prodName ? ' · ' + esc(R.prodName) : '') + (R.title ? ' · ' + esc(R.title) : '') + (R.artist ? ' · ' + esc(R.artist) : '') + '</div></div>' +
     '<div class="row noprint"><button class="ib" id="print">이 파일 결과지</button></div></div>' +
     '<div class="sum">' + (c.typo ? '<span class="pill err"><b>' + c.typo + '</b>오탈자</span>' : '') + '<span class="pill ' + (c.err ? 'err' : 'ok') + '"><b>' + c.err + '</b>경고</span><span class="pill warn"><b>' + c.warn + '</b>주의</span><span class="pill adv"><b>' + c.adv + '</b>조언</span><span class="pill"><b>' + c.info + '</b>안내</span></div>' +
     '<div class="note">“의심” 표시는 자동으로 추정한 거라 직접 한 번 더 봐 주세요. 색은 화면용(RGB)으로 바꿔 본 대략값이에요.</div></div>';
-  h += '<div class="tabs noprint" id="tabs">' + CATS.filter(function (t) { return t[0] === 'all' || t[0] === 'top' || t[0] === UI.mode || I.some(function (x) { return inCat(x, t[0]); }) || (t[0] === 'face' && R.people && R.people.length); }).map(function (t) { var n = I.filter(function (x) { return inCat(x, t[0]); }).length; return '<button data-t="' + t[0] + '" class="' + (UI.tab === t[0] ? 'on' : '') + '">' + t[1] + '<em>' + n + '</em></button>'; }).join('') + '</div>';
+  h += '<div class="tabs noprint" id="tabs">' + CATS.filter(function (t) { return t[0] === 'all' || t[0] === 'top' || I.some(function (x) { return inCat(x, t[0]); }) || (t[0] === 'face' && RVM.of(R).face && R.people && R.people.length); }).map(function (t) { var n = I.filter(function (x) { return inCat(x, t[0]); }).length; return '<button data-t="' + t[0] + '" class="' + (UI.tab === t[0] ? 'on' : '') + '">' + t[1] + '<em>' + n + '</em></button>'; }).join('') + '</div>';
   h += '<div id="tabB"></div>';
   $('#rep').innerHTML = h; $('#rep').hidden = false;
   $('#print').onclick = function () { if (window.RVB) RVB.printSheet([VR || R]); else window.print(); };
@@ -1318,10 +1347,11 @@ function inCat(x, t) { if (x.hidden) return false; if (t === 'all') return true;
 var SEVO = { err: 0, warn: 1, adv: 2, info: 3 };
 function renderTab() {
   var t = UI.tab, I = R.issues.filter(function (x) { return inCat(x, t); }), h = '';
-  if (t === 'photo' || t === 'top' || t === 'all') h += dupCard(t);
+  var rm = RVM.of(R);
+  if (rm.photo && (t === 'photo' || t === 'top' || t === 'all')) h += dupCard(t);
   if (t === 'rule' && !R.isImg) h += '<div class="card"><h3>찾은 디자인 규칙</h3><div class="small sub">' + (R.rules.length ? R.rules.map(function (r) { return '· ' + r.txt + ' (' + r.pages + '개 페이지에서 찾음)'; }).join('<br>') : '반복되는 칸 규칙을 찾지 못했어요. 달력처럼 같은 틀을 여러 페이지에 쓰는 파일에서 동작해요.') + '<br>· 같은 자리에 반복되는 글자(제목, 월 표시 등)의 서체·크기·색도 비교해요.</div></div>';
   if (window.RV2) h += RV2.cards(t);
-  if (t === 'face' || t === 'all') h += peopleCard();
+  if (rm.face && (t === 'face' || t === 'all')) h += peopleCard();
   // 이슈 묶기 (같은 코드+제목)
   var G = {}, order = [];
   I.filter(function (x) { return x.code !== 'dup' && x.code !== 'dupnear'; }).forEach(function (x) { var k = x.code + '|' + x.title; if (!G[k]) { G[k] = []; order.push(k); } G[k].push(x); });
@@ -1340,7 +1370,7 @@ function renderTab() {
     });
     h += '</div>';
   } else if (!h) h += '<div class="card"><div class="sub">이 항목에서 찾은 문제가 없어요.</div></div>';
-  if (t === 'all' || t === 'print' || t === 'img') h += infoCard();
+  if (RVM.eff(R) !== 'text' && (t === 'all' || t === 'print' || t === 'img')) h += infoCard();
   h += pagesCard();
   $('#tabB').innerHTML = h;
   bindPg($('#tabB'));
@@ -1379,7 +1409,7 @@ function infoCard() {
   return h + '</div></div>';
 }
 function pagesCard() {
-  var cnt = {}; R.issues.forEach(function (x) { if (x.page === null || x.page === undefined || x.code === 'dieinfo') return; var c = cnt[x.page] = cnt[x.page] || { err: 0, warn: 0, adv: 0, info: 0 }; c[x.sev]++; });
+  var cnt = {}; R.issues.forEach(function (x) { if (x.modeOut || x.page === null || x.page === undefined || x.code === 'dieinfo') return; var c = cnt[x.page] = cnt[x.page] || { err: 0, warn: 0, adv: 0, info: 0 }; c[x.sev]++; });
   var P = R.pages.filter(function (p) { return !UI.onlyBad || (cnt[p.i] && (cnt[p.i].err + cnt[p.i].warn + cnt[p.i].adv)); });
   var h = '<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h3 style="margin:0">' + (R.isImg ? '이미지별 보기' : '페이지별 보기') + '</h3><label class="tgl noprint"><input type="checkbox" id="onlyBad"' + (UI.onlyBad ? ' checked' : '') + '>문제 있는 페이지만</label></div><div class="pgrid">';
   h += P.map(function (p) { var c = cnt[p.i] || {}; return '<div class="pc" data-pg="' + p.i + '"><div class="th"><img src="' + p.thumb + '" alt="" loading="lazy">' + overlaySVG(p, p.tw, p.th, false) + '</div><div class="pm"><span>' + esc(pl(p.i)) + (p.spread ? ' <span class="mute">(펼침 ' + p.lp.join('-') + ')</span>' : '') + '</span><span class="cnt">' + (c.err ? '<i class="e">' + c.err + '</i>' : '') + (c.warn ? '<i class="w">' + c.warn + '</i>' : '') + (c.adv ? '<i class="a">' + c.adv + '</i>' : '') + '</span></div></div>'; }).join('');
@@ -1401,7 +1431,7 @@ function overlaySVG(P, w, h, full, only, hi) {
   function rp(b) { var r = toPx(P, b); return 'M' + (r[0] * k) + ' ' + (r[1] * k) + 'H' + (r[2] * k) + 'V' + (r[3] * k) + 'H' + (r[0] * k) + 'Z'; }
   var col = { err: '#e0263a', warn: '#ff7300', adv: '#8b71d0', info: '#8b95a1' }, n = 0;
   R.issues.forEach(function (x) {
-    if (x.page !== P.i || !x.boxes.length) return; if (only && only !== x.id) return;
+    if (x.modeOut || x.page !== P.i || !x.boxes.length) return; if (only && only !== x.id) return;
     n++; var c = col[x.sev], dim = hi && hi !== x.id ? ' opacity=".18"' : '', ww = hi === x.id ? sw * 2 : sw;
     x.boxes.slice(0, 60).forEach(function (b, bi) { if (b && b.b) b = b.b; s += rc(pad(b, 1.5), 'fill="' + c + '" fill-opacity="' + (hi === x.id ? '.22' : '.10') + '" stroke="' + c + '" stroke-width="' + ww + '" data-i="' + x.id + '"' + dim); });
     if (full) { var r = toPx(P, x.boxes[0].b || x.boxes[0]); s += '<g data-i="' + x.id + '"' + dim + '><circle cx="' + (r[0] * k) + '" cy="' + (r[1] * k) + '" r="9" fill="' + c + '"/><text x="' + (r[0] * k) + '" y="' + (r[1] * k + 3.5) + '" font-size="10" font-weight="800" text-anchor="middle" fill="#fff">' + x.id + '</text></g>'; }
@@ -1433,7 +1463,7 @@ function drawViewer() {
   var w = V.zoom ? Math.max(aw, 1400) : Math.min(aw, ah * ratio); st.style.width = w + 'px';
   st.innerHTML = '<img src="' + P.thumb + '" style="width:100%;display:block" alt="">' + overlaySVG(P, P.tw, P.th, true, null, V.hi);
   if (V.zoom && R.pdfHi !== V.p) {} // 썸네일 해상도로 충분 (최대 1100px)
-  var I = R.issues.filter(function (x) { return x.page === P.i; }).sort(function (a, b) { return sevO(a) - sevO(b); });
+  var I = R.issues.filter(function (x) { return x.page === P.i && !x.modeOut; }).sort(function (a, b) { return sevO(a) - sevO(b); });
   var h = '<div class="leg"><span><i style="background:rgba(239,68,68,.25)"></i>재단선 안쪽 ' + SET.safe + 'mm</span><span><i style="border:1px solid #3182f6"></i>재단선</span><span><i style="border:1px dashed #8b95a1"></i>도련</span>' + (P.zones && P.zones.length ? '<span><i style="background:rgba(245,158,11,.3)"></i>제본 안쪽 ' + R.gz + 'mm</span>' : '') + '</div>';
   h += I.length ? I.map(function (x) { return '<div class="iss" data-hi="' + x.id + '"><div class="ih"><span class="num ' + (isTypo(x) ? '' : ({ err: '', warn: 'w', adv: 'a', info: 'i' })[x.sev]) + '">' + x.id + '</span><div class="t"><b>' + esc(x.title) + '</b>' + (x.sus ? '<span class="sus">의심</span>' : '') + '<div class="d">' + rich(x.detail) + '</div>' + (x.fix ? '<div class="fx">→ ' + rich(x.fix) + '</div>' : '') + (x.ref != null ? compareHTML(x) : '') + '</div></div></div>'; }).join('') : '<div class="sub">이 페이지에서 찾은 문제가 없어요.</div>';
   $('#vl').innerHTML = h;
@@ -1462,8 +1492,8 @@ renderReport = withV(renderReport); renderTab = withV(renderTab); openViewer = w
 setupUI();
 if (window.RV2) RV2.attach({ issue: issue, MM: MM, mm: mm, toPx: toPx, toPxVp: toPxVp, overlaps: overlaps, esc: esc, tick: tick, avgPx: avgPx, pix: pix, R: function () { return R; } });
 window.PLYSH_REVIEW = {
-  analyzePdf: analyzePdf, analyzeImages: analyzeImages, prog: prog, SET: SET, KIND_LABEL: KIND_LABEL, esc: esc, pl: function (r, i) { var o = R; R = r; var s = pl(i); R = o; return s; },
-  show: function (r) { VR = r; UI.tab = UI.mode || 'all'; if (!r || r.fatal) { $('#rep').hidden = true; return; } renderReport(); },
+  analyzePdf: analyzePdf, analyzeImages: analyzeImages, analyzeText: analyzeText, prog: prog, SET: SET, KIND_LABEL: KIND_LABEL, esc: esc, pl: function (r, i) { var o = R; R = r; var s = pl(i); R = o; return s; },
+  show: function (r) { VR = RVM.apply(r); UI.tab = 'all'; if (!r || r.fatal) { $('#rep').hidden = true; return; } renderReport(); },
   view: function (r, pg, iss) { VR = r; openViewer(pg, iss || null); },
   abort: function (v) { ABORT = !!v; }, toPx: function (P, b) { return toPx(P, b); },
   get R() { return R; }

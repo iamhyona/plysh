@@ -242,8 +242,9 @@ async function pdfText(f, withItems) {
 
 // ── 파일 목록 ──
 var Q = [], qid = 0;
-var KINDS = [['id', 'PDF (인디자인 작업)'], ['aiF', 'PDF (일러스트 outline)'], ['ai', 'AI (일러스트 원본)'], ['img', 'JPG · PNG (이미지)']];
+var KINDS = [['id', 'PDF (인디자인 작업)'], ['aiF', 'PDF (일러스트 outline)'], ['ai', 'AI (일러스트 원본)'], ['img', 'JPG · PNG (이미지)'], ['txt', '글자 (TXT)']];
 async function sniff(f) {
+  if (/\.txt$/i.test(f.name)) return 'txt';
   if (/\.(jpe?g|png)$/i.test(f.name) || /^image\/(jpeg|png)$/.test(f.type)) return 'img';
   if (/\.ai$/i.test(f.name)) return 'ai';
   var t = ''; try { var rd = async function (a, z) { var b = new Uint8Array(await f.slice(a, z).arrayBuffer()), o = ''; for (var i = 0; i < b.length; i++) o += String.fromCharCode(b[i]); return o; }; t = await rd(0, 65536) + (f.size > 65536 ? await rd(Math.max(65536, f.size - 262144), f.size) : ''); } catch (e) {}
@@ -253,8 +254,8 @@ async function sniff(f) {
   return 'id';
 }
 async function addFiles(fl) {
-  var arr = Array.prototype.slice.call(fl).filter(function (f) { return /\.(pdf|ai|jpe?g|png)$/i.test(f.name); });
-  if (!arr.length && fl.length) { alert('PDF · AI · JPG · PNG 파일만 넣을 수 있어요.'); return; }
+  var arr = Array.prototype.slice.call(fl).filter(function (f) { return (RVM.cur === 'text' ? /\.(pdf|ai|txt)$/i : /\.(pdf|ai|jpe?g|png)$/i).test(f.name); });
+  if (!arr.length && fl.length) { alert(RVM.cur === 'text' ? '문자 검수는 PDF · AI · TXT 파일만 넣을 수 있어요.' : 'PDF · AI · JPG · PNG 파일만 넣을 수 있어요.'); return; }
   for (var i = 0; i < arr.length; i++) {
     var f = arr[i]; if (Q.some(function (q) { return q.file.name === f.name && q.file.size === f.size; })) continue;
     var w = prodWord(f.name), q = { id: ++qid, file: f, kind: await sniff(f), prodName: w, prod: clsOf(f.name), artist: artistOf(f.name), item: -1 };
@@ -294,11 +295,11 @@ function drawQ() {
     h += Q.map(function (q) {
       var o = SPEC.items[q.item];
       return '<div class="fr" data-id="' + q.id + '"><span class="fn" title="' + esc(q.file.name) + '">' + esc(q.file.name) + '</span>' +
-        '<select class="inp" data-f="kind">' + KINDS.map(function (k) { return '<option value="' + k[0] + '"' + (q.kind === k[0] ? ' selected' : '') + (k[0] === 'img' ? (q.kind === 'img' ? '' : ' disabled') : q.kind === 'img' ? ' disabled' : '') + '>' + k[1] + '</option>'; }).join('') + '</select>' +
+        '<select class="inp" data-f="kind">' + KINDS.map(function (k) { return '<option value="' + k[0] + '"' + (q.kind === k[0] ? ' selected' : '') + (k[0] === 'img' || k[0] === 'txt' ? (q.kind === k[0] ? '' : ' disabled') : q.kind === 'img' || q.kind === 'txt' ? ' disabled' : '') + '>' + k[1] + '</option>'; }).join('') + '</select>' +
         '<input class="inp" data-f="prodName" list="prodL" placeholder="예: 엽서" value="' + esc(q.prodName) + '">' +
         '<input class="inp" data-f="artist" list="artL" placeholder="아티스트" value="' + esc(q.artist) + '">' +
         '<button type="button" class="x" data-f="x" aria-label="빼기"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
-        '<div class="fm">' + esc(CLS_NAME[q.prod]) + ' 기준으로 검사 · ' + (SPEC.items.length ? '사양 <select class="inp" data-f="item" style="padding:2px 6px;font-size:12px;max-width:260px"><option value="-1">맞는 품목 없음</option>' + SPEC.items.map(function (x, i) { return '<option value="' + i + '"' + (q.item === i ? ' selected' : '') + '>' + esc(x.name + (x.w ? ' ' + x.w + '×' + x.h : '')) + '</option>'; }).join('') + '</select>' + (o ? ' ' + esc([o.pages ? o.pages + 'p' : '', o.bind ? BIND_N[o.bind] : '', o.coat ? (o.coat === 'matte' ? '무광' : '유광') : '', o.paper || ''].filter(Boolean).join(' · ')) : '') : '사양서 없음 (크기는 파일 기준)') + '</div></div>';
+        '<div class="fm">' + (RVM.cur && RVM.cur !== 'text' && q.kind === 'txt' ? '글자 파일은 문자 검수에서만 검사해요' : RVM.cur === 'text' ? '글자만 검사' : esc(CLS_NAME[q.prod]) + ' 기준으로 검사') + (q.kind === 'txt' ? '' : ' · ') + (q.kind === 'txt' ? '' : RVM.cur === 'text' ? '사양서 필요 없음' : SPEC.items.length ? '사양 <select class="inp" data-f="item" style="padding:2px 6px;font-size:12px;max-width:260px"><option value="-1">맞는 품목 없음</option>' + SPEC.items.map(function (x, i) { return '<option value="' + i + '"' + (q.item === i ? ' selected' : '') + '>' + esc(x.name + (x.w ? ' ' + x.w + '×' + x.h : '')) + '</option>'; }).join('') + '</select>' + (o ? ' ' + esc([o.pages ? o.pages + 'p' : '', o.bind ? BIND_N[o.bind] : '', o.coat ? (o.coat === 'matte' ? '무광' : '유광') : '', o.paper || ''].filter(Boolean).join(' · ')) : '') : '사양서 없음 (크기는 파일 기준)') + '</div></div>';
     }).join('');
   }
   $('#flist').innerHTML = h + '<datalist id="prodL">' + PROD_WORDS.map(function (w) { return '<option value="' + w + '">'; }).join('') + '</datalist>';
@@ -315,8 +316,27 @@ function drawQ() {
       };
     });
   });
-  $('#go').disabled = !Q.length || RUN;
-  $('#go').textContent = Q.length ? '검수 시작 · 파일 ' + Q.length + '개' : '검수 시작';
+  goState();
+}
+/* 2026-12-23 종류별 검수: 문자 검수는 글자를 바로 붙여 넣어도 됨 */
+var PASTE_NAME = '붙여 넣은 글자.txt';
+function pasteText() { var e = $('#pasteTa'); return e && RVM.cur === 'text' ? e.value : ''; }
+function goState() {
+  var n = Q.filter(function (q) { return !q.paste; }).length, p = !!pasteText().trim();
+  $('#go').disabled = !(n || p) || RUN;
+  $('#go').textContent = (RVM.cur ? RVM.M[RVM.cur].t : '검수') + ' 시작' + (n || p ? ' · ' + [n ? '파일 ' + n + '개' : '', p ? '붙여 넣은 글자' : ''].filter(Boolean).join(' + ') : '');
+}
+function pasteQ() { // 붙여 넣은 글자도 파일 하나처럼 목록에 넣어 기록 · 결과지 · 이어 하기가 똑같이 됨
+  Q = Q.filter(function (q) { return !q.paste; }); var t = pasteText(); if (!t.trim()) return;
+  Q.push({ id: ++qid, paste: true, file: new File([t], PASTE_NAME, { type: 'text/plain' }), kind: 'txt', prodName: '문구', prod: 'print', artist: SELART || '', item: -1 });
+}
+function modeSync() { // 메뉴를 바꿀 때: 화면 글 · 기준 칸 · 결과 범위를 그 종류에 맞춤
+  var m = RVM.M[RVM.cur], d = m.drop || ['PDF · AI · JPG · PNG 파일을 여기에 끌어다 놓기', '여러 개를 한 번에 넣어도 돼요. 파일 이름으로 종류·품목·아티스트를 알아서 골라요.'];
+  $('#drop b').textContent = d[0]; $('#drop .sub').textContent = d[1];
+  $('#file').setAttribute('accept', RVM.cur === 'text' ? '.pdf,.ai,.txt,application/pdf,text/plain' : '.pdf,.ai,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png');
+  $$('#setG label').forEach(function (l) { var i = l.querySelector('[data-k]'); l.hidden = !!(i && m.set && m.set.indexOf(i.dataset.k) < 0); });
+  RS.forEach(function (r) { RVM.apply(r); });
+  drawQ(); drawResults(); drawChecklist(CURR);
 }
 function setupFiles() {
   var d = $('#drop'), fi = $('#file');
@@ -506,11 +526,11 @@ function drawProg() {
   var sb = $('#stop'); if (sb) sb.onclick = function () { sb.disabled = true; sb.textContent = '중지하는 중…'; STOPPED = true; RV.abort(true); };
 }
 async function run() {
-  if (RUN || !Q.length) return; flush(); RUN = true; STOPPED = false; RV.abort(false); drawQ();
+  if (RUN) return; pasteQ(); if (!Q.length) return; flush(); RUN = true; STOPPED = false; RV.abort(false); drawQ();
   RS = []; CURR = null; $('#results').hidden = true; RV.show(null); drawChecklist(null);
-  var jobs = [], imgG = {};
+  var jobs = [], imgG = {}, MODE0 = RVM.cur;
   Q.forEach(function (q) {
-    var meta = { WO: woOf(q), cover: /표지|커버|cover/i.test(q.file.name + ' ' + (q.prodName || '')) || !!(SPEC.items[q.item] && SPEC.items[q.item].cover), kind: q.kind, prod: q.prod, prodName: q.prodName || CLS_NAME[q.prod], artist: q.artist, spec: SPEC.items[q.item] ? SPEC.items[q.item].raw : '', title: titleOf(), rulesText: [rulesFor(q.artist), titleRule(titleOf())].filter(Boolean).join('\n\n') };
+    var meta = { mode: MODE0, WO: woOf(q), cover: /표지|커버|cover/i.test(q.file.name + ' ' + (q.prodName || '')) || !!(SPEC.items[q.item] && SPEC.items[q.item].cover), kind: q.kind, prod: q.prod, prodName: q.prodName || CLS_NAME[q.prod], artist: q.artist, spec: SPEC.items[q.item] ? SPEC.items[q.item].raw : '', title: titleOf(), rulesText: [rulesFor(q.artist), titleRule(titleOf())].filter(Boolean).join('\n\n') };
     if (q.kind === 'img') { var k = q.prod + '|' + q.prodName + '|' + q.artist + '|' + q.item; if (!imgG[k]) { imgG[k] = { img: true, files: [], meta: meta, st: 'wait' }; jobs.push(imgG[k]); } imgG[k].files.push(q.file); }
     else jobs.push({ file: q.file, meta: meta, st: 'wait' });
   });
@@ -520,13 +540,13 @@ async function run() {
   for (var i = 0; i < jobs.length; i++) {
     var j = jobs[i], r, t1 = Date.now(); JI = i; j.st = 'run'; j.pct = 0; drawProg();
     j.meta.label = jobName(j);
-    try { r = j.img ? await RV.analyzeImages(j.files, j.meta) : await RV.analyzePdf(j.file, j.meta); }
+    try { r = j.img ? await RV.analyzeImages(j.files, j.meta) : /\.txt$/i.test(j.file.name) ? await RV.analyzeText(j.file, j.meta) : await RV.analyzePdf(j.file, j.meta); }
     catch (e) {
       if (e && e.abort) { j.st = 'stop'; break; }
       console.error(e); r = { file: j.img ? j.files[0].name : j.file.name, fatal: '검수 중 문제가 생겼어요', fatalSub: String(e && e.message || e), issues: [], pages: [] };
     }
     j.ms = Date.now() - t1; j.st = r.fatal ? 'fail' : 'done';
-    r.checked = {}; r.title = j.meta.title; RS.push(r); drawResults(); drawProg();
+    r.checked = {}; r.title = j.meta.title; if (r.mode === undefined) r.mode = j.meta.mode; RVM.apply(r); RS.push(r); drawResults(); drawProg();
     try { await histJob(j, r); } catch (e) { console.warn('hist', e); }
     if (i === 0) select(r);
     if (STOPPED) break;
@@ -540,12 +560,15 @@ async function run() {
 function counts(r) { var c = { typo: 0, err: 0, warn: 0, adv: 0, info: 0 }; (r.issues || []).forEach(function (x) { if (!x.hidden) c[x.sev !== 'info' && TYPO_CODES.indexOf(x.code) > -1 ? 'typo' : x.sev]++; }); return c; }
 function drawResults() {
   if (!RS.length) { $('#results').hidden = true; return; }
-  var h = '<div class="row" style="justify-content:space-between;margin-bottom:10px"><h3 class="sh" style="margin:0">검수 결과 · 파일 ' + RS.length + '개' + (RUN ? ' <span class="mute small" style="font-weight:600">· 끝난 파일부터 바로 눌러 볼 수 있어요</span>' : '') + '</h3><div class="row"><button class="ib" id="pAll"' + (RUN ? ' disabled' : '') + '>전체 결과지</button><button class="ib" id="again">파일 비우고 새로</button></div></div><div class="rf">';
+  var od = RS.filter(function (r) { return r.mode && r.mode !== RVM.cur; })[0];
+  var h = (od && !RUN ? '<div class="rvmn"><span><b>' + RVM.M[od.mode].t + '</b>로 돌린 결과예요. ' + RVM.M[RVM.cur].t + (RS.every(function (r) { return r.kind === 'txt'; }) ? '는 파일이 있어야 할 수 있어요.</span></div>' : '는 아직 안 했어요.</span><button type="button" class="ib" id="reMode">' + RVM.M[RVM.cur].t + '로 다시</button></div>') : '') +
+    '<div class="row" style="justify-content:space-between;margin-bottom:10px"><h3 class="sh" style="margin:0">' + (RVM.of(RS[0]).t.replace('통합 검수', '검수')) + ' 결과 · 파일 ' + RS.length + '개' + (RUN ? ' <span class="mute small" style="font-weight:600">· 끝난 파일부터 바로 눌러 볼 수 있어요</span>' : '') + '</h3><div class="row"><button class="ib" id="pAll"' + (RUN ? ' disabled' : '') + '>전체 결과지</button><button class="ib" id="again">파일 비우고 새로</button></div></div><div class="rf">';
   h += RS.map(function (r, i) { var c = counts(r); return '<button data-i="' + i + '" class="' + (r === CURR ? 'on' : !r._seen ? 'new' : '') + '"><b>' + (!r._seen && r !== CURR ? '<em class="nw">새 결과</em>' : '') + esc(r.file) + '</b><span class="small sub">' + (r.fatal ? '열지 못함' : esc([RV.KIND_LABEL[r.kind], r.prodName, r.artist].filter(Boolean).join(' · '))) + '</span><span class="c">' + (r.fatal ? '<i class="f">' + esc(r.fatal) + '</i>' : (c.typo ? '<i class="e">오탈자 ' + c.typo + '</i>' : '') + (c.err ? '<i class="e">경고 ' + c.err + '</i>' : '') + (c.warn ? '<i class="w">주의 ' + c.warn + '</i>' : '') + (c.adv ? '<i class="a">조언 ' + c.adv + '</i>' : '') + (!c.typo && !c.err && !c.warn ? '<i class="o">통과</i>' : '')) + '</span></button>'; }).join('');
   $('#results').innerHTML = h + '</div>'; $('#results').hidden = false;
   $$('#results .rf button').forEach(function (b) { b.onclick = function () { select(RS[+b.dataset.i]); }; });
+  var rm = $('#reMode'); if (rm) rm.onclick = run;
   $('#pAll').onclick = function () { printSheet(RS); };
-  $('#again').onclick = function () { Q = []; RS = []; CURR = null; drawQ(); drawResults(); drawChecklist(null); RV.show(null); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  $('#again').onclick = function () { Q = []; $('#pasteTa').value = ''; RS = []; CURR = null; drawQ(); drawResults(); drawChecklist(null); RV.show(null); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 }
 function select(r) {
   CURR = r; r._seen = true; drawResults();
@@ -555,7 +578,7 @@ function select(r) {
 }
 
 // ── 체크리스트 ──
-function isText(r) { return !r.isImg && r.kind !== 'aiF'; }
+function isText(r) { return r.kind === 'txt' || !r.isImg && r.kind !== 'aiF'; }
 function isBook(r) { return r.WO && r.WO.bind && r.WO.bind !== 'none' || r.prod === 'photobook' || r.prod === 'book'; }
 function hasPeople(r) { return /photobook|photocard|calendar|book/.test(r.prod) || (r.faces && r.faces.length) || (r.people && r.people.length); }
 var PRINTISH = function (r) { return r.prod !== 'web'; }, PDFONLY = function (r) { return !r.isImg; }, IMGONLY = function (r) { return !!r.isImg; };
@@ -655,8 +678,15 @@ var CHECK = [
 ];
 var STN = { info: '안내', ok: '통과', err: '경고', warn: '주의', na: '해당 없음', man: '직접 확인', wait: '검수 전', chk: '확인함' };
 var STI = { info: 'i', ok: '<svg class="pic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;flex:none"><path d="M5 12.5l4.5 4.5L19 7"/></svg>', err: '!', warn: '?', na: '–', man: '<svg class="pic" viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;flex:none"><circle cx="12" cy="12" r="6"/></svg>', wait: '·', chk: '<svg class="pic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;flex:none"><path d="M5 12.5l4.5 4.5L19 7"/></svg>' };
+// 이 항목이 지금 검수 종류에 들어가는지 (2026-12-23): 항목의 코드 가운데 하나라도 그 종류가 보는 코드면 포함
+var CODE_CAT = {}; [['print', 'trimsize nobox bleedbox bleedfill diebleed specplate flipobj safe safeface diesafe diegap dieedge diesharp dieinfo finop finlayer spotfin finthin fintext finname offlayer centerguide annot parse trunc lowppi rgbimg rgbvec imgread spot reg regline tac tac2 grayskew graynok grayplate graymix graylow grayimg richblack richblack2 smallk kop strokeop trap whiteop whiteopt opcolor lite5 lite10 lite15 graycast grayimgcast tiny small4c hair hair0 thin4c whitethin0 whitethin mirror upside whitetiny whitetext outline fontembed bcfail bcok bcload isbnsum isbnbar bcsize bcink markink fscsize'], ['bind', 'spine pages2 pages4 pagecount guttertext gutterface gutteradv glue gluecenter'], ['img', 'imgratio imgsizeinfo imgrgb imgcmyk imgprofile imgweight imgalpha imgmix'], ['text', 'p2err dblspace punct prime oddchar vzw typoko typoen repword grammar sentrep midstyle sizemix rule rulecase namevar nametypo case koen koen2 repeat stdterm qtyunit decmix pagenum toc toc2 tocorder nocopy copyyear copyok notext nouni'], ['rule', 'imgsize rulecell ruletext stylecolor linerule photobox photoboxpos margin'], ['photo', 'dup dupnear'], ['face', 'count namematch facesize tone cardtone coat coatdark'], ['cal', 'calhol calholdeco caldow holfail calbirth calbirth2 caldup calmdup calmiss calextra calorder calodd calnoym calnone calhidden calpart calminf'], ['extra', 'memorder boxfsc boxsticker boxsize']].forEach(function (g) { g[1].split(' ').forEach(function (c) { CODE_CAT[c] = g[0]; }); });
+function inMode(r, it) {
+  var k = RVM.eff(r); if (!k) return true;
+  if (it[3]) return k === 'print';
+  return it[1].some(function (c) { return RVM.okCode(r, c) && RVM.M[k].ok({ code: c, cat: CODE_CAT[c] }); });
+}
 function evalItem(r, it) {
-  var key = it[0];
+  var key = it[0]; if (r && !inMode(r, it)) return { st: 'na', L: [] };
   if (!r) return { st: it[3] ? 'man' : 'wait', L: [] };
   if (it[2] && !it[2](r)) return { st: 'na', L: [] };
   if (it[3]) return { st: r.checked && r.checked[key] ? 'chk' : 'man', L: [] };
@@ -703,12 +733,13 @@ function drawChecklist(r) {
   var h = '<div class="row" style="justify-content:space-between"><h3 class="sh" style="margin:0">검사 항목' + (r ? ' · ' + esc(r.file) : '') + '</h3>' + (r && !r.fatal ? '<button class="ib" id="ckPrint">이 파일 결과지</button>' : '') + '</div>';
   h += '<div class="note" style="margin-bottom:6px">' + (r ? '항목을 열면 어느 페이지인지 보여요. “주의” 항목은 직접 보고 눌러서 <b>확인함</b>으로 바꿀 수 있어요.' : '파일을 넣고 검수를 시작하면 항목마다 통과 · 조언 · 주의 · 경고가 표시돼요.') + '</div>';
   CHECK.forEach(function (cat, ci) {
-    var E = cat[1].map(function (it) { return evalItem(r, it); }), n = { err: 0, warn: 0, ok: 0, na: 0 };
+    if (!cat[1].some(function (it) { return inMode(r, it); })) return;
+    var E = cat[1].map(function (it) { return inMode(r, it) ? evalItem(r, it) : { st: 'off', L: [] }; }), n = { err: 0, warn: 0, ok: 0, na: 0 };
     E.forEach(function (e) { if (e.st === 'err') n.err++; else if (e.st === 'warn' || e.st === 'man') n.warn++; else if (e.st === 'ok' || e.st === 'chk' || e.st === 'info') n.ok++; else if (e.st === 'na') n.na++; });
-    var all = r && n.na === E.length;
-    h += '<details class="ck"' + (r && n.err ? ' open' : '') + '><summary>' + cat[0] + '<span class="bd">' + (!r ? '<i class="n">' + E.length + '개 항목</i>' : all ? '<i class="n">해당 없음</i>' : (n.err ? '<i class="e">경고 ' + n.err + '</i>' : '') + (n.warn ? '<i class="w">주의 ' + n.warn + '</i>' : '') + (n.ok ? '<i class="o">통과 ' + n.ok + '</i>' : '')) + '</span></summary>';
+    var on = E.filter(function (e) { return e.st !== 'off'; }).length, all = r && n.na === on;
+    h += '<details class="ck"' + (r && n.err ? ' open' : '') + '><summary>' + cat[0] + '<span class="bd">' + (!r ? '<i class="n">' + on + '개 항목</i>' : all ? '<i class="n">해당 없음</i>' : (n.err ? '<i class="e">경고 ' + n.err + '</i>' : '') + (n.warn ? '<i class="w">주의 ' + n.warn + '</i>' : '') + (n.ok ? '<i class="o">통과 ' + n.ok + '</i>' : '')) + '</span></summary>';
     cat[1].forEach(function (it, ii) {
-      var e = E[ii], pages = [];
+      var e = E[ii], pages = []; if (e.st === 'off') return;
       e.L.forEach(function (x) { if (x.page != null && pages.indexOf(x.page) < 0) pages.push(x.page); });
       var titles = []; e.L.forEach(function (x) { if (titles.indexOf(x.title) < 0) titles.push(x.title); });
       var canChk = r && (e.st === 'warn' || e.st === 'man' || e.st === 'chk');
@@ -734,7 +765,14 @@ var TITLE_FIX = { smallk: 'K100 글자 오버프린트 꺼짐', kop: 'K100 선 �
 var ENDS = [[/꺼져 있어요/g, '꺼짐'], [/켜져 있어요/g, '켜짐'], [/남아 있어요/g, '남음'], [/섞여 있어요/g, '섞임'], [/찾지 못했어요/g, '없음'], [/못 ?했어요/g, '못 함'], [/읽히지 않아요/g, '안 읽힘'], [/있어요/g, '있음'], [/없어요/g, '없음'], [/달라요/g, '다름'], [/커요/g, '큼'], [/작아요/g, '작음'], [/어두워요/g, '어두움'], [/밝아요/g, '밝음'], [/나가요/g, '나감'], [/걸려요/g, '걸림'], [/끊겨요/g, '끊김'], [/맞아요/g, '맞음'], [/이상해요/g, '이상'], [/가리켜요/g, '가리킴'], [/넘어요/g, '넘음'], [/바뀌어요/g, '바뀜'], [/나와요/g, '나옴'], [/들어갔어요/g, '들어감'], [/쓰였어요/g, '쓰임'], [/아니에요/g, '아님'], [/보여요/g, '보임'], [/틀려요/g, '틀림'], [/실패했어요/g, '실패'], [/검사했어요/g, '검사'], [/여야 해요/g, '여야 함'], [/생겨요/g, '생김'], [/사라져요/g, '사라짐'], [/빠져요/g, '빠짐'], [/돼요/g, '됨'], [/권장해요/g, '권장'], [/어려워요/g, '어려움'], [/괜찮아요/g, '괜찮음'], [/해요/g, '함'], [/(이)?에요/g, ''], [/예요/g, ''], [/수 있음/g, '수 있음']];
 var WORDS = [[/판권\s*·\s*저작권/g, '리걸'], [/판권/g, '리걸'], [/(\d+)\s*쪽/g, '$1p'], [/쪽수/g, '페이지 수'], [/작업지시서/g, '사양서'], [/4도\s*혼합/g, '4색'], [/중복\s*인쇄/g, '오버프린트']];
 function words(s) { s = strip(s); WORDS.forEach(function (w) { s = s.replace(w[0], w[1]); }); return s; }
-function tStmt(s) { s = words(s); ENDS.forEach(function (w) { s = s.replace(w[0], w[1]); }); return s.replace(/\s*\.\s*$/, '').replace(/\.\s+/g, ' · ').trim(); }
+// 파일에서 그대로 옮긴 글자("…")와 고칠 말(되요 → 돼요)은 결과지 말투로 바꾸지 않음
+var KEEP = /[“"][^”"]*[”"]|[^\s,·]+ → (?!\S*(?:있어요|없어요|했어요))[^\s,·]+/g;
+function tStmt(s) {
+  var kp = []; s = String(s == null ? '' : s).replace(KEEP, function (m) { return '\u0001' + (kp.push(m) - 1) + '\u0002'; });
+  s = words(s); ENDS.forEach(function (w) { s = s.replace(w[0], w[1]); });
+  s = s.replace(/\s*\.\s*$/, '').replace(/\.\s+/g, ' · ').trim();
+  return s.replace(/\u0001(\d+)\u0002/g, function (_, i) { return strip(kp[+i]); });
+}
 var VERB = { '꿔': '꾸기', '워': '우기', '겨': '기기', '려': '리기', '춰': '추기', '여': '이기', '켜': '키기', '써': '쓰기', '봐': '보기', '줘': '주기', '와': '오기', '빼': '빼기', '내': '내기', '꺼': '끄기', '쳐': '치기', '어': '기', '아': '기' };
 function tFix(s) {
   s = words(s); if (!s.trim()) return [];
@@ -766,6 +804,7 @@ function extraIssues(r) { // 결과지 전용 리마인드 (품목 성격에 따
   }
   var ai = aiFor(r.artist), solo = ai && ai.members.length === 1;
   if (SETRE.test(nm) && !solo) add({ sev: 'adv', code: 'memorder', title: '멤버 배치 순서 확인', detail: '멤버별로 이어지는 구성', fix: '정합 순서대로 멤버 배치됐는지 확인' });
+  RVM.apply(r);
 }
 var SHEET_CHECK_EXTRA = [['아웃박스', [['FSC · 소이잉크 표기', ['boxfsc']], ['증지 위치 가이드', ['boxsticker']], ['증지 크기', ['boxsize']]], function (r) { return BOXRE.test((r.prodName || '') + ' ' + r.file); }],
   ['멤버 · 구성', [['멤버 배치 순서 (정합 순서)', ['memorder']]], function (r) { return SETRE.test((r.prodName || '') + ' ' + r.file); }]];
@@ -779,8 +818,8 @@ function groupsOf(r) {
   return order.map(function (k) { return { k: k, L: G[k], x: G[k][0], lv: lvOf(G[k][0]) }; }).sort(function (a, b) { return lv[a.lv] - lv[b.lv]; });
 }
 function specMeta(r) {
-  var o = SPEC.items.find(function (x) { return x.raw === r.spec; }), f = r.isImg ? '이미지 ' + r.n + '개' : 'PDF ' + (r.bookPages || r.n) + 'p';
-  var P0 = r.pages && r.pages[0]; if (P0 && P0.trim && !r.isImg) { var w = Math.round((P0.trim[2] - P0.trim[0]) / (72 / 25.4)), h = Math.round((P0.trim[3] - P0.trim[1]) / (72 / 25.4)); f += ' · ' + w + '×' + h + 'mm'; }
+  var o = SPEC.items.find(function (x) { return x.raw === r.spec; }), f = r.isImg ? '이미지 ' + r.n + '개' : r.kind === 'txt' ? '붙여 넣은 글자' : 'PDF ' + (r.bookPages || r.n) + 'p';
+  var P0 = r.pages && r.pages[0]; if (P0 && P0.trim && !r.isImg && r.kind !== 'txt') { var w = Math.round((P0.trim[2] - P0.trim[0]) / (72 / 25.4)), h = Math.round((P0.trim[3] - P0.trim[1]) / (72 / 25.4)); f += ' · ' + w + '×' + h + 'mm'; }
   var sp = o ? [o.size || (o.w ? o.w + '×' + o.h + 'mm' : ''), o.pages ? o.pages + 'p' : '', o.paperTxt || o.paper || '', o.coat ? (o.coat === 'matte' ? '무광 코팅' : '유광 코팅') : '', o.bindTxt || '', o.fin || ''].filter(function (s) { return s && String(s).trim() && !/^[-–—x×]$/i.test(String(s).trim()); }) : [];
   var sp2 = function (a) { return a.map(function (s) { return '<span>' + esc(s) + '</span>'; }).join(''); };
   return '<div class="mr"><b>파일</b><span>' + esc(f) + '</span></div>' + (sp.length ? '<div class="mr"><b>사양</b>' + sp2(sp) + '</div>' : '');
@@ -790,7 +829,7 @@ function sheetFile(r, no, tot, pid) {
   var GS = groupsOf(r), n = { t: 0, r: 0, a: 0, o: 0 }, num = {};
   GS.forEach(function (g, i) { g.n = i + 1; n[g.lv]++; g.L.forEach(function (x) { num[x.code] = num[x.code] || []; if (num[x.code].indexOf(g.n) < 0) num[x.code].push(g.n); }); });
   var stats = (n.t ? '<span class="t"><b>' + n.t + '</b>오탈자</span>' : '') + '<span class="r"><b>' + n.r + '</b>경고</span><span class="a"><b>' + n.a + '</b>주의</span>' + (n.o ? '<span class="o"><b>' + n.o + '</b>조언</span>' : '');
-  var h = '<section class="sheet" id="p' + no + '"><header class="mast"><span class="brand">PLYSH · 검수</span><span>' + esc([r.artist, r.title].filter(Boolean).join(' ')) + '</span></header>' +
+  var h = '<section class="sheet" id="p' + no + '"><header class="mast"><span class="brand">PLYSH · ' + RVM.of(r).t.replace('통합 검수', '검수') + '</span><span>' + esc([r.artist, r.title].filter(Boolean).join(' ')) + '</span></header>' +
     '<div class="fhead"><div><p class="fno">품목 ' + no + ' / ' + tot + '</p><h2>' + esc(r.prodName || r.file) + '</h2><p class="file">' + esc(r.file) + '</p></div><div class="stat">' + stats + '</div></div><div class="meta2">' + specMeta(r) + '</div>';
   if (GS.length) {
     h += '<h3 class="sec">요약 <small>번호 누르면 상세로 이동 · 체크하면 완료 표시</small><span class="prog" data-p="' + pid + '"></span></h3><div class="tw"><table class="sum">' + GS.map(function (g) {
@@ -805,14 +844,14 @@ function sheetFile(r, no, tot, pid) {
   var oks = r.issues.filter(function (x) { return !x.hidden && x.sev === 'info' && /ok$/.test(x.code); });
   if (oks.length) h += '<h3 class="sec g">확인 후 통과 <small>근거</small></h3><ul class="oks">' + oks.map(function (x) { return '<li><b>' + esc(TITLE_FIX[x.code] || tStmt(x.title)) + '</b><span>' + esc(pgList(r, [x])) + '</span><span>' + esc(tStmt(x.detail)) + '</span></li>'; }).join('') + '</ul>';
   var bcs = r.issues.filter(function (x) { return !x.hidden && (x.code === 'bcok' || x.code === 'bcfail'); });
-  if (bcs.length || BOXRE.test((r.prodName || '') + ' ' + r.file)) {
+  if (bcs.length || RVM.of(r).code && BOXRE.test((r.prodName || '') + ' ' + r.file)) {
     h += '<h3 class="sec">바코드 인식 결과 <small>파일에서 실제 스캔</small></h3><div class="tw"><table class="bc">' + (bcs.length ? bcs.map(function (x) {
       var b = x.bc; return '<tr><th>' + esc(pgList(r, [x])) + '</th><td>' + (b ? esc(b.fmt.replace(/_/g, '-') + ' · ' + b.text + ' · ' + (b.w ? b.w.toFixed(1) + '×' + b.h.toFixed(1) + 'mm' : '페이지 전체에서 읽음') + (b.chk === null ? '' : b.chk ? ' · 체크 숫자 맞음' : ' · 체크 숫자 틀림')) : '<span class="pend">' + esc(tStmt(x.title) + ' · ' + tStmt(x.detail)) + '</span>') + '</td></tr>';
     }).join('') : '<tr><th>결과</th><td class="pend">바코드를 찾지 못함</td></tr>') + '</table></div>';
   }
   // 검사 항목
   var cats = CHECK.filter(function (c) { return c[0] !== '직접 확인'; }).map(function (c) { return [c[0], c[1]]; });
-  SHEET_CHECK_EXTRA.forEach(function (c) { if (c[2](r)) cats.push([c[0], c[1]]); });
+  SHEET_CHECK_EXTRA.forEach(function (c) { if (c[2](r) && c[1].some(function (it) { return inMode(r, it); })) cats.push([c[0], c[1]]); });
   h += '<h3 class="sec">' + esc(r.prodName || '') + ' 검사 항목 <small>굵게 = 문제 · 동그라미 = 상세 번호</small></h3><div class="cl">';
   cats.forEach(function (cat) {
     var rows = [], bad = 0;
@@ -828,8 +867,8 @@ function sheetFile(r, no, tot, pid) {
     h += '<div class="cg"><h5>' + esc(cat[0]) + '<span>' + (rows.length - bad) + '/' + rows.length + ' 통과</span></h5><ul>' + rows.join('') + '</ul></div>';
   });
   h += '</div>';
-  var man = (CHECK.find(function (c) { return c[0] === '직접 확인'; }) || [0, []])[1].filter(function (it) { return !it[2] || it[2](r); }).map(function (it) { return it[0]; });
-  if (!r.isImg && r.prod !== 'web') man.push('FSC 로고 있으면 높이 14mm 이상 · 흑백 대비');
+  var man = (CHECK.find(function (c) { return c[0] === '직접 확인'; }) || [0, []])[1].filter(function (it) { return inMode(r, it) && (!it[2] || it[2](r)); }).map(function (it) { return it[0]; });
+  if (!r.isImg && r.prod !== 'web' && (!r.mode || r.mode === 'print')) man.push('FSC 로고 있으면 높이 14mm 이상 · 흑백 대비');
   if (man.length) h += '<div class="manual"><label><input type="checkbox" data-k="' + pid + '-m"> <b>직접 확인</b></label><span>' + esc(man.join(' · ')) + '</span></div>';
   return { html: h + '<footer class="foot"><span>' + esc((r.prodName ? r.prodName + ' · ' : '') + r.file) + '</span><span>' + (+no + 1) + '</span></footer></section>', n: n };
 }
@@ -871,7 +910,7 @@ async function sheetDoc(Rs) {
   var art = Rs.map(function (r) { return r.artist; }).filter(Boolean)[0] || '', ai = aiFor(art), en = ai && ai.info['영문명'] || '', title = Rs[0].title || titleOf();
   var sh = SPEC.sheet, surl = sh ? 'https://docs.google.com/spreadsheets/d/' + sh.id + '/edit' : '';
   var noCopy = Rs.filter(function (r) { return r.issues.some(function (x) { return !x.hidden && x.code === 'nocopy'; }); }).length;
-  var cov = '<section class="sheet cover"><header class="mast"><span class="brand">PLYSH · 검수</span><span>검수 결과지</span></header>' +
+  var cov = '<section class="sheet cover"><header class="mast"><span class="brand">PLYSH · 검수</span><span>' + (Rs.every(function (r) { return r.mode && r.mode === Rs[0].mode; }) ? RVM.M[Rs[0].mode].t : '검수') + ' 결과지</span></header>' +
     '<div class="title"><h1 class="artist">' + esc(art || '검수') + (en && en !== art ? ' <span>' + esc(en) + '</span>' : '') + '</h1>' + (title ? '<p class="proj">' + esc(title) + '</p>' : '') + '<p class="lede">검수일 ' + date + '</p></div>' +
     '<div class="facts"><a class="f" href="#items" data-col=""><span>파일</span><b class="big">' + tot + '개</b></a>' + (sh ? '<a class="f fs" href="' + esc(surl) + '" target="_blank" rel="noopener"><span>사양서 <svg class="pic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;flex:none"><path d="M7 17L17 7M8 7h9v9"/></svg></span><b>' + esc(sh.name) + '</b></a>' : '') +
     '<a class="f ft" href="#items" data-col="t"><span>오탈자 <svg class="pic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;flex:none"><path d="M7 17L17 7M8 7h9v9"/></svg></span><b class="t">' + T.t + '건</b></a>' +
@@ -930,7 +969,7 @@ function plogJob(j, r) {
       if (top.length) res += ' (' + top.join(', ') + (GS.length > 3 ? ' 외' : '') + ')';
     }
     var info = [r.artist, r.prodName].filter(Boolean).join(' ');
-    plog('검수', { menu: '인쇄파일 검수기', file: (info ? info + ' · ' : '') + f.join(', '), res: res });
+    plog('검수', { menu: '검수기 · ' + RVM.of(r).t, file: (info ? info + ' · ' : '') + f.join(', '), res: res });
   } catch (e) {}
 }
 function histStep(t) { if (!HREC || Date.now() - HT < 3000) return; HT = Date.now(); HREC.cur = t; hPut(HREC); }
@@ -948,8 +987,8 @@ async function histJob(j, r) {
 function rlRow(r) {
   var o = { file: r.file || '', prod: r.prodName || '', title: titleOf(), artist: r.artist || '', info: '', res: '', found: '', ran: '' };
   if (r.fatal) { o.res = '검수 못 함'; o.found = r.fatal + (r.fatalSub ? ' · ' + r.fatalSub : ''); return o; }
-  o.info = r.isImg ? '이미지 ' + r.n + '개' : 'PDF ' + (r.bookPages || r.n) + 'p';
-  var P0 = r.pages && r.pages[0]; if (P0 && P0.trim && !r.isImg) o.info += ' · ' + Math.round((P0.trim[2] - P0.trim[0]) / (72 / 25.4)) + '×' + Math.round((P0.trim[3] - P0.trim[1]) / (72 / 25.4)) + 'mm';
+  o.info = r.isImg ? '이미지 ' + r.n + '개' : r.kind === 'txt' ? '붙여 넣은 글자' : 'PDF ' + (r.bookPages || r.n) + 'p';
+  var P0 = r.pages && r.pages[0]; if (P0 && P0.trim && !r.isImg && r.kind !== 'txt') o.info += ' · ' + Math.round((P0.trim[2] - P0.trim[0]) / (72 / 25.4)) + '×' + Math.round((P0.trim[3] - P0.trim[1]) / (72 / 25.4)) + 'mm';
   extraIssues(r);
   var GS = groupsOf(r), n = { t: 0, r: 0, a: 0, o: 0 };
   GS.forEach(function (g) { n[g.lv]++; });
@@ -1026,5 +1065,7 @@ function histResume(x) {
 // ── 시작 ──
 drawHist(); setupFiles(); setupSpec(); setupRules(); $('#ttl').oninput = drawTitle; drawTitle(); scheduleArtists(); loadSpecs(); showSpecSum(); drawQ(); drawChecklist(null);
 $('#go').onclick = run;
-window.RVB = { printSheet: printSheet, addFiles: addFiles, get Q() { return Q; }, get RS() { return RS; }, SPEC: SPEC, rulesFor: rulesFor };
+$('#pasteTa').oninput = goState;
+modeSync();
+window.RVB = { modeSync: modeSync, printSheet: printSheet, addFiles: addFiles, get Q() { return Q; }, get RS() { return RS; }, SPEC: SPEC, rulesFor: rulesFor };
 })();

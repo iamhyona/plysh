@@ -287,7 +287,16 @@ details.ck > summary .bd { margin-left:auto; display:flex; gap:4px; }
 /* 2026-12-13 실장님: 넓은 화면에서도 가운데로 좁게 모이지 않고 컨테이너를 가득 (제목 왼쪽선과 같게) */
 html body .wrap{max-width:none !important;margin-left:0 !important;margin-right:0 !important}
 </style>
-<style id="kernopt">/* 2026-12-16 실장님: 자간 커닝 옵티컬(브라우저에서 가장 가까운 방식) 전 페이지 */ html, body, input, textarea, select, button { font-kerning:normal; text-rendering:optimizeLegibility; font-optical-sizing:auto; font-feature-settings:"kern" 1; }</style><script src="../ui-pick.js?v=1" defer></script></head>
+<style id="kernopt">/* 2026-12-16 실장님: 자간 커닝 옵티컬(브라우저에서 가장 가까운 방식) 전 페이지 */ html, body, input, textarea, select, button { font-kerning:normal; text-rendering:optimizeLegibility; font-optical-sizing:auto; font-feature-settings:"kern" 1; }/* 2026-12-23 종류별 검수: 그 종류에 쓰는 칸만 보이기 */
+#pasteBox { display:none; } html[data-rvm="text"] #pasteBox { display:block; } #pasteBox .ta { width:100%; min-height:180px; }
+html[data-rvm="text"] #specCard, html[data-rvm="text"] #specRep, html[data-rvm="text"] #setCard > h3, html[data-rvm="text"] #setG, html[data-rvm="text"] #setCard > .note { display:none !important; }
+html[data-rvm="text"] #setCard > div:last-child { margin-top:0 !important; }
+html[data-rvm="print"] #titleCard, html[data-rvm="img"] #titleCard { display:none; }
+#setG > label[hidden] { display:none !important; }
+.rvmn { display:flex; align-items:center; justify-content:space-between; gap:12px; background:#f2f4f6; border-radius:14px; padding:12px 16px; margin-bottom:16px; font-size:14px; line-height:1.5; color:#4e5968; } .rvmn .ib { flex:none; height:40px; padding:0 16px; background:#191f28; color:#fff; font-size:14px; }
+#drop { word-break:keep-all; } #pasteTa { padding-top:14px; padding-bottom:14px; }
+@media (max-width:480px) { .rvmn { flex-direction:column; align-items:stretch; } }
+</style><script src="../ui-pick.js?v=1" defer></script></head>
 <body>
 <div class="wrap">
   <h2 class="noprint">인쇄파일 검수기 <span class="mute small" style="font-weight:600">인쇄 전 파일 · PDF · AI · JPG · PNG</span></h2>
@@ -301,6 +310,7 @@ html body .wrap{max-width:none !important;margin-left:0 !important;margin-right:
       <input type="file" id="file" accept=".pdf,.ai,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple hidden>
     </div>
     <div id="flist"></div>
+    <div id="pasteBox"><div class="fl">글자 붙여 넣기</div><textarea class="inp ta" id="pasteTa" placeholder="검수할 글자를 여기에 붙여 넣어 주세요.&#10;예) 앨범 크레딧, 상품 설명, 유의사항"></textarea></div>
   </div>
 
   <div class="card noprint" id="rulesBox">
@@ -457,9 +467,10 @@ var LIBS = {
 })();
 </script>
 <script src="korean-lunar-calendar.min.js"></script>
-<script src="text.js?v=20261123d6"></script>
-<script src="app.js?v=20261215rv1"></script>
+<script src="modes.js?v=20261223m1"></script>
+<script src="text.js?v=20261223m1"></script>
+<script src="app.js?v=20261223m1"></script>
 <script src="spec.js?v=20261121p"></script>
-<script src="batch.js?v=20261123d6"></script>
+<script src="batch.js?v=20261223m1"></script>
 </body>
 </html>
