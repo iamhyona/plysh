@@ -502,9 +502,49 @@ function inferTitle() {
 function titleOf() { var t = $('#ttl').value.trim(); return t || inferTitle(); }
 function drawTitle() {
   var t = $('#ttl').value.trim(), g = inferTitle();
-  $('#ttlNote').innerHTML = t ? '파일 속 글자에서 <b>' + esc(t) + '</b> 표기가 다르게 쓰인 곳을 찾아요. (대소문자·띄어쓰기)' : g ? '파일 이름에서 읽은 타이틀: <b>' + esc(g) + '</b> · 다르면 위에 직접 적어 주세요.' : (Q.length ? '파일 이름에서 공통 타이틀을 찾지 못했어요. 필요하면 위에 직접 적어 주세요.' : '파일을 넣으면 파일 이름에서 타이틀을 찾아봐요.') + ' 나중에 PLYSH 프로젝트와 연동할 자리예요.';
+  $('#ttlNote').innerHTML = t ? '파일 속 글자에서 <b>' + esc(t) + '</b> 표기가 다르게 쓰인 곳을 찾아요. (대소문자·띄어쓰기)' : g ? '파일 이름에서 읽은 타이틀: <b>' + esc(g) + '</b> · 다르면 위에 직접 적어 주세요.' : (Q.length ? '파일 이름에서 공통 타이틀을 찾지 못했어요. 필요하면 위에 직접 적어 주세요.' : '파일을 넣으면 파일 이름에서 타이틀을 찾아봐요.') + '';
+  drawRel();
 }
 function titleRule(t) { t = String(t || '').replace(/[\/=,]/g, ' ').replace(/\s+/g, ' ').trim(); return t.length >= 2 && /[A-Za-z가-힣]/.test(t) ? '[표기]\n' + t : ''; }
+
+// ── 자동으로 등록되는 이름 · 발매일 (2026-12-23 실장님) ──
+// 아티스트 기본 정보 · PLYSH 프로젝트 · 소속사 이름에서 그때그때 모음. 팀이 손으로 적은 규칙은 읽기만 하고 고치지 않음
+function PW() { try { return window.parent !== window && window.parent.S && window.parent.S.D ? window.parent : null; } catch (e) { return null; } }
+function pjList() { var w = PW(); if (!w) return []; try { return w.pjMerged().map(function (o) { var a = w.artSplit(o.artist, o.title); return { a: a[0], t: a[1], y: o.year, f: o.g && o.g.f, o: o }; }); } catch (e) { return []; } }
+function autoNames(q) {
+  var L = [], at = {}, hold = [], w = PW(), add = function (f, k, main) { f = String(f || '').trim(); if (f.length < 2 || f.length > 40 || /미입력|미정|공통/.test(f)) return; if (at[f]) { if (main) at[f].main = 1; return; } at[f] = { f: f, k: k, main: main ? 1 : 0 }; L.push(at[f]); };
+  var me = q && q.artist ? aiFor(q.artist) : null;
+  AINFO_LIST.forEach(function (e) { add(e.info['국문명'] || e.name, '아티스트', e === me); add(e.info['영문명'], '아티스트', e === me); add(e.info['소속사'], '소속사', e === me); });
+  pjList().forEach(function (o) { add(o.a, '아티스트'); try { add(w.pjAg(o.o), '소속사'); } catch (e) {} });
+  try { Object.keys(w.PD_AGEN).forEach(function (k) { add(w.PD_AGEN[k], '소속사'); }); } catch (e) {}
+  if (q && q.artist && !at[q.artist] && !me) { // 파일 이름에만 있는 새 이름: 비슷한 이름이 이미 있으면 등록하지 않고 알림
+    var n = aiKey(q.artist), near = L.filter(function (x) { var k = aiKey(x.f); return k !== n && k.length >= 4 && Math.abs(k.length - n.length) <= 1 && levN(k, n) <= (n.length >= 8 ? 2 : 1); })[0], same = L.some(function (x) { return aiKey(x.f) === n; });
+    if (near && !same) hold.push([q.artist, near.f]); else if (!same) add(/[a-z][A-Z]/.test(q.artist) ? q.artist.replace(/([a-z])([A-Z])/g, '$1 $2') : q.artist, '파일 이름'); }
+  return { L: L, hold: hold };
+}
+function levN(a, b) { var d = [], i, j; for (i = 0; i <= a.length; i++) d[i] = [i]; for (j = 1; j <= b.length; j++) d[0][j] = j; for (i = 1; i <= a.length; i++) for (j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; }
+// 발매일: 직접 적은 날 → 파일 이름과 맞는 프로젝트의 '발매' 일정. 파일 이름 끝 날짜는 작업일이라 쓰지 않음
+function relFor(q) {
+  var v = $('#relD').value; if (v) return { d: v, me: 1 }; var w = PW(); if (!w || !q) return { d: '' };
+  var stop = /^(album|mini|single|season|greeting|greetings|제작일정|사양서|시즌그리팅|앨범|미니|싱글|정규|20\d\d)$/i, n = (q.file.name.replace(/\.[a-z0-9]+$/i, '') + ' ' + titleOf()).toLowerCase().replace(/[\s_\-·.,()\[\]'’]/g, ''), best = [];
+  pjList().forEach(function (o) {
+    if (!o.f) return; var a = aiKey(o.a), ak = q.artist && (aiKey(q.artist) === a || aiFor(q.artist) && aiFor(q.artist) === aiFor(o.a)) || a.length >= 3 && n.indexOf(a) > -1; if (!ak) return;
+    var tk = String(o.t).toLowerCase().split(/[^a-z0-9가-힣]+/).filter(function (x) { return x.length >= 2 && !stop.test(x); }), hit = tk.filter(function (x) { return n.indexOf(x) > -1; }).length;
+    var sg = /시즌\s*그리팅|season/i.test(o.t) && /시즌그리팅|season|sg/.test(n) && (!o.y || n.indexOf(String(o.y)) > -1); if (!hit && !sg) return;
+    var E = w.S.D.events.filter(function (e) { return e.f === o.f.id && /발매|릴리즈|출시/.test(e.t); }).map(function (e) { return e.d; }).sort(); if (E.length) best.push({ s: hit + (sg ? 1 : 0), d: E[E.length - 1], n: (o.a + ' ' + o.t).trim() }); });
+  best.sort(function (x, y) { return y.s - x.s; }); if (!best.length || best[1] && best[1].s === best[0].s && best[1].d !== best[0].d) return { d: '', many: best.length };
+  return best[0];
+}
+var SPON = false;   // 문자 검수에서 '사양서와 비교'를 켰을 때만 사양서 칸을 보여 주고 값 대조
+function specTextOf(m) { if (m === 'text' && !SPON) return ''; return [SPEC.text || ''].concat(SPEC.items.map(function (x) { return x.raw || ''; })).join('\n').trim(); }
+function dmy(d) { return d ? d.slice(2).replace(/-/g, '.') : ''; }
+function drawRel() {
+  var q = Q[0], r = relFor(q), el = $('#relNote'); $('#relD').classList.toggle('mut', !$('#relD').value);
+  el.textContent = $('#relD').value ? '리걸 연도(℗ · ©) · 제조연월 · 발매일 표기를 이 날짜와 대조해요.' : r.d ? '제작일정에서 찾은 발매일 ' + dmy(r.d) + ' (' + r.n + ')로 리걸 연도와 제조연월을 대조해요. 다르면 직접 적어 주세요.' : '비워 두면 제작일정의 발매 일정을 써요.' + (q ? ' 이 파일은 맞는 발매 일정을 찾지 못했어요.' : '');
+  var a = autoNames(q), c = {}; a.L.forEach(function (x) { c[x.k] = (c[x.k] || 0) + 1; });
+  $('#autoN').innerHTML = a.L.length ? '자동 등록된 이름 ' + a.L.length + '개 (' + Object.keys(c).map(function (k) { return k + ' ' + c[k]; }).join(' · ') + ') <button type="button" class="lnk" id="autoB">' + ($('#autoL').hidden ? '목록 보기' : '접기') + '</button>' : '';
+  $('#autoL').textContent = a.L.map(function (x) { return x.f; }).join(' · '); var b = $('#autoB'); if (b) b.onclick = function () { $('#autoL').hidden = !$('#autoL').hidden; drawRel(); };
+}
 
 // ── 검수 실행 ──
 var RS = [], CURR = null, RUN = false;
@@ -530,7 +570,7 @@ async function run() {
   RS = []; CURR = null; $('#results').hidden = true; RV.show(null); drawChecklist(null);
   var jobs = [], imgG = {}, MODE0 = RVM.cur;
   Q.forEach(function (q) {
-    var meta = { mode: MODE0, WO: woOf(q), cover: /표지|커버|cover/i.test(q.file.name + ' ' + (q.prodName || '')) || !!(SPEC.items[q.item] && SPEC.items[q.item].cover), kind: q.kind, prod: q.prod, prodName: q.prodName || CLS_NAME[q.prod], artist: q.artist, spec: SPEC.items[q.item] ? SPEC.items[q.item].raw : '', title: titleOf(), rulesText: [rulesFor(q.artist), titleRule(titleOf())].filter(Boolean).join('\n\n') };
+    var meta = { mode: MODE0, WO: woOf(q), cover: /표지|커버|cover/i.test(q.file.name + ' ' + (q.prodName || '')) || !!(SPEC.items[q.item] && SPEC.items[q.item].cover), kind: q.kind, prod: q.prod, prodName: q.prodName || CLS_NAME[q.prod], artist: q.artist, spec: SPEC.items[q.item] ? SPEC.items[q.item].raw : '', title: titleOf(), release: relFor(q).d, autos: autoNames(q).L, autoHold: autoNames(q).hold, specText: specTextOf(MODE0), rulesText: [rulesFor(q.artist), titleRule(titleOf())].filter(Boolean).join('\n\n') };
     if (q.kind === 'img') { var k = q.prod + '|' + q.prodName + '|' + q.artist + '|' + q.item; if (!imgG[k]) { imgG[k] = { img: true, files: [], meta: meta, st: 'wait' }; jobs.push(imgG[k]); } imgG[k].files.push(q.file); }
     else jobs.push({ file: q.file, meta: meta, st: 'wait' });
   });
@@ -644,7 +684,22 @@ var CHECK = [
     ['문장부호 통일 · ′″ 따옴표', ['punct', 'prime'], isText],
     ['헷갈리는 글자 · 혼자 떨어진 v / z / w', ['oddchar', 'vzw'], isText],
     ['오타 · 반복 단어', ['typoko', 'typoen', 'repword'], isText],
+    ['한국어 맞춤법 · 띄어쓰기 (사전 전체)', ['spellko', 'spaceko', 'spellunk', 'spellnone'], isText],
     ['영어 문장 · 문법 · 같은 문장 반복', ['grammar', 'sentrep'], isText],
+    ['단어 중간 줄바꿈 · 하이픈 줄바꿈', ['hyline', 'hylineq', 'kosplit'], isText],
+    ['날짜 · 요일 · 기간 · 쓰는 방식', ['dateerr', 'dateq', 'datemix'], isText],
+    ['공휴일 · 기념일 날짜와 이름', ['holwrong', 'holname', 'holcell'], isText],
+    ['영문 대소문자 규칙', ['caseodd', 'casemix', 'casesent', 'caserule'], isText],
+    ['작업용 글자 남음', ['dummy', 'dummyq'], isText],
+    ['번역 빠짐 · 번역문에 남은 한국어', ['transnum', 'translen', 'transleft'], isText],
+    ['일본어 · 중국어 한자 섞임 · 문장부호 · 말투', ['hanmix', 'hanmixq', 'cjkpunct', 'cjkrep', 'cjkstyle'], isText],
+    ['목록 · 트랙 번호', ['listnum'], isText],
+    ['괄호 짝 · 곱하기 기호 · 단위 띄어쓰기', ['bracket', 'unitmix'], isText],
+    ['웹 주소 · 메일 · 전화번호', ['contact'], isText],
+    ['상품 라벨 필수 문구', ['labelmiss'], isText],
+    ['발매일과 리걸 연도 · 제조연월', ['relyear', 'relmake', 'reldate', 'relnone'], isText],
+    ['사양서와 다른 값 (크기 · 종수 · 제조연월)', ['specdiff'], function (r) { return isText(r) && !!r.specText; }],
+    ['자동 등록된 이름 (아티스트 · 소속사)', ['autoname', 'autohold'], isText],
     ['글자 중간에 스타일 바뀜', ['midstyle', 'sizemix'], isText],
     ['팀 표기 규칙 (아티스트·멤버·소속사·타이틀·품목명 · 띄어쓰기·철자)', ['rule', 'rulecase', 'namevar', 'nametypo', 'case'], isText],
     ['한글 · 영문 섞임', ['koen', 'koen2'], isText],
@@ -679,7 +734,7 @@ var CHECK = [
 var STN = { info: '안내', ok: '통과', err: '경고', warn: '주의', na: '해당 없음', man: '직접 확인', wait: '검수 전', chk: '확인함' };
 var STI = { info: 'i', ok: '<svg class="pic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;flex:none"><path d="M5 12.5l4.5 4.5L19 7"/></svg>', err: '!', warn: '?', na: '–', man: '<svg class="pic" viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;flex:none"><circle cx="12" cy="12" r="6"/></svg>', wait: '·', chk: '<svg class="pic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;flex:none"><path d="M5 12.5l4.5 4.5L19 7"/></svg>' };
 // 이 항목이 지금 검수 종류에 들어가는지 (2026-12-23): 항목의 코드 가운데 하나라도 그 종류가 보는 코드면 포함
-var CODE_CAT = {}; [['print', 'trimsize nobox bleedbox bleedfill diebleed specplate flipobj safe safeface diesafe diegap dieedge diesharp dieinfo finop finlayer spotfin finthin fintext finname offlayer centerguide annot parse trunc lowppi rgbimg rgbvec imgread spot reg regline tac tac2 grayskew graynok grayplate graymix graylow grayimg richblack richblack2 smallk kop strokeop trap whiteop whiteopt opcolor lite5 lite10 lite15 graycast grayimgcast tiny small4c hair hair0 thin4c whitethin0 whitethin mirror upside whitetiny whitetext outline fontembed bcfail bcok bcload isbnsum isbnbar bcsize bcink markink fscsize'], ['bind', 'spine pages2 pages4 pagecount guttertext gutterface gutteradv glue gluecenter'], ['img', 'imgratio imgsizeinfo imgrgb imgcmyk imgprofile imgweight imgalpha imgmix'], ['text', 'p2err dblspace punct prime oddchar vzw typoko typoen repword grammar sentrep midstyle sizemix rule rulecase namevar nametypo case koen koen2 repeat stdterm qtyunit decmix pagenum toc toc2 tocorder nocopy copyyear copyok notext nouni'], ['rule', 'imgsize rulecell ruletext stylecolor linerule photobox photoboxpos margin'], ['photo', 'dup dupnear'], ['face', 'count namematch facesize tone cardtone coat coatdark'], ['cal', 'calhol calholdeco caldow holfail calbirth calbirth2 caldup calmdup calmiss calextra calorder calodd calnoym calnone calhidden calpart calminf'], ['extra', 'memorder boxfsc boxsticker boxsize']].forEach(function (g) { g[1].split(' ').forEach(function (c) { CODE_CAT[c] = g[0]; }); });
+var CODE_CAT = {}; TXX.codes.forEach(function (c) { CODE_CAT[c] = c === 'holcell' ? 'cal' : 'text'; }); [['print', 'trimsize nobox bleedbox bleedfill diebleed specplate flipobj safe safeface diesafe diegap dieedge diesharp dieinfo finop finlayer spotfin finthin fintext finname offlayer centerguide annot parse trunc lowppi rgbimg rgbvec imgread spot reg regline tac tac2 grayskew graynok grayplate graymix graylow grayimg richblack richblack2 smallk kop strokeop trap whiteop whiteopt opcolor lite5 lite10 lite15 graycast grayimgcast tiny small4c hair hair0 thin4c whitethin0 whitethin mirror upside whitetiny whitetext outline fontembed bcfail bcok bcload isbnsum isbnbar bcsize bcink markink fscsize'], ['bind', 'spine pages2 pages4 pagecount guttertext gutterface gutteradv glue gluecenter'], ['img', 'imgratio imgsizeinfo imgrgb imgcmyk imgprofile imgweight imgalpha imgmix'], ['text', 'p2err dblspace punct prime oddchar vzw typoko typoen repword grammar sentrep midstyle sizemix rule rulecase namevar nametypo case koen koen2 repeat stdterm qtyunit decmix pagenum toc toc2 tocorder nocopy copyyear copyok notext nouni'], ['rule', 'imgsize rulecell ruletext stylecolor linerule photobox photoboxpos margin'], ['photo', 'dup dupnear'], ['face', 'count namematch facesize tone cardtone coat coatdark'], ['cal', 'calhol calholdeco caldow holfail calbirth calbirth2 caldup calmdup calmiss calextra calorder calodd calnoym calnone calhidden calpart calminf'], ['extra', 'memorder boxfsc boxsticker boxsize']].forEach(function (g) { g[1].split(' ').forEach(function (c) { CODE_CAT[c] = g[0]; }); });
 function inMode(r, it) {
   var k = RVM.eff(r); if (!k) return true;
   if (it[3]) return k === 'print';
@@ -809,7 +864,7 @@ function extraIssues(r) { // 결과지 전용 리마인드 (품목 성격에 따
 var SHEET_CHECK_EXTRA = [['아웃박스', [['FSC · 소이잉크 표기', ['boxfsc']], ['증지 위치 가이드', ['boxsticker']], ['증지 크기', ['boxsize']]], function (r) { return BOXRE.test((r.prodName || '') + ' ' + r.file); }],
   ['멤버 · 구성', [['멤버 배치 순서 (정합 순서)', ['memorder']]], function (r) { return SETRE.test((r.prodName || '') + ' ' + r.file); }]];
 // 오탈자·표기 항목은 단계와 상관없이 '오탈자'로 맨 위에 (2026-11-20 실장님: 오탈자 / 경고 / 주의 / 조언)
-var TYPO_CODES = ['typoko', 'typoen', 'repword', 'sentrep', 'dblspace', 'oddchar', 'vzw', 'prime', 'rule', 'rulecase', 'stdterm', 'case', 'koen', 'koen2', 'qtyunit', 'decmix']; // app.js와 같은 목록
+var TYPO_CODES = ['typoko', 'typoen', 'repword', 'sentrep', 'dblspace', 'oddchar', 'vzw', 'prime', 'rule', 'rulecase', 'stdterm', 'case', 'koen', 'koen2', 'qtyunit', 'decmix', 'hyline', 'kosplit', 'dateerr', 'holwrong', 'dummy', 'hanmix', 'cjkrep', 'spellko', 'spaceko', 'autoname']; // app.js와 같은 목록
 function lvOf(x) { return LV[x.sev] ? (TYPO_CODES.indexOf(x.code) > -1 ? 't' : LV[x.sev]) : ''; }
 function groupsOf(r) {
   var G = {}, order = [];
@@ -1063,7 +1118,7 @@ function histResume(x) {
 }
 
 // ── 시작 ──
-drawHist(); setupFiles(); setupSpec(); setupRules(); $('#ttl').oninput = drawTitle; drawTitle(); scheduleArtists(); loadSpecs(); showSpecSum(); drawQ(); drawChecklist(null);
+drawHist(); setupFiles(); setupSpec(); setupRules(); $('#ttl').oninput = drawTitle; $('#relD').onchange = drawRel; $('#spOn').onclick = function () { SPON = !SPON; this.setAttribute('aria-pressed', SPON); document.documentElement.toggleAttribute('data-spon', SPON); }; drawTitle(); scheduleArtists(); loadSpecs(); showSpecSum(); drawQ(); drawChecklist(null);
 $('#go').onclick = run;
 $('#pasteTa').oninput = goState;
 modeSync();

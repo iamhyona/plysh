@@ -259,13 +259,19 @@ html body .wrap{max-width:none !important;margin-left:0 !important;margin-right:
 </style>
 <style id="kernopt">/* 2026-12-16 실장님: 자간 커닝 옵티컬(브라우저에서 가장 가까운 방식) 전 페이지 */ html, body, input, textarea, select, button { font-kerning:normal; text-rendering:optimizeLegibility; font-optical-sizing:auto; font-feature-settings:"kern" 1; }/* 2026-12-23 종류별 검수: 그 종류에 쓰는 칸만 보이기 */
 #pasteBox { display:none; } html[data-rvm="text"] #pasteBox { display:block; } #pasteBox .ta { width:100%; min-height:180px; }
-html[data-rvm="text"] #specCard, html[data-rvm="text"] #specRep, html[data-rvm="text"] #setCard > h3, html[data-rvm="text"] #setG, html[data-rvm="text"] #setCard > .note { display:none !important; }
+html[data-rvm="text"]:not([data-spon]) #specCard, html[data-rvm="text"] #specRep, html[data-rvm="text"] #setCard > h3, html[data-rvm="text"] #setG, html[data-rvm="text"] #setCard > .note { display:none !important; }
 html[data-rvm="text"] #setCard > div:last-child { margin-top:0 !important; }
 html[data-rvm="print"] #titleCard, html[data-rvm="img"] #titleCard { display:none; }
 #setG > label[hidden] { display:none !important; }
 .rvmn { display:flex; align-items:center; justify-content:space-between; gap:12px; background:#f2f4f6; border-radius:14px; padding:12px 16px; margin-bottom:16px; font-size:14px; line-height:1.5; color:#4e5968; } .rvmn .ib { flex:none; height:40px; padding:0 16px; background:#191f28; color:#fff; font-size:14px; }
 #drop { word-break:keep-all; } #pasteTa { padding-top:14px; padding-bottom:14px; }
 @media (max-width:480px) { .rvmn { flex-direction:column; align-items:stretch; } }
+#relD.mut { color:#8b95a1; }
+#autoN .lnk { color:#4e5968; text-decoration:underline; text-underline-offset:3px; } #pasteTa { min-height:132px !important; }
+.spon { display:none; align-items:center; gap:8px; height:40px; margin-top:18px; padding:0 16px; border:1px solid #e5e8eb; border-radius:12px; background:#fff; color:#4e5968; font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
+.spon i { width:16px; height:16px; border:1.5px solid #b0b8c1; border-radius:3px; }
+.spon[aria-pressed="true"] { background:#191f28; border-color:#191f28; color:#fff; } .spon[aria-pressed="true"] i { border-color:#fff; background:linear-gradient(#fff,#fff) center/8px 8px no-repeat; }
+html[data-rvm="text"] .spon { display:inline-flex; }
 </style><script src="../ui-pick.js?v=1" defer></script></head>
 <body>
 <div class="wrap">
@@ -289,6 +295,7 @@ html[data-rvm="print"] #titleCard, html[data-rvm="img"] #titleCard { display:non
     <datalist id="artL"></datalist>
     <div class="seg" id="artChips" style="margin-top:12px"></div>
     <div id="artInfo"></div>
+    <div class="note" id="autoN"></div><div class="note" id="autoL" hidden></div>
     <div id="rulesEd" hidden>
       <div class="rlab">어떤 규칙을 고칠까요</div>
       <div class="seg" id="rulesWho"></div>
@@ -307,6 +314,10 @@ html[data-rvm="print"] #titleCard, html[data-rvm="img"] #titleCard { display:non
     <h3 class="sh">프로젝트 타이틀명</h3>
     <input class="inp" id="ttl" placeholder="예: 2027 SEASON'S GREETINGS · 비워 두면 파일 이름에서 읽어요" style="width:100%">
     <div class="note" id="ttlNote"></div>
+    <div class="fl" style="margin-top:18px">발매일</div>
+    <input class="inp" type="date" id="relD" min="2000-01-01" max="2099-12-31" aria-label="발매일" style="width:200px;max-width:100%">
+    <div class="note" id="relNote"></div>
+    <button type="button" class="spon" id="spOn" aria-pressed="false"><i></i>사양서와 비교</button>
   </div>
 
   <div class="card noprint" id="specCard">
@@ -375,9 +386,11 @@ var LIBS = {
 </script>
 <script src="korean-lunar-calendar.min.js"></script>
 <script src="modes.js?v=20261223m1"></script>
-<script src="text.js?v=20261223m1"></script>
-<script src="app.js?v=20261223m1"></script>
+<script src="vendor/cjk.js?v=1"></script>
+<script src="textx.js?v=1"></script>
+<script src="text.js?v=20261223m2"></script>
+<script src="app.js?v=20261223m2"></script>
 <script src="spec.js?v=20261121p"></script>
-<script src="batch.js?v=20261223m1"></script>
+<script src="batch.js?v=20261223m2"></script>
 </body>
 </html>

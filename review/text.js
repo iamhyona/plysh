@@ -178,7 +178,7 @@ function subBox(seg, idx, len) {
 }
 
 // ── 글자 검사 ──
-var TYPO_KO = [[/되요/g, '돼요'], [/됬/g, '됐'], [/몇일/g, '며칠'], [/어의없/g, '어이없'], [/왠만/g, '웬만'], [/할께/g, '할게'], [/금새/g, '금세'], [/역활/g, '역할'], [/일일히/g, '일일이'], [/깨끗히/g, '깨끗이'], [/오랫만/g, '오랜만'], [/희안/g, '희한'], [/어떻해/g, '어떡해'], [/않되/g, '안 되'], [/안되요/g, '안 돼요'], [/설겆이/g, '설거지'], [/가르키/g, '가리키'], [/바램/g, '바람'], [/뵈요/g, '봬요'], [/웬지/g, '왠지'], [/곰곰히/g, '곰곰이'], [/틈틈히/g, '틈틈이'], [/생각컨대/g, '생각건대'], [/내노라/g, '내로라'], [/어짜피/g, '어차피'], [/돌맹이/g, '돌멩이'], [/구지/g, '굳이'], [/있슴/g, '있음'], [/없슴/g, '없음'], [/했슴/g, '했음']];
+var TYPO_KO = [[/되요/g, '돼요'], [/됬/g, '됐'], [/몇일/g, '며칠'], [/어의없/g, '어이없'], [/왠만/g, '웬만'], [/할께/g, '할게'], [/금새/g, '금세'], [/역활/g, '역할'], [/일일히/g, '일일이'], [/깨끗히/g, '깨끗이'], [/오랫만/g, '오랜만'], [/희안/g, '희한'], [/어떻해/g, '어떡해'], [/않되/g, '안 되'], [/안되요/g, '안 돼요'], [/설겆이/g, '설거지'], [/가르키/g, '가리키'], [/바램/g, '바람'], [/뵈요/g, '봬요'], [/웬지/g, '왠지'], [/곰곰히/g, '곰곰이'], [/틈틈히/g, '틈틈이'], [/생각컨대/g, '생각건대'], [/내노라/g, '내로라'], [/어짜피/g, '어차피'], [/돌맹이/g, '돌멩이'], [/(?<![가-힣])구지(?![가-힣])/g, '굳이'], [/있슴/g, '있음'], [/없슴/g, '없음'], [/했슴/g, '했음']];
 var DICT = ('JANUARY FEBRUARY MARCH APRIL MAY JUNE JULY AUGUST SEPTEMBER OCTOBER NOVEMBER DECEMBER SUNDAY MONDAY TUESDAY WEDNESDAY THURSDAY FRIDAY SATURDAY ' +
   'CALENDAR PHOTOBOOK PHOTOCARD POSTCARD POSTER STICKER DIARY ALBUM OFFICIAL ENTERTAINMENT MANUFACTURED DISTRIBUTED WARNING RESERVED RIGHTS UNAUTHORIZED DUPLICATION PROHIBITED COPYING KOREA COPYRIGHT ' +
   'SEASON SEASONS GREETINGS GREETING HAPPY BIRTHDAY ANNIVERSARY CHRISTMAS SPECIAL EDITION LIMITED MEMBER MEMBERS CONCERT TOUR WORLD FANMEETING FANCLUB GOODS MERCHANDISE PACKAGE ' +
@@ -187,6 +187,7 @@ var DICT = ('JANUARY FEBRUARY MARCH APRIL MAY JUNE JULY AUGUST SEPTEMBER OCTOBER
 var DICTS = {}; DICT.forEach(function (w) { DICTS[w] = 1; });
 var ODD = [[/[！-～]/, '전각(넓은) 영문·기호'], [/[Ѐ-ӿ]/, '키릴 문자(러시아 글자)'], [/[Ͱ-Ͽ]/, '그리스 문자'], [/[​-‍⁠﻿]/, '보이지 않는 글자(폭 없는 공백)'], [/[-]/, '서체 전용 글자(PUA)'], [/\ufffd/, '깨진 글자(\ufffd)'], [/[ㄱ-ㆎ](?=[가-힣])|[가-힣][ㄱ-ㆎ]/, '낱자모(ㄱ,ㅏ 등)가 글자 사이에']];
 
+var URLRX = /https?:\S+|www\.\S+|\S+@\S+|[A-Za-z0-9\-]+\.(?:com|net|kr|jp|co|org|io)\b\S*/gi;   // 웹 · 메일 주소는 철자 · 대소문자 검사에서 뺌
 function textChecks(R, rules) {
   var all = [], issue = X.issue;
   R.pages.forEach(function (P) { segsOf(P).forEach(function (s) { s.P = P; all.push(s); }); });
@@ -240,7 +241,7 @@ function textChecks(R, rules) {
   perPage('typoko', 'warn', '맞춤법 의심', '바른 표기를 확인해 주세요.', tk, function (L) { return L.slice(0, 4).map(function (h) { return h.w + ' → ' + h.to; }).join(', '); }, true);
   var rep = []; all.forEach(function (s) { var re = /(^|[\s(])([A-Za-z]{2,20}|[가-힣]{1,20})\s+\2(?=[\s.,)!?]|$)/g, m; while ((m = re.exec(s.t))) { var at = m.index + m[1].length; rep.push({ P: s.P, b: subBox(s, at, m[0].length - m[1].length), w: m[2] }); } });
   perPage('repword', 'warn', '같은 단어가 연달아 나와요', '하나를 지워야 하는지 확인해 주세요.', rep, function (L) { return L.slice(0, 4).map(function (h) { return '“' + h.w + ' ' + h.w + '”'; }).join(', '); }, true);
-  var words = {}; all.forEach(function (s) { (s.t.match(/[A-Za-z][A-Za-z']{3,}/g) || []).forEach(function (w) { var u = w.toUpperCase(); (words[u] = words[u] || { n: 0, forms: {}, hits: [] }); words[u].n++; words[u].forms[w] = (words[u].forms[w] || 0) + 1; if (words[u].hits.length < 30) words[u].hits.push({ P: s.P, b: subBox(s, s.t.indexOf(w), w.length), s: s.t, trk: s.trk }); }); });
+  var words = {}; all.forEach(function (s) { (s.t.replace(URLRX, ' ').match(/[A-Za-z][A-Za-z']{3,}/g) || []).forEach(function (w) { var u = w.toUpperCase(); (words[u] = words[u] || { n: 0, forms: {}, hits: [] }); words[u].n++; words[u].forms[w] = (words[u].forms[w] || 0) + 1; if (words[u].hits.length < 30) words[u].hits.push({ P: s.P, b: subBox(s, s.t.indexOf(w), w.length), s: s.t, trk: s.trk }); }); });
   var wk = Object.keys(words), sp = [];
   var ENW = window.PLYSH_ENW, isEn = function (u) { if (!ENW) return true; var l = u.toLowerCase().replace(/['’]s$/, '').replace(/['’]/g, ''); return ENW.has(l) || ENW.has(u.toLowerCase()); };
   // 영어 사전(27만 단어, 어형 변화 포함)에 있으면 정상 단어. 사전에 없는 단어만 팀 표기 · 업계 단어와 한두 글자 차이인지 봄
@@ -634,7 +635,7 @@ function ean13ok(d) { var s = 0; for (var i = 0; i < 12; i++) s += (+d[i]) * (i 
 // ── 달력 ──
 // 대한민국 공휴일: 해마다 자동 계산 (양력 고정일 + 음력 명절 + 대체공휴일 규칙)
 // 선거일·임시공휴일은 PLYSH 달력의 공휴일 목록에서 가져와 합쳐요.
-var HOL_FIX = [[1, 1, '신정'], [3, 1, '삼일절'], [5, 5, '어린이날'], [6, 6, '현충일'], [7, 17, '제헌절'], [8, 15, '광복절'], [10, 3, '개천절'], [10, 9, '한글날'], [12, 25, '성탄절']];
+var HOL_FIX = [[1, 1, '신정'], [3, 1, '삼일절'], [5, 1, '노동절'], [5, 5, '어린이날'], [6, 6, '현충일'], [7, 17, '제헌절'], [8, 15, '광복절'], [10, 3, '개천절'], [10, 9, '한글날'], [12, 25, '성탄절']];
 var HOL_CACHE = {}, HOL_FAIL = {};
 function ymdKey(y, m, d) { return y + '-' + m + '-' + d; }
 function lunarToSolar(y, m, d) {
@@ -653,10 +654,10 @@ function korHolidays(y) {
   var map = {}, groups = [];
   function add(dt, name, sub, grp) { var k = ymdKey(dt.getFullYear(), dt.getMonth() + 1, dt.getDate()); (map[k] = map[k] || []).push({ n: name, sub: sub, grp: grp }); return k; }
   HOL_FIX.forEach(function (h) {
-    if (h[2] === '제헌절' && y < 2026) return; // 2026년부터 다시 공휴일
+    if (/제헌절|노동절/.test(h[2]) && y < 2026) return; // 제헌절은 2026년부터 다시, 노동절(5/1)은 2026년부터 새로 공휴일. 둘 다 대체공휴일 적용
     var dt = new Date(y, h[0] - 1, h[1]);
     // 대체공휴일 적용: 어린이날(2014~), 삼일절·광복절·개천절·한글날(2021~), 성탄절(2023~)
-    var sub = h[2] === '어린이날' ? y >= 2014 : /삼일절|광복절|개천절|한글날/.test(h[2]) ? y >= 2021 : h[2] === '제헌절' ? true : h[2] === '성탄절' ? y >= 2023 : false;
+    var sub = h[2] === '어린이날' ? y >= 2014 : /삼일절|광복절|개천절|한글날/.test(h[2]) ? y >= 2021 : /제헌절|노동절/.test(h[2]) ? true : h[2] === '성탄절' ? y >= 2023 : false;
     groups.push({ keys: [add(dt, h[2], sub ? 'we' : '', null)], sub: sub ? 'we' : '' });
   });
   var seol = lunarToSolar(y, 1, 1), chu = lunarToSolar(y, 8, 15), bud = lunarToSolar(y, 4, 8);
@@ -689,7 +690,7 @@ function korHolidays(y) {
   subs.forEach(function (k) { out[k] = '대체공휴일'; });
   // PLYSH 공휴일 목록(선거일·임시공휴일) 합치기
   var ph = plyshHol();
-  Object.keys(ph).forEach(function (d) { var m = String(d).match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/); if (!m || +m[1] !== y || /신정|설날|삼일절|어린이날|부처님|현충일|제헌절|광복절|추석|개천절|한글날|성탄|대체/.test(ph[d])) return; var k = ymdKey(+m[1], +m[2], +m[3]); if (!out[k]) out[k] = ph[d]; });
+  Object.keys(ph).forEach(function (d) { var m = String(d).match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/); if (!m || +m[1] !== y || /신정|설날|삼일절|노동절|근로자|어린이날|부처님|현충일|제헌절|광복절|추석|개천절|한글날|성탄|대체/.test(ph[d])) return; var k = ymdKey(+m[1], +m[2], +m[3]); if (!out[k]) out[k] = ph[d]; });
   // 선거일 (법정 공휴일): 국회의원 4/10 이후 첫 수요일(4년마다, 2028~), 지방선거 6/1 이후 첫 수요일(4년마다, 2026~). 대통령선거는 정해지면 PLYSH 목록으로
   function firstWed(m, d) { var t = new Date(y, m - 1, d); while (t.getDay() !== 3) t.setDate(t.getDate() + 1); return t; }
   [[y >= 2028 && y % 4 === 0, 4, 10, '국회의원선거'], [y >= 2026 && y % 4 === 2, 6, 1, '지방선거']].forEach(function (e) {
@@ -1075,7 +1076,7 @@ async function sentences(R, step) {
       var b = pBox(p, sp0.start, sp0.end) || p.map.find(Boolean).s.b;
       if (kind === 'Spelling') {
         // 사전에 있는 단어 · 대문자로 시작하는 이름 · 팀 규칙 표기는 맞는 것으로
-        if ((/^[A-Z]/.test(w) && !/(^|[.!?]\s+)$/.test(p.txt.slice(0, sp0.start))) || /^[A-Z]{2}/.test(w) || WSEG[w.toUpperCase()] || (ENW && ENW.has(w.toLowerCase())) || w.length < 3 || !sug.length) return;
+        if ((/^[A-Z]/.test(w) && !/(^|[.!?]\s+)$/.test(p.txt.slice(0, sp0.start))) || /^[A-Z]{2}/.test(w) || WSEG[w.toUpperCase()] || (ENW && ENW.has(w.toLowerCase())) || w.length < 3 || !sug.length || inUrl(p.txt, sp0.start)) return;
         sp.push({ P: p.P, b: b, w: w, to: sug.join(' 또는 ') }); return;
       }
       if (kind === 'WordChoice' && /^Insert `to`/.test(x.message())) return; // 단어 반복은 따로 잡음
@@ -1087,11 +1088,13 @@ async function sentences(R, step) {
   var g = grp(gr); Object.keys(g).forEach(function (pi) { var L3 = g[pi]; issue({ page: +pi, sev: 'adv', cat: 'text', code: 'grammar', title: '영어 문장 확인', detail: L3.slice(0, 3).map(function (h) { return '“' + h.ctx + '” ' + h.w + (h.to ? ' → ' + h.to : ''); }).join(' / '), fix: '문법 확인 (자동 판독이라 의도한 표현이면 그대로 두기)', boxes: L3.map(function (h) { return h.b; }), sus: true }); });
 }
 var enwP = null;
+function inUrl(t, i) { var m, re = new RegExp(URLRX.source, 'gi'); while ((m = re.exec(t))) if (i >= m.index && i < m.index + m[0].length) return true; return false; }
 function enWords() { // 영어 단어 목록 (an-array-of-english-words, 처음 한 번만 받음)
   if (window.PLYSH_ENW) return Promise.resolve();
   if (!enwP) enwP = fetch(LIBS.enwords).then(function (r) { return r.json(); }).then(function (a) { window.PLYSH_ENW = new Set(a); }).catch(function (e) { console.warn(e); });
   return Promise.race([enwP, new Promise(function (ok) { setTimeout(ok, 15000); })]);
 }
+function txxH() { return { issue: X.issue, tick: X.tick, segsOf: segsOf, subBox: subBox, korHolidays: korHolidays, typo: function (w) { return TYPO_KO.some(function (t) { t[0].lastIndex = 0; var y = t[0].test(w); t[0].lastIndex = 0; return y; }); } }; }
 window.RV2 = {
   attach: function (x) { X = x; },
   parseRules: parseRules, rulesToRows: rulesToRows, rowsToRules: rowsToRules, RULES_EX: RULES_EX, korHolidays: korHolidays,
@@ -1102,8 +1105,9 @@ window.RV2 = {
     if (rm.text) { step('글자 검사 중…'); await X.tick(); await enWords(); textChecks(R, rules);
     repeatChecks(R); pageNumbers(R);
     try { await sentences(R, step); } catch (e) { console.warn(e); }
+    if (window.TXX) await TXX.run(R, rules, txxH(), step);   // 2026-12-23 문자 검수 보강 (textx.js)
     }
-    if (rm.text) { step('달력·멤버 사진 확인 중…'); await X.tick(); calendar(R, rules); var hf = Object.keys(HOL_FAIL); if (hf.length) X.issue({ page: null, sev: 'info', cat: 'cal', code: 'holfail', title: hf.join(', ') + '년 음력 명절은 계산하지 못했어요', detail: '음력 변환표가 2050년까지라서 그 뒤의 설날·추석·부처님오신날은 빠져 있어요.', fix: '해당 연도 공휴일은 직접 확인해 주세요.', boxes: [] }); }
+    if (rm.text) { step('달력·멤버 사진 확인 중…'); await X.tick(); calendar(R, rules); if (window.TXX) TXX.cal(R, txxH()); var hf = Object.keys(HOL_FAIL); if (hf.length) X.issue({ page: null, sev: 'info', cat: 'cal', code: 'holfail', title: hf.join(', ') + '년 음력 명절은 계산하지 못했어요', detail: '음력 변환표가 2050년까지라서 그 뒤의 설날·추석·부처님오신날은 빠져 있어요.', fix: '해당 연도 공휴일은 직접 확인해 주세요.', boxes: [] }); }
     if (rm.face) members(R, rules);
     if (!rm.code) return;
     step('바코드·QR 읽는 중…'); await X.tick(); try { await barcodes(R, pdfjs); } catch (e) { console.warn(e); }
