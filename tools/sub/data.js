@@ -77,3 +77,10 @@ Object.assign(BOOK.TREE, {
  deco: [['실 · 털 장식', ['태슬', '폼폼']], ['매다는 장식', ['참 (장식 펜던트)', '방울 (징글벨)']]]
 });
 /* TREE-END */
+/* FLAT-START 12-23 실장님: 부자재는 중분류(잇기 · 걸기 …) 없이 항목을 바로 나열. 제본 · 지류의 책 부속 + 링 = '책 부속' 하나(종류에 링까지), 부속 3개(책 · 인형 · 주얼리)는 맨 끝. 원래 구획 정의는 위에 그대로 둠 */
+(function () { var B = window.BOOK;
+  B.JOIN = { bookpart: ['bookring'] };
+  B.STAGES = [['sub', '부자재', '', ['ring', 'swivel', 'pin', 'chain', 'keyring', 'clasp', 'snaphook', 'carabiner', 'thread', 'cord', 'ribbon', 'strap', 'zipper', 'snap', 'button', 'buckle', 'velcro', 'metalfix', 'label', 'patch', 'deco', 'bookpart', 'doll', 'jewelpart']]];
+  B.P.forEach(function (x) { if (x[0] === 'bookpart') { x[2] = '가름끈 · 헤드밴드 · 링'; x[4] = '책에 들어가는 가름끈 · 헤드밴드 · 제본실과 종이를 묶는 트윈링 · 링 바인더 · 캘린더 고리.'; } });
+})();
+/* FLAT-END */

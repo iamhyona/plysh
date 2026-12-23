@@ -2,6 +2,18 @@
    첫 화면 = 구획마다 6칸 카드(그림 + 이름 + 한 줄), 구획을 누르면 그 구획 첫 항목 상세,
    구획 = 그 구획 항목을 한 화면에 이어 붙임(오른쪽 네비) + 한 줄 표(종류 · 특징 · 주의) + 쓰는 소재 · 아이템. 데이터는 각 폴더 data.js 의 BOOK */
 (function () {
+/* 12-23 실장님 '책 부속 · 링 나누지 말고 하나로': B.JOIN = {받는 항목: [합칠 항목]} → 합칠 항목의 표 · 용어 · 접힌 칸 · 견본 · 구조(종류 목록)를 받는 항목 뒤에 붙이고 메뉴 · 구획에서 뺌. 옛 주소(#bookring)는 B.ALIAS로 받는 항목에 */
+(function (B) { var J = B.JOIN || {}, AL = B.ALIAS = B.ALIAS || {}, PC = (window.PIC || {})[(String(B.file).match(/tools\/(\w+)/) || [])[1]] || {};
+  var re = function (o, fr, to) { if (!o) return; Object.keys(o).forEach(function (z) { var i = z.lastIndexOf('|'); if (i > 0 && z.slice(i + 1) === fr && !o[z.slice(0, i) + '|' + to]) o[z.slice(0, i) + '|' + to] = o[z]; }); };
+  Object.keys(J).forEach(function (to) { var t = B.P.filter(function (x) { return x[0] === to; })[0]; if (!t) return;
+    J[to].forEach(function (fr) { var i = -1; B.P.forEach(function (x, j) { if (x[0] === fr) i = j; }); if (i < 0) return; var f = B.P[i];
+      t[5] = t[5].concat(f[5]);
+      ['ADD', 'CX', 'TREE'].forEach(function (n) { if (B[n] && B[n][fr]) B[n][to] = (B[n][to] || []).concat(B[n][fr]); });
+      if (B.SW && B.SW[fr]) B.SW[to] = (B.SW[to] || []).concat(B.SW[fr].filter(function (q) { return (B.SW[to] || []).indexOf(q) < 0; }));
+      if (B.MERGE && B.MERGE[fr]) B.MERGE[to] = Object.assign({}, B.MERGE[fr], B.MERGE[to] || {});
+      re(B.RW, fr, to); re(B.MX, fr, to); re(PC, fr, to);
+      B.P.splice(i, 1); B.STAGES.forEach(function (st) { st[3] = st[3].filter(function (k) { return k !== fr; }); }); AL[fr] = to; }); });
+})(window.BOOK);
 var B = window.BOOK, P = B.P, STAGES = B.STAGES;
 window.BKV = ((document.currentScript || {}).src || '').split('v=')[1] || '';
 var BY = {}, ST = {}, STOF = {};
@@ -476,6 +488,7 @@ var cur = '';
 function go(k, quiet) {
   /* 12-22 23:07 구획과 항목 키가 같을 때(금속 소재 metal ↔ 메탈 metal) '@키' = 구획 */
   var fs = k && k.charAt(0) === '@'; if (fs) k = k.slice(1);
+  if (B.ALIAS && B.ALIAS[k]) k = B.ALIAS[k];
   if (!BY[k] && !ST[k]) k = 'all';
   if (LAY === 'card') { try { swClose(); } catch (e) {} var cs = (fs || !BY[k]) && ST[k] ? ST[k] : STOF[k] || ST[k], ik = BY[k] && !fs ? k : ''; spy.s = cs; spy.k = ''; spy.want = '';
     placeS(1); document.getElementById('app').innerHTML = cs ? cardView(cs, ik) : STAGES.map(stageSec).join(''); markMore(); window.scrollTo(0, 0); spy(); placeS();
