@@ -4539,7 +4539,7 @@ function wrBusy(d) {
 var TOAST_QUIET = /^(저장했어요|삭제했어요|추가했어요|고쳤어요|시트에 저장했어요|구글 시트로 저장했어요|피드백을 기록했어요|체감 메모를 저장했어요|자주 쓰는 도구를 저장했어요|기록을 지웠어요|빈 칸을 지웠어요|시트에서 새로 불러왔어요|출근을 기록했어요)$/;
 function wrQuiet(t) { var el = wrEl(); el.textContent = /삭제|지웠/.test(t) ? '삭제됨' : /불러왔/.test(t) ? '불러옴' : '저장됨'; el.classList.add('on'); clearTimeout(el._q); el._q = setTimeout(function () { if (!WRN) el.classList.remove('on'); }, 1100); }
 window.addEventListener('beforeunload', function (e) { if (WRN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
-var APP_VER = '20261223hm890';
+var APP_VER = '20261223hm891';
 function checkUpdate() {
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -6010,8 +6010,8 @@ if (!STUDY) (function () {
   /* 2026-12-22 실장님: 규격 찾기는 메뉴를 따로 빼고 이름은 '포장재 규격 찾기' */
   add({ k: 'pkfm', t: '포장재 규격 찾기', d: 'OPP 봉투 · 박스 · 블리스터 · 케이스 기성 규격', home: 'opp', ic: 'box', tree: [L('opp', 'OPP 봉투'), L('pack:bl', '블리스터'), L('pack:pet', '투명 케이스'), L('pack:env', '안전봉투'), L('pack:mail', '택배봉투'), L('pack:box', '무지 박스'), L('pack:tube', '지관통'), L('pack:tin', '틴케이스'), L('pack:zip', 'PVC 슬라이드 지퍼백')] });   /* 12-22 실장님: 예전 하위메뉴 9개 그대로 */
   add({ k: 'proc', t: '가공', d: '인쇄 · 표면 마감 · 자르기 · 만들기 · 자수', home: 'proc', ic: 'proc', tree: [{ t: '인쇄', k: 'proc-stamp', c: [L('proc-i-print', '인쇄 방식'), L('proc-i-ink', '특수 잉크'), L('proc-i-transfer', '전사'), L('proc-i-dye', '날염')] }, { t: '표면 마감', k: 'proc-surf', c: [L('proc-i-coat', '코팅'), L('proc-i-foil', '박'), L('proc-i-emboss', '형압'), L('proc-i-epoxy', '에폭시'), L('proc-i-enamel', '에나멜'), L('proc-i-plating', '도금'), L('proc-i-texture', '질감 가공')] }, { t: '자르기', k: 'proc-cut', c: [L('proc-i-thomson', '톰슨'), L('proc-i-laser', '레이저 가공'), L('proc-i-cut', '재단'), L('proc-i-crease', '오시'), L('proc-i-perf', '절취'), L('proc-i-punch', '타공')] }, { t: '만들기', k: 'proc-make', c: [L('proc-i-fold', '접지'), L('proc-i-bind', '제본'), L('proc-i-assemble', '조립'), L('proc-i-mold', '성형'), L('proc-i-sew', '봉제')] }, L('proc-i-jasu', '자수')] });
-  var bd = add({ k: 'bdz', t: '기초 디자인', d: '양식 · 프로그램 셋팅 · 단축키 · 인쇄 데이터 · 코드·마크 · 상품별 디자인 · 팩샷·촬영', home: 'wo', ic: 'book', tree: [
-    { t: '양식', c: [L('wo', '작업지시서 양식'), L('doc', '지류 사양서 양식'), L('mark', '표시사항 만들기'), L('filename', '파일명도우미')] },   /* 2026-12-23 실장님: 양식 대메뉴를 기초 디자인 안으로 */
+  add({ k: 'form', t: '양식', d: '작업지시서 · 지류 사양서 · 표시사항 · 파일명', home: 'wo', ic: 'form', tree: [L('wo', '작업지시서 양식'), L('doc', '지류 사양서 양식'), L('mark', '표시사항 만들기'), L('filename', '파일명도우미')] });   /* 2026-12-23 실장님: 양식은 따로 있는 대메뉴, 기초 디자인과 같은 그룹 */
+  var bd = add({ k: 'bdz', t: '기초 디자인', d: '프로그램 셋팅 · 단축키 · 인쇄 데이터 · 코드·마크 · 상품별 디자인 · 팩샷·촬영', home: 'gd:g.html?id=illustrator', ic: 'book', tree: [
     { t: '프로그램 셋팅', c: [G('illustrator', '일러스트'), G('photoshop', '포토샵'), G('indesign', '인디자인'), G('acrobat', '아크로뱃'), G('bridge', '브릿지')] },
     { t: '단축키', c: [L('keys-ai', '일러스트레이터'), L('keys-ps', '포토샵'), L('keys-id', '인디자인'), L('keys-acro', '아크로뱃'), L('keys-br', '브릿지'), L('keys-fig', '피그마'), L('keys-sys', '맥 OS'), L('keys-sym', '맥 특수문자'), L('keys-chrome', '크롬'), L('keys-gs', '구글 시트'), L('keys-gdoc', '구글 독스'), L('keys-gsl', '구글 슬라이드'), L('keys-kn', '키노트'), L('keys-pg', '페이지스'), L('keys-nb', '넘버스')] },
     { t: '인쇄 데이터 만들기', c: [G('printbase', '인쇄 데이터 기본'), G('overprint', '녹아웃 · 오버프린트 · 트랩'), G('presscheck', '인쇄 감리')] },
@@ -6043,7 +6043,7 @@ function treeHtml(sp) {
 // 2026-12-11 실장님: PLYSH 메뉴 순서·구분선·이름 — 프로젝트 · 투두리스트 · 근태작성 / 지류 · MD · 디자인 · 파일명 · 코딩(나만) / 퀵배차 · 지출결의서작성 / 전산실 · 행정실 · 사내연락망 · 월간리포트(나만)
 if (!STUDY) (function () {
   var M = {}; SPACES.forEach(function (x) { M[x.k] = x; });
-  var O = [['pjm'], ['calm', 'wlm', 'expm'], ['qkm'], ['rvm', 'calc', 'lgm', 'fntm', 'ptm'], ['mat', 'sub', 'pkg', 'pkfm', 'proc'], ['bdz'], ['itm', 'admin', 'ctm'], ['report']], /* 2026-12-15 실장님: 프로젝트 / 업무일지·근태작성·지출결의서 / 퀵배차 / 지류·MD / 디자인·파일명·코딩(나만) / 전산실·행정실·연락망 / 월간리포트(2027-02-01부터 팀원도) */ out = M.home ? [M.home] : [], used = { home: 1 };
+  var O = [['pjm'], ['calm', 'wlm', 'expm'], ['qkm'], ['rvm', 'calc', 'lgm', 'fntm', 'ptm'], ['mat', 'sub', 'pkg', 'pkfm', 'proc'], ['bdz', 'form'], ['itm', 'admin', 'ctm'], ['report']], /* 2026-12-15 실장님: 프로젝트 / 업무일지·근태작성·지출결의서 / 퀵배차 / 지류·MD / 디자인·파일명·코딩(나만) / 전산실·행정실·연락망 / 월간리포트(2027-02-01부터 팀원도) */ out = M.home ? [M.home] : [], used = { home: 1 };
   O.forEach(function (g, gi) { g.forEach(function (k, i) { if (!M[k]) return; used[k] = 1; if (i === 0 && gi > 0) M[k].sep = 1; out.push(M[k]); }); });
   SPACES.forEach(function (x) { if (!used[x.k]) out.push(x); });
   SPACES = out;
@@ -8389,7 +8389,7 @@ function pvfSync() {
 }
 /* 추가지시 02 R-F3: '전체' = 아래에서 올라오는 시트 (손잡이 줄로만 닫힘, 머리 고정·목록만 스크롤, 배경 안 움직임, 딤은 전체 화면) */
 function pvfAll() {
-  var G = [['업무', ['pjm', 'calm', 'wlm', 'expm', 'qkm']], ['도구', ['rvm', 'calc', 'dres', 'mat', 'sub', 'pkg', 'pkfm', 'proc']], ['배우기', ['bdz']], ['정보', ['itm', 'admin', 'ctm', 'report']]], vis = spVis(), h = '';
+  var G = [['업무', ['pjm', 'calm', 'wlm', 'expm', 'qkm']], ['도구', ['rvm', 'calc', 'dres', 'mat', 'sub', 'pkg', 'pkfm', 'proc']], ['배우기', ['bdz', 'form']], ['정보', ['itm', 'admin', 'ctm', 'report']]], vis = spVis(), h = '';
   G.forEach(function (g) {
     var L = g[1].map(function (k) { return vis.filter(function (x) { return x.k === k; })[0]; }).filter(Boolean);
     if (L.length) h += '<div class="pvg"><b>' + g[0] + '</b>' + L.map(function (sp) { return '<button type="button" data-pg="' + sp.home + '">' + navIc(sp.ic) + '<span>' + esc(sp.t) + '</span></button>'; }).join('') + '</div>';
